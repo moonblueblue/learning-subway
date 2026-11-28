@@ -9,6 +9,7 @@
 <meta name="lesson-frame" content="2">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
 <script src="../shared/stage/stage.js?v=db8bade8127cd6f4"></script>
+<script src="../shared/stage/stage-objects.js?v=7c944e4ad9316028"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
 <link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
@@ -20,7 +21,7 @@
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
 <script defer blocking="render" src="../shared/catalog.js?v=f7c4de8c7934f922"></script>
 <script defer blocking="render" src="./computer-tasks.en.js?v=b45943924ae6cf18"></script>
-<script defer blocking="render" src="../shared/i18n.js?v=8878ae246e1cf135"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
 <script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
 </head>
 <body>
@@ -38,17 +39,6 @@
           <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
             <title id="scene-title">컴퓨터가 받은 것에서 결과까지</title>
             <desc id="scene-desc"></desc>
-            <defs>
-              <symbol id="task-photo" viewBox="0 0 96 56">
-                <rect width="96" height="56" rx="5" fill="#bddff2"/>
-                <path d="M0 36 22 16 44 37 70 14 96 36V51Q96 56 91 56H5Q0 56 0 51Z" fill="#4f875a"/>
-                <circle cx="33" cy="26" r="6" fill="#f6c9a1"/>
-                <path d="M24 49V42a9 9 0 1 1 18 0v7Z" fill="#a93255"/>
-                <circle cx="62" cy="28" r="6" fill="#e6ad84"/>
-                <path d="M53 49V44a9 9 0 1 1 18 0v5Z" fill="#275684"/>
-                <rect x=".5" y=".5" width="95" height="55" rx="5" fill="none" stroke="#496058"/>
-              </symbol>
-            </defs>
             <g id="figure" aria-hidden="true"></g>
           </svg>
         </div>
@@ -174,81 +164,13 @@ const lesson = {
 
 // ---- The figure ----------------------------------------------------------------------------------------------
 // Drawn on the shared stage (dist/shared/stage/stage.js; guide: docs/stage-lesson-guide.md). This lesson supplies
-// three things: how its objects look (types), what each step's scene contains (sceneOf), and what flows along the
-// lines (carry). The value comes from the lower left, the computer stands in the middle, the screen at the upper
+// which objects it uses (types), what each step's scene contains (sceneOf), and what flows along the lines (carry). The value comes from the lower left, the computer stands in the middle, the screen at the upper
 // right; a comparison splits one input into two lanes instead of stacking two rows.
-const {P, plus, block, pill, faceMatrix, icon, boxOutline, make} = Stage;
-const INK = Stage.INK;
-const KEYS = [[1, 2, 3], [4, 5, 6]];  // back row, front row
-const KEYBOARD = {w: 6.6, d: 4.2, h: 6};
-const BASE = 2.1, STAND = 1.1, HALF = 2.3;  // half the photo's base, the monitor stand, the computer (floor units)
-
-const types = {
-  // Numbers typed on a keyboard: the typed keys are green, the same height as the rest.
-  keyboard: {
-    footprint: 7.6,
-    outlines: e => [boxOutline(e.x, e.y, KEYBOARD.w, KEYBOARD.d, KEYBOARD.h + 7)],
-    draw(g, e) {
-      block(g, 0, 0, {...KEYBOARD, color: 'base', r: 6});
-      KEYS.forEach((row, r) => row.forEach((number, c) => {
-        const typed = e.typed.includes(number);
-        const {top} = block(g, (c - 1) * 2, r ? -.98 : .98, {w: 1.65, d: 1.5, h: 7, z: KEYBOARD.h, r: 5, color: typed ? 'keyOn' : 'key', shadow: false});
-        make('text', {x: top[0], y: top[1] + 6, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 850, fill: typed ? '#24521c' : '#6b7a74'}, g).textContent = number;
-      }));
-      pill(g, ...plus(P(-KEYBOARD.w / 2, -KEYBOARD.d / 2), -4, 24), '키보드');
-    },
-  },
-  // A framed photo on a base.
-  photo: {
-    footprint: BASE * 2 + 1.2,
-    outlines: e => [boxOutline(e.x, e.y, BASE * 2, BASE * 2, 8), boxOutline(e.x, e.y, 3.4, .32, 34, 8)],
-    draw(g) {
-      block(g, 0, 0, {w: BASE * 2, d: BASE * 2, h: 8, color: 'base', r: 7});
-      block(g, 0, 0, {w: 3.4, d: .32, h: 34, z: 8, r: 2, color: 'frame', shadow: false});
-      make('use', {href: '#task-photo', x: -20, y: -11.5, width: 40, height: 23}, make('g', {transform: faceMatrix(0, -.16, 8 + 17)}, g));
-      pill(g, ...plus(P(-BASE, -BASE), -4, 26), '사진');
-    },
-  },
-  // The computer: the scene's main object, with a chip and its name on top and its instruction tag just above.
-  computer: {
-    footprint: HALF * 2 + 1.2,
-    outlines: e => [boxOutline(e.x, e.y, HALF * 2, HALF * 2, 44)],
-    draw(g, e) {
-      const {top: [cx, cy]} = block(g, 0, 0, {w: HALF * 2, d: HALF * 2, h: 44, color: 'computer', r: 10});
-      icon(g, cx, cy - 7, chip => {
-        make('rect', {x: -9, y: -9, width: 18, height: 18, rx: 3, fill: '#f7fbff'}, chip);
-        make('rect', {x: -4, y: -4, width: 8, height: 8, rx: 1.5, fill: '#bed4ef'}, chip);
-        make('path', {d: 'M-4.5 -9V-13M0 -9V-13M4.5 -9V-13M-4.5 9V13M0 9V13M4.5 9V13M-9 -4.5H-13M-9 0H-13M-9 4.5H-13M9 -4.5H13M9 0H13M9 4.5H13'}, chip);
-      });
-      make('text', {x: cx, y: cy + 19, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 850, fill: INK}, g).textContent = '컴퓨터';
-      // The instruction: one colour in every step (gray while hidden), so colour carries one meaning.
-      pill(g, cx, P(-HALF, HALF, 44)[1] - 20, e.hidden ? '?' : e.tag, {tone: e.hidden ? 'gray' : 'amber'});
-    },
-  },
-  // The screen: a monitor on a stand. Its result shows when the result dot arrives (Stage.result).
-  screen: {
-    footprint: STAND * 2 + 1.4,
-    outlines: e => [boxOutline(e.x, e.y + .5, STAND * 2, STAND * 2, 5), boxOutline(e.x, e.y, 5, .45, 40, 26)],
-    draw(g, e) {
-      block(g, 0, .5, {w: STAND * 2, d: STAND * 2, h: 5, color: 'stand', r: 4});
-      block(g, 0, .5, {w: .5, d: .5, h: 24, z: 5, color: 'stand', r: 1, shadow: false});
-      block(g, 0, 0, {w: 5, d: .45, h: 40, z: 26, color: 'screen', r: 4, shadow: false});
-      const face = make('g', {transform: faceMatrix(0, -.225, 26 + 20)}, g);
-      make('rect', {x: -30, y: -16, width: 60, height: 32, rx: 3, fill: 'url(#cg-glass)'}, face);
-      make('path', {d: 'M-30 -16 H3 L-16 16 H-30 Z', fill: '#fff', opacity: .06}, face);
-      const result = Stage.result(face);
-      if (e.photo) {
-        const scale = e.photo.scale;
-        make('use', {href: '#task-photo', x: -20 * scale, y: -11.5 * scale, width: 40 * scale, height: 23 * scale, style: e.photo.gray ? 'filter: grayscale(1)' : null}, result);
-      } else make('text', {x: 0, y: 9, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 850, fill: '#fff'}, result).textContent = e.result;
-    },
-  },
-  // A region's name (step 7): a label beside its region, placed by the edge that faces it.
-  region: {
-    overlay: true,
-    draw: (g, e) => pill(g, e.at[0], e.at[1], e.text, {tone: 'teal', sub: e.sub, size: 14.5, align: e.align}),
-  },
-};
+// The objects are the shared ones (dist/shared/stage/stage-objects.js); this lesson draws none of its own.
+const {P, plus} = Stage;
+const {keyboard, photo, computer, screen, label} = Stage.objects;
+const types = {keyboard, photo, computer, screen, region: label};
+const KEYBOARD = Stage.objects.size.keyboard, HALF = Stage.objects.size.computer.half;
 
 // The places of each layout, in floor units: where the input stands, and each lane's computer (x, y) and
 // screen (y). In the fan-out the path runs JUNCTION units from the input, then splits along x.

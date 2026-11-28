@@ -74,7 +74,7 @@ Stage.objects = (() => {
     },
 
     // A monitor on a stand. result: the text it shows; photo: {scale, gray} shows the sample photo instead.
-    // What it shows appears when the value flowing to it arrives (Stage.result).
+    // Shown content waits for the flowing value. A source screen sets revealOnArrival: false to keep its copy visible.
     screen: {
       footprint: STAND * 2 + 1.4,
       outlines: e => [boxOutline(e.x, e.y + .5, STAND * 2, STAND * 2, 5), boxOutline(e.x, e.y, 5, .45, 40, 26)],
@@ -85,7 +85,7 @@ Stage.objects = (() => {
         const face = make('g', {transform: faceMatrix(0, -.225, 26 + 20)}, g);
         make('rect', {x: -30, y: -16, width: 60, height: 32, rx: 3, fill: 'url(#cg-glass)'}, face);
         make('path', {d: 'M-30 -16 H3 L-16 16 H-30 Z', fill: '#fff', opacity: .06}, face);
-        const result = Stage.result(face);
+        const result = e.revealOnArrival === false ? face : Stage.result(face);
         if (e.photo) picture(result, 23 * e.photo.scale, {gray: e.photo.gray});
         else if (e.result !== undefined && e.result !== null) make('text', {x: 0, y: 9, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 850, fill: '#fff'}, result).textContent = e.result;
       },

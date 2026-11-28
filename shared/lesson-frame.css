@@ -152,7 +152,7 @@ body.course-shell > main .workspace.lesson-review-open {
   background: rgba(255, 255, 255, .92);
 }
 .step-chip-name { color: var(--muted); font-size: .6875rem; font-weight: 700; }
-.step-chip-value { font: 800 .9375rem ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--ink); white-space: nowrap; }
+.step-chip-value { font-size: .9375rem; font-weight: 800; color: var(--ink); white-space: nowrap; }
 .step-chip.is-changed { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); animation: step-chip-flash .9s ease-out; }
 @keyframes step-chip-flash { from { background: var(--active); } to { background: rgba(255, 255, 255, .92); } }
 @media (prefers-reduced-motion: reduce) { .step-chip.is-changed { animation: none; } }

@@ -3227,7 +3227,7 @@ const courseCatalog = {
           "title": "따라 할 수 있는 지시",
           "titleEn": "Instructions someone can follow",
           "question": "다른 사람이 받아서 같은 무늬를 만들 수 있으려면 지시에 무엇을 적어야 할까요?",
-          "format": "조작 포함",
+          "format": "단계 그림",
           "requires": [
             "computing-basics/computer-tasks"
           ],

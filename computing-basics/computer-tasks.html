@@ -7,42 +7,8 @@
 <meta name="description" content="같은 것을 주어도 맡긴 일이 달라지면 어떤 결과가 나올까요?">
 <title>컴퓨터에 어떤 일을 맡길 수 있을까?</title>
 <meta name="lesson-frame" content="2">
-<style>
-#figure { text-anchor: middle; fill: var(--ink); }
-#figure .heading { font: 750 18px system-ui, sans-serif; }
-#figure .caption { font: 650 14px system-ui, sans-serif; }
-#figure .operation { font: 720 14px system-ui, sans-serif; }
-#figure .detail { font: 700 13px ui-monospace, monospace; fill: #2c5a4b; }
-#figure .value { font: 750 24px system-ui, sans-serif; }
-#figure .key-label { font: 800 15px system-ui, sans-serif; fill: #24443a; }
-#figure .screen-text { fill: #fff; }
-#figure .waiting { fill: #596860; }
-#figure .object-name { font: 700 13px system-ui, sans-serif; fill: #3e5a4f; }
-#figure .computer-name { font: 800 15px system-ui, sans-serif; fill: #1f4f40; }
-#figure .card-head { font: 800 13px system-ui, sans-serif; fill: #7a6a3a; letter-spacing: .08em; }
-#figure .case-line { stroke: #417b67; stroke-width: 1.4; stroke-linecap: round; }
-#figure .case-button { fill: #e2f1eb; stroke: #417b67; stroke-width: 1.4; }
-#figure text[data-changed] { fill: #0f766e; }
-#scene.is-zoomed { cursor: grab; touch-action: none; }
-#figure .cg-spot { fill: rgba(15, 118, 110, .12); stroke: #0f766e; stroke-width: 2.4; stroke-linejoin: round; opacity: 0; animation: cg-spot 1.6s ease-out forwards; }
-@keyframes cg-spot { 0% { opacity: 0; } 18% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
-#scene .cg-memo { opacity: 0; transition: opacity .32s; }
-#scene .cg-memo.is-on { opacity: 1; }
-.lesson-replay {
-  display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; flex: none;
-  height: 34px; margin: 0; padding: 0 12px; font-size: .8125rem;
-  border: 1px solid var(--border); border-radius: var(--course-item-radius, 8px); background: #fff; color: var(--ink);
-  font: inherit; font-size: .8125rem; font-weight: 750; white-space: nowrap; cursor: pointer; background: rgba(255, 255, 255, .94);
-}
-.lesson-replay:hover { border-color: var(--accent); color: var(--accent); }
-.lesson-replay-icon { font-size: 1.05rem; font-weight: 800; line-height: 1; }
-.lesson-replay + .lesson-play { margin-left: 0; }
-@media (prefers-reduced-motion: reduce) { #figure .cg-spot { animation: none; } #scene .cg-memo { transition: none; } }
-#scene.is-dragging { cursor: grabbing; }
-</style>
-<link rel="stylesheet" href="../shared/iso/iso-scene.css?v=50fd84c507769aa7">
-<script src="../shared/iso/iso-kit.js?v=dd5b559051e01418"></script>
-<script src="../shared/iso/iso-scene.js?v=19853f5d41649411"></script>
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=db8bade8127cd6f4"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
 <link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
@@ -53,8 +19,8 @@
 <script defer blocking="render" src="./computer-tasks.items.js?v=2f7ceb00b5fdefd8"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
 <script defer blocking="render" src="../shared/catalog.js?v=f7c4de8c7934f922"></script>
-<script defer blocking="render" src="./computer-tasks.en.js?v=737baa7174a1ad6b"></script>
-<script defer blocking="render" src="../shared/i18n.js?v=0a898919801225da"></script>
+<script defer blocking="render" src="./computer-tasks.en.js?v=b45943924ae6cf18"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=8878ae246e1cf135"></script>
 <script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
 </head>
 <body>
@@ -110,6 +76,7 @@
   </div>
   <div id="announcement" class="sr-only" role="status"></div>
 </main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
 // What each lane does. A lane is one computer with its instruction (지시) and the screen it writes to.
 const add = {tag: '더하기', result: 5};
@@ -142,918 +109,189 @@ const lesson = {
     description: '왼쪽 아래 키보드로 넣은 2와 3에서 길이 두 컴퓨터로 갈라집니다. 두 컴퓨터의 지시는 가려져 있고, 오른쪽 위 화면은 5와 3입니다.'
   },
   {
-    figure: {custom: true, changed: ['tag']},
+    figure: {custom: true},
     label: '더하기', role: '해 보기',
     title: "지시가 '더하기'면 5입니다",
     body: "컴퓨터에 맡긴 일, 곧 지시를 보이면 '두 수 더하기'였습니다. 컴퓨터는 받은 2와 3을 더해 화면에 5를 띄웁니다.",
     takeaway: '값 점 2, 3이 컴퓨터에 들어가고, 결과 점 5가 화면으로 나옵니다.',
-    changes: ['~ 지시: ? → 더하기'],
     chips: [['입력', '2, 3'], ['지시', '더하기'], ['결과', '5']],
     scene: {layout: 'single', input: cards, lanes: [add]},
     description: '왼쪽 아래 키보드로 넣은 2와 3이 가운데 더하기 컴퓨터로 들어가고, 오른쪽 위 화면에 5가 나옵니다.'
   },
   {
-    figure: {custom: true, changed: ['tag']},
+    figure: {custom: true},
     label: '큰 수 고르기', role: '해 보기',
     title: '숫자는 그대로, 지시만 바꾸면 3입니다',
     body: "같은 2와 3을 넣고 지시만 '큰 수 고르기'로 바꿉니다. 2보다 3이 커서 화면에 3이 나옵니다. 넣은 숫자도 컴퓨터도 그대로이고, 지시만 바뀌었습니다.",
     takeaway: '2단계와 같은 자리에서 지시 태그만 다르고, 화면은 5에서 3이 되었습니다.',
-    changes: ['= 입력: 2, 3', '~ 지시: 더하기 → 큰 수 고르기', '~ 결과: 5 → 3'],
     chips: [['입력', '2, 3'], ['지시', '큰 수 고르기'], ['결과', '3']],
     scene: {layout: 'single', input: cards, lanes: [pick]},
     description: '왼쪽 아래 키보드로 넣은 2와 3이 가운데 큰 수 고르기 컴퓨터로 들어가고, 오른쪽 위 화면에 3이 나옵니다.'
   },
   {
-    figure: {custom: true, changed: ['tag']},
+    figure: {custom: true},
     label: '지시가 갈랐다', role: '답',
     title: '결과를 가른 것은 지시입니다',
     body: '처음 그림을 다시 봅니다. 이번엔 지시가 보입니다. 같은 숫자를 받고 위 컴퓨터는 더하기, 아래 컴퓨터는 큰 수 고르기를 해서 결과가 5와 3으로 갈렸습니다.',
     takeaway: '하나의 입력, 두 지시, 두 결과를 길을 따라 짝지어 보세요.',
-    changes: ['~ 가려 둔 지시: 더하기, 큰 수 고르기'],
     chips: [['입력', '2, 3'], ['지시', '더하기 · 큰 수 고르기'], ['결과', '5 · 3']],
     scene: {layout: 'fan', input: cards, lanes: [add, pick]},
     description: '왼쪽 아래 키보드로 넣은 2와 3에서 길이 갈라져 위 더하기 컴퓨터는 화면 5로, 아래 큰 수 고르기 컴퓨터는 화면 3으로 이어집니다.'
   },
   {
-    figure: {custom: true, changed: ['input']},
+    figure: {custom: true},
     label: '숫자 바꾸기', role: '사례',
     title: '지시는 그대로, 숫자만 바꾸면',
     body: '이번엔 지시를 큰 수 고르기로 두고 키보드로 4와 1을 넣습니다. 화면에 4가 나옵니다. 받은 것이 바뀌어도 결과가 바뀝니다.',
     takeaway: '지시 태그는 3단계와 같고, 넣은 숫자와 화면만 달라졌습니다.',
-    changes: ['~ 입력: 2, 3 → 4, 1', '= 지시: 큰 수 고르기', '~ 결과: 3 → 4'],
     chips: [['입력', '4, 1'], ['지시', '큰 수 고르기'], ['결과', '4']],
     scene: {layout: 'single', input: [4, 1], lanes: [pickNew]},
     description: '왼쪽 아래 키보드로 넣은 4와 1이 가운데 큰 수 고르기 컴퓨터로 들어가고, 오른쪽 위 화면에 4가 나옵니다.'
   },
   {
-    figure: {custom: true, changed: ['input']},
+    figure: {custom: true},
     label: '사진 맡기기', role: '사례',
     title: '사진도 지시대로 바뀝니다',
     body: '같은 사진을 위 컴퓨터는 작게 만들고, 아래 컴퓨터는 회색으로 바꿉니다. 맡긴 일에 따라 크기만, 또는 색만 바뀝니다.',
     takeaway: '위 화면은 입력보다 작고 색이 같습니다. 아래 화면은 크기가 같고 회색입니다.',
-    changes: ['~ 입력: 키보드 숫자 → 사진', '~ 지시: 작게, 회색으로'],
-    chips: [['입력', '사진'], ['지시', '작게 · 회색으로'], ['결과', '작은 사진 · 회색 사진']],
+    chips: [['입력', '사진'], ['지시', '작게 · 회색으로'], ['결과', '작은 · 회색 사진']],
     scene: {layout: 'fan', input: 'photo', lanes: [smaller, gray]},
     description: '왼쪽 아래 컬러 사진에서 길이 갈라져 위 작게 컴퓨터는 작은 컬러 사진을, 아래 회색으로 컴퓨터는 같은 크기의 회색 사진을 화면에 띄웁니다.'
   },
   {
-    figure: {custom: true, changed: ['regions']},
+    figure: {custom: true},
     label: '이름 붙이기', role: '정리',
     title: '받은 것, 하는 일, 내놓은 결과',
     body: '컴퓨터가 받은 것은 입력, 지시대로 하는 일은 처리, 화면이 보여 주는 결과는 출력입니다. 같은 입력이라도 처리가 다르면 출력이 다릅니다.',
     takeaway: '왼쪽 아래, 가운데, 오른쪽 위에 붙은 이름을 차례로 읽어 보세요.',
-    changes: ['+ 입력, 처리, 출력 이름'],
     chips: [['입력', '2, 3'], ['처리', '더하기 · 큰 수 고르기'], ['출력', '5 · 3']],
     scene: {layout: 'fan', input: cards, lanes: [add, pick], regions: [['입력', '받은 것'], ['처리', '지시대로 하는 일'], ['출력', '내놓은 결과']],
       memo: ['같은 입력 + 다른 처리 = 다른 출력']},
     description: '입력은 왼쪽 아래 키보드로 넣은 2와 3, 처리는 가운데 두 컴퓨터의 더하기와 큰 수 고르기, 출력은 오른쪽 위 화면의 5와 3입니다.'
   }
-  ],
-  review: {own: ["computer-tasks-1", "computer-tasks-2", "computer-tasks-3"]}
+  ]
 };
 
-const slug = 'computer-tasks';
-const byId = id => document.getElementById(id);
-const workspace = document.querySelector('.workspace');
-const viewport = byId('scene');
-const drawing = byId('figure');
-const viewWidth = 620;
-let viewHeight = 280;  // follows the panel's shape (IsoScene.matchStage, figure guide 1)
-const center = {x: viewWidth / 2, y: viewHeight / 2};
-const camera = {x: 0, y: 0, zoom: 1};
-const maxZoom = 2.2;
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-// The figure: a 2.5D scene drawn by this lesson (2026-11-28, at the user's request this lesson goes beyond figure
-// guide 1 and DESIGN.md: a floor grid, soft ground shadows, gradient faces with ink outlines, and name pills, to reach
-// the quality of the reference course). Floor coordinates: x runs down-right, y up-right, z up, in a 2:1 isometric
-// projection. Each row is a lane along x: what the computer gets on a base, the computer with its instruction card
-// above it, then the screen. Value dots flow along the floor lines and loop; the play button pauses them.
-const NS = 'http://www.w3.org/2000/svg';
-const INK = '#21302b';
-const make = (tag, attrs = {}, parent) => {
-  const element = document.createElementNS(NS, tag);
-  for (const [key, value] of Object.entries(attrs)) if (value !== undefined && value !== null) element.setAttribute(key, value);
-  parent?.append(element);
-  return element;
-};
-const P = (x, y, z = 0) => [14 * (x + y), 7 * (x - y) - z];
-const fmt = ([x, y]) => x.toFixed(1) + ',' + y.toFixed(1);
-const toward = (from, to, r) => {
-  const dx = to[0] - from[0], dy = to[1] - from[1], length = Math.hypot(dx, dy) || 1, t = Math.min(r, length / 2) / length;
-  return [from[0] + dx * t, from[1] + dy * t];
-};
-// A closed path through `points` with each corner rounded by its own radius.
-function rounded(points, radii) {
-  let d = '';
-  points.forEach((corner, i) => {
-    const r = Array.isArray(radii) ? radii[i] : radii;
-    const before = toward(corner, points[(i - 1 + points.length) % points.length], r);
-    const after = toward(corner, points[(i + 1) % points.length], r);
-    d += (i ? 'L' : 'M') + fmt(before) + ' Q' + fmt(corner) + ' ' + fmt(after) + ' ';
-  });
-  return d + 'Z';
-}
-const say = text => window.courseI18n?.translate(String(text)) ?? String(text);
-const ruler = document.createElement('canvas').getContext('2d');
-const textWidth = (text, size, weight = 700) => {
-  ruler.font = `${weight} ${size}px system-ui, sans-serif`;
-  return ruler.measureText(say(text)).width;
-};
-
-// Face colours: [top light, top dark], [side light, side dark].
-const palette = {
-  computer: [['#e3eefb', '#cfe1f6'], ['#bed4ef', '#a6c2e6']],
-  base: [['#fbf8f2', '#f1ebe1'], ['#e9e1d4', '#dbcfbd']],
-  key: [['#ffffff', '#f3efe8'], ['#e6dfd4', '#d6ccbd']],
-  keyOn: [['#e2f3d6', '#cbe8b6'], ['#b9dda2', '#a3d08a']],
-  paper: [['#ffffff', '#f7f4ee'], ['#ebe5db', '#ddd5c8']],
-  frame: [['#f4ead9', '#eadbc2'], ['#d9c6a6', '#c8b08b']],
-  stand: [['#6d7b76', '#5c6964'], ['#4f5b57', '#414c48']],
-  screen: [['#55625e', '#46524e'], ['#33403c', '#29342f']],
-};
-function defs(root) {
-  if (root.querySelector('#cg-defs')) return;
-  const holder = make('defs', {id: 'cg-defs'});
-  root.prepend(holder);
-  for (const [name, [top, side]] of Object.entries(palette)) {
-    for (const [face, [a, b], x2, y2] of [['top', top, .35, 1], ['side', side, 0, 1]]) {
-      const gradient = make('linearGradient', {id: `cg-${name}-${face}`, x1: 0, y1: 0, x2, y2}, holder);
-      make('stop', {offset: 0, 'stop-color': a}, gradient);
-      make('stop', {offset: 1, 'stop-color': b}, gradient);
-    }
-  }
-  const glass = make('linearGradient', {id: 'cg-glass', x1: 0, y1: 0, x2: 1, y2: 1}, holder);
-  make('stop', {offset: 0, 'stop-color': '#264a40'}, glass);
-  make('stop', {offset: 1, 'stop-color': '#16302a'}, glass);
-  const shadow = make('filter', {id: 'cg-shadow', x: '-30%', y: '-30%', width: '160%', height: '160%'}, holder);
-  make('feGaussianBlur', {stdDeviation: 5.5}, shadow);
-  const fade = make('radialGradient', {id: 'cg-fade', cx: .5, cy: .55, r: .55}, holder);
-  make('stop', {offset: 0, 'stop-color': '#fff'}, fade);
-  make('stop', {offset: .55, 'stop-color': '#fff', 'stop-opacity': .85}, fade);
-  make('stop', {offset: 1, 'stop-color': '#fff', 'stop-opacity': 0}, fade);
-  const mask = make('mask', {id: 'cg-fade-mask', maskContentUnits: 'objectBoundingBox'}, holder);
-  make('rect', {width: 1, height: 1, fill: 'url(#cg-fade)'}, mask);
-  // Offset by half a tile so the grid lines fall on whole floor units, where the routes and objects stand.
-  const grid = make('pattern', {id: 'cg-grid', patternUnits: 'userSpaceOnUse', width: 28, height: 14, y: 7}, holder);
-  make('path', {d: 'M0 7 L14 0 L28 7 L14 14 Z', fill: 'none', stroke: '#6f9483', 'stroke-opacity': .28, 'stroke-width': .8}, grid);
-}
-
-// A block standing on the floor (or on another block at height z): rounded silhouette, gradient top and sides,
-// a light bevel on the front edges, an ink outline, and a soft ground shadow when it stands on the floor.
-function block(parent, cx, cy, {w = 4, d = 4, h = 40, z = 0, color = 'computer', r = 7, shadow = z === 0, changed = false} = {}) {
-  // One group per solid: its faces, bevel and outline are the object's own shape, not lines of the diagram
-  // (scripts/check-layout.py leaves `.cg-solid` strokes out of its line checks).
-  const g = make('g', {class: 'cg-solid'}, parent);
-  const x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy - d / 2, y1 = cy + d / 2;
-  const T = P(x0, y1, z + h), R = P(x1, y1, z + h), B = P(x1, y0, z + h), L = P(x0, y0, z + h);
-  const R0 = P(x1, y1, z), B0 = P(x1, y0, z), L0 = P(x0, y0, z);
-  const soft = Math.max(1, Math.min(r * .6, h / 2 - .5));
-  const outline = rounded([T, R, R0, B0, L0, L], [r, soft, soft, r, soft, soft]);
-  if (shadow) make('path', {d: outline, transform: `translate(0 ${Math.min(9, 3 + h * .15).toFixed(1)})`, fill: '#3d5248', opacity: .22, filter: 'url(#cg-shadow)'}, g);
-  make('path', {d: outline, fill: `url(#cg-${color}-side)`}, g);
-  make('path', {d: rounded([B, R, R0, B0], [2, soft, soft, r]), fill: '#10201a', opacity: .08}, g);
-  make('path', {d: rounded([T, R, B, L], [r, soft, 3, soft]), fill: `url(#cg-${color}-top)`}, g);
-  make('path', {d: `M${fmt(L)} L${fmt(B)} L${fmt(R)}`, transform: 'translate(0 1.4)', fill: 'none', stroke: '#fff', 'stroke-opacity': .7, 'stroke-width': 1.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, g);
-  make('path', {d: outline, fill: 'none', stroke: INK, 'stroke-width': 1.8, 'stroke-linejoin': 'round'}, g);
-  if (changed) make('path', {d: outline, fill: 'none', stroke: '#0f766e', 'stroke-width': 3.4, 'stroke-linejoin': 'round', class: 'cg-changed'}, g);
-  return {top: P(cx, cy, z + h), T, B0, L0, R0};
-}
-// The frame for content on a panel's front face (the face along x): one unit across is 14px, one up is 1px.
-const faceMatrix = (x, y, z) => { const [ox, oy] = P(x, y, z); return `matrix(1 .5 0 1 ${ox.toFixed(1)} ${oy.toFixed(1)})`; };
-
-// A name pill: rounded label with an ink outline and a hard offset shadow, centred on (x, y).
-const tones = {paper: ['#fffdf8', INK], amber: ['#fbe5bd', '#6d4a0c'], green: ['#dcefd2', '#24521c'], teal: ['#d5efeb', '#0f5a52'], gray: ['#e9ece7', '#55625d']};
-// `align` says which part of the pill sits on x: its centre, or its left or right edge. Edge-aligned pills keep
-// their distance from an object in every language (English names are longer than Korean ones).
-function pill(g, x, y, text, {tone = 'paper', size = 13.5, sub, weight = 750, align = 'center'} = {}) {
-  const [bg, fg] = tones[tone];
-  const small = Math.max(size - 1, 12);  // the second line never drops below readable size
-  const width = Math.max(textWidth(text, size, weight), sub ? textWidth(sub, small, 600) : 0) + 22;
-  if (align === 'left') x += width / 2;
-  if (align === 'right') x -= width / 2;
-  const height = sub ? 38 : 23;
-  make('rect', {x: x - width / 2, y: y - height / 2 + 2, width, height, rx: 11, fill: INK}, g);
-  make('rect', {x: x - width / 2, y: y - height / 2, width, height, rx: 11, fill: bg, stroke: INK, 'stroke-width': 1.2}, g);
-  make('text', {x, y: y + (sub ? -3 : size * .36), 'text-anchor': 'middle', 'font-size': size, 'font-weight': weight, fill: fg}, g).textContent = text;
-  if (sub) make('text', {x, y: y + 12, 'text-anchor': 'middle', 'font-size': small, 'font-weight': 600, fill: fg}, g).textContent = sub;
-  return width;
-}
-
-// What the computer gets, standing on a base: two number cards, or a framed photo.
-// What the computer gets: numbers typed on a keyboard (the typed keys are green, same height as the rest), or a framed photo
-// on a base.
+// ---- The figure ----------------------------------------------------------------------------------------------
+// Drawn on the shared stage (dist/shared/stage/stage.js; guide: docs/stage-lesson-guide.md). This lesson supplies
+// three things: how its objects look (types), what each step's scene contains (sceneOf), and what flows along the
+// lines (carry). The value comes from the lower left, the computer stands in the middle, the screen at the upper
+// right; a comparison splits one input into two lanes instead of stacking two rows.
+const {P, plus, block, pill, faceMatrix, icon, boxOutline, make} = Stage;
+const INK = Stage.INK;
 const KEYS = [[1, 2, 3], [4, 5, 6]];  // back row, front row
 const KEYBOARD = {w: 6.6, d: 4.2, h: 6};
-function drawInput(g, input, [x, y], changed) {
-  if (input === 'photo') {
-    block(g, x, y, {w: BASE * 2, d: BASE * 2, h: 8, color: 'base', r: 7});
-    block(g, x, y, {w: 3.4, d: .32, h: 34, z: 8, r: 2, color: 'frame', shadow: false});
-    const face = make('g', {transform: faceMatrix(x, y - .16, 8 + 17)}, g);
-    make('use', {href: '#task-photo', x: -20, y: -11.5, width: 40, height: 23}, face);
-    pill(g, ...plus(P(x - BASE, y - BASE), -4, 26), '사진');
-    return;
-  }
-  block(g, x, y, {...KEYBOARD, color: 'base', r: 6});
-  KEYS.forEach((row, r) => row.forEach((number, c) => {
-    const kx = x + (c - 1) * 2, ky = y + (r ? -.98 : .98);
-    const pressed = input.includes(number);
-    const top = block(g, kx, ky, {w: 1.65, d: 1.5, h: 7, z: KEYBOARD.h, r: 5, color: pressed ? 'keyOn' : 'key', shadow: false});
-    make('text', {x: top.top[0], y: top.top[1] + 6, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 850, fill: pressed ? '#24521c' : '#6b7a74'}, g).textContent = number;
-  }));
-  pill(g, ...plus(P(x - KEYBOARD.w / 2, y - KEYBOARD.d / 2), -4, 24), '키보드');
-}
+const BASE = 2.1, STAND = 1.1, HALF = 2.3;  // half the photo's base, the monitor stand, the computer (floor units)
 
-// The computer: the scene's main object, a blue block with a chip and its name on top, and the instruction tag
-// floating just above it.
-function drawComputer(g, [x, y], lane, {size = 1, hidden, changed}) {
-  const w = 4.6 * size, h = 44 * size;
-  const box = block(g, x, y, {w, d: w, h, color: 'computer', r: 10});
-  const [cx, cy] = box.top;
-  const chip = make('g', {class: 'cg-solid', transform: `translate(${cx.toFixed(1)} ${(cy - 7).toFixed(1)}) scale(.8)`, fill: 'none', stroke: INK, 'stroke-width': 1.8, 'stroke-linecap': 'round'}, g);
-  make('rect', {x: -9, y: -9, width: 18, height: 18, rx: 3, fill: '#f7fbff'}, chip);
-  make('rect', {x: -4, y: -4, width: 8, height: 8, rx: 1.5, fill: '#bed4ef'}, chip);
-  make('path', {d: 'M-4.5 -9V-13M0 -9V-13M4.5 -9V-13M-4.5 9V13M0 9V13M4.5 9V13M-9 -4.5H-13M-9 0H-13M-9 4.5H-13M9 -4.5H13M9 0H13M9 4.5H13'}, chip);
-  make('text', {x: cx, y: cy + 19, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 850, fill: INK}, g).textContent = '컴퓨터';
-  // The instruction tag: what this computer was asked to do.
-  const tagY = P(x - w / 2, y + w / 2, h)[1] - 20;
-  pill(g, cx, tagY, hidden ? '?' : lane.tag, {tone: hidden ? 'gray' : 'amber', size: 13.5});
-  return box;
-}
-
-// The screen: a monitor on a stand, facing the way the value comes from. Its result shows when the result dot
-// arrives (data-arrive), or a question mark before a prediction.
-function drawScreen(g, [x, y], lane, hidden, changed, cycle) {
-  block(g, x, y + .5, {w: STAND * 2, d: STAND * 2, h: 5, color: 'stand', r: 4});
-  block(g, x, y + .5, {w: .5, d: .5, h: 24, z: 5, color: 'stand', r: 1, shadow: false});
-  block(g, x, y, {w: 5, d: .45, h: 40, z: 26, color: 'screen', r: 4, shadow: false, changed});
-  const face = make('g', {transform: faceMatrix(x, y - .225, 26 + 20)}, g);
-  make('rect', {x: -30, y: -16, width: 60, height: 32, rx: 3, fill: 'url(#cg-glass)'}, face);
-  make('path', {d: 'M-30 -16 H3 L-16 16 H-30 Z', fill: '#fff', opacity: .06}, face);
-  if (hidden) {
-    make('text', {x: 0, y: 7, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 850, fill: '#9fb7ad'}, face).textContent = '?';
-    return;
-  }
-  const result = make('g', {class: 'cg-result', style: resultsShown ? null : 'opacity: 0'}, face);
-  if (lane.photo) {
-    const scale = lane.photo.scale;
-    make('use', {href: '#task-photo', x: -20 * scale, y: -11.5 * scale, width: 40 * scale, height: 23 * scale, style: lane.photo.gray ? 'filter: grayscale(1)' : null}, result);
-  } else {
-    make('text', {x: 0, y: 9, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 850, fill: '#fff'}, result).textContent = lane.result;
-  }
-}
-
-// The path through `points` (floor coordinates) with rounded bends.
-function smooth(points) {
-  const screen = points.map(point => P(...point));
-  let d = 'M' + fmt(screen[0]);
-  for (let i = 1; i < screen.length - 1; i++) {
-    const before = toward(screen[i], screen[i - 1], 10), after = toward(screen[i], screen[i + 1], 10);
-    d += ' L' + fmt(before) + ' Q' + fmt(screen[i]) + ' ' + fmt(after);
-  }
-  return d + ' L' + fmt(screen.at(-1));
-}
-
-// A floor route with a filled arrowhead at its end.
-function route(g, points, {waiting} = {}) {
-  // The arrowhead lies on the floor like every object: drawn in floor units and projected, so its base runs
-  // along the other floor axis, at the same angle as the grid lines.
-  const [ex, ey] = points.at(-1), [lx, ly] = points.at(-2);
-  const length = Math.hypot(ex - lx, ey - ly) || 1;
-  const dir = [(ex - lx) / length, (ey - ly) / length], side = [-dir[1], dir[0]];
-  const LONG = .75, HALF = .36;  // floor units: about 12px long, 11px wide
-  const back = [ex - dir[0] * LONG, ey - dir[1] * LONG];
-  const corner = sign => P(back[0] + side[0] * HALF * sign, back[1] + side[1] * HALF * sign);
-  // The line stops inside the arrowhead, so only the filled triangle reaches the tip.
-  const stop = P(ex - dir[0] * LONG * .6, ey - dir[1] * LONG * .6);
-  let d = smooth(points);
-  d = d.slice(0, d.lastIndexOf(' L')) + ' L' + fmt(stop);
-  const color = waiting ? '#a5b3ad' : INK;
-  make('path', {d, fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-dasharray': waiting ? '5 5' : null, 'stroke-linecap': 'round'}, g);
-  make('path', {d: `M${fmt(P(ex, ey))} L${fmt(corner(1))} L${fmt(corner(-1))} Z`, fill: color, 'stroke-linejoin': 'round'}, g);
-  return d;
-}
-
-const BASE = 2.1, STAND = 1.1;  // half the input base, half the monitor stand (floor units)
-const GAP = .65;  // every line starts and stops this far from an object (about 10px), like the reference
-const GAP_PX = 10;
-const HALF = 2.3;  // half the computer's width
-const plus = ([x, y], dx, dy) => [x + dx, y + dy];
-// The screen outline of a box, and whether a screen point is inside one.
-const boxOutline = (cx, cy, w, d, h, z = 0) => {
-  const x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy - d / 2, y1 = cy + d / 2;
-  return [P(x0, y1, z + h), P(x1, y1, z + h), P(x1, y1, z), P(x1, y0, z), P(x0, y0, z), P(x0, y0, z + h)];
+const types = {
+  // Numbers typed on a keyboard: the typed keys are green, the same height as the rest.
+  keyboard: {
+    footprint: 7.6,
+    outlines: e => [boxOutline(e.x, e.y, KEYBOARD.w, KEYBOARD.d, KEYBOARD.h + 7)],
+    draw(g, e) {
+      block(g, 0, 0, {...KEYBOARD, color: 'base', r: 6});
+      KEYS.forEach((row, r) => row.forEach((number, c) => {
+        const typed = e.typed.includes(number);
+        const {top} = block(g, (c - 1) * 2, r ? -.98 : .98, {w: 1.65, d: 1.5, h: 7, z: KEYBOARD.h, r: 5, color: typed ? 'keyOn' : 'key', shadow: false});
+        make('text', {x: top[0], y: top[1] + 6, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 850, fill: typed ? '#24521c' : '#6b7a74'}, g).textContent = number;
+      }));
+      pill(g, ...plus(P(-KEYBOARD.w / 2, -KEYBOARD.d / 2), -4, 24), '키보드');
+    },
+  },
+  // A framed photo on a base.
+  photo: {
+    footprint: BASE * 2 + 1.2,
+    outlines: e => [boxOutline(e.x, e.y, BASE * 2, BASE * 2, 8), boxOutline(e.x, e.y, 3.4, .32, 34, 8)],
+    draw(g) {
+      block(g, 0, 0, {w: BASE * 2, d: BASE * 2, h: 8, color: 'base', r: 7});
+      block(g, 0, 0, {w: 3.4, d: .32, h: 34, z: 8, r: 2, color: 'frame', shadow: false});
+      make('use', {href: '#task-photo', x: -20, y: -11.5, width: 40, height: 23}, make('g', {transform: faceMatrix(0, -.16, 8 + 17)}, g));
+      pill(g, ...plus(P(-BASE, -BASE), -4, 26), '사진');
+    },
+  },
+  // The computer: the scene's main object, with a chip and its name on top and its instruction tag just above.
+  computer: {
+    footprint: HALF * 2 + 1.2,
+    outlines: e => [boxOutline(e.x, e.y, HALF * 2, HALF * 2, 44)],
+    draw(g, e) {
+      const {top: [cx, cy]} = block(g, 0, 0, {w: HALF * 2, d: HALF * 2, h: 44, color: 'computer', r: 10});
+      icon(g, cx, cy - 7, chip => {
+        make('rect', {x: -9, y: -9, width: 18, height: 18, rx: 3, fill: '#f7fbff'}, chip);
+        make('rect', {x: -4, y: -4, width: 8, height: 8, rx: 1.5, fill: '#bed4ef'}, chip);
+        make('path', {d: 'M-4.5 -9V-13M0 -9V-13M4.5 -9V-13M-4.5 9V13M0 9V13M4.5 9V13M-9 -4.5H-13M-9 0H-13M-9 4.5H-13M9 -4.5H13M9 0H13M9 4.5H13'}, chip);
+      });
+      make('text', {x: cx, y: cy + 19, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 850, fill: INK}, g).textContent = '컴퓨터';
+      // The instruction: one colour in every step (gray while hidden), so colour carries one meaning.
+      pill(g, cx, P(-HALF, HALF, 44)[1] - 20, e.hidden ? '?' : e.tag, {tone: e.hidden ? 'gray' : 'amber'});
+    },
+  },
+  // The screen: a monitor on a stand. Its result shows when the result dot arrives (Stage.result).
+  screen: {
+    footprint: STAND * 2 + 1.4,
+    outlines: e => [boxOutline(e.x, e.y + .5, STAND * 2, STAND * 2, 5), boxOutline(e.x, e.y, 5, .45, 40, 26)],
+    draw(g, e) {
+      block(g, 0, .5, {w: STAND * 2, d: STAND * 2, h: 5, color: 'stand', r: 4});
+      block(g, 0, .5, {w: .5, d: .5, h: 24, z: 5, color: 'stand', r: 1, shadow: false});
+      block(g, 0, 0, {w: 5, d: .45, h: 40, z: 26, color: 'screen', r: 4, shadow: false});
+      const face = make('g', {transform: faceMatrix(0, -.225, 26 + 20)}, g);
+      make('rect', {x: -30, y: -16, width: 60, height: 32, rx: 3, fill: 'url(#cg-glass)'}, face);
+      make('path', {d: 'M-30 -16 H3 L-16 16 H-30 Z', fill: '#fff', opacity: .06}, face);
+      const result = Stage.result(face);
+      if (e.photo) {
+        const scale = e.photo.scale;
+        make('use', {href: '#task-photo', x: -20 * scale, y: -11.5 * scale, width: 40 * scale, height: 23 * scale, style: e.photo.gray ? 'filter: grayscale(1)' : null}, result);
+      } else make('text', {x: 0, y: 9, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 850, fill: '#fff'}, result).textContent = e.result;
+    },
+  },
+  // A region's name (step 7): a label beside its region, placed by the edge that faces it.
+  region: {
+    overlay: true,
+    draw: (g, e) => pill(g, e.at[0], e.at[1], e.text, {tone: 'teal', sub: e.sub, size: 14.5, align: e.align}),
+  },
 };
-const inside = ([px, py], outline) => {
-  let hit = false;
-  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
-    const [xi, yi] = outline[i], [xj, yj] = outline[j];
-    if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) hit = !hit;
-  }
-  return hit;
-};
-const toFloor = ([X, Y]) => [(X / 14 + Y / 7) / 2, (X / 14 - Y / 7) / 2];
-// Where a line leaving an object starts: walk from `from` toward `to` until clear of every outline, then the
-// same gap a line keeps before the object it arrives at.
-function leave(from, to, outlines) {
-  const a = P(...from), b = P(...to);
-  const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-  const dir = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
-  let t = 0;
-  while (t < length && outlines.some(outline => inside([a[0] + dir[0] * t, a[1] + dir[1] * t], outline))) t += 1;
-  t += GAP_PX;
-  return toFloor([a[0] + dir[0] * t, a[1] + dir[1] * t]);
-}
-function inputOutlines(input, [x, y]) {
-  if (input === 'photo') return [boxOutline(x, y, BASE * 2, BASE * 2, 8), boxOutline(x, y, 3.4, .32, 34, 8)];
-  return [boxOutline(x, y, KEYBOARD.w, KEYBOARD.d, KEYBOARD.h + 6)];
-}
 
-// ---- Scenes as data -------------------------------------------------------------------------------------------
-// Each step's figure is a set of named objects and named lines. Objects keep their names from step to step, so the
-// stage can tell which object left, which stayed and moved, and which is new (reference: designedtoscale, docs/
-// redesign/reference-engine.md 3). The value comes from the lower left (-y), the computer stands in the middle,
-// the screen at the upper right (+y). In the fan-out the path splits along x into two lanes.
+// The places of each layout, in floor units: where the input stands, and each lane's computer (x, y) and
+// screen (y). In the fan-out the path runs JUNCTION units from the input, then splits along x.
 const layouts = {
   single: {input: [0, -10.5], lanes: [[0, 0, 10]]},
   fan: {input: [0, -11], lanes: [[-5, 0, 9.5], [5, 0, 9.5]]},
 };
-const JUNCTION = 5;  // floor units past the input where a fan-out splits
+const JUNCTION = 5;
+const elbow = (a, b) => Math.abs(b.x - a.x) < .02 ? [] : [[a.x, a.y + JUNCTION], [b.x, a.y + JUNCTION]];
 
-function sceneOf(step, {hide = [], changed = []} = {}) {
+// What a step's scene contains: named objects and named lines. The same name in the next step is the same
+// object, so it moves; a name that is gone leaves; a new name drops in.
+function sceneOf(step) {
   const scene = step.scene, layout = layouts[scene.layout];
-  const hidden = hide.includes('output');
   const [ix, iy] = layout.input;
-  const ents = {input: {type: 'input', x: ix, y: iy, input: scene.input, changed: changed.includes('input')}};
+  const photo = scene.input === 'photo';
+  const ents = {input: photo ? {type: 'photo', x: ix, y: iy} : {type: 'keyboard', x: ix, y: iy, typed: scene.input}};
   const links = {};
+  const handed = photo ? '사진' : scene.input.join(', ');
   layout.lanes.forEach(([cx, cy, sy], i) => {
     const name = 'AB'[i], lane = scene.lanes[i];
-    ents['computer' + name] = {type: 'computer', x: cx, y: cy, tag: lane.tag, hidden: Boolean(scene.hideTags), changed: changed.includes('tag')};
-    ents['screen' + name] = {type: 'screen', x: cx, y: sy, result: lane.result, photo: lane.photo ?? null, hidden};
-    links['in' + name] = {kind: 'in', from: 'input', to: 'computer' + name};
-    links['out' + name] = {kind: 'out', from: 'computer' + name, to: 'screen' + name, waiting: hidden};
+    ents['computer' + name] = {type: 'computer', x: cx, y: cy, tag: lane.tag, hidden: Boolean(scene.hideTags)};
+    ents['screen' + name] = {type: 'screen', x: cx, y: sy, result: lane.result, photo: lane.photo ?? null};
+    // The value goes in first (phase 0), then the result comes out (phase 1).
+    links['in' + name] = {from: 'input', to: 'computer' + name, via: elbow, carry: {value: handed, tone: 'amber'}, phase: 0};
+    links['out' + name] = {from: 'computer' + name, to: 'screen' + name, carry: {value: String(lane.result), tone: 'green'}, phase: 1};
   });
   if (scene.regions) {
-    // Step 7: each region gets its name just above it (absolute places, the stage only fades them).
-    const [input, process, output] = scene.regions;
-    const tone = changed.includes('regions') ? 'teal' : 'paper';
-    const [cx, cy, sy] = layout.lanes[0];
-    // Each name stands beside its region with a 12px gap, aligned by the edge that faces it. None goes above the
-    // scene: the chip row covers the panel's top-left corner.
-    const [bx, , by] = layout.lanes.at(-1);
+    // Each name stands beside its region with a fixed gap, aligned by the edge that faces it. None goes above
+    // the scene: the chip row covers the panel's top-left corner.
+    const [cx, cy] = layout.lanes[0], [bx, , by] = layout.lanes.at(-1);
     const at = [
       {at: plus(P(ix - KEYBOARD.w / 2, iy + KEYBOARD.d / 2, 13), -4, -26), align: 'right'},  // input: above the keyboard's far corner
       {at: plus(P(cx - HALF, cy - HALF, 24), -12, 0), align: 'right'},                       // processing: left of the upper computer
-      {at: plus(P(bx, by + .5, 0), -18, 62), align: 'left'},                                  // output: under the lower monitor, clear of its arrow
+      {at: plus(P(bx, by + .5, 0), -18, 62), align: 'left'},                                 // output: under the lower monitor, clear of its arrow
     ];
-    [input, process, output].forEach(([text, sub], i) => {
-      ents['region' + i] = {type: 'region', x: 0, y: 0, ...at[i], text, sub, tone};
-    });
+    scene.regions.forEach(([text, sub], i) => { ents['region' + i] = {type: 'region', x: 0, y: 0, ...at[i], text, sub}; });
   }
-  const handed = scene.input === 'photo' ? '사진' : scene.input.join(', ');
-  return {ents, links, handed, memo: scene.memo ?? null};
+  return {ents, links, memo: scene.memo ?? null};
 }
 
-// ---- Drawing one object or line ---------------------------------------------------------------------------
-// Objects are drawn once at the floor origin and moved by a transform: the projection is linear, so moving an
-// object on the floor is moving its drawing on the screen. An object is drawn again only when what it shows
-// changes (its signature).
-const signature = ({x, y, opacity, lift, ...rest}) => JSON.stringify(rest);
-function drawBody(g, e) {
-  if (e.type === 'input') drawInput(g, e.input, [0, 0], e.changed);
-  else if (e.type === 'computer') drawComputer(g, [0, 0], e, {hidden: e.hidden, changed: e.changed});
-  else if (e.type === 'screen') drawScreen(g, [0, 0], e, e.hidden, false);
-  else if (e.type === 'region') pill(g, e.at[0], e.at[1], e.text, {tone: e.tone, sub: e.sub, size: 14.5, align: e.align});
-}
-// Back to front on the floor: larger x - y is nearer the reader. Name pills of the regions go on top.
-const depth = e => e.type === 'region' ? 1e4 : (e.x - e.y) * 10 + (e.type === 'input' ? 1 : 0);
+Stage.create({steps: lesson.steps, scene: sceneOf, types});
 
-// The floor points of a line between two objects, from where they stand now.
-function linePoints(spec, ents) {
-  const a = ents[spec.from], b = ents[spec.to];
-  if (spec.kind === 'in') {
-    const stop = [b.x, b.y - HALF - GAP];
-    const split = a.y + JUNCTION;
-    const straight = Math.abs(b.x - a.x) < .02;
-    const turn = straight ? stop : [a.x, split];
-    const start = leave([a.x, a.y], turn, inputOutlines(a.input, [a.x, a.y]));
-    return straight ? [start, stop] : [start, [a.x, split], [b.x, split], stop];
-  }
-  const at = [b.x, b.y + .5 - STAND - GAP];
-  return [leave([a.x, a.y], at, [boxOutline(a.x, a.y, HALF * 2, HALF * 2, 44)]), at];
-}
-function drawLine(link, ents) {
-  link.el.replaceChildren();
-  link.points = linePoints(link.spec, ents);
-  route(link.el, link.points, {waiting: link.spec.waiting});
-  const [line, head] = link.el.children;
-  // Drawing in: the line grows from its start; the arrowhead appears once it is nearly there.
-  if (link.draw < 1) {
-    const length = line.getTotalLength();
-    line.setAttribute('stroke-dasharray', link.spec.waiting ? '5 5' : `${(length * link.draw).toFixed(1)} ${length.toFixed(1)}`);
-    // A line of no length would still show its round cap as a dot.
-    line.style.opacity = link.draw < .02 ? 0 : link.spec.waiting ? link.draw : 1;
-    head.style.opacity = link.draw > .97 ? 1 : 0;
-  }
-  link.el.setAttribute('opacity', link.opacity.toFixed(3));
-}
-
-// ---- The stage --------------------------------------------------------------------------------------------
-// Timings and easing from the reference (docs/redesign/reference-engine.md 3): leaving objects fade and rise,
-// staying objects move, new objects drop in one after another, new lines draw in once both ends have settled,
-// and only then does the value start to flow.
-const TIME = {exit: 420, move: 820, enter: 680, stagger: 130, draw: 560, linkOut: 300};
-const ease = {
-  inOut: t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2,
-  out: t => 1 - (1 - t) ** 3,
-  back: t => 1 + 2.35 * (t - 1) ** 3 + 1.35 * (t - 1) ** 2,
-};
-const lerp = (a, b, t) => a + (b - a) * t;
-const clamp01 = t => Math.max(0, Math.min(1, t));
-const stage = {ents: new Map(), links: new Map(), anim: null, holder: null, layers: null, camera: null, scene: null, index: null};
-
-function layers() {
-  // The lesson frame empties the figure before every draw; the stage keeps its scene and puts it back, so the
-  // objects of the previous step are still there to move from.
-  if (stage.holder) {
-    if (!stage.holder.isConnected) drawing.prepend(stage.holder);
-    return stage.layers;
-  }
-  let holder;
-  drawing.replaceChildren();
-  holder = make('g', {class: 'iso-fit'}, drawing);
-  const L = {
-    floor: make('rect', {class: 'cg-floor', fill: 'url(#cg-grid)', mask: 'url(#cg-fade-mask)'}, holder),
-    spots: make('g', {class: 'cg-spots'}, holder),
-    links: make('g', {class: 'cg-links'}, holder),
-    dots: make('g', {class: 'cg-dots'}, holder),
-    ents: make('g', {class: 'cg-ents'}, holder),
-  };
-  stage.holder = holder;
-  stage.layers = L;
-  stage.ents.clear();
-  stage.links.clear();
-  return L;
-}
-function placeEntity(entity) {
-  const {x, y, opacity = 1, lift = 0} = entity.cur;
-  const [X, Y] = P(x, y);
-  entity.el.setAttribute('transform', `translate(${X.toFixed(2)} ${(Y - lift).toFixed(2)})`);
-  entity.el.setAttribute('opacity', opacity.toFixed(3));
-}
-function renderEntity(entity) {
-  const sig = signature(entity.cur);
-  if (sig !== entity.sig) {
-    entity.body.replaceChildren();
-    drawBody(entity.body, entity.cur);
-    entity.sig = sig;
-  }
-  placeEntity(entity);
-}
-function addEntity(key, state) {
-  const el = make('g', {class: 'cg-ent', 'data-key': key}, stage.layers.ents);
-  const entity = {key, el, body: make('g', {}, el), cur: {...state}, sig: null, tween: null};
-  stage.ents.set(key, entity);
-  renderEntity(entity);
-  return entity;
-}
-function sortDepth() {
-  const ordered = [...stage.ents.values()].sort((a, b) => depth(a.cur) - depth(b.cur));
-  const current = [...stage.layers.ents.children];
-  if (ordered.some((entity, i) => current[i] !== entity.el)) for (const entity of ordered) stage.layers.ents.append(entity.el);
-}
-const states = () => Object.fromEntries([...stage.ents].map(([key, entity]) => [key, entity.cur]));
-function renderLinks() {
-  const now = states();
-  for (const link of stage.links.values()) if (now[link.spec.from] && now[link.spec.to]) drawLine(link, now);
-}
-
-// A floor highlight under an object that is new or changed, for 1.6 s once the step settles.
-const footprint = {input: 7.6, computer: HALF * 2 + 1.2, screen: STAND * 2 + 1.4};
-function spotlight(entity) {
-  const size = footprint[entity.cur.type];
-  if (!size) return;
-  const {x, y} = entity.cur, h = size / 2;
-  // A filled floor shape, not a line: it marks an area.
-  const points = [P(x - h, y + h), P(x + h, y + h), P(x + h, y - h), P(x - h, y - h)].map(p => p.map(n => n.toFixed(1)).join(',')).join(' ');
-  const spot = make('polygon', {points, class: 'cg-spot'}, stage.layers.spots);
-  setTimeout(() => spot.remove(), 1600);
-}
-
-// The camera: one scale for the whole lesson (the same object is the same size in every step); the drawing is
-// centred per step, and the stage keeps the previous position when the new step's centre is close to it
-// (the reference keeps its camera when the content still fits).
-function cameraFor(box, scale, previous) {
-  const x = (viewWidth - box.width * scale) / 2 - box.x * scale;
-  const y = (viewHeight - box.height * scale) / 2 - box.y * scale;
-  if (previous && Math.abs(previous.x - x) < viewWidth * .06 && Math.abs(previous.y - y) < viewHeight * .06) {
-    // Still fits with the same margin: keep it.
-    const fits = box.x * scale + previous.x >= PAD * .5 && box.y * scale + previous.y >= PAD * .5 &&
-      (box.x + box.width) * scale + previous.x <= viewWidth - PAD * .5 && (box.y + box.height) * scale + previous.y <= viewHeight - PAD * .5;
-    if (fits) return {...previous};
-  }
-  return {x, y, scale};
-}
-function setCameraTo(camera) {
-  stage.camera = camera;
-  stage.holder.setAttribute('transform', `translate(${camera.x.toFixed(2)} ${camera.y.toFixed(2)}) scale(${camera.scale.toFixed(4)})`);
-  // The floor grid always covers the panel, at the scene's scale.
-  const s = camera.scale;
-  for (const [key, value] of Object.entries({x: -camera.x / s, y: -camera.y / s, width: viewWidth / s, height: viewHeight / s})) stage.layers.floor.setAttribute(key, value.toFixed(2));
-}
-
-// The drawn box of a scene's settled state, measured off screen (for the scale and the camera).
-function measure(scene) {
-  const probe = make('g', {opacity: 0}, stage.holder);
-  for (const e of Object.values(scene.ents)) {
-    const g = make('g', {transform: `translate(${P(e.x, e.y).map(n => n.toFixed(2)).join(' ')})`}, probe);
-    drawBody(g, e);
-  }
-  for (const spec of Object.values(scene.links)) route(probe, linePoints(spec, scene.ents), {waiting: spec.waiting});
-  const box = probe.getBBox();
-  probe.remove();
-  return box;
-}
-const PAD = 36;
-let sceneScale = null;
-function stepScale() {
-  if (sceneScale && sceneScale.height === viewHeight) return sceneScale.value;
-  let value = 1.15;
-  for (const step of lesson.steps) {
-    const box = measure(sceneOf(step));
-    value = Math.min(value, (viewWidth - PAD * 2) / box.width, (viewHeight - PAD * 2) / box.height);
-  }
-  sceneScale = {height: viewHeight, value};
-  return value;
-}
-
-// Go to a scene: compare objects by name, schedule the tweens, start the frame loop. `instant` puts the scene
-// in place at once (resizing, reduced motion, the first step, and the start of a replay).
-function goTo(scene, {instant = false} = {}) {
-  finish(true);
-  stopFlow();
-  const L = layers();
-  // Highlights belong to the step that just settled.
-  L.spots.replaceChildren();
-  const scale = stepScale();
-  const box = measure(scene);
-  const camera = cameraFor(box, scale, instant ? null : stage.camera);
-  const now = performance.now();
-  const target = scene.ents;
-  const leaving = [...stage.ents.keys()].filter(key => !target[key]);
-  const differs = (a, b) => signature(a) !== signature(b) || Math.abs(a.x - b.x) > 1e-6 || Math.abs(a.y - b.y) > 1e-6;
-  const moving = Object.keys(target).filter(key => stage.ents.has(key) && differs(stage.ents.get(key).cur, target[key]));
-  const entering = Object.keys(target).filter(key => !stage.ents.has(key)).sort((a, b) => depth(target[a]) - depth(target[b]));
-  const moveAt = leaving.length ? TIME.exit * .55 : 0;
-  const enterAt = moving.length ? moveAt + TIME.move * .75 : leaving.length ? TIME.exit * .7 : 0;
-  const settledAt = {};
-  let end = 0;
-  for (const key of leaving) {
-    const entity = stage.ents.get(key);
-    entity.tween = {from: {...entity.cur}, to: {...entity.cur, opacity: 0, lift: 22}, start: now, delay: 0, dur: TIME.exit, ease: ease.inOut, remove: true};
-    end = Math.max(end, TIME.exit);
-  }
-  for (const key of Object.keys(target)) {
-    if (!stage.ents.has(key)) continue;
-    const entity = stage.ents.get(key);
-    if (moving.includes(key)) {
-      // What it shows switches halfway; where it stands moves all the way.
-      entity.tween = {from: {...entity.cur, opacity: 1, lift: 0}, to: {...target[key], opacity: 1, lift: 0}, start: now, delay: moveAt, dur: TIME.move, ease: ease.inOut};
-      settledAt[key] = moveAt + TIME.move;
-      end = Math.max(end, settledAt[key]);
-    } else settledAt[key] = 0;
-  }
-  entering.forEach((key, i) => {
-    const from = {...target[key], opacity: 0, lift: target[key].type === 'region' ? 14 : 120};
-    const entity = addEntity(key, from);
-    const delay = enterAt + i * TIME.stagger;
-    entity.tween = {from, to: {...target[key], opacity: 1, lift: 0}, start: now, delay, dur: TIME.enter, ease: ease.out, liftEase: ease.back};
-    settledAt[key] = delay + TIME.enter * .8;
-    end = Math.max(end, delay + TIME.enter);
-  });
-  for (const [key, link] of stage.links) {
-    if (!scene.links[key]) link.tween = {key: 'opacity', from: link.opacity, to: 0, start: now, delay: 0, dur: TIME.linkOut, remove: true};
-  }
-  let order = 0;
-  for (const [key, spec] of Object.entries(scene.links)) {
-    if (stage.links.has(key)) {
-      stage.links.get(key).spec = spec;
-      continue;
-    }
-    const link = {key, spec, el: make('g', {class: 'cg-link'}, L.links), draw: 0, opacity: 1, tween: null};
-    stage.links.set(key, link);
-    const delay = Math.max(settledAt[spec.from] ?? 0, settledAt[spec.to] ?? 0, moveAt + (moving.length ? TIME.move * .6 : 0)) + 60 + order++ * 90;
-    link.tween = {key: 'draw', from: 0, to: 1, start: now, delay, dur: TIME.draw};
-    end = Math.max(end, delay + TIME.draw);
-  }
-  const cameraAt = leaving.length ? TIME.exit * .4 : 0;
-  end = Math.max(end, cameraAt + TIME.move);
-  stage.scene = scene;
-  stage.anim = {
-    camera: {from: stage.camera ?? camera, to: camera, delay: cameraAt, dur: TIME.move},
-    start: now, end: now + end,
-    // Spotlight what is new or shows something new, not what only moved aside.
-    spot: [...entering.filter(key => target[key].type !== 'region'), ...moving.filter(key => signature(stage.ents.get(key).cur) !== signature(target[key]))],
-  };
-  showMemo(scene.memo);
-  if (instant) finish();
-  else tick(now);
-}
-
-// End every tween at its target (skipping the rest of the transition); unless `quiet`, the scene settles.
-function finish(quiet = false) {
-  const anim = stage.anim;
-  if (!anim) return;
-  for (const [key, entity] of [...stage.ents]) {
-    if (!entity.tween) continue;
-    if (entity.tween.remove) {
-      entity.el.remove();
-      stage.ents.delete(key);
-    } else {
-      entity.cur = entity.tween.to;
-      entity.tween = null;
-      renderEntity(entity);
-    }
-  }
-  for (const [key, link] of [...stage.links]) {
-    if (!link.tween) continue;
-    if (link.tween.remove) {
-      link.el.remove();
-      stage.links.delete(key);
-    } else {
-      link[link.tween.key] = link.tween.to;
-      link.tween = null;
-    }
-  }
-  setCameraTo(anim.camera.to);
-  sortDepth();
-  renderLinks();
-  stage.anim = null;
-  if (!quiet) settle(anim);
-}
-
-let frame = 0;
-function tick(now) {
-  cancelAnimationFrame(frame);
-  const anim = stage.anim;
-  if (!anim) return;
-  const c = anim.camera, k = ease.inOut(clamp01((now - anim.start - c.delay) / c.dur));
-  setCameraTo({x: lerp(c.from.x, c.to.x, k), y: lerp(c.from.y, c.to.y, k), scale: lerp(c.from.scale, c.to.scale, k)});
-  let moved = false;
-  for (const [key, entity] of [...stage.ents]) {
-    const tween = entity.tween;
-    if (!tween) continue;
-    const raw = (now - tween.start - tween.delay) / tween.dur;
-    if (raw < 0) continue;
-    const t = clamp01(raw), e = tween.ease(t);
-    // Before halfway it still shows what it showed; after, the new content. Numbers move all the way.
-    const state = tween.remove || t >= .5 ? {...tween.to} : {...tween.from};
-    for (const name of ['x', 'y', 'opacity', 'lift']) {
-      const a = tween.from[name] ?? 0, b = tween.to[name] ?? 0;
-      state[name] = lerp(a, b, name === 'lift' && tween.liftEase ? tween.liftEase(t) : e);
-    }
-    entity.cur = state;
-    renderEntity(entity);
-    moved = true;
-    if (t >= 1) {
-      if (tween.remove) {
-        entity.el.remove();
-        stage.ents.delete(key);
-      } else {
-        entity.cur = tween.to;
-        entity.tween = null;
-        renderEntity(entity);
-      }
-    }
-  }
-  for (const [key, link] of [...stage.links]) {
-    const tween = link.tween;
-    if (!tween) continue;
-    const t = clamp01((now - tween.start - tween.delay) / tween.dur);
-    link[tween.key] = lerp(tween.from, tween.to, ease.inOut(t));
-    if (t >= 1) {
-      if (tween.remove) {
-        link.el.remove();
-        stage.links.delete(key);
-      } else link.tween = null;
-    }
-  }
-  if (moved) sortDepth();
-  renderLinks();
-  if (now >= anim.end) {
-    stage.anim = null;
-    renderLinks();
-    settle(anim);
-    return;
-  }
-  frame = requestAnimationFrame(tick);
-}
-
-// The scene has settled: spotlight what is new or changed, then the value starts to flow.
-function settle(anim) {
-  for (const key of anim.spot) {
-    const entity = stage.ents.get(key);
-    if (entity) spotlight(entity);
-  }
-  startFlow();
-}
-
-// ---- The flow ---------------------------------------------------------------------------------------------
-// One round: the value goes from the input into each computer, then each result goes to its screen, which shows
-// it on arrival; a short rest, and again. Stopped (the motion switch or reduced motion), the figure is the end of a
-// round: the results on the screens, no dot on the way.
-const ROUND = {inEnd: .9, outStart: 1.0, outEnd: 1.9, length: 3.1};
-const flow = {running: false, frame: 0, start: 0, dots: [], paths: []};
-function wantsMotion() {
-  const toggle = document.querySelector('.lesson-play');
-  return toggle ? toggle.getAttribute('aria-pressed') === 'true' : !matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-// Whether screens show their results now: hidden from a step change until the result dot arrives; shown when
-// the flow is stopped (the end of a round).
-let resultsShown = true;
-function results(show) {
-  resultsShown = show;
-  for (const result of drawing.querySelectorAll('.cg-result')) result.style.opacity = show ? 1 : 0;
-}
-function valueDot(value, tone) {
-  const [bg] = tones[tone];
-  const width = Math.max(22, textWidth(value, 12, 800) + 12);
-  const piece = make('g', {class: 'cg-dot', opacity: 0}, stage.layers.dots);
-  make('rect', {x: -width / 2, y: -11, width, height: 22, rx: 11, fill: bg, stroke: INK, 'stroke-width': 1.2}, piece);
-  make('text', {y: 4.3, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800, fill: INK}, piece).textContent = value;
-  return piece;
-}
-function stopFlow() {
-  cancelAnimationFrame(flow.frame);
-  flow.running = false;
-  for (const element of [...flow.dots, ...flow.paths]) element.el.remove();
-  flow.dots = [];
-  flow.paths = [];
-  if (stage.layers) results(!wantsMotion());
-}
-function startFlow() {
-  stopFlow();
-  if (!stage.scene || !wantsMotion()) return;
-  const scene = stage.scene, now = states();
-  for (const [key, link] of stage.links) {
-    const spec = link.spec;
-    if (spec.waiting) continue;
-    const points = link.points ?? linePoints(spec, now);
-    const target = now[spec.to];
-    // In: start a little past the line's start (never under the cards), stop before the arrowhead.
-    const travel = spec.kind === 'in'
-      ? [[points[0][0], points[0][1] + .8], ...points.slice(1, -1), [target.x, target.y - HALF - GAP - 1.3]]
-      : [points[0], [points[1][0], points[1][1] - .9]];
-    const path = make('path', {d: smooth(travel), fill: 'none', stroke: 'none'}, stage.layers.dots);
-    const value = spec.kind === 'in' ? scene.handed : String(now[spec.to].photo ? say(now[spec.to].result) : now[spec.to].result);
-    flow.paths.push({el: path});
-    flow.dots.push({el: valueDot(value, spec.kind === 'in' ? 'amber' : 'green'), path, length: path.getTotalLength(), kind: spec.kind});
-  }
-  flow.running = true;
-  flow.start = performance.now();
-  const step = time => {
-    if (!flow.running) return;
-    const t = ((time - flow.start) / 1000) % ROUND.length;
-    for (const dot of flow.dots) {
-      const [a, b] = dot.kind === 'in' ? [0, ROUND.inEnd] : [ROUND.outStart, ROUND.outEnd];
-      const k = (t - a) / (b - a);
-      if (k < 0 || k > 1) { dot.el.setAttribute('opacity', 0); continue; }
-      const point = dot.path.getPointAtLength(dot.length * ease.inOut(k));
-      dot.el.setAttribute('transform', `translate(${point.x.toFixed(1)} ${point.y.toFixed(1)})`);
-      dot.el.setAttribute('opacity', 1);
-    }
-    // A screen shows its result from the moment the result dot arrives until the round starts again.
-    results(t >= ROUND.outEnd);
-    flow.frame = requestAnimationFrame(step);
-  };
-  flow.frame = requestAnimationFrame(step);
-}
-function syncFlow() {
-  if (stage.anim) return;  // the flow starts by itself when the transition settles
-  if (wantsMotion()) startFlow();
-  else stopFlow();
-}
-
-// Step 7's memo: one small note in the panel's bottom-right corner, outside the scene (it does not move with it).
-function showMemo(lines) {
-  let note = drawing.querySelector(':scope > .cg-memo');
-  if (!lines) { note?.classList.remove('is-on'); return; }
-  note?.remove();
-  note = make('g', {class: 'cg-memo'}, drawing);
-  const text = lines.join(' ');
-  const width = textWidth(text, 13, 750) + 26, height = 30;
-  // Bottom-right: the top-right corner holds the replay and motion buttons.
-  const x = viewWidth - width - 14, y = viewHeight - height - 16;
-  make('rect', {x, y: y + 2, width, height, rx: 9, fill: INK}, note);
-  make('rect', {x, y, width, height, rx: 9, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.2}, note);
-  make('text', {x: x + width / 2, y: y + 19.5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 750, fill: '#0f5a52'}, note).textContent = text;
-  requestAnimationFrame(() => note.classList.add('is-on'));
-}
-
-// ---- The lesson frame calls this for every step ------------------------------------------------------------
-let lastFigure = null;
-function drawFigure(index, {hide, changed}) {
-  const previous = lastFigure;
-  lastFigure = [index, {hide, changed}];
-  defs(viewport);
-  const height = IsoScene.matchStage(viewport);
-  const resized = height && height !== viewHeight;
-  if (resized) {
-    viewHeight = height;
-    center.y = height / 2;
-    setCamera(0, 0, 1);
-    sceneScale = null;
-    stage.camera = null;
-  }
-  layers();
-  const scene = sceneOf(lesson.steps[index], {hide, changed});
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Results wait for the result dot (when the flow plays). The first step, a resize and reduced motion put the
-  // scene in place at once; any other change animates.
-  results(!wantsMotion());
-  goTo(scene, {instant: !previous || resized || still || stage.ents.size === 0});
-  stage.index = index;
-}
-
-// Replay this step: back to the previous step's scene at once, then the transition into this one again.
-function replayStep() {
-  if (!lastFigure) return;
-  const [index, options] = lastFigure;
-  const before = index > 0 ? sceneOf(lesson.steps[index - 1]) : null;
-  stopFlow();
-  if (before) goTo(before, {instant: true});
-  else {
-    finish(true);
-    for (const entity of stage.ents.values()) entity.el.remove();
-    for (const link of stage.links.values()) link.el.remove();
-    stage.ents.clear();
-    stage.links.clear();
-  }
-  goTo(sceneOf(lesson.steps[index], options));
-}
-
-addEventListener('DOMContentLoaded', () => {
-  const toggle = document.querySelector('.lesson-play');
-  if (toggle) {
-    new MutationObserver(syncFlow).observe(toggle, {attributes: true, attributeFilter: ['aria-pressed']});
-    // '단계 다시 재생' beside the motion switch: watch this step's change again.
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'lesson-replay';
-    button.title = '이 단계의 변화 다시 보기 (R)';
-    button.append(Object.assign(document.createElement('span'), {className: 'lesson-replay-icon', textContent: '↺'}), Object.assign(document.createElement('span'), {textContent: '새로고침'}));
-    button.addEventListener('click', replayStep);
-    // Beside the motion button in the figure's top-right corner (the frame puts that button there).
-    requestAnimationFrame(() => (document.querySelector('.stage-tools') ?? document.querySelector('.view-controls')?.parentElement)?.prepend(button));
-    addEventListener('keydown', event => {
-      if (event.key !== 'r' && event.key !== 'R') return;
-      if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest?.('input, textarea, select, [contenteditable]')) return;
-      if (!lesson.steps[stage.index] || document.querySelector('.lesson-review-open')) return;
-      event.preventDefault();
-      replayStep();
-    });
-  }
-  syncFlow();
-});
-// The translator is ready only once the page has loaded (and a page opened in English fires no language
-// event), so the scene is drawn again then, with the words the reader sees.
-function redrawWords() {
-  for (const entity of stage.ents.values()) { entity.sig = null; renderEntity(entity); }
-  if (lastFigure) { sceneScale = null; stage.camera = null; drawFigure(...lastFigure); }
-}
-addEventListener('DOMContentLoaded', () => { if (window.courseI18n?.lang === 'en') redrawWords(); });
-addEventListener('course:lang', () => {
-  // Text widths change with the language: draw every object again in place (name pills fit the new words).
-  for (const entity of stage.ents.values()) { entity.sig = null; renderEntity(entity); }
-  if (lastFigure) { sceneScale = null; stage.camera = null; drawFigure(...lastFigure); }
-});
-
-byId('zoom-in').onclick = () => zoomBy(.3);
-byId('zoom-out').onclick = () => zoomBy(-.3);
-enableCameraDrag();
-
-viewport.addEventListener('keydown', event => {
-  if (camera.zoom === 1) return;
-  const direction = {ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowDown: [0, 1]}[event.key];
-  if (!direction) return;
-  event.preventDefault();
-  setCamera(camera.x + direction[0] * 18, camera.y + direction[1] * 18, camera.zoom);
-});
-
-window.addEventListener('keydown', event => {
-  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
-      event.target.closest?.('input, textarea, select, [contenteditable], [role="dialog"]')) return;
-  if (event.key === '+') zoomBy(.3);
-  else if (event.key === '-') zoomBy(-.3);
-  else if (event.key === '0') resetView();
-  else return;
-  event.preventDefault();
-});
-setCamera(0, 0, 1);
-// When the panel changes shape (the window is resized), take its new shape and draw again.
-new ResizeObserver(() => {
-  const height = IsoScene.matchStage(viewport);
-  if (lastFigure && height && Math.abs(height - viewHeight) > 2) drawFigure(...lastFigure);
-}).observe(viewport);
 </script>
 </body>
 </html>

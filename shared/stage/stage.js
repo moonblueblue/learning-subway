@@ -1,0 +1,685 @@
+// The stage: a 2.5D scene whose objects keep their names from step to step, so a step change is shown as
+// movement (objects leave, move and drop in, lines draw in, then values flow) instead of a redraw.
+// A lesson supplies three things: how each kind of object is drawn, what each step's scene contains, and what
+// flows along its lines. Everything else (projection, blocks, pills, lines and arrowheads, the camera, the
+// transition, the flow, the replay button) is here, so every lesson moves the same way and one fix reaches all.
+// How to use it: docs/stage-lesson-guide.md. Reference lesson: dist/computing-basics/computer-tasks.html.
+// Timings and behaviour follow the survey of the reference course in docs/redesign/reference-engine.md.
+const Stage = (() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const INK = '#21302b';
+  const make = (tag, attrs = {}, parent) => {
+    const element = document.createElementNS(NS, tag);
+    for (const [key, value] of Object.entries(attrs)) if (value !== undefined && value !== null) element.setAttribute(key, value);
+    parent?.append(element);
+    return element;
+  };
+
+  // ---- Floor and screen --------------------------------------------------------------------------------------
+  // Floor coordinates: x runs down-right, y up-right, z up, in a 2:1 isometric projection. One floor unit along
+  // an axis is about 15.7 screen units. The floor grid's lines fall on whole floor units.
+  const P = (x, y, z = 0) => [14 * (x + y), 7 * (x - y) - z];
+  const toFloor = ([X, Y]) => [(X / 14 + Y / 7) / 2, (X / 14 - Y / 7) / 2];
+  const plus = ([x, y], dx, dy) => [x + dx, y + dy];
+  const fmt = ([x, y]) => x.toFixed(1) + ',' + y.toFixed(1);
+  const toward = (from, to, r) => {
+    const dx = to[0] - from[0], dy = to[1] - from[1], length = Math.hypot(dx, dy) || 1, t = Math.min(r, length / 2) / length;
+    return [from[0] + dx * t, from[1] + dy * t];
+  };
+  // A closed path through `points` with each corner rounded by its own radius.
+  function rounded(points, radii) {
+    let d = '';
+    points.forEach((corner, i) => {
+      const r = Array.isArray(radii) ? radii[i] : radii;
+      const before = toward(corner, points[(i - 1 + points.length) % points.length], r);
+      const after = toward(corner, points[(i + 1) % points.length], r);
+      d += (i ? 'L' : 'M') + fmt(before) + ' Q' + fmt(corner) + ' ' + fmt(after) + ' ';
+    });
+    return d + 'Z';
+  }
+  // Words are measured in the page's language, so pills fit English as well as Korean.
+  const say = text => window.courseI18n?.translate(String(text)) ?? String(text);
+  const ruler = document.createElement('canvas').getContext('2d');
+  const textWidth = (text, size, weight = 700) => {
+    ruler.font = `${weight} ${size}px system-ui, sans-serif`;
+    return ruler.measureText(say(text)).width;
+  };
+
+  // ---- Drawing parts ----------------------------------------------------------------------------------------
+  // Face colours of a block: [top light, top dark], [side light, side dark]. A lesson may add its own
+  // (Stage.palette.name = [[…], […]]) before the first figure is drawn.
+  const palette = {
+    computer: [['#e3eefb', '#cfe1f6'], ['#bed4ef', '#a6c2e6']],
+    base: [['#fbf8f2', '#f1ebe1'], ['#e9e1d4', '#dbcfbd']],
+    key: [['#ffffff', '#f3efe8'], ['#e6dfd4', '#d6ccbd']],
+    keyOn: [['#e2f3d6', '#cbe8b6'], ['#b9dda2', '#a3d08a']],
+    paper: [['#ffffff', '#f7f4ee'], ['#ebe5db', '#ddd5c8']],
+    frame: [['#f4ead9', '#eadbc2'], ['#d9c6a6', '#c8b08b']],
+    stand: [['#6d7b76', '#5c6964'], ['#4f5b57', '#414c48']],
+    screen: [['#55625e', '#46524e'], ['#33403c', '#29342f']],
+    yellow: [['#fff3d6', '#fee7b8'], ['#fcdb9c', '#f6cd82']],
+    green: [['#e2f2d7', '#d1e9c2'], ['#c3e1b2', '#b3d79f']],
+    purple: [['#f2eaf9', '#e6dbf4'], ['#d9cbef', '#cbbae6']],
+    orange: [['#fee6cc', '#fcd4ad'], ['#f9c697', '#f3b47f']],
+  };
+  function defs(root) {
+    if (root.querySelector('#cg-defs')) return;
+    const holder = make('defs', {id: 'cg-defs'});
+    root.prepend(holder);
+    for (const [name, [top, side]] of Object.entries(palette)) {
+      for (const [face, [a, b], x2, y2] of [['top', top, .35, 1], ['side', side, 0, 1]]) {
+        const gradient = make('linearGradient', {id: `cg-${name}-${face}`, x1: 0, y1: 0, x2, y2}, holder);
+        make('stop', {offset: 0, 'stop-color': a}, gradient);
+        make('stop', {offset: 1, 'stop-color': b}, gradient);
+      }
+    }
+    const glass = make('linearGradient', {id: 'cg-glass', x1: 0, y1: 0, x2: 1, y2: 1}, holder);
+    make('stop', {offset: 0, 'stop-color': '#264a40'}, glass);
+    make('stop', {offset: 1, 'stop-color': '#16302a'}, glass);
+    const shadow = make('filter', {id: 'cg-shadow', x: '-30%', y: '-30%', width: '160%', height: '160%'}, holder);
+    make('feGaussianBlur', {stdDeviation: 5.5}, shadow);
+    // The floor grid is strongest in the middle of the panel and fades out towards its edges.
+    const fade = make('radialGradient', {id: 'cg-fade', cx: .5, cy: .55, r: .55}, holder);
+    make('stop', {offset: 0, 'stop-color': '#fff'}, fade);
+    make('stop', {offset: .55, 'stop-color': '#fff', 'stop-opacity': .85}, fade);
+    make('stop', {offset: 1, 'stop-color': '#fff', 'stop-opacity': 0}, fade);
+    const mask = make('mask', {id: 'cg-fade-mask', maskContentUnits: 'objectBoundingBox'}, holder);
+    make('rect', {width: 1, height: 1, fill: 'url(#cg-fade)'}, mask);
+    // Offset by half a tile so the grid lines fall on whole floor units, where the routes and objects stand.
+    const grid = make('pattern', {id: 'cg-grid', patternUnits: 'userSpaceOnUse', width: 28, height: 14, y: 7}, holder);
+    make('path', {d: 'M0 7 L14 0 L28 7 L14 14 Z', fill: 'none', stroke: '#6f9483', 'stroke-opacity': .28, 'stroke-width': .8}, grid);
+  }
+
+  // A block standing on the floor (or on another block at height z): rounded silhouette, gradient top and sides,
+  // a light bevel on the front edges, an ink outline, and a soft ground shadow when it stands on the floor.
+  // w runs along x, d along y (floor units); h and z are heights in screen units. Returns its top centre.
+  function block(parent, cx, cy, {w = 4, d = 4, h = 40, z = 0, color = 'computer', r = 7, shadow = z === 0} = {}) {
+    // One group per solid: its faces, bevel and outline are the object's own shape, not lines of the diagram
+    // (scripts/check-layout.py leaves `.cg-solid` strokes out of its line checks).
+    const g = make('g', {class: 'cg-solid'}, parent);
+    const x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy - d / 2, y1 = cy + d / 2;
+    const T = P(x0, y1, z + h), R = P(x1, y1, z + h), B = P(x1, y0, z + h), L = P(x0, y0, z + h);
+    const R0 = P(x1, y1, z), B0 = P(x1, y0, z), L0 = P(x0, y0, z);
+    const soft = Math.max(1, Math.min(r * .6, h / 2 - .5));
+    const outline = rounded([T, R, R0, B0, L0, L], [r, soft, soft, r, soft, soft]);
+    if (shadow) make('path', {d: outline, transform: `translate(0 ${Math.min(9, 3 + h * .15).toFixed(1)})`, fill: '#3d5248', opacity: .22, filter: 'url(#cg-shadow)'}, g);
+    make('path', {d: outline, fill: `url(#cg-${color}-side)`, class: 'cg-outline'}, g);
+    make('path', {d: rounded([B, R, R0, B0], [2, soft, soft, r]), fill: '#10201a', opacity: .08}, g);
+    make('path', {d: rounded([T, R, B, L], [r, soft, 3, soft]), fill: `url(#cg-${color}-top)`}, g);
+    make('path', {d: `M${fmt(L)} L${fmt(B)} L${fmt(R)}`, transform: 'translate(0 1.4)', fill: 'none', stroke: '#fff', 'stroke-opacity': .7, 'stroke-width': 1.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, g);
+    make('path', {d: outline, fill: 'none', stroke: INK, 'stroke-width': 1.8, 'stroke-linejoin': 'round'}, g);
+    return {top: P(cx, cy, z + h), group: g};
+  }
+  // The screen outline of a box at a floor place: what a line must stay clear of.
+  const boxOutline = (cx, cy, w, d, h, z = 0) => {
+    const x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy - d / 2, y1 = cy + d / 2;
+    return [P(x0, y1, z + h), P(x1, y1, z + h), P(x1, y1, z), P(x1, y0, z), P(x0, y0, z), P(x0, y0, z + h)];
+  };
+  // The frame for content on a panel's front face (the face along x): one unit across is 14 screen units.
+  const faceMatrix = (x, y, z) => { const [ox, oy] = P(x, y, z); return `matrix(1 .5 0 1 ${ox.toFixed(1)} ${oy.toFixed(1)})`; };
+  // An outline icon on a block's top face: `paths` are drawn in a 26-unit box centred on (x, y).
+  function icon(parent, x, y, draw, scale = .8) {
+    const g = make('g', {class: 'cg-solid', transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${scale})`, fill: 'none', stroke: INK, 'stroke-width': 1.8, 'stroke-linecap': 'round'}, parent);
+    draw(g);
+    return g;
+  }
+
+  // A pill: a rounded label with an ink outline and a hard offset shadow. `align` says which part of the pill sits
+  // on x: its centre, or its left or right edge. A pill beside an object is edge-aligned with a fixed gap, so it
+  // keeps its distance in every language (English names are longer than Korean ones).
+  const tones = {paper: ['#fffdf8', INK], amber: ['#fbe5bd', '#6d4a0c'], green: ['#dcefd2', '#24521c'], teal: ['#d5efeb', '#0f5a52'], gray: ['#e9ece7', '#55625d'], red: ['#f8d5cf', '#8f2a22'], violet: ['#e7ddf5', '#47306f']};
+  function pill(parent, x, y, text, {tone = 'paper', size = 13.5, sub, weight = 750, align = 'center'} = {}) {
+    const [bg, fg] = tones[tone];
+    const small = Math.max(size - 1, 12);  // the second line never drops below readable size
+    const width = Math.max(textWidth(text, size, weight), sub ? textWidth(sub, small, 600) : 0) + 22;
+    const height = sub ? 38 : 23;
+    if (align === 'left') x += width / 2;
+    if (align === 'right') x -= width / 2;
+    const g = make('g', {class: 'cg-pill'}, parent);
+    make('rect', {x: x - width / 2, y: y - height / 2 + 2, width, height, rx: 11, fill: INK}, g);
+    make('rect', {x: x - width / 2, y: y - height / 2, width, height, rx: 11, fill: bg, stroke: INK, 'stroke-width': 1.2, class: 'cg-pill-box'}, g);
+    make('text', {x, y: y + (sub ? -3 : size * .36), 'text-anchor': 'middle', 'font-size': size, 'font-weight': weight, fill: fg}, g).textContent = text;
+    if (sub) make('text', {x, y: y + 12, 'text-anchor': 'middle', 'font-size': small, 'font-weight': 600, fill: fg}, g).textContent = sub;
+    return g;
+  }
+
+  // ---- Lines ------------------------------------------------------------------------------------------------
+  // The path through floor points with rounded bends.
+  function smooth(points) {
+    const screen = points.map(point => P(...point));
+    let d = 'M' + fmt(screen[0]);
+    for (let i = 1; i < screen.length - 1; i++) {
+      const before = toward(screen[i], screen[i - 1], 10), after = toward(screen[i], screen[i + 1], 10);
+      d += ' L' + fmt(before) + ' Q' + fmt(screen[i]) + ' ' + fmt(after);
+    }
+    return d + ' L' + fmt(screen.at(-1));
+  }
+  // A floor route with a filled arrowhead at its end. The arrowhead lies on the floor like every object: drawn
+  // in floor units and projected, so its base runs along the other floor axis, at the angle of the grid lines.
+  function route(parent, points, {waiting} = {}) {
+    const [ex, ey] = points.at(-1), [lx, ly] = points.at(-2);
+    const length = Math.hypot(ex - lx, ey - ly) || 1;
+    const dir = [(ex - lx) / length, (ey - ly) / length], side = [-dir[1], dir[0]];
+    const LONG = .75, HALF = .36;  // floor units: about 12 long, 11 wide on screen
+    const back = [ex - dir[0] * LONG, ey - dir[1] * LONG];
+    const corner = sign => P(back[0] + side[0] * HALF * sign, back[1] + side[1] * HALF * sign);
+    // The line stops inside the arrowhead, so only the filled triangle reaches the tip.
+    const stop = P(ex - dir[0] * LONG * .6, ey - dir[1] * LONG * .6);
+    let d = smooth(points);
+    d = d.slice(0, d.lastIndexOf(' L')) + ' L' + fmt(stop);
+    const color = waiting ? '#a5b3ad' : INK;
+    make('path', {d, fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-dasharray': waiting ? '5 5' : null, 'stroke-linecap': 'round'}, parent);
+    make('path', {d: `M${fmt(P(ex, ey))} L${fmt(corner(1))} L${fmt(corner(-1))} Z`, fill: color, 'stroke-linejoin': 'round'}, parent);
+  }
+  const inside = ([px, py], outline) => {
+    let hit = false;
+    for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+      const [xi, yi] = outline[i], [xj, yj] = outline[j];
+      if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) hit = !hit;
+    }
+    return hit;
+  };
+  // Every line starts and stops this far from an object's outline, at both ends, in every step.
+  const GAP = 10;
+  // Where a line leaves an object: walk on the screen from the object's floor place toward `to` until clear of
+  // every outline, then the gap. The same walk from the far end gives where the line arrives.
+  function leave(from, to, outlines) {
+    const a = P(...from), b = P(...to);
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const dir = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+    let t = 0;
+    while (t < length && outlines.some(outline => inside([a[0] + dir[0] * t, a[1] + dir[1] * t], outline))) t += 1;
+    t += GAP;
+    return toFloor([a[0] + dir[0] * t, a[1] + dir[1] * t]);
+  }
+
+  // ---- Motion -----------------------------------------------------------------------------------------------
+  // Leaving objects fade and rise, staying objects move, new objects drop in one after another, new lines draw in
+  // once both their ends have settled, and only then do values flow.
+  const TIME = {exit: 420, move: 820, enter: 680, stagger: 130, draw: 560, linkOut: 300};
+  const ease = {
+    inOut: t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2,
+    out: t => 1 - (1 - t) ** 3,
+    back: t => 1 + 2.35 * (t - 1) ** 3 + 1.35 * (t - 1) ** 2,
+  };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp01 = t => Math.max(0, Math.min(1, t));
+  const PHASE = {travel: .9, gap: .1, rest: 1.2};  // seconds: one hop of a value, the pause to the next hop, the rest after a round
+
+  // Whether result parts (Stage.result) show now: hidden from a step change until the last value arrives; shown
+  // when the flow is stopped (the end of a round).
+  let resultsShown = true;
+  // A group for what an object shows as the outcome of the flow (a screen's number, a lamp turning on).
+  const result = parent => make('g', {class: 'cg-result', style: resultsShown ? null : 'opacity: 0'}, parent);
+
+  // Stage.create({steps, scene, types}) → {draw, replay}. `steps` are the lesson's steps, `scene(step)` returns
+  // what a step's figure contains, `types` says how each kind of object is drawn. The page parts come from
+  // stage-page.js (Stage.page). It also sets the global drawFigure the lesson frame calls for every step.
+  function create({steps, scene: sceneOf, types, pad = 36, maxScale = 1.15, viewport = Stage.page.viewport, drawing = Stage.page.drawing, onResize = Stage.page.onResize}) {
+    const viewWidth = viewport.viewBox.baseVal.width || 620;
+    let viewHeight = viewport.viewBox.baseVal.height || 280;
+    const stage = {ents: new Map(), links: new Map(), anim: null, holder: null, layers: null, camera: null, scene: null, index: null};
+    const type = e => types[e.type] ?? (() => { throw new Error(`Stage: no type "${e.type}". Add it to the types given to Stage.create.`); })();
+    const outlines = e => type(e).outlines?.(e) ?? [];
+    const wantsMotion = () => {
+      const toggle = document.querySelector('.lesson-play');
+      return toggle ? toggle.getAttribute('aria-pressed') === 'true' : !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    };
+    const showResults = show => {
+      resultsShown = show;
+      for (const part of drawing.querySelectorAll('.cg-result')) part.style.opacity = show ? 1 : 0;
+    };
+
+    // ---- Objects ----
+    // An object is drawn once at the floor origin and moved by a transform: the projection is linear, so moving
+    // it on the floor is moving its drawing on the screen. It is drawn again only when what it shows changes.
+    const signature = ({x, y, opacity, lift, ...rest}) => JSON.stringify(rest);
+    const drawBody = (g, e) => type(e).draw(g, e);
+    // Back to front on the floor: larger x - y is nearer the reader. Overlay types (labels) go on top.
+    const depth = e => type(e).overlay ? 1e4 : (e.x - e.y) * 10 + (type(e).layer ?? 0);
+    function layers() {
+      // The lesson frame empties the figure before every draw; the stage keeps its scene and puts it back, so the
+      // objects of the previous step are still there to move from.
+      if (stage.holder) {
+        if (!stage.holder.isConnected) drawing.prepend(stage.holder);
+        return stage.layers;
+      }
+      drawing.replaceChildren();
+      const holder = make('g', {class: 'iso-fit'}, drawing);
+      stage.holder = holder;
+      stage.layers = {
+        floor: make('rect', {class: 'cg-floor', fill: 'url(#cg-grid)', mask: 'url(#cg-fade-mask)'}, holder),
+        spots: make('g', {class: 'cg-spots'}, holder),
+        links: make('g', {class: 'cg-links'}, holder),
+        dots: make('g', {class: 'cg-dots'}, holder),
+        ents: make('g', {class: 'cg-ents'}, holder),
+      };
+      return stage.layers;
+    }
+    function renderEntity(entity) {
+      const sig = signature(entity.cur);
+      if (sig !== entity.sig) {
+        entity.body.replaceChildren();
+        drawBody(entity.body, entity.cur);
+        entity.sig = sig;
+      }
+      const {x, y, opacity = 1, lift = 0} = entity.cur;
+      const [X, Y] = P(x, y);
+      entity.el.setAttribute('transform', `translate(${X.toFixed(2)} ${(Y - lift).toFixed(2)})`);
+      entity.el.setAttribute('opacity', opacity.toFixed(3));
+    }
+    function addEntity(key, state) {
+      const el = make('g', {class: 'cg-ent', 'data-key': key, 'data-type': state.type}, stage.layers.ents);
+      const entity = {key, el, body: make('g', {}, el), cur: {...state}, sig: null, tween: null};
+      stage.ents.set(key, entity);
+      renderEntity(entity);
+      return entity;
+    }
+    function sortDepth() {
+      const ordered = [...stage.ents.values()].sort((a, b) => depth(a.cur) - depth(b.cur));
+      const current = [...stage.layers.ents.children];
+      if (ordered.some((entity, i) => current[i] !== entity.el)) for (const entity of ordered) stage.layers.ents.append(entity.el);
+    }
+    const states = () => Object.fromEntries([...stage.ents].map(([key, entity]) => [key, entity.cur]));
+
+    // ---- Lines ----
+    // The floor points of a line, from where its two objects stand now: it leaves the first and arrives at the
+    // second with the same gap, and bends at the points `via` gives (fixed points, or a function of both objects).
+    function linePoints(spec, ents) {
+      const a = ents[spec.from], b = ents[spec.to];
+      const via = typeof spec.via === 'function' ? spec.via(a, b) : spec.via ?? [];
+      const first = via[0] ?? [b.x, b.y], last = via.at(-1) ?? [a.x, a.y];
+      return [leave([a.x, a.y], first, outlines(a)), ...via, leave([b.x, b.y], last, outlines(b))];
+    }
+    function drawLine(link, ents) {
+      link.el.replaceChildren();
+      link.points = linePoints(link.spec, ents);
+      route(link.el, link.points, {waiting: link.spec.waiting});
+      const [line, head] = link.el.children;
+      // Drawing in: the line grows from its start; the arrowhead appears once it is nearly there.
+      if (link.draw < 1) {
+        const length = line.getTotalLength();
+        line.setAttribute('stroke-dasharray', link.spec.waiting ? '5 5' : `${(length * link.draw).toFixed(1)} ${length.toFixed(1)}`);
+        // A line of no length would still show its round cap as a dot.
+        line.style.opacity = link.draw < .02 ? 0 : link.spec.waiting ? link.draw : 1;
+        head.style.opacity = link.draw > .97 ? 1 : 0;
+      }
+      link.el.setAttribute('opacity', link.opacity.toFixed(3));
+    }
+    function renderLinks() {
+      const now = states();
+      for (const link of stage.links.values()) if (now[link.spec.from] && now[link.spec.to]) drawLine(link, now);
+    }
+
+    // A floor highlight under an object that is new or shows something new, for 1.6 s once the step settles.
+    function spotlight(entity) {
+      const size = type(entity.cur).footprint;
+      if (!size) return;
+      const {x, y} = entity.cur, h = size / 2;
+      const points = [P(x - h, y + h), P(x + h, y + h), P(x + h, y - h), P(x - h, y - h)].map(p => p.map(n => n.toFixed(1)).join(',')).join(' ');
+      const spot = make('polygon', {points, class: 'cg-spot'}, stage.layers.spots);
+      setTimeout(() => spot.remove(), 1600);
+    }
+
+    // ---- Camera ----
+    // One scale for the whole lesson: the same object is the same size in every step. The scale is the largest at
+    // which every step's drawing fits the panel with the same margin on all four sides. Each step is centred, and
+    // the camera stays where it was when the new step still fits there.
+    function measure(scene) {
+      const probe = make('g', {opacity: 0}, stage.holder);
+      for (const e of Object.values(scene.ents)) {
+        drawBody(make('g', {transform: `translate(${P(e.x, e.y).map(n => n.toFixed(2)).join(' ')})`}, probe), e);
+      }
+      for (const spec of Object.values(scene.links)) route(probe, linePoints(spec, scene.ents), {waiting: spec.waiting});
+      const box = probe.getBBox();
+      probe.remove();
+      return box;
+    }
+    let sceneScale = null;
+    function stepScale() {
+      if (sceneScale && sceneScale.height === viewHeight) return sceneScale.value;
+      let value = maxScale;
+      for (const step of steps) {
+        const box = measure(sceneOf(step, {hide: [], changed: []}));
+        value = Math.min(value, (viewWidth - pad * 2) / box.width, (viewHeight - pad * 2) / box.height);
+      }
+      sceneScale = {height: viewHeight, value};
+      return value;
+    }
+    function cameraFor(box, scale, previous) {
+      const x = (viewWidth - box.width * scale) / 2 - box.x * scale;
+      const y = (viewHeight - box.height * scale) / 2 - box.y * scale;
+      if (previous && Math.abs(previous.x - x) < viewWidth * .06 && Math.abs(previous.y - y) < viewHeight * .06) {
+        const fits = box.x * scale + previous.x >= pad * .5 && box.y * scale + previous.y >= pad * .5 &&
+          (box.x + box.width) * scale + previous.x <= viewWidth - pad * .5 && (box.y + box.height) * scale + previous.y <= viewHeight - pad * .5;
+        if (fits) return {...previous};
+      }
+      return {x, y, scale};
+    }
+    function setCameraTo(camera) {
+      stage.camera = camera;
+      stage.holder.setAttribute('transform', `translate(${camera.x.toFixed(2)} ${camera.y.toFixed(2)}) scale(${camera.scale.toFixed(4)})`);
+      // The floor grid always covers the panel, at the scene's scale.
+      const s = camera.scale;
+      for (const [key, value] of Object.entries({x: -camera.x / s, y: -camera.y / s, width: viewWidth / s, height: viewHeight / s})) stage.layers.floor.setAttribute(key, value.toFixed(2));
+    }
+
+    // ---- The flow ----
+    // A line with `carry` sends one value dot along it per round, in the order of the lines' `phase`. When the
+    // last phase arrives, result parts show; after a rest the round starts again. Stopped (the motion button or
+    // reduced motion), the figure is the end of a round: results shown, no dot on the way.
+    const flow = {running: false, frame: 0, start: 0, dots: []};
+    function stopFlow() {
+      cancelAnimationFrame(flow.frame);
+      flow.running = false;
+      for (const dot of flow.dots) { dot.el.remove(); dot.path.remove(); }
+      flow.dots = [];
+      if (stage.layers) showResults(!wantsMotion());
+    }
+    function trimmed(points, start, end) {
+      // The dot starts a little past the line's start (never under the object it leaves) and stops before the arrowhead.
+      const along = (from, to, by) => { const d = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1; return [from[0] + (to[0] - from[0]) * by / d, from[1] + (to[1] - from[1]) * by / d]; };
+      return [along(points[0], points[1], start), ...points.slice(1, -1), along(points.at(-1), points.at(-2), end)];
+    }
+    function startFlow() {
+      stopFlow();
+      if (!stage.scene || !wantsMotion()) return;
+      const now = states();
+      const carrying = [...stage.links.values()].filter(link => link.spec.carry && !link.spec.waiting && now[link.spec.from] && now[link.spec.to]);
+      if (!carrying.length) return showResults(true);
+      const phases = [...new Set(carrying.map(link => link.spec.phase ?? 0))].sort((a, b) => a - b);
+      for (const link of carrying) {
+        const points = link.points ?? linePoints(link.spec, now);
+        const path = make('path', {d: smooth(trimmed(points, .8, 1.3)), fill: 'none', stroke: 'none'}, stage.layers.dots);
+        const {value, tone = 'amber'} = link.spec.carry;
+        const width = Math.max(22, textWidth(value, 12, 800) + 12);
+        const el = make('g', {class: 'cg-dot', opacity: 0}, stage.layers.dots);
+        make('rect', {x: -width / 2, y: -11, width, height: 22, rx: 11, fill: tones[tone][0], stroke: INK, 'stroke-width': 1.2}, el);
+        make('text', {y: 4.3, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800, fill: INK}, el).textContent = value;
+        const from = phases.indexOf(link.spec.phase ?? 0) * (PHASE.travel + PHASE.gap);
+        flow.dots.push({el, path, length: path.getTotalLength(), from, to: from + PHASE.travel});
+      }
+      const arrive = (phases.length - 1) * (PHASE.travel + PHASE.gap) + PHASE.travel;
+      const round = arrive + PHASE.rest;
+      flow.running = true;
+      flow.start = performance.now();
+      const step = time => {
+        if (!flow.running) return;
+        const t = ((time - flow.start) / 1000) % round;
+        for (const dot of flow.dots) {
+          const k = (t - dot.from) / (dot.to - dot.from);
+          if (k < 0 || k > 1) { dot.el.setAttribute('opacity', 0); continue; }
+          const point = dot.path.getPointAtLength(dot.length * ease.inOut(k));
+          dot.el.setAttribute('transform', `translate(${point.x.toFixed(1)} ${point.y.toFixed(1)})`);
+          dot.el.setAttribute('opacity', 1);
+        }
+        showResults(t >= arrive);
+        flow.frame = requestAnimationFrame(step);
+      };
+      flow.frame = requestAnimationFrame(step);
+    }
+    function syncFlow() {
+      if (stage.anim) return;  // the flow starts by itself when the transition settles
+      if (wantsMotion()) startFlow();
+      else stopFlow();
+    }
+
+    // A scene's memo: one short line in the panel's bottom-right corner, outside the scene (it does not move
+    // with it). The top-left corner belongs to the chip row and the top-right to the replay and motion buttons.
+    function showMemo(lines) {
+      let note = drawing.querySelector(':scope > .cg-memo');
+      if (!lines) { note?.classList.remove('is-on'); return; }
+      note?.remove();
+      note = make('g', {class: 'cg-memo'}, drawing);
+      const text = [].concat(lines).join(' ');
+      const width = textWidth(text, 13, 750) + 26, height = 30;
+      const x = viewWidth - width - 14, y = viewHeight - height - 16;
+      make('rect', {x, y: y + 2, width, height, rx: 9, fill: INK}, note);
+      make('rect', {x, y, width, height, rx: 9, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.2}, note);
+      make('text', {x: x + width / 2, y: y + 19.5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 750, fill: '#0f5a52'}, note).textContent = text;
+      requestAnimationFrame(() => note.classList.add('is-on'));
+    }
+
+    // ---- Going to a scene ----
+    // Compare objects by name, schedule the tweens, start the frame loop. `instant` puts the scene in place at once
+    // (the first step, a resize, reduced motion, and the start of a replay).
+    function goTo(scene, {instant = false} = {}) {
+      finish(true);
+      stopFlow();
+      const L = layers();
+      L.spots.replaceChildren();  // highlights belong to the step that just settled
+      const scale = stepScale();
+      const camera = cameraFor(measure(scene), scale, instant ? null : stage.camera);
+      const now = performance.now();
+      const target = scene.ents;
+      const differs = (a, b) => signature(a) !== signature(b) || Math.abs(a.x - b.x) > 1e-6 || Math.abs(a.y - b.y) > 1e-6;
+      const leaving = [...stage.ents.keys()].filter(key => !target[key]);
+      const moving = Object.keys(target).filter(key => stage.ents.has(key) && differs(stage.ents.get(key).cur, target[key]));
+      const entering = Object.keys(target).filter(key => !stage.ents.has(key)).sort((a, b) => depth(target[a]) - depth(target[b]));
+      const moveAt = leaving.length ? TIME.exit * .55 : 0;
+      const enterAt = moving.length ? moveAt + TIME.move * .75 : leaving.length ? TIME.exit * .7 : 0;
+      const settledAt = {};
+      let end = 0;
+      for (const key of leaving) {
+        const entity = stage.ents.get(key);
+        entity.tween = {from: {...entity.cur}, to: {...entity.cur, opacity: 0, lift: 22}, start: now, delay: 0, dur: TIME.exit, ease: ease.inOut, remove: true};
+        end = Math.max(end, TIME.exit);
+      }
+      // Spotlight what is new or shows something new, not what only moved aside.
+      const spot = [...entering.filter(key => !type(target[key]).overlay), ...moving.filter(key => signature(stage.ents.get(key).cur) !== signature(target[key]))];
+      for (const key of Object.keys(target)) {
+        if (!stage.ents.has(key)) continue;
+        const entity = stage.ents.get(key);
+        if (moving.includes(key)) {
+          // What it shows switches halfway; where it stands moves all the way.
+          entity.tween = {from: {...entity.cur, opacity: 1, lift: 0}, to: {...target[key], opacity: 1, lift: 0}, start: now, delay: moveAt, dur: TIME.move, ease: ease.inOut};
+          settledAt[key] = moveAt + TIME.move;
+          end = Math.max(end, settledAt[key]);
+        } else settledAt[key] = 0;
+      }
+      entering.forEach((key, i) => {
+        const from = {...target[key], opacity: 0, lift: type(target[key]).overlay ? 14 : 120};
+        const entity = addEntity(key, from);
+        const delay = enterAt + i * TIME.stagger;
+        entity.tween = {from, to: {...target[key], opacity: 1, lift: 0}, start: now, delay, dur: TIME.enter, ease: ease.out, liftEase: ease.back};
+        settledAt[key] = delay + TIME.enter * .8;
+        end = Math.max(end, delay + TIME.enter);
+      });
+      for (const [key, link] of stage.links) {
+        if (!scene.links[key]) link.tween = {key: 'opacity', from: link.opacity, to: 0, start: now, delay: 0, dur: TIME.linkOut, remove: true};
+      }
+      let order = 0;
+      for (const [key, spec] of Object.entries(scene.links)) {
+        if (stage.links.has(key)) {
+          stage.links.get(key).spec = spec;
+          continue;
+        }
+        const link = {key, spec, el: make('g', {class: 'cg-link', 'data-key': key}, L.links), draw: 0, opacity: 1, tween: null};
+        stage.links.set(key, link);
+        const delay = Math.max(settledAt[spec.from] ?? 0, settledAt[spec.to] ?? 0, moveAt + (moving.length ? TIME.move * .6 : 0)) + 60 + order++ * 90;
+        link.tween = {key: 'draw', from: 0, to: 1, start: now, delay, dur: TIME.draw};
+        end = Math.max(end, delay + TIME.draw);
+      }
+      const cameraAt = leaving.length ? TIME.exit * .4 : 0;
+      end = Math.max(end, cameraAt + TIME.move);
+      stage.scene = scene;
+      stage.anim = {camera: {from: stage.camera ?? camera, to: camera, delay: cameraAt, dur: TIME.move}, start: now, end: now + end, spot};
+      showMemo(scene.memo);
+      if (instant) finish();
+      else tick(now);
+    }
+    // End every tween at its target (skipping the rest of the transition); unless `quiet`, the scene settles.
+    function finish(quiet = false) {
+      const anim = stage.anim;
+      if (!anim) return;
+      for (const [key, entity] of [...stage.ents]) {
+        if (!entity.tween) continue;
+        if (entity.tween.remove) {
+          entity.el.remove();
+          stage.ents.delete(key);
+        } else {
+          entity.cur = entity.tween.to;
+          entity.tween = null;
+          renderEntity(entity);
+        }
+      }
+      for (const [key, link] of [...stage.links]) {
+        if (!link.tween) continue;
+        if (link.tween.remove) {
+          link.el.remove();
+          stage.links.delete(key);
+        } else {
+          link[link.tween.key] = link.tween.to;
+          link.tween = null;
+        }
+      }
+      setCameraTo(anim.camera.to);
+      sortDepth();
+      renderLinks();
+      stage.anim = null;
+      if (!quiet) settle(anim);
+    }
+    let frame = 0;
+    function tick(now) {
+      cancelAnimationFrame(frame);
+      const anim = stage.anim;
+      if (!anim) return;
+      const c = anim.camera, k = ease.inOut(clamp01((now - anim.start - c.delay) / c.dur));
+      setCameraTo({x: lerp(c.from.x, c.to.x, k), y: lerp(c.from.y, c.to.y, k), scale: lerp(c.from.scale, c.to.scale, k)});
+      let moved = false;
+      for (const [key, entity] of [...stage.ents]) {
+        const tween = entity.tween;
+        if (!tween) continue;
+        const raw = (now - tween.start - tween.delay) / tween.dur;
+        if (raw < 0) continue;
+        const t = clamp01(raw), e = tween.ease(t);
+        // Before halfway it still shows what it showed; after, the new content. Numbers move all the way.
+        const state = tween.remove || t >= .5 ? {...tween.to} : {...tween.from};
+        for (const name of ['x', 'y', 'opacity', 'lift']) {
+          const a = tween.from[name] ?? 0, b = tween.to[name] ?? 0;
+          state[name] = lerp(a, b, name === 'lift' && tween.liftEase ? tween.liftEase(t) : e);
+        }
+        entity.cur = state;
+        renderEntity(entity);
+        moved = true;
+        if (t >= 1) {
+          if (tween.remove) {
+            entity.el.remove();
+            stage.ents.delete(key);
+          } else {
+            entity.cur = tween.to;
+            entity.tween = null;
+            renderEntity(entity);
+          }
+        }
+      }
+      for (const [key, link] of [...stage.links]) {
+        const tween = link.tween;
+        if (!tween) continue;
+        const t = clamp01((now - tween.start - tween.delay) / tween.dur);
+        link[tween.key] = lerp(tween.from, tween.to, ease.inOut(t));
+        if (t >= 1) {
+          if (tween.remove) {
+            link.el.remove();
+            stage.links.delete(key);
+          } else link.tween = null;
+        }
+      }
+      if (moved) sortDepth();
+      renderLinks();
+      if (now >= anim.end) {
+        stage.anim = null;
+        renderLinks();
+        settle(anim);
+        return;
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    // The scene has settled: spotlight what is new or changed, then the values start to flow.
+    function settle(anim) {
+      for (const key of anim.spot) {
+        const entity = stage.ents.get(key);
+        if (entity) spotlight(entity);
+      }
+      startFlow();
+    }
+
+    // ---- What the lesson calls ----
+    let last = null;
+    // The lesson frame calls the lesson's drawFigure for every step; the lesson passes it on to this.
+    function draw(index, {hide = [], changed = []} = {}) {
+      const previous = last;
+      last = [index, {hide, changed}];
+      defs(viewport);
+      const box = viewport.getBoundingClientRect();
+      const height = box.width && box.height ? Math.round(viewWidth * box.height / box.width) : null;
+      const resized = height && height !== viewHeight;
+      if (resized) {
+        // The figure's frame takes the panel's shape, so the scene can use the whole panel.
+        viewHeight = height;
+        sceneScale = null;
+        stage.camera = null;
+        onResize?.(height);
+      }
+      layers();
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Results wait for the last value (when the flow plays). The first step, a resize and reduced motion put
+      // the scene in place at once; any other change animates.
+      showResults(!wantsMotion());
+      goTo(sceneOf(steps[index], {hide, changed}), {instant: !previous || resized || still || stage.ents.size === 0});
+      stage.index = index;
+    }
+    // Replay this step: back to the previous step's scene at once, then the transition into this one again.
+    function replay() {
+      if (!last) return;
+      const [index, options] = last;
+      stopFlow();
+      if (index > 0) goTo(sceneOf(steps[index - 1], {hide: [], changed: []}), {instant: true});
+      else {
+        finish(true);
+        for (const entity of stage.ents.values()) entity.el.remove();
+        for (const link of stage.links.values()) link.el.remove();
+        stage.ents.clear();
+        stage.links.clear();
+      }
+      showResults(!wantsMotion());
+      goTo(sceneOf(steps[index], options));
+    }
+    // Words change with the language (and the translator is ready only once the page has loaded): draw every
+    // object again in place, with the words the reader sees.
+    function redrawWords() {
+      for (const entity of stage.ents.values()) { entity.sig = null; renderEntity(entity); }
+      if (last) { sceneScale = null; stage.camera = null; draw(...last); }
+    }
+    addEventListener('DOMContentLoaded', () => {
+      const toggle = document.querySelector('.lesson-play');
+      if (toggle) new MutationObserver(syncFlow).observe(toggle, {attributes: true, attributeFilter: ['aria-pressed']});
+      // '새로고침' beside the motion button: watch this step's change again. Also the R key.
+      const button = Object.assign(document.createElement('button'), {type: 'button', className: 'lesson-replay', title: '이 단계의 변화 다시 보기 (R)'});
+      button.append(Object.assign(document.createElement('span'), {className: 'lesson-replay-icon', textContent: '↺'}), Object.assign(document.createElement('span'), {textContent: '새로고침'}));
+      button.addEventListener('click', replay);
+      // The lesson frame builds the tools corner in its own load handler, which runs after this one.
+      requestAnimationFrame(() => (document.querySelector('.stage-tools') ?? document.querySelector('.view-controls')?.parentElement)?.prepend(button));
+      addEventListener('keydown', event => {
+        if (event.key !== 'r' && event.key !== 'R') return;
+        if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+        event.preventDefault();
+        replay();
+      });
+      if (window.courseI18n?.lang === 'en') redrawWords();
+      syncFlow();
+    });
+    addEventListener('course:lang', redrawWords);
+    // When the panel changes shape (the window is resized), take its new shape and draw again.
+    new ResizeObserver(() => {
+      const box = viewport.getBoundingClientRect();
+      if (last && box.width && Math.abs(Math.round(viewWidth * box.height / box.width) - viewHeight) > 2) draw(...last);
+    }).observe(viewport);
+
+    window.drawFigure = draw;
+    return {draw, replay, get index() { return stage.index; }};
+  }
+
+  const Stage = {create, make, P, plus, block, boxOutline, faceMatrix, icon, pill, result, palette, tones, say, textWidth, INK, GAP, TIME, page: null};
+  return Stage;
+})();

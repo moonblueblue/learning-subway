@@ -2,6 +2,8 @@
    .iso-fill under everything, .iso-shade[data-shade] for side faces (0 darkest), .iso-top, .iso-line edges. */
 #figure .iso-solid { --iso-paper: #eef1ef; --iso-top: #f6f8f6; --iso-s0: #b9c4be; --iso-s1: #c6d0ca; --iso-s2: #d3dad6; --iso-s3: #dfe5e1; --iso-edge: #7f948a; }
 #figure .iso-fill { fill: var(--iso-paper); stroke: none; }
+/* Ground shadow under a block on the floor: the only shadow on the site (DESIGN.md exception). */
+#figure .iso-halo { fill: #1f4434; opacity: .14; stroke: none; filter: blur(5px); transform: translateY(4px); }
 #figure .iso-shade { stroke: none; }
 #figure .iso-shade[data-shade="0"] { fill: var(--iso-s0); }
 #figure .iso-shade[data-shade="1"] { fill: var(--iso-s1); }
@@ -17,6 +19,8 @@
 #figure .kind-key { --iso-top: #fbfdfb; --iso-edge: #6f8a7b; }
 #figure .kind-key-on { --iso-paper: #c4e9d8; --iso-top: #c9ecdc; --iso-s0: #6fae8a; --iso-s1: #85bd9d; --iso-s2: #9bccb0; --iso-s3: #b0dac2; --iso-edge: #116a55; }
 #figure .kind-panel { --iso-paper: #fbfdfb; --iso-top: #ffffff; --iso-s0: #c8d4cd; --iso-s1: #d3dcd6; --iso-s2: #dfe6e1; --iso-s3: #f8fbf9; --iso-edge: #6f8a7b; }
+/* A card: paper, so it never reads as part of the machine it is slotted into. */
+#figure .kind-card { --iso-paper: #fffdf6; --iso-top: #ffffff; --iso-s0: #d9cfb0; --iso-s1: #e4dcc2; --iso-s2: #eee8d4; --iso-s3: #fffdf6; --iso-edge: #a08f5f; }
 #figure .kind-plate { --iso-paper: #e2f1eb; --iso-top: #eef7f3; --iso-s0: #a5cdbd; --iso-s1: #b9d9cb; --iso-s2: #cbe4d9; --iso-s3: #e2f1eb; --iso-edge: #417b67; }
 #figure .kind-screen { --iso-paper: #163b35; --iso-top: #2c4f48; --iso-s0: #0d2924; --iso-s1: #12322c; --iso-s2: #163b35; --iso-s3: #163b35; --iso-edge: #0d2924; }
 #figure .kind-stand { --iso-paper: #3d5a52; --iso-top: #4c6b62; --iso-s0: #2c443d; --iso-s1: #344f47; --iso-s2: #3d5a52; --iso-s3: #476458; --iso-edge: #2c443d; }
@@ -39,5 +43,5 @@
 
 /* An element waiting for its packet stays hidden until the packet arrives, then fades in. */
 #figure .iso-waiting { opacity: 0; }
-#figure [data-after] { transition: opacity .25s ease-out; }
-@media (prefers-reduced-motion: reduce) { #figure [data-after] { transition: none; } }
+#figure [data-after], #figure [data-during] { transition: opacity .25s ease-out; }
+@media (prefers-reduced-motion: reduce) { #figure [data-after], #figure [data-during] { transition: none; } }

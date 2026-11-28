@@ -18,7 +18,6 @@
 .lesson-code { margin: 0; font-family: ui-monospace, monospace; font-size: .875rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
 .lesson-code:empty { display: none; }
 .lesson-code [aria-current] { background: var(--active); }
-.review-step { align-self: center; }
 .review-step[aria-current] { background: var(--active); border-color: var(--accent); }
 /* The original stage and timeline primitives are also used by the shared lesson shell. */
 #scene { display: block; width: 100%; height: auto; }
@@ -50,7 +49,6 @@
 .course-shell .timeline #count { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .course-shell .timeline .review-step { white-space: nowrap; }
 .navigation { display: flex; gap: 8px; }
-.timeline:has(.review-step) { grid-template-columns: auto minmax(0,1fr) auto auto; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .lesson-practice-locked .course-inputs, .lesson-practice-locked .course-prompt { display: none; }
 :root { --ink: #142620; --muted: #43574f; --paper: #f4f7ef; --panel: #fff; --border: #cbd9d0; --accent: #0f766e; --active: #d5efeb; }
@@ -95,3 +93,212 @@ body.course-shell > main .workspace.lesson-review-open {
   .course-shell .explanation[hidden] { display: none; }
   .course-shell .course-explanation-body { min-height: 0; flex: 1 1 0; overflow-y: auto; }
 }
+/* Step guide (lesson.guide): role above the title, step names in the timeline, what changed under the body. */
+.step-role {
+  justify-self: start;
+  width: fit-content;
+  margin: 0 0 6px;
+  padding: 2px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--active);
+  color: var(--accent);
+  font-size: .8125rem;
+  font-weight: 700;
+}
+.steps.has-step-names button { flex-direction: column; justify-content: center; gap: 1px; line-height: 1.15; }
+.step-name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--muted);
+  font-size: .6875rem;
+  line-height: 1.15;
+  text-align: center;
+  white-space: normal;
+}
+.steps button[aria-current=step] .step-name { color: var(--ink); font-weight: 700; }
+.step-changes { margin: 10px 0; }
+.step-changes h3 { margin: 0 0 4px; font-size: .8125rem; color: var(--muted); }
+.step-changes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.step-changes li { display: flex; gap: 8px; font-size: .875rem; }
+.step-change-mark {
+  flex: none;
+  align-self: flex-start;
+  min-width: 3.4em;
+  margin-top: 1px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #e9ece7;
+  color: #55625d;
+  font-size: .6875rem;
+  font-weight: 800;
+  text-align: center;
+}
+.step-change-mark:empty { display: none; }
+.step-changes li[data-mark="+"] .step-change-mark { background: var(--active); color: var(--accent); }
+.step-changes li[data-mark="~"] .step-change-mark { background: #fbefe6; color: #a24c14; }
+.course-shell .navigation #next:has(> span) { display: flex; align-items: center; justify-content: center; white-space: pre; }
+.stage:has(> .step-chips) { position: relative; }
+.step-chips { position: absolute; top: 10px; left: 10px; z-index: 1; display: flex; gap: 6px; pointer-events: none; }
+.step-chip {
+  display: grid;
+  min-width: 64px;
+  padding: 4px 10px 5px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .92);
+}
+.step-chip-name { color: var(--muted); font-size: .6875rem; font-weight: 700; }
+.step-chip-value { font: 800 .9375rem ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--ink); white-space: nowrap; }
+.step-chip.is-changed { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); animation: step-chip-flash .9s ease-out; }
+@keyframes step-chip-flash { from { background: var(--active); } to { background: rgba(255, 255, 255, .92); } }
+@media (prefers-reduced-motion: reduce) { .step-chip.is-changed { animation: none; } }
+/* Motion button, left of the zoom controls: a square button like the others, saying what it will do. */
+.lesson-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-sizing: border-box;
+  height: calc(var(--course-control-height, 40px) + 6px);
+  margin-left: auto;
+  margin-right: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--course-item-radius, 8px);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.lesson-play:hover { border-color: var(--accent); color: var(--accent); }
+.lesson-play-icon { font-size: .75rem; letter-spacing: -.1em; }
+.lesson-play:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Taking an answer back. */
+.lesson-feedback .lesson-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  width: auto;
+  margin: 0;
+  padding: 4px 12px 4px 9px;
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  background: var(--active);
+  color: var(--accent);
+  font-size: .8125rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+.lesson-feedback .lesson-reset::before { content: '↺'; font-size: 1rem; line-height: 1; }
+.lesson-feedback .lesson-reset:hover { background: var(--accent); color: #fff; }
+.lesson-feedback .lesson-reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The quiz button is the last cell of the step row: same box as a step, its word in the accent colour. */
+.steps .review-item { display: flex; }
+/* Stronger than the shell's one-line control height (course.css), so the quiz takes the step row's height. */
+.course-shell main .steps .action.review-step, .steps .review-step {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: var(--course-item-radius, 8px);
+  background: #fff;
+  text-decoration: none;
+  flex: 1;
+  align-self: stretch;
+  justify-content: center;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding-inline: 0;
+  color: var(--accent);
+  font-size: .875rem;
+  font-weight: 800;
+}
+.course-shell .timeline .review-step[aria-current] { background: var(--active); border-color: var(--accent); }
+.lesson-feedback-head { display: flex; align-items: center; justify-content: flex-start; gap: 12px; }
+/* Quiz: numbered questions, each separated from the next by a rule and space. */
+.lesson-questions:has(> .lesson-quiz-item) { counter-reset: quiz; display: grid; gap: 0; }
+.lesson-quiz-item { counter-increment: quiz; padding: 28px 0; border-top: 1px solid var(--border); }
+.lesson-quiz-item:first-child { padding-top: 4px; border-top: 0; }
+.lesson-quiz-item > section > p:first-of-type { display: flex; align-items: baseline; gap: 6px; }
+.lesson-quiz-item > section > p:first-of-type::before {
+  content: counter(quiz) '.';
+  flex: none;
+  color: var(--ink);
+  font-weight: 800;
+}
+/* With no verdict line, a wrong pick shows itself: the limit colour (orange), not the teal of a right one. */
+.lesson-quiz-item .lesson-options button[aria-pressed=true]:not([data-correct]) {
+  border-color: #a24c14;
+  background: #fbefe6;
+  color: #7a3a10;
+}
+
+/* Guide timeline (lesson.guide): numbered dots on a line under the figure; the line fills up to the current step. */
+.course-canvas.has-timeline { display: flex; flex-direction: column; gap: var(--course-gap, 12px); }
+.course-canvas.has-timeline > .panel { flex: 1; min-height: 0; }
+.course-shell .timeline.is-guide { display: block; position: relative; flex: none; padding: 10px 14px 8px; }
+.timeline.is-guide .timeline-top { display: flex; flex-direction: row; justify-content: space-between; align-items: baseline; margin: 0 0 4px; }
+.timeline.is-guide .timeline-top h2 { font-size: .8125rem; }
+.timeline.is-guide .step-rail {
+  position: absolute;
+  top: calc(10px + 1.35rem + 13px);
+  left: calc(14px + (100% - 28px) / var(--n) / 2);
+  right: calc(14px + (100% - 28px) / var(--n) / 2);
+  height: 1.5px;
+  background: #c3cdc8;
+}
+.timeline.is-guide .step-rail-fill { position: absolute; inset: -0.5px auto -0.5px 0; width: 0; background: var(--ink); transition: width .7s cubic-bezier(.65, 0, .35, 1); }
+.course-shell .timeline.is-guide .steps { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0; }
+.course-shell .timeline.is-guide .steps button,
+.course-shell main .timeline.is-guide .steps .action.review-step {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px;
+  width: 100%; height: auto; min-height: 0; padding: 0 2px;
+  border: 0; background: none; box-shadow: none; color: inherit; text-decoration: none;
+}
+.timeline.is-guide .step-number {
+  display: grid; place-items: center; width: 26px; height: 26px; box-sizing: border-box;
+  border: 1.3px solid #7d8b85; border-radius: 50%; background: #fff; color: var(--muted);
+  font-size: .75rem; font-weight: 750; transition: background .3s, border-color .3s, transform .3s, color .3s;
+}
+.timeline.is-guide .step-name { color: var(--muted); font-size: .6875rem; line-height: 1.25; min-height: 2.5em; }
+.timeline.is-guide li.is-done .step-number { background: #e3f1eb; border-color: var(--ink); color: var(--ink); }
+.timeline.is-guide li.is-done .step-name { color: var(--ink); }
+.timeline.is-guide li.is-current .step-number { background: var(--active); border: 1.6px solid var(--accent); color: var(--accent); transform: scale(1.1); box-shadow: 1px 1.5px 0 var(--ink); }
+.timeline.is-guide li.is-current .step-name { color: var(--ink); font-weight: 750; }
+.timeline.is-guide .steps button:hover .step-number { transform: translateY(-1px); }
+.timeline.is-guide li.is-current button:hover .step-number { transform: scale(1.1) translateY(-1px); }
+.timeline.is-guide button[aria-current=step], .timeline.is-guide .review-step[aria-current] { background: none; }
+@media (prefers-reduced-motion: reduce) { .timeline.is-guide .step-rail-fill, .timeline.is-guide .step-number { transition: none; } }
+
+/* Guide panel: step counter and role on one line, the text slides in, Back / Next and the keyboard hint at the foot. */
+.step-meta { display: flex; justify-content: space-between; align-items: center; margin: 0 0 8px; }
+.step-counter { color: var(--muted); font-size: .8125rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.step-meta .step-role { margin: 0; }
+.explanation.guide-on .course-explanation-body.is-in > .course-fit-content > * { animation: guide-in .42s cubic-bezier(.2, .7, .2, 1); }
+@keyframes guide-in { from { opacity: 0; transform: translateX(var(--slide, 28px)); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .explanation.guide-on .course-explanation-body.is-in > .course-fit-content > * { animation: none; } }
+.course-shell .explanation.guide-on .takeaway { background: #eef7f1; border-color: #cfe5d8; }
+.course-shell .explanation.guide-on .takeaway strong::before { content: '💡'; margin-right: 6px; }
+.course-shell .explanation.guide-on .navigation { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+.step-hint { margin: 8px 0 0; color: var(--muted); font-size: .75rem; text-align: center; }
+.step-hint kbd { display: inline-block; min-width: 1.4em; padding: 0 4px; border: 1px solid var(--border); border-radius: 4px; background: #fff; font: 700 .6875rem ui-monospace, monospace; }
+.course-shell .explanation.guide-on .navigation #next { justify-content: center; gap: 0; }
+/* Motion and replay buttons in the figure's top-right corner (guide lessons). */
+.stage:has(> .stage-tools) { position: relative; }
+.stage-tools { position: absolute; top: 10px; right: 10px; z-index: 1; display: flex; gap: 6px; }
+.stage-tools .lesson-play { margin: 0; height: 34px; padding: 0 12px; font-size: .8125rem; background: rgba(255, 255, 255, .94); }
+/* The sliding text must not count as overflow, or the shell would shrink the panel to fit it mid-slide. */
+.explanation.guide-on .course-fit-content { overflow-x: clip; }
+.course-shell .explanation.guide-on .navigation #next[hidden], .step-hint[hidden] { display: none; }
+.course-shell .explanation.guide-on .navigation:has(#next[hidden]) { grid-template-columns: auto; justify-content: start; }
+.course-shell .explanation.guide-on { background: #f6faf6; }
+.course-shell .explanation.guide-on .takeaway { background: #ffffff; }
+.step-hint-item { white-space: nowrap; }

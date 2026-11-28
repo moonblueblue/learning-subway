@@ -501,6 +501,9 @@ details[open] > .course-summary::before { transform: rotate(45deg); }
   border: 1px solid var(--course-border);
   border-radius: var(--course-item-radius);
 }
+/* The takeaway box keeps its text off the border. */
+.course-shell .explanation .takeaway { padding: 10px 14px 11px; background: #fafcfa; }
+.course-shell .explanation .takeaway strong { display: block; margin-bottom: 3px; }
 .course-shell :is(.course-lesson, .steps button, .stage-list li, .phases li) { border-radius: var(--course-item-radius); }
 .course-shell .code { padding-inline: 4px; }
 .course-shell .code li { border-radius: 4px; }

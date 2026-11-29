@@ -5023,7 +5023,7 @@ const courseCatalog = {
           "title": "전처리를 학습 구간에만 맞추기",
           "titleEn": "Fit preprocessing on training data only",
           "question": "시험 구간을 들여다보지 않고 중심값을 정하려면 어떻게 하나요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "ai/temporal-split"
           ],

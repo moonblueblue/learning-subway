@@ -1,6 +1,7 @@
 {
   "lessons": {
     "ai/photo-search": "c451b034c43f3a2c41ed8aab4ea25f6ab5bf7079",
+    "ai/rules-and-examples": "db7f018924b254dc7b1d72e2b8253ef925fbe5ec",
     "computer-architecture/adder": "8059e41fe1b95274ba0fb1165add6218eb537ded",
     "computer-architecture/gates": "7462e486e037051802a0d2563eb71bd9a85dfddd",
     "computing-basics/bits": "ed8422ed9444af908372514d0035a765a21121d1",
@@ -28,5 +29,5 @@
     "programming/stack": "6a3a68f632c178a93a4947be5679e79d436cba8c",
     "programming/variables": "8291a9110901af3e6035bf8a33dcff9aa2b0a123"
   },
-  "source_tip": "f4e0e582c27a7645399a8eea1b7705f6b93a7634"
+  "source_tip": "db7f018924b254dc7b1d72e2b8253ef925fbe5ec"
 }

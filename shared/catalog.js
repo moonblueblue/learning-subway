@@ -4706,7 +4706,7 @@ const courseCatalog = {
           "title": "사람이 규칙을 써 준 경우와 예시로 배운 경우",
           "titleEn": "Rules people write and rules learned from examples",
           "question": "같은 장난감 사진에서 사람이 정한 규칙과 예시로 배운 기준은 왜 다르게 답할까요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "ai/photo-search"
           ],

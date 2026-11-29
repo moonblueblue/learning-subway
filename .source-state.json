@@ -61,6 +61,7 @@
     "computing-basics/search": "74101c17af99fc85910ef71ed76459e7c7509f45",
     "computing-basics/sound": "ff0bd17a5edc85e88ba36696c501ce1886a1b257",
     "computing-basics/text": "53a68a529e51d7d81e949f4f4f722314a607b404",
+    "database/sql": "ce4dbcfed9a019bc9117636822552b1d4288cfe4",
     "math/counting": "8e866aa830d1efbca8def765d66794232902b33e",
     "math/graph": "15753323d52449950f65a0902204b150cb48e7c8",
     "math/logic": "8d9268b7377a40634d8d9c505cb90332ebb48d9a",
@@ -95,5 +96,5 @@
     "software-engineering/modules": "2acbb95d51c92fc5ae36fe20ab328eeaf3bde687",
     "software-engineering/testing": "7b3e88ed03bcef77260ed9b0c9d0a167f08e1045"
   },
-  "source_tip": "55e9c2dfdbd3ea426d4f2494df9a7dd303307229"
+  "source_tip": "ce4dbcfed9a019bc9117636822552b1d4288cfe4"
 }

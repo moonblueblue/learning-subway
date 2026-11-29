@@ -4,260 +4,50 @@
 <meta charset="utf-8">
 <script src="../shared/device-access.js?v=1f73c765843f36b1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="표에 담긴 데이터를 SQL로 읽고, WHERE로 거르고, JOIN으로 두 표를 잇고, GROUP BY로 묶어 세는 과정을 데이터베이스 엔진을 따라 한 정거장씩 따라가 보세요.">
-<title>관계형 데이터베이스와 SQL · 레슨 6.4</title>
-<style>
-:root{color-scheme:light;--ink:#142620;--muted:#43574f;--border:#cbd9d0;--paper:#f4f7ef;--panel:#fff;--accent:#0f766e;--request:#187959;--response:#5362a0;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-button{font:inherit;color:inherit;cursor:pointer}
-button:disabled,button[aria-disabled=true]{cursor:default;opacity:.5}
-:focus-visible{outline:3px solid #a24c14;outline-offset:3px}
-.shell{max-width:1280px;margin:auto;padding:clamp(16px,2.5vw,32px)}
-header{margin-bottom:20px}
-h1,h2,p{margin:0}
-.eyebrow{color:var(--accent);font-size:.875rem;font-weight:700;margin-bottom:6px}
-h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.12;letter-spacing:-.065em}
-header p.lead{color:var(--muted);margin-top:10px}
-.workspace{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(360px,1fr);gap:20px;align-items:stretch}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;overflow:hidden}
-.stage-top,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;flex-wrap:wrap}
-.stage-top h2,.timeline h2{font-size:1rem}
-.status{color:var(--accent);font-size:.875rem;font-weight:700}
-.stage{background:#eaf3eb;border-block:1px solid var(--border)}
-svg{display:block;width:100%;height:auto;max-height:520px}
-#scene{user-select:none}
-#scene:focus-visible{outline-offset:-4px}
-#scene.is-zoomed{cursor:grab;touch-action:none}
-#scene.is-dragging{cursor:grabbing}
-.hands-on{padding:14px 18px;border-bottom:1px solid var(--border);display:grid;gap:12px}
-.try{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:#e9f5f3;border-left:3px solid var(--accent);border-radius:0 9px 9px 0;min-height:64px}
-.try strong{color:var(--accent);font-size:.875rem;margin-right:6px}
-.try-result{color:var(--accent);font-weight:700}
-.try-result:empty{display:none}
-.try.solved{background:#d2f4dd}
-.readout{font-size:1rem;color:var(--muted)}
-.readout b{color:var(--ink);font:700 1.1rem var(--mono);letter-spacing:.04em}
-.switch-actions{display:flex;gap:8px;align-items:center}
-.view-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--border)}
-.view-scale{min-width:4ch;text-align:center;color:var(--muted);font:700 .875rem var(--mono)}
-.view-hint{color:var(--muted);font-size:.875rem;margin-inline-start:auto}
-.iso-grid{fill:none;stroke:#86ad97;stroke-width:.6;stroke-opacity:.24}
-.node .face{stroke-width:.8;stroke-linejoin:round}
-.node .shadow{fill:#1f4434;opacity:.16}
-.node .highlight{fill:none;stroke:#fff;stroke-opacity:.75;stroke-width:1.1;stroke-linecap:round}
-.switch{cursor:pointer}
-.switch .face,.switch .glow,.switch .digit,.switch .tag rect,.switch .tag text{transition:fill .18s,stroke .18s,opacity .18s}
-.switch .left{fill:#d3dad6;stroke:#8c9d96}
-.switch .right{fill:#b9c4be;stroke:#8c9d96}
-.switch .top{fill:#eef1ef;stroke:#8c9d96}
-.switch.on .left{fill:#a5d6b6;stroke:#4f8f6b}
-.switch.on .right{fill:#78b592;stroke:#4f8f6b}
-.switch.on .top{fill:#d2f4dd;stroke:#4f8f6b}
-.switch .glow{fill:#4fcf87;opacity:0}
-.switch.on .glow{opacity:.55}
-.switch .digit{font:700 12px var(--mono);text-anchor:middle;dominant-baseline:central;fill:#7c8c85}
-.switch.on .digit{fill:#0f5a3c}
-.switch.on .tag rect{stroke:var(--accent)}
-.switch.on .tag text{fill:var(--accent)}
-.casing{fill:none;stroke:#eaf3eb;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
-.wire{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.wire.signal{stroke:var(--request);stroke-width:2.6}
-.chevron{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.chevron.signal{stroke:var(--request)}
-.tag rect{fill:#fff;fill-opacity:.94;stroke:#c9d6ce;stroke-width:.8}
-.tag text{font:600 12px system-ui,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
-.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.875rem}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.sample{width:22px;border-top:3px solid var(--request)}
-.dot{width:13px;height:13px;border-radius:4px;border:1px solid #8c9d96;background:#eef1ef}
-.dot.on{border-color:#4f8f6b;background:#bfecce}
-.actions,.navigation{display:flex;gap:8px;flex-wrap:wrap}
-.action{border:1px solid #9fb7a9;background:white;border-radius:9px;padding:7px 12px;min-height:44px;font-size:.875rem;font-weight:650}
-.action:hover:not(:disabled):not([aria-disabled=true]){background:#e4f3f1}
-.primary{background:var(--accent);color:white;border-color:var(--accent)}
-.primary:hover:not(:disabled){background:#115e59}
-.timeline{padding:15px 18px}
-.timeline-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.timeline-top span{font:700 .875rem var(--mono);color:var(--muted)}
-.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;margin:0;gap:8px}
-.steps button{height:100%;min-height:52px;text-align:left;width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:#f6f8f5;font-size:.875rem;line-height:1.45;display:flex;gap:7px;align-items:center}
-.steps button:hover{border-color:var(--accent)}
-.steps button[aria-current=step]{background:#d5efeb;border-color:var(--accent);font-weight:750}
-.step-number{font:700 .875rem var(--mono);color:var(--accent)}
-.explanation{padding:clamp(20px,2.4vw,32px);display:flex;flex-direction:column;gap:20px}
-.explanation h2{font-size:clamp(1.5rem,2.3vw,2.1rem);letter-spacing:-.055em;line-height:1.3}
-.explanation p{color:var(--muted);font-size:1.0625rem;line-height:1.75}
-.takeaway p{font-size:1rem}
-.takeaway{padding:12px 14px;background:#e9f5f3;border-left:3px solid var(--accent);border-radius:0 9px 9px 0}
-.takeaway strong{display:block;color:var(--accent);font-size:.875rem}
-.navigation{justify-content:space-between;margin-top:auto;padding-top:8px}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.cell .face{stroke:#8c9d96;stroke-width:.8;transition:fill .2s}
-.cell.empty .left{fill:#d3dad6}.cell.empty .right{fill:#b9c4be}.cell.empty .top{fill:#eef1ef}
-.cell.used .left{fill:#e6ebe8}.cell.used .right{fill:#cfd8d4}.cell.used .top{fill:#ffffff}
-.cell.changed .top{animation:flash 1s ease-out}
-@keyframes flash{0%{fill:#bfeccc}100%{fill:#ffffff}}
-.cell-value{font:700 12px var(--mono);text-anchor:middle;dominant-baseline:central;fill:#142620}
-.cell.empty .cell-value{fill:#9aa8a2}
-.address{font:600 9px var(--mono);fill:#6b7d76;text-anchor:start}
-.tag.name{transition:opacity .25s}
-.tag.name rect{stroke:var(--accent);stroke-width:1.1}
-.tag.name text{fill:var(--accent);font-weight:700}
-.bus{fill:none;stroke:#b9cdc2;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.bus.active{stroke:#7fa891}
-.packet-group.read .packet,.packet-group.read .packet-halo{fill:var(--response)}
-.packet-group.write .packet,.packet-group.write .packet-halo{fill:var(--request)}
-.packet-group.read .packet-label{fill:#3b4880}
-.code-area{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
-.code{list-style:none;counter-reset:line;margin:0;padding:10px 0;background:#1f2d29;border-radius:12px;color:#e8f2ec;font:600 1rem/1.5 var(--mono);flex:1 1 300px}
-.code li{counter-increment:line;padding:5px 14px 5px 46px;position:relative}
-.code li::before{content:counter(line);position:absolute;left:16px;color:#6f8a80}
-.code li.done{color:#8fa79c}
-.code li.current{background:#2f4a41;color:#ffffff}
-.code li.current::after{content:'다음';position:absolute;right:14px;color:#9fe3b6;font-size:.8125rem}
-.code-actions{display:flex;flex-direction:column;gap:8px;justify-content:flex-start}
-.try-choices{display:flex;gap:6px;flex-wrap:wrap}
-.try-choices:empty{display:none}
-.dot.read{background:var(--response);border-color:var(--response)}
-.dot.write{background:var(--request);border-color:var(--request)}
-@media(prefers-reduced-motion:reduce){.cell .face,.tag.name{transition:none}.cell.changed .top{animation:none}}
-.casing{fill:none;stroke:#eaf3eb;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
-.bus.inner{stroke:#c9d6ce;stroke-dasharray:3 3}
-.bus.main{stroke:#9fbfae;stroke-width:3}
-.cpu-area{fill:#e2ece5;stroke:#9fb7a9;stroke-width:1.2;stroke-dasharray:6 4}
-.board-tag rect{fill:#26322e;stroke:#26322e}.board-tag text{fill:#fff;font-weight:800}
-.cell .left{fill:#e6ebe8;stroke:#8c9d96}.cell .right{fill:#cfd8d4;stroke:#8c9d96}.cell .top{fill:#fff;stroke:#8c9d96}
-.cell.code .top{fill:#eef1fb;stroke:#7d88b4}.cell.code .left{fill:#dfe4f2;stroke:#7d88b4}.cell.code .right{fill:#c4cbe3;stroke:#7d88b4}
-.cell.code .cell-value{fill:#3c4a85;font-size:8.5px}
-.address{text-anchor:middle}
-.cell.active .top{fill:#fff1c9;stroke:#c9940f}
-.cell.next-pc .address{fill:var(--accent);font-weight:800}
-.part .face{stroke-width:.8;transition:fill .2s}
-.part.register .left{fill:#dbe9e2;stroke:#5f8f78}.part.register .right{fill:#c2d9cd;stroke:#5f8f78}.part.register .top{fill:#f3f8f5;stroke:#5f8f78}
-.part.control .left{fill:#eadcf0;stroke:#9a77ad}.part.control .right{fill:#d9c4e3;stroke:#9a77ad}.part.control .top{fill:#f7f0fa;stroke:#9a77ad}
-.part.alu .left{fill:#e4e1d3;stroke:#8f8763}.part.alu .right{fill:#d2cdb6;stroke:#8f8763}.part.alu .top{fill:#f7f5ec;stroke:#8f8763}
-.part.busy .top{fill:#fff1c9}
-.part-tag text{font:700 11.5px var(--mono)}
-.part.busy .part-tag rect{stroke:#c9940f;stroke-width:1.3}
-.packet-group.inner .packet,.packet-group.inner .packet-halo{fill:#9a77ad}
-.packet-group.inner .packet-label{fill:#5f3a73}
-.dot.inner{background:#9a77ad;border-color:#9a77ad}
-.memory-panel{flex:1 1 320px;display:flex;flex-direction:column;gap:8px}
-.phase-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.phases{list-style:none;display:flex;gap:4px;margin:0;padding:0}
-.phases li{padding:4px 12px;border:1px solid var(--border);border-radius:999px;font-size:.875rem;font-weight:700;color:var(--muted);background:#f6f8f5}
-.phases li.current{background:var(--accent);border-color:var(--accent);color:#fff}
-.clock{font:700 .9375rem var(--mono);color:var(--accent);margin-left:auto}
-.clock.tick{animation:bump .3s ease-out}
-@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1)}}
-.clock{display:inline-block}
-.memory-list{counter-reset:none;flex:none}
-.memory-list li{counter-increment:none;padding:3px 12px 3px 44px;display:flex;gap:10px}
-.memory-list li::before{content:none}
-.memory-list .addr{position:absolute;left:14px;color:#6f8a80}
-.memory-list li.data code{color:#bfe8cf}
-.memory-list li.ir{background:#2f4a41}
-.memory-list li.touched{box-shadow:inset 3px 0 #ffd34d}
-.memory-list .mark{margin-left:auto;color:#9fe3b6;font-size:.8125rem}
-.memory-list li.current::after{content:none}
-@media(prefers-reduced-motion:reduce){.clock.tick{animation:none}}
-.packet{stroke:white;stroke-width:1.6;fill:var(--request)}
-.packet-halo{opacity:.22;fill:var(--request)}
-.packet-label{font:700 9.5px var(--mono);fill:#0f5a3c;text-anchor:middle;paint-order:stroke;stroke:#eaf3eb;stroke-width:3px;stroke-linejoin:round}
-.casing{fill:none;stroke:#eaf3eb;stroke-width:8;stroke-linecap:round;opacity:.9}
-.bus{fill:none;stroke:#9fbfae;stroke-width:3.5;stroke-linecap:round}
-.station .face{stroke-width:.8;transition:fill .2s}
-.station.file .left{fill:#e6ebe8;stroke:#8c9d96}.station.file .right{fill:#cfd8d4;stroke:#8c9d96}.station.file .top{fill:#fff;stroke:#8c9d96}
-.sheet-line{stroke:#a9b8b0;stroke-width:1.1;stroke-linecap:round}
-.station.tool .left{fill:#eadcf0;stroke:#9a77ad}.station.tool .right{fill:#d9c4e3;stroke:#9a77ad}.station.tool .top{fill:#f7f0fa;stroke:#9a77ad}
-.station.ssd .left{fill:#dfe4f2;stroke:#7a87b5}.station.ssd .right{fill:#c4cbe3;stroke:#7a87b5}.station.ssd .top{fill:#eaeef9;stroke:#7a87b5}
-.station.ram .left{fill:#acd5b9;stroke:#5f9474}.station.ram .right{fill:#80b596;stroke:#5f9474}.station.ram .top{fill:#dcf1e2;stroke:#5f9474}
-.station.cpu .left{fill:#3f4f4a;stroke:#26322e}.station.cpu .right{fill:#2f3d39;stroke:#26322e}.station.cpu .top{fill:#5d6f69;stroke:#26322e}
-.station.active .top{fill:#fff1c9}
-.station.cpu.active .top{fill:#8a7d4a}
-.station.error.error .top{fill:#f6b893;stroke:#a24c14}
-.station-tag text{font-weight:800}
-.tag.holds rect{stroke:var(--accent);fill:#eaf7ef}.tag.holds text{fill:var(--accent);font:700 11px var(--mono)}
-.tag.holds.error rect{stroke:#a24c14;fill:#fff6ef}.tag.holds.error text{fill:#a24c14}
-.tag.empty{display:none}
-.packet{stroke:white;stroke-width:1.6;fill:var(--request)}
-.packet-halo{opacity:.22;fill:var(--request)}
-.packet-label{font:700 9.5px var(--mono);fill:#0f5a3c;text-anchor:middle;paint-order:stroke;stroke:#eaf3eb;stroke-width:3px;stroke-linejoin:round}
-.dot.file{background:#fff;border-color:#8c9d96}.dot.tool{background:#eadcf0;border-color:#9a77ad}.dot.errordot{background:#ffd9c2;border-color:#a24c14}
-.stage-list{list-style:none;display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0}
-.stage-list li{padding:3px 10px;border:1px solid var(--border);border-radius:999px;font-size:.8125rem;font-weight:700;color:var(--muted);background:#f6f8f5}
-.stage-list li.done{color:var(--accent);border-color:#9fb7a9}
-.stage-list li.current{background:var(--accent);color:#fff;border-color:var(--accent)}
-.work-title{font-weight:800;color:var(--ink)}
-.work-panel.error .work-title{color:#a24c14}
-.work-panel.error .work{box-shadow:inset 4px 0 #e0773a}
-.work li{padding-left:16px}
-.course-diagram-open #example-note{visibility:hidden}
-</style>
+<meta name="description" content="같은 학생 표에서 행, 열, 과목별 숫자를 어떻게 골라 볼까요?">
+<title>관계형 데이터베이스와 SQL</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
+<script src="../shared/stage/stage-objects.js?v=f41e9044a6946217"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=d9c4c7ece46ac390">
-<script src="../shared/engine.js?v=fc4c2853ab27cdf0"></script>
-<script defer blocking="render" src="../shared/catalog.js"></script>
-<script defer blocking="render" src="./sql.en.js"></script>
-<script defer blocking="render" src="../shared/i18n.js"></script>
-<script defer blocking="render" src="../shared/course.js?v=09b179d99f959295"></script>
+<link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=1ed2d9c780e6ce85">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=f2230869a30a5399"></script>
+<script defer blocking="render" src="./sql.en.js?v=0a092448f644efc0"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
+<script defer blocking="render" src="../shared/course.js?v=8402fac536dba3d6"></script>
 </head>
+
 <body>
 <main class="shell">
   <header>
-    <p class="eyebrow">6장 소프트웨어 만들기 · 레슨 6.4</p>
+    <p class="eyebrow">소프트웨어 만들기</p>
     <h1>관계형 데이터베이스와 SQL</h1>
-    <p class="lead">표로 저장한 데이터는 질의 하나로 어떻게 찾아질까요? SQL 한 줄이 데이터베이스 엔진을 지나 표를 읽고 결과로 돌아오기까지를 따라가 보세요.</p>
+    <p>같은 학생 표에서 행, 열, 과목별 숫자를 어떻게 골라 볼까요?</p>
   </header>
   <div class="workspace">
     <div>
       <section class="panel" aria-labelledby="stage-heading">
-        <div class="stage-top"><h2 id="stage-heading">질의가 지나가는 정거장</h2></div>
+        <div class="stage-top"><h2 id="stage-heading">학생과 과목을 표로 읽기</h2></div>
         <div class="stage">
           <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
-            <title id="scene-title">SQL 질의가 데이터베이스 엔진을 거쳐 표를 읽고 결과로 돌아오는 장면</title><desc id="scene-desc"></desc>
-            <defs>
-              <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter>
-              <filter id="soft-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>
-              <radialGradient id="grid-fade"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-              <mask id="grid-mask"><rect x="-460" y="-260" width="920" height="520" fill="url(#grid-fade)"/></mask>
-            </defs>
-            <g id="world" aria-hidden="true">
-              <path id="grid" class="iso-grid" mask="url(#grid-mask)"></path>
-              <g id="casings"></g><g id="links"></g><g id="nodes"></g><g id="packets"></g>
-            </g>
+            <title id="scene-title">학생과 과목을 표로 읽기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
           </svg>
-        </div>
-        <div class="hands-on">
-          <div class="try" id="try">
-            <p><strong>해 보기</strong><span id="try-text"></span></p>
-            <p class="try-result" id="try-result" role="status"></p>
-            <div class="try-choices" id="try-choices" role="group" aria-label="예측 고르기"></div>
-          </div>
-          <p class="readout" id="readout"></p>
-          <div class="code-area">
-            <div class="memory-panel work-panel" id="work-panel">
-              <ol class="stage-list" id="stage-list" aria-label="정거장"></ol>
-              <p class="work-title" id="work-title"></p>
-              <ol class="code memory-list work" id="work" aria-label="지금 코드의 모습"></ol>
-            </div>
-            <div class="code-actions">
-              <button class="action primary" id="run-stage" type="button">다음 단계</button>
-              <button class="action" id="restart" type="button">처음부터</button>
-            </div>
-          </div>
         </div>
         <div class="view-controls" role="group" aria-label="장면 보기">
           <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
-          <output class="view-scale" id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
           <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
-          <span class="view-hint">확대 후 드래그로 이동</span>
         </div>
-        <div class="controls">
-          <div class="legend" aria-label="범례"><span><i class="dot file"></i>질의와 결과</span><span><i class="dot tool"></i>데이터베이스 엔진</span><span><i class="dot errordot"></i>오류</span></div>
-        </div>
+        <div class="controls"></div>
         <nav class="timeline" aria-labelledby="timeline-heading">
           <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
           <ol class="steps" id="steps"></ol>
@@ -265,543 +55,497 @@ svg{display:block;width:100%;height:auto;max-height:520px}
       </section>
     </div>
     <section class="panel explanation" aria-labelledby="step-title">
-      <h2 id="step-title"></h2><p id="body"></p>
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
       <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
-      <nav class="navigation" aria-label="이전 및 다음 단계"><button class="action" id="prev" type="button">이전 단계</button><button class="action primary" id="next" type="button">다음 단계</button></nav>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
     </section>
   </div>
-  <div class="sr-only" id="announcement" role="status"></div>
+  <div id="announcement" class="sr-only" role="status"></div>
 </main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
-const byId = (id) => document.getElementById(id);
-const viewport = byId('scene');
-const viewWidth = 620;
-const viewHeight = 280;
-const maxZoom = 3;
-const center = { x: viewWidth / 2, y: viewHeight / 2 };
-const camera = { x: 0, y: 0, zoom: 1 };
-const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const lesson = {
+  "motion": true,
+  "guide": true,
+  "replay": true,
+  "question": "같은 학생 표에서 행, 열, 과목별 숫자를 어떻게 골라 볼까요?",
+  "terms": [
+    {
+      "term": "행",
+      "meaning": "학생 한 명처럼 기록 하나에 해당하는 가로줄입니다.",
+      "step": 1
+    },
+    {
+      "term": "열",
+      "meaning": "이름이나 학년처럼 같은 종류의 값을 세로로 모은 칸입니다.",
+      "step": 1
+    },
+    {
+      "term": "SQL",
+      "meaning": "데이터베이스에 어떤 데이터를 읽을지 묻는 언어입니다.",
+      "step": 1
+    },
+    {
+      "term": "WHERE",
+      "meaning": "적어 준 조건이 맞는 행을 남깁니다.",
+      "step": 2
+    },
+    {
+      "term": "JOIN",
+      "meaning": "두 표에서 공통 조건에 맞는 행을 이어 붙입니다.",
+      "step": 4
+    },
+    {
+      "term": "GROUP BY",
+      "meaning": "지정한 칸의 값이 같은 행끼리 모읍니다.",
+      "step": 5
+    },
+    {
+      "term": "COUNT(*)",
+      "meaning": "각 묶음이나 주어진 결과에서 행의 수를 셉니다.",
+      "step": 6
+    }
+  ],
+  "steps": [
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "학생 표 읽기",
+      "role": "문제",
+      "title": "학생 명단의 행과 열을 그대로 읽습니다",
+      "body": "학교 명단의 한 줄은 학생 한 명이고, 세로 칸 id, name, grade는 번호, 이름, 학년입니다. SQL로 SELECT * FROM students라고 쓰면 학생 표의 여섯 행과 세 열이 결과에 나옵니다.",
+      "takeaway": "원본의 3, 하윤, 2가 결과 표의 한 행에 그대로 있는지 보세요.",
+      "description": "students 표에는 id, name, grade 열과 학생 여섯 행이 있습니다. SELECT * 결과에 같은 여섯 행과 세 열이 있습니다.",
+      "chips": [
+        [
+          "자료",
+          "students"
+        ],
+        [
+          "질의",
+          "SELECT *"
+        ],
+        [
+          "결과",
+          "6행 × 3열"
+        ]
+      ],
+      "bookmark": 1
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "맞는 행 고르기",
+      "role": "해 보기",
+      "title": "WHERE 조건을 여섯 행에 하나씩 대 봅니다",
+      "body": "WHERE grade = 2는 학년이 2인 행만 남기라는 뜻입니다. 이 예에서는 인덱스를 쓰지 않고 여섯 행을 모두 확인해 id 1, 3, 5를 남깁니다.",
+      "takeaway": "grade 칸의 2와 확인 표시가 같은 행에 있는지 보세요.",
+      "description": "여섯 학생의 grade를 확인합니다. 민지, 하윤, 지우가 있는 id 1, 3, 5 행이 중간 표에 남습니다.",
+      "chips": [
+        [
+          "자료",
+          "학생 6행"
+        ],
+        [
+          "질의",
+          "WHERE"
+        ],
+        [
+          "결과",
+          "3행 남음"
+        ]
+      ],
+      "bookmark": 2,
+      "links": [
+        {
+          "label": "인덱스",
+          "href": "indexing.html"
+        }
+      ]
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "이름 열 고르기",
+      "role": "답",
+      "title": "남은 세 행에서 name 열만 꺼냅니다",
+      "body": "같은 질의의 SELECT name은 남은 행에서 이름만 달라는 뜻입니다. 중간 표의 id와 grade는 결과에 넣지 않아 민지, 하윤, 지우가 한 열에 남습니다.",
+      "takeaway": "세 행은 계속 남고 열이 세 개에서 하나로 줄어드는 것을 보세요.",
+      "description": "id 1, 3, 5의 행에서 name 열로 민지, 하윤, 지우만 골라 3행 1열 결과로 보냅니다.",
+      "chips": [
+        [
+          "자료",
+          "남은 3행"
+        ],
+        [
+          "질의",
+          "SELECT name"
+        ],
+        [
+          "결과",
+          "3행 × 1열"
+        ]
+      ],
+      "bookmark": 5
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "번호로 잇기",
+      "role": "사례",
+      "title": "같은 학생 번호로 신청과 이름을 연결합니다",
+      "body": "수학 신청의 student_id는 1, 3, 5입니다. JOIN에서 그 번호가 students.id와 같은 행을 찾으면 민지, 하윤, 지우와 수학을 한 결과 표에 담을 수 있습니다.",
+      "takeaway": "각 화살표가 같은 student_id와 id를 잇는지 먼저 보세요.",
+      "description": "수학 신청 번호 1, 3, 5를 같은 students.id에 연결합니다. 결과는 민지·수학, 하윤·수학, 지우·수학입니다.",
+      "chips": [
+        [
+          "자료",
+          "수학 신청 3행"
+        ],
+        [
+          "질의",
+          "JOIN"
+        ],
+        [
+          "결과",
+          "이름과 과목"
+        ]
+      ],
+      "bookmark": 3,
+      "links": [
+        {
+          "label": "추상화와 모듈",
+          "href": "../software-engineering/modules.html"
+        }
+      ]
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "과목끼리 묶기",
+      "role": "사례",
+      "title": "과목이 같은 신청을 한 묶음에 놓습니다",
+      "body": "GROUP BY subject는 enrollments의 과목 이름이 같은 행끼리 묶으라는 뜻입니다. 수학에는 1, 3, 5, 과학에는 1, 6, 음악에는 4가 모입니다.",
+      "takeaway": "같은 번호 1이 과목이 다른 신청으로 두 묶음에 들어가는 것을 보세요.",
+      "description": "여섯 신청이 수학(1, 3, 5), 과학(1, 6), 음악(4)의 세 묶음으로 갈라집니다.",
+      "chips": [
+        [
+          "자료",
+          "신청 6행"
+        ],
+        [
+          "질의",
+          "GROUP BY"
+        ],
+        [
+          "결과",
+          "과목 3묶음"
+        ]
+      ],
+      "bookmark": 6
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "묶음마다 세기",
+      "role": "사례",
+      "title": "COUNT(*)는 묶음마다 신청 행을 셉니다",
+      "body": "수학 묶음에는 신청 세 줄, 과학에는 두 줄, 음악에는 한 줄이 있습니다. COUNT(*) 결과에는 과목별로 한 행씩, 과목 이름 옆에 그 묶음의 신청 수가 들어갑니다.",
+      "takeaway": "묶음은 과목 기준으로 세 개이고, 각 묶음 안의 수는 3, 2, 1인 것을 보세요.",
+      "description": "수학, 과학, 음악 묶음에서 각각 3, 2, 1이 나와 과목별 집계 표에 담깁니다.",
+      "chips": [
+        [
+          "자료",
+          "과목 3묶음"
+        ],
+        [
+          "질의",
+          "COUNT(*)"
+        ],
+        [
+          "결과",
+          "3 · 2 · 1"
+        ]
+      ],
+      "bookmark": 4
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "수학 신청 추가",
+      "role": "사례",
+      "title": "서준이 수학을 신청해 신청 표만 한 줄 늘어납니다",
+      "body": "students에서 서준의 번호는 2입니다. 그 번호와 수학을 enrollments에 한 행 더 적으면 신청은 6행에서 7행이 되고 학생 표는 그대로입니다.",
+      "takeaway": "이름은 학생 표에 있고 새 신청 행에는 번호 2와 수학만 있는지 보세요.",
+      "description": "students에 있던 2 서준은 그대로입니다. enrollments에는 새 학생 번호 2, 과목 수학이 추가됩니다.",
+      "chips": [
+        [
+          "자료",
+          "서준 · 2"
+        ],
+        [
+          "질의",
+          "수학 신청"
+        ],
+        [
+          "결과",
+          "신청 7행"
+        ]
+      ],
+      "bookmark": 7
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "두 결과 비교",
+      "role": "정리",
+      "title": "새 신청 하나가 결과 행과 집계 값을 각각 바꿉니다",
+      "body": "같은 수학 JOIN을 다시 하면 서준·수학 한 행이 결과에 더해집니다. 과목별 COUNT(*)를 다시 하면 수학만 3에서 4로 바뀌고 과학 2와 음악 1은 그대로입니다.",
+      "takeaway": "위의 JOIN 결과에는 새 행이, 아래의 집계 표에는 바뀐 숫자 하나가 있는지 비교해 보세요.",
+      "description": "새 신청 2·수학이 JOIN에는 서준·수학 행을 추가합니다. 집계는 여전히 세 과목이며 수학만 4로 바뀝니다.",
+      "chips": [
+        [
+          "자료",
+          "2 · 수학"
+        ],
+        [
+          "질의",
+          "같은 질의"
+        ],
+        [
+          "결과",
+          "행 +1 · 수학 +1"
+        ]
+      ],
+      "bookmark": 8
+    }
+  ]
+};
 
-
-
-// Convert from screen pixels to fixed viewport coordinates, accounting for SVG letterboxing.
-
-
-// A press that starts on a switch and ends without moving toggles that switch.
-// Track the press separately so clicking still works after a drag captures the pointer.
-let tap = null;
-viewport.addEventListener('pointerdown', (event) => {
-  const target = event.target.closest?.('[data-input]');
-  tap = target && event.button === 0 && event.isPrimary
-    ? { input: target.dataset.input, x: event.clientX, y: event.clientY, id: event.pointerId }
-    : null;
-});
-viewport.addEventListener('pointerup', (event) => {
-  if (tap && tap.id === event.pointerId && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 8) {
-    toggleInput(tap.input);
+const SqlStage=(()=>{
+  const {P,make,result,textWidth,INK}=Stage;
+  const students=[[1,'민지',2],[2,'서준',1],[3,'하윤',2],[4,'도윤',3],[5,'지우',2],[6,'예준',1]];
+  const enrollments=[[1,'수학'],[1,'과학'],[3,'수학'],[4,'음악'],[5,'수학'],[6,'과학']];
+  const subjects=['수학','과학','음악'],added=[2,'수학'];
+  const grades=students.filter(row=>row[2]===2);
+  const studentName=id=>students.find(row=>row[0]===id)[1];
+  const inMath=rows=>rows.filter(row=>row[1]==='수학');
+  const join=rows=>inMath(rows).map(([id,subject])=>[studentName(id),subject]);
+  const group=rows=>subjects.map(subject=>[subject,rows.filter(row=>row[1]===subject).map(row=>row[0])]);
+  const counts=rows=>group(rows).map(([subject,ids])=>[subject,ids.length]);
+  const colors={
+    paper:['#edf3e9','#f7fbf2','#bccbbe','#566c61'],
+    sql:['#efe5f8','#f7f0fc','#cbb7de','#70578c'],
+    source:['#e0edf8','#eef6fc','#b1c6df','#4e6a84'],
+    keep:['#deeed8','#f1f8e8','#b8ceaf','#55734b'],
+    key:['#f7e5bd','#fff2d3','#d9b984','#8a6238'],
+    result:['#dceee7','#ecf9f2','#a6cbbb','#3d7563'],
+  };
+  const position=(x,y)=>[x/28+y/14,x/28-y/14];
+  function place(s,id,type,x,y,w,h,props){
+    const [a,b]=position(x,y);
+    s.ents[id]={type,x:a,y:b,w,h,...props};
   }
-  tap = null;
-});
-viewport.addEventListener('pointercancel', () => { tap = null; });
-
-enableCameraDrag();
-
-
-
-byId('zoom-in').onclick = () => zoomBy(.25);
-byId('zoom-out').onclick = () => zoomBy(-.25);
-viewport.addEventListener('keydown', (event) => {
-  if (event.ctrlKey || event.metaKey || event.altKey) return;
-  const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-  const direction = directions[event.key];
-  if (direction && camera.zoom > 1) {
-    event.preventDefault();
-    setCamera(camera.x + direction[0] * 28 / camera.zoom, camera.y + direction[1] * 28 / camera.zoom, camera.zoom);
-  } else if (event.key === '+' || event.key === '=' || event.key === '-') {
-    event.preventDefault();
-    zoomBy(event.key === '-' ? -.25 : .25);
-  } else if (event.key === '0') {
-    event.preventDefault();
-    resetView();
+  function ink(g,x,y,value,size,limit,color=INK){
+    const style={x,y,fill:color,'font-size':size,'font-weight':750,'text-anchor':'middle'};
+    if(textWidth(String(value),size,750)>limit){
+      style.textLength=limit;
+      style.lengthAdjust='spacingAndGlyphs';
+    }
+    make('text',style,g).textContent=value;
   }
-});
-setCamera(0, 0, 1);
-// Code on its way to the CPU. Each step is a row of stations (files and tools) and a list of stages.
-// A stage carries the work from one station to the next (`from` → `to`, `label` on the moving dot),
-// then shows what the work looks like now (`title`, `lines`) and what each station holds (`holds`).
-// `ask` is a prediction answered before the stage runs; `error` marks a stage that stops with an error.
-const kinds = { file: '파일', tool: '도구', ssd: '저장장치', ram: '메모리', cpu: 'CPU' };
-const STUDENTS = ['id | name | grade', '1  | 민지 | 2', '2  | 서준 | 1', '3  | 하윤 | 2', '4  | 도윤 | 3', '5  | 지우 | 2', '6  | 예준 | 1'];
-const lesson = [
-  {
-    label: '표',
-    readingDiagram: {
-      title: "SELECT *는 여섯 행과 세 열을 그대로 돌려준다",
-      description: "students 표의 각 행이 결과 표의 같은 행으로 연결된다.",
-      nodes: [
-        ["srchead0", 174, 64, 47, 22, ["id"], "plain"],
-        ["srchead1", 235, 64, 67, 22, ["name"], "plain"],
-        ["srchead2", 300, 64, 53, 22, ["grade"], "plain"],
-        ["outhead0", 450, 64, 47, 22, ["id"], "plain"],
-        ["outhead1", 506, 64, 67, 22, ["name"], "plain"],
-        ["outhead2", 568, 64, 53, 22, ["grade"], "plain"],
-        ["src1_0", 174, 91, 47, 23, ["1"], "plain"],
-        ["src1_1", 235, 91, 67, 23, ["민지"], "plain"],
-        ["src1_2", 300, 91, 53, 23, ["2"], "plain"],
-        ["out1_0", 450, 91, 40, 23, ["1"], "active"],
-        ["out1_1", 506, 91, 64, 23, ["민지"], "active"],
-        ["out1_2", 568, 91, 53, 23, ["2"], "active"],
-        ["src2_0", 174, 118, 47, 23, ["2"], "plain"],
-        ["src2_1", 235, 118, 67, 23, ["서준"], "plain"],
-        ["src2_2", 300, 118, 53, 23, ["1"], "plain"],
-        ["out2_0", 450, 118, 40, 23, ["2"], "active"],
-        ["out2_1", 506, 118, 64, 23, ["서준"], "active"],
-        ["out2_2", 568, 118, 53, 23, ["1"], "active"],
-        ["src3_0", 174, 145, 47, 23, ["3"], "plain"],
-        ["src3_1", 235, 145, 67, 23, ["하윤"], "plain"],
-        ["src3_2", 300, 145, 53, 23, ["2"], "plain"],
-        ["out3_0", 450, 145, 40, 23, ["3"], "active"],
-        ["out3_1", 506, 145, 64, 23, ["하윤"], "active"],
-        ["out3_2", 568, 145, 53, 23, ["2"], "active"],
-        ["src4_0", 174, 172, 47, 23, ["4"], "plain"],
-        ["src4_1", 235, 172, 67, 23, ["도윤"], "plain"],
-        ["src4_2", 300, 172, 53, 23, ["3"], "plain"],
-        ["out4_0", 450, 172, 40, 23, ["4"], "active"],
-        ["out4_1", 506, 172, 64, 23, ["도윤"], "active"],
-        ["out4_2", 568, 172, 53, 23, ["3"], "active"],
-        ["src5_0", 174, 199, 47, 23, ["5"], "plain"],
-        ["src5_1", 235, 199, 67, 23, ["지우"], "plain"],
-        ["src5_2", 300, 199, 53, 23, ["2"], "plain"],
-        ["out5_0", 450, 199, 40, 23, ["5"], "active"],
-        ["out5_1", 506, 199, 64, 23, ["지우"], "active"],
-        ["out5_2", 568, 199, 53, 23, ["2"], "active"],
-        ["src6_0", 174, 226, 47, 23, ["6"], "plain"],
-        ["src6_1", 235, 226, 67, 23, ["예준"], "plain"],
-        ["src6_2", 300, 226, 53, 23, ["1"], "plain"],
-        ["out6_0", 450, 226, 40, 23, ["6"], "active"],
-        ["out6_1", 506, 226, 64, 23, ["예준"], "active"],
-        ["out6_2", 568, 226, 53, 23, ["1"], "active"],
-      ],
-      edges: [
-        ["src1_2", "out1_0", "active"],
-        ["src2_2", "out2_0", "active"],
-        ["src3_2", "out3_0", "active"],
-        ["src4_2", "out4_0", "active"],
-        ["src5_2", "out5_0", "active"],
-        ["src6_2", "out6_0", "active"],
-      ],
-      labels: [
-        [32, 62, "students"],
-        [366, 62, "선택 결과"],
-        [28, 120, "SELECT *"],
-        [28, 148, "모든 행·열"],
-        [460, 263, "6 × 3"],
-      ],
-    },
-    readingStage: 3,
-    note: ['SELECT * FROM students', ' → ', '6행을 모두 읽음', ' → ', '결과 6행 × 3열 (id, name, grade)'],
-    title: '데이터는 이름 붙은 칸을 가진 표에 줄로 담긴다',
-    body: '관계형 데이터베이스는 데이터를 표(테이블)에 담습니다. 열(칼럼)은 id, name, grade처럼 이름과 종류가 정해진 칸이고, 행(로우)은 학생 한 명 같은 기록 하나입니다. 원하는 것은 SQL이라는 언어로 "무엇을" 달라고만 말하고, "어떻게" 찾을지는 데이터베이스 엔진이 정합니다.',
-    takeaway: 'SELECT * FROM students는 students 표의 모든 열, 모든 행을 달라는 뜻입니다. 결과도 표 모양으로 돌아옵니다.',
-    description: '왼쪽부터 SQL 질의, 데이터베이스 엔진, students 표, 결과가 한 줄로 놓여 있습니다. 질의가 엔진을 지나 표를 읽고 결과로 나옵니다.',
-    stations: [['q', 'SQL 질의', 'file'], ['db', 'DB 엔진', 'tool'], ['t', 'students 표', 'ram'], ['res', '결과', 'file']],
-    start: { title: '질의', lines: ['SELECT * FROM students;'], holds: { t: '6행 × 3열' } },
-    stages: [
-      { from: 'q', to: 'db', label: 'SELECT *', title: '엔진 · 질의 읽기', lines: ['SELECT *        → 모든 열', 'FROM students   → students 표에서'], text: '엔진이 질의를 읽고(6.3의 파서처럼) 무엇을 원하는지 알아냅니다.', holds: { db: '질의 해석' } },
-      { from: 'db', to: 't', label: '읽기', title: 'students 표', lines: STUDENTS, text: '엔진이 students 표를 읽습니다. 한 줄이 학생 한 명입니다.', holds: { t: '6행 읽음' },
-        ask: { q: '이 표에서 "3 | 하윤 | 2" 한 줄을 무엇이라 부를까요?', choices: ['행(기록 하나)', '열(칸 이름)'], answer: '행(기록 하나)', why: '행은 기록 하나, 열은 id나 grade처럼 모든 행이 함께 가지는 칸입니다.' } },
-      { from: 't', to: 'res', label: '6행', title: '결과', lines: STUDENTS, text: '모든 행이 결과로 돌아옵니다.', holds: { res: '6행 × 3열' } },
-    ],
-  },
-  {
-    label: '거르기',
-    readingDiagram: {
-      title: "grade로 행을 고르고 name만 돌려준다",
-      description: "2학년인 id 1, 3, 5만 결과 표의 name 열로 연결된다.",
-      nodes: [
-        ["srchead0", 174, 64, 47, 22, ["id"], "plain"],
-        ["srchead1", 235, 64, 67, 22, ["name"], "plain"],
-        ["srchead2", 300, 64, 53, 22, ["grade"], "plain"],
-        ["outhead0", 506, 64, 148, 22, ["name"], "plain"],
-        ["src1_0", 174, 91, 47, 23, ["1"], "active"],
-        ["src1_1", 235, 91, 67, 23, ["민지"], "active"],
-        ["src1_2", 300, 91, 53, 23, ["2"], "active"],
-        ["out1_0", 506, 91, 148, 23, ["민지"], "active"],
-        ["src2_0", 174, 118, 47, 23, ["2"], "plain"],
-        ["src2_1", 235, 118, 67, 23, ["서준"], "plain"],
-        ["src2_2", 300, 118, 53, 23, ["1"], "plain"],
-        ["src3_0", 174, 145, 47, 23, ["3"], "active"],
-        ["src3_1", 235, 145, 67, 23, ["하윤"], "active"],
-        ["src3_2", 300, 145, 53, 23, ["2"], "active"],
-        ["out3_0", 506, 145, 148, 23, ["하윤"], "active"],
-        ["src4_0", 174, 172, 47, 23, ["4"], "plain"],
-        ["src4_1", 235, 172, 67, 23, ["도윤"], "plain"],
-        ["src4_2", 300, 172, 53, 23, ["3"], "plain"],
-        ["src5_0", 174, 199, 47, 23, ["5"], "active"],
-        ["src5_1", 235, 199, 67, 23, ["지우"], "active"],
-        ["src5_2", 300, 199, 53, 23, ["2"], "active"],
-        ["out5_0", 506, 199, 148, 23, ["지우"], "active"],
-        ["src6_0", 174, 226, 47, 23, ["6"], "plain"],
-        ["src6_1", 235, 226, 67, 23, ["예준"], "plain"],
-        ["src6_2", 300, 226, 53, 23, ["1"], "plain"],
-      ],
-      edges: [
-        ["src1_2", "out1_0", "active"],
-        ["src3_2", "out3_0", "active"],
-        ["src5_2", "out5_0", "active"],
-      ],
-      labels: [
-        [32, 62, "students"],
-        [366, 62, "선택 결과"],
-        [27, 107, "WHERE"],
-        [27, 131, "grade = 2"],
-        [27, 164, "SELECT name"],
-        [439, 263, "3행 × name 열"],
-      ],
-    },
-    readingStage: 3,
-    note: ['SELECT name … WHERE grade = 2', ' → ', '6행을 하나씩 확인', ' → ', '민지 · 하윤 · 지우 (name 열만)'],
-    title: 'WHERE로 조건에 맞는 행만 고른다',
-    body: 'WHERE 뒤에 조건을 쓰면 맞는 행만 남깁니다. SELECT name을 쓰면 열도 name 하나만 고릅니다. 엔진은 표의 행을 하나씩 꺼내 조건을 확인합니다. 지금처럼 다른 도움 없이 모든 행을 훑는 것을 전체 스캔이라 합니다.',
-    takeaway: '2학년 3명을 찾으려고 6행을 모두 확인했습니다. 행이 백만 개면 백만 번 확인해야 합니다. 6.5의 인덱스가 이 문제를 풉니다.',
-    description: '같은 장면입니다. 엔진이 students 표의 행을 하나씩 조건과 비교합니다.',
-    stations: [['q', 'SQL 질의', 'file'], ['db', 'DB 엔진', 'tool'], ['t', 'students 표', 'ram'], ['res', '결과', 'file']],
-    start: { title: '질의', lines: ['SELECT name FROM students', 'WHERE grade = 2;'], holds: { t: '6행 × 3열' } },
-    stages: [
-      { from: 'q', to: 'db', label: 'WHERE grade = 2', title: '엔진 · 질의 읽기', lines: ['FROM students   → students 표에서', 'WHERE grade = 2 → 2학년인 행만', 'SELECT name     → name 열만'], text: '엔진이 어떤 행과 어떤 열을 원하는지 알아냅니다.', holds: { db: 'grade = 2' } },
-      { from: 'db', to: 't', label: '한 행씩', title: '전체 스캔', lines: ['1 민지 2 → ✓', '2 서준 1 → ✗', '3 하윤 2 → ✓', '4 도윤 3 → ✗', '5 지우 2 → ✓', '6 예준 1 → ✗'], text: '엔진이 행을 하나씩 꺼내 grade가 2인지 확인합니다.', holds: { t: '6행 확인' },
-        ask: { q: '2학년 3명을 찾으려고 엔진은 몇 행을 확인할까요?', choices: ['3행', '6행 모두'], answer: '6행 모두', why: '표가 grade 순으로 정리돼 있지 않아, 어디에 2학년이 있는지 모르면 모든 행을 봐야 합니다.' } },
-      { from: 't', to: 'res', label: '3행', title: '결과', lines: ['name', '민지', '하윤', '지우'], text: '조건에 맞는 세 행의 name만 돌아옵니다.', holds: { res: '3행 × 1열' },
-        ask: { q: 'WHERE grade >= 2로 바꾸면 결과는 몇 행일까요?', choices: ['3행', '4행', '6행'], answer: '4행', why: '2학년 셋(민지, 하윤, 지우)과 3학년 하나(도윤)입니다.' } },
-    ],
-  },
-  {
-    label: '잇기',
-    readingDiagram: {
-      title: "같은 id 값이 두 표의 행을 잇는다",
-      description: "수학 신청 행의 student_id 1, 3, 5를 students의 id에 맞춰 세 학생 이름과 과목을 결과 표에 쓴다.",
-      nodes: [
-        ["e1", 100, 110, 158, 28, ["1  수학"], "plain"],
-        ["s1", 310, 110, 158, 28, ["1  민지"], "plain"],
-        ["r1", 520, 110, 158, 28, ["민지 · 수학"], "active"],
-        ["e3", 100, 170, 158, 28, ["3  수학"], "plain"],
-        ["s3", 310, 170, 158, 28, ["3  하윤"], "plain"],
-        ["r3", 520, 170, 158, 28, ["하윤 · 수학"], "active"],
-        ["e5", 100, 230, 158, 28, ["5  수학"], "plain"],
-        ["s5", 310, 230, 158, 28, ["5  지우"], "plain"],
-        ["r5", 520, 230, 158, 28, ["지우 · 수학"], "active"],
-      ],
-      edges: [
-        ["e1", "s1", "active"],
-        ["s1", "r1", "active"],
-        ["e3", "s3", "active"],
-        ["s3", "r3", "active"],
-        ["e5", "s5", "active"],
-        ["s5", "r5", "active"],
-      ],
-      labels: [
-        [28, 70, "student_id | subject"],
-        [245, 70, "id | name"],
-        [449, 70, "name | subject"],
-      ],
-    },
-    readingStage: 4,
-    note: ['JOIN', ' · ', "enrollments에서 '수학' → id 1, 3, 5", ' → ', 'students에서 이름 찾기', ' → ', '민지 · 하윤 · 지우 | 수학'],
-    title: 'JOIN으로 두 표를 같은 값으로 잇는다',
-    body: '학생이 듣는 과목을 students 표에 함께 적으면, 과목이 여럿인 학생의 이름이 여러 번 반복됩니다. 그래서 과목은 enrollments 표에 따로 두고 student_id로 학생을 가리킵니다. 함께 볼 때는 JOIN으로 students.id와 enrollments.student_id가 같은 행끼리 이어 붙입니다. 이것이 "관계형"이라는 이름의 뜻입니다.',
-    takeaway: '수학을 듣는 학생 id(1, 3, 5)를 enrollments에서 찾고, 그 id로 students에서 이름을 찾아 이어 붙였습니다. 이름은 students 한곳에만 있으니, 이름을 바꿀 때도 한 행만 고치면 됩니다(6.1의 "한 곳만 고치기").',
-    description: '왼쪽부터 SQL 질의, DB 엔진, enrollments 표, students 표, 결과가 놓여 있습니다. 엔진이 두 표를 오가며 같은 id끼리 잇습니다.',
-    stations: [['q', 'SQL 질의', 'file'], ['db', 'DB 엔진', 'tool'], ['e', 'enrollments', 'ram'], ['t', 'students', 'ram'], ['res', '결과', 'file']],
-    start: { title: '질의', lines: ['SELECT students.name, enrollments.subject', 'FROM students JOIN enrollments', '  ON students.id = enrollments.student_id', "WHERE enrollments.subject = '수학';"], holds: { t: '6행', e: '6행' } },
-    stages: [
-      { from: 'q', to: 'db', label: 'JOIN', title: '엔진 · 질의 읽기', lines: ['두 표를 id = student_id로 잇고', "subject가 '수학'인 것만"], text: '엔진이 두 표를 어떤 칸으로 이을지 읽습니다.', holds: { db: 'id로 잇기' } },
-      { from: 'db', to: 'e', label: "subject = '수학'", title: 'enrollments 표', lines: ['student_id | subject', '1 | 수학  ✓', '1 | 과학', '3 | 수학  ✓', '4 | 음악', '5 | 수학  ✓', '6 | 과학'], text: '엔진이 enrollments에서 수학을 듣는 student_id를 찾습니다.', holds: { e: '수학 3행' } },
-      { from: 'e', to: 't', label: 'id 1, 3, 5', title: 'students에서 이름 찾기', lines: ['id 1 → 민지', 'id 3 → 하윤', 'id 5 → 지우'], text: '찾은 id로 students 표에서 이름을 찾습니다.', holds: { t: '이름 3개' },
-        ask: { q: '두 표를 잇는 데 쓰는 칸은?', choices: ['students.id와 enrollments.student_id', 'students.name과 enrollments.subject'], answer: 'students.id와 enrollments.student_id', why: 'student_id는 students 표의 id를 가리키는 값입니다. 같은 값끼리 행을 이어 붙입니다.' } },
-      { from: 't', to: 'res', label: '3행', title: '결과', lines: ['name | subject', '민지 | 수학', '하윤 | 수학', '지우 | 수학'], text: '이어 붙인 세 행이 돌아옵니다.', holds: { res: '3행 × 2열' },
-        ask: { q: '과목을 students 표에 "민지, 수학", "민지, 과학"처럼 함께 적었다면 무엇이 문제일까요?', choices: ['민지의 이름과 학년이 여러 줄에 반복되어 고칠 때 어긋날 수 있다', '아무 문제 없다'], answer: '민지의 이름과 학년이 여러 줄에 반복되어 고칠 때 어긋날 수 있다', why: '한 줄만 고치고 다른 줄을 빠뜨리면 같은 학생의 학년이 두 가지가 됩니다. 표를 나누면 한곳에만 적습니다.' } },
-    ],
-  },
-  {
-    label: '묶어 세기',
-    readingDiagram: {
-      title: "같은 과목에 속한 신청 행을 센다",
-      description: "수학에는 서로 다른 신청 행 세 개, 과학에는 두 개, 음악에는 한 개가 있다. 결과에는 과목마다 한 행씩 남는다.",
-      nodes: [
-        ["math", 199, 110, 291, 28, ["수학: id 1, 3, 5"], "plain"],
-        ["science", 199, 170, 291, 28, ["과학: id 1, 6"], "plain"],
-        ["music", 199, 230, 291, 28, ["음악: id 4"], "plain"],
-        ["m", 506, 110, 158, 28, ["수학 | 3"], "active"],
-        ["s", 506, 170, 158, 28, ["과학 | 2"], "active"],
-        ["u", 506, 230, 158, 28, ["음악 | 1"], "active"],
-      ],
-      edges: [
-        ["math", "m", "active"],
-        ["science", "s", "active"],
-        ["music", "u", "active"],
-      ],
-      labels: [
-        [56, 68, "GROUP BY subject"],
-        [428, 68, "subject | COUNT(*)"],
-      ],
-    },
-    readingStage: 3,
-    note: ['GROUP BY subject', ' → ', '과목별 묶음 3개', ' → ', '수학 3 · 과학 2 · 음악 1 (subject, COUNT)'],
-    title: 'GROUP BY로 같은 값끼리 묶어 센다',
-    body: '"과목마다 몇 명이 듣나?"처럼 묶어서 세거나 더하는 질문도 SQL 한 줄로 합니다. GROUP BY subject는 subject가 같은 행끼리 한 묶음으로 모으고, COUNT(*)는 묶음마다 행 수를 셉니다. SUM, AVG, MAX도 같은 방식으로 씁니다.',
-    takeaway: 'enrollments 6행이 수학 3, 과학 2, 음악 1로 묶였습니다. 반복문을 직접 쓰지 않고 "무엇을" 원하는지만 말하면, 엔진이 4.5의 해시 테이블 같은 방법으로 묶어 줍니다.',
-    description: '왼쪽부터 SQL 질의, DB 엔진, enrollments 표, 결과가 놓여 있습니다. 엔진이 같은 과목끼리 묶어 셉니다.',
-    stations: [['q', 'SQL 질의', 'file'], ['db', 'DB 엔진', 'tool'], ['e', 'enrollments', 'ram'], ['res', '결과', 'file']],
-    start: { title: '질의', lines: ['SELECT subject, COUNT(*) FROM enrollments', 'GROUP BY subject;'], holds: { e: '6행' } },
-    stages: [
-      { from: 'q', to: 'db', label: 'GROUP BY', title: '엔진 · 질의 읽기', lines: ['subject가 같은 행끼리 묶고', '묶음마다 행 수를 셈'], text: '엔진이 무엇으로 묶을지 읽습니다.', holds: { db: 'subject별' } },
-      { from: 'db', to: 'e', label: '한 행씩', title: '묶음에 넣기', lines: ['수학 ← 1, 3, 5', '과학 ← 1, 6', '음악 ← 4'], text: '엔진이 행을 하나씩 꺼내 과목 묶음에 넣습니다.', holds: { e: '묶음 3개' },
-        ask: { q: '수학 묶음에는 몇 행이 들어갈까요?', choices: ['2행', '3행'], answer: '3행', why: 'student_id 1, 3, 5가 수학을 듣습니다.' } },
-      { from: 'e', to: 'res', label: '3행', title: '결과', lines: ['subject | COUNT(*)', '수학 | 3', '과학 | 2', '음악 | 1'], text: '묶음마다 센 값이 한 행씩 돌아옵니다.', holds: { res: '3행 × 2열' },
-        ask: { q: '"학년마다 학생 수"를 구하는 질의는?', choices: ['SELECT grade, COUNT(*) FROM students GROUP BY grade', 'SELECT * FROM students WHERE grade'], answer: 'SELECT grade, COUNT(*) FROM students GROUP BY grade', why: 'grade가 같은 행끼리 묶고 묶음마다 셉니다. 결과는 1학년 2, 2학년 3, 3학년 1입니다.' } },
-    ],
-  },
-];
-
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const state = { index: 0, s: 0, playing: !motion.matches, wait: 0, busy: false, wrong: '', solvedText: '' };
-const progress = lesson.map(() => 0);
-const answered = lesson.map(() => new Set());
-let packets = [];
-let frame = null;
-let lastFrame = null;
-let timers = [];
-
-const project = (x, y, z = 0) => [14 * (x + y), 7 * (x - y) - z];
-const point = (x, y, z) => project(x, y, z).map((value) => +value.toFixed(2)).join(',');
-const flat = (u, v, z = 0) => [14 * u, 7 * v - z];
-const mix = (a, b, t) => a + (b - a) * t;
-const laneHeight = 4;
-const gap = 6;   // u between stations
-
-const gridLines = [];
-for (let i = -24; i <= 40; i += 2) gridLines.push(`M${point(i, -24, 0)}L${point(i, 40, 0)}M${point(-24, i, 0)}L${point(40, i, 0)}`);
-byId('grid').setAttribute('d', gridLines.join(''));
-
-
-let plates = [];
-
-// ---------- Scene: stations in a row ----------
-const shapeOf = { file: [.9, 7], tool: [1.15, 13], ssd: [1.3, 12], ram: [1.3, 10], cpu: [1.1, 8] };
-let views = {};
-const stationU = (id) => lesson[state.index].stations.findIndex(([sid]) => sid === id) * gap;
-function buildScene() {
-  for (const id of ['casings', 'links', 'nodes', 'packets']) byId(id).replaceChildren();
-  plates = [];
-  packets = [];
-  views = {};
-  const stations = lesson[state.index].stations;
-  const far = (stations.length - 1) * gap;
-  const d = 'M' + [[0, 0], [far, 0]].map(([u, v]) => flat(u, v, laneHeight).join(' ')).join('L');
-  svg('path', { class: 'casing', d }, byId('casings'));
-  svg('path', { class: 'bus', d }, byId('links'));
-  stations.forEach(([id, name, kind], k) => {
-    const [h, H] = shapeOf[kind];
-    const node = svg('g', { class: `node station ${kind}`, transform: `translate(${flat(k * gap, 0).join(' ')})` }, byId('nodes'));
-    drawShadow(node, h);
-    drawBox(node, h, H);
-    if (kind === 'file') {
-      // Lines of text on a sheet.
-      for (let r = 0; r < 3; r++) {
-        const y = -h + .45 + r * .5;
-        svg('path', { class: 'sheet-line', d: `M${point(-h + .35, y, H)}L${point(h - .35 - (r === 2 ? .5 : 0), y, H)}` }, node);
+  function panel(g,e){
+    const [front,top,side,stroke]=colors[e.tone];
+    const w=e.w,h=e.h,l=-w/2,r=w/2,t=-h/2;
+    const shape=make('g',{class:'cg-solid'},g);
+    make('path',{d:`M${l},${t} l8,-7 h${w} l-8,7 z`,fill:top,stroke,'stroke-width':1.5},shape);
+    make('path',{d:`M${r},${t} l8,-7 v${h} l-8,7 z`,fill:side,stroke,'stroke-width':1.5},shape);
+    make('rect',{x:l,y:t,width:w,height:h,rx:5,fill:front,stroke,'stroke-width':1.5},shape);
+    return shape;
+  }
+  function outline(e){
+    const [x,anchor]=P(e.x,e.y),y=anchor-(e.rowOffset??0);
+    const l=x-e.w/2,r=x+e.w/2,t=y-e.h/2,b=y+e.h/2;
+    return [[[l,t],[l+8,t-7],[r+8,t-7],[r+8,b-7],[r,b],[l,b]]];
+  }
+  function card(g,e){
+    const shape=panel(g,e);
+    const row=34, y=10-e.lines.length*row/2;
+    ink(shape,0,y,e.name,34,e.w-20);
+    const labels=e.reveal?result(shape):shape;
+    for(const [i,line] of e.lines.entries())ink(labels,0,y+row*(i+1),line,30,e.w-40);
+  }
+  function widths(cols,layout){
+    if(layout)return layout;
+    if(cols===3)return [.22,.46,.32];
+    if(cols===2)return [.48,.52];
+    return [1];
+  }
+  function cells(g,e,values,y,h,options={}){
+    const l=-e.w/2, fractions=widths(values.length,options.widths);
+    let x=l;
+    for(const [i,value] of values.entries()){
+      const w=e.w*fractions[i];
+      const fill=options.column===i?colors.key[0]:options.fill;
+      if(fill){
+        make('rect',{x:x+3,y:y+2,width:w-6,height:h-4,rx:3,fill},g);
+      }
+      ink(g,x+w/2,y+h/2+10,value,options.size??30,w-11);
+      x+=w;
+    }
+  }
+  function table(g,e){
+    const surface=e.rowOffset?make('g',{transform:`translate(0,${-e.rowOffset})`},g):g;
+    const shape=panel(surface,e),top=-e.h/2;
+    ink(shape,0,top+36,e.name,33,e.w-20);
+    cells(shape,e,e.columns,top+48,39,{fill:colors[e.tone][2],size:28,widths:e.widths});
+    const visible=make('g',{},shape),updated=result(shape);
+    for(const [i,row] of e.rows.entries()){
+      const y=top+90+i*e.rowHeight;
+      const matched=e.pass?.includes(row[0]);
+      const fill=e.marked===i?colors.key[0]:matched?colors.keep[0]:i%2?'#e8f0ec':'#f5f9f2';
+      const show=e.reveal==='all'||e.reveal===i?updated:visible;
+      cells(show,e,row,y,e.rowHeight,{fill,widths:e.widths,column:e.column});
+      if(e.checks){
+        const [mark,inkColor]=matched?['✓','#45754b']:['×','#815145'];
+        ink(show,e.w/2-20,y+e.rowHeight/2+10,mark,30,28,inkColor);
       }
     }
-    if (kind === 'cpu') {
-      const mark = [[-.45, -.45, H], [.45, -.45, H], [.45, .45, H], [-.45, .45, H]];
-      svg('polygon', { points: mark.map((p) => point(...p)).join(' '), fill: '#c9b46b', opacity: .85 }, node);
+  }
+  function pair(g,e){
+    const shape=panel(g,e),labels=e.reveal?result(shape):shape;
+    cells(labels,e,e.row,-e.h/2+4,e.h-8,{widths:e.widths,column:e.key});
+  }
+  function head(g,e){
+    const shape=panel(g,e),top=-e.h/2;
+    ink(shape,0,top+32,e.name,31,e.w-24);
+    cells(shape,e,e.columns,top+36,e.h-41,{widths:e.widths,fill:colors[e.tone][2],size:27});
+  }
+  const types={card:{draw:card,outlines:outline},table:{draw:table,outlines:outline},pair:{draw:pair,outlines:outline},head:{draw:head}};
+  function notice(s,id,x,y,w,h,name,lines=[],tone='sql',reveal=false){
+    place(s,id,'card',x,y,w,h,{name,lines,tone,reveal});
+  }
+  function sheet(s,id,x,y,w,name,columns,rows,options={}){
+    const rowHeight=options.rowHeight??45,height=99+rowHeight*rows.length;
+    const rowOffset=options.portRow===undefined?0:-height/2+90+rowHeight*(options.portRow+.5);
+    place(s,id,'table',x,y+rowOffset,w,height,
+      {tone:'source',name,columns,rows,rowHeight,rowOffset,...options});
+  }
+  function row(s,id,x,y,w,values,options={}){
+    place(s,id,'pair',x,y,w,56,{tone:'source',row:values,...options});
+  }
+  function send(s,id,from,to,value,phase=0,tone='teal'){
+    s.links[id]={from,to,phase,carry:{value,tone}};
+  }
+  function selection(s,n){
+    const full=n===0,filtered=n===1;
+    const query=full?['SELECT *','FROM students']:['SELECT name','FROM students','WHERE grade = 2'];
+    const seen=n===2?grades:students;
+    const collected=n===2?grades.map(row=>[row[1]]):n===1?grades:students;
+    notice(s,'query',-502,10,245,full?120:155,'SQL 질의',query);
+    sheet(s,'studentTable',-94,10,329,n===2?'맞는 학생 행':'students',['id','name','grade'],seen,
+      {pass:filtered?[1,3,5]:null,checks:filtered,widths:filtered?[.21,.43,.36]:undefined,column:n===2?1:undefined});
+    sheet(s,'selected',407,10,n===2?220:329,filtered?'WHERE 중간 표':'선택 결과',
+      n===2?['name']:['id','name','grade'],collected,{tone:'result',reveal:'all'});
+    send(s,'readStudents','query','studentTable',full?'SELECT *':filtered?'WHERE grade = 2':'SELECT name');
+    send(s,'selectedRows','studentTable','selected',full?'6행 × 3열':filtered?'id 1 · 3 · 5':'name 3개',1,'violet');
+  }
+  function joins(s){
+    const math=inMath(enrollments);
+    notice(s,'joinHeader',-1,-270,475,112,'JOIN · 같은 번호',['students.id =','enrollments.student_id']);
+    const headers=[
+      ['matchSource',-479,288,'enrollments',['subject','student_id'],[.45,.55]],
+      ['matchStudents',-1,245,'students',['id','name'],[.35,.65]],
+      ['matchResult',456,254,'JOIN 결과',['name','subject'],[.53,.47]],
+    ];
+    for(const [key,x,w,name,labels,fractions] of headers){
+      place(s,key,'head',x,-147,w,80,{tone:key==='matchResult'?'result':'source',name,columns:labels,widths:fractions});
     }
-    addPlate(node, 'tag station-tag', 0, 14 * h + 16, name, { round: true });
-    const holds = addPlate(node, 'tag holds', 0, -H - 14 * h - 14, '', { pad: 1.2 });
-    views[id] = { node, holds };
-  });
-  const left = -60, right = 14 * far + 60, top = -78, bottom = 52;
-  const scale = Math.min(1.9, 590 / (right - left), 268 / (bottom - top));
-  const x = 310 - scale * (left + right) / 2, y = 140 - scale * (top + bottom) / 2;
-  byId('world').setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${scale.toFixed(3)})`);
-}
-
-// ---------- The moving dot ----------
-function travel(fromU, toU, label, done) {
-  if (motion.matches) { done(); return; }
-  const group = svg('g', { class: 'packet-group' }, byId('packets'));
-  svg('circle', { class: 'packet-halo', r: 8.5 }, group);
-  svg('circle', { class: 'packet', r: 4.4 }, group);
-  svg('text', { class: 'packet-label', y: -10 }, group).textContent = label;
-  packets.push({ group, fromU, toU, start: performance.now(), ms: 950, done });
-  kick();
-}
-// Callbacks run after the list is updated, so a callback that starts a new trip is not lost.
-function movePackets(now) {
-  const finished = [];
-  packets = packets.filter((packet) => {
-    const t = (now - packet.start) / packet.ms;
-    if (t >= 1) { packet.group.remove(); finished.push(packet.done); return false; }
-    const ease = t * t * (3 - 2 * t);
-    const [x, y] = flat(mix(packet.fromU + 1.3, packet.toU - 1.3, ease), 0, laneHeight);
-    packet.group.setAttribute('transform', `translate(${x} ${y})`);
-    return true;
-  });
-  finished.forEach((done) => done());
-}
-
-// ---------- State after s stages ----------
-function paint() {
-  const step = lesson[state.index];
-  const preview = document.querySelector(motion.matches ? '.workspace.course-reading' : '.workspace.course-reading.course-step-preview');
-  const shown = preview ? step.readingStage : state.s;
-  const { holds, errors, view } = snapshot(shown);
-  const last = step.stages[shown - 1];
-  for (const [id] of step.stations) {
-    setPlate(views[id].holds, holds[id] ?? '');
-    views[id].holds.group.classList.toggle('error', errors.has(id));
-    views[id].node.classList.toggle('error', errors.has(id));
-    views[id].node.classList.toggle('active', last ? last.to === id : id === step.stations[0][0]);
-  }
-  // The still picture names the query and its result, so the badges read as the result of that run.
-  byId('example-note')?.remove();
-  if (preview) exampleNote(step.note);
-  byId('work-title').textContent = view.title;
-  byId('work').replaceChildren(...view.lines.map((line) => Object.assign(document.createElement('li'), { textContent: line })));
-  byId('work-panel').classList.toggle('error', Boolean(last?.error));
-  byId('readout').textContent = last ? last.text : '"다음 단계"를 누르면 질의가 오른쪽으로 움직입니다.';
-  const finished = state.s >= step.stages.length;
-  const blocked = !state.playing && (finished || state.busy || Boolean(pendingAsk()));
-  byId('run-stage').disabled = blocked;
-  byId('run-stage').textContent = finished ? '끝까지 왔습니다' : '다음 단계';
-  [...byId('stage-list').children].forEach((li, k) => {
-    li.classList.toggle('done', k < state.s);
-    li.classList.toggle('current', k === state.s);
-  });
-}
-
-function runStage(done) {
-  const step = lesson[state.index];
-  const stage = step.stages[state.s];
-  if (!stage || state.busy) return;
-  state.busy = true;
-  views[stage.from].node.classList.add('active');
-  travel(stationU(stage.from), stationU(stage.to), stage.label, () => {
-    state.s++;
-    state.busy = false;
-    paint();
-    byId('announcement').textContent = stage.text;
-    done?.();
-  });
-  paint();
-}
-
-// ---------- Predictions ----------
-function pendingAsk() {
-  if (state.playing) return null;
-  const stage = lesson[state.index].stages[state.s];
-  return stage?.ask && !answered[state.index].has(state.s) ? stage.ask : null;
-}
-const asksCount = () => lesson[state.index].stages.filter((stage) => stage.ask).length;
-function syncTask() {
-  const choices = byId('try-choices');
-  choices.replaceChildren();
-  const ask = pendingAsk();
-  if (ask && !state.busy) {
-    byId('try').classList.remove('solved');
-    byId('try-text').textContent = ask.q;
-    byId('try-result').textContent = state.wrong || state.solvedText;
-    for (const choice of ask.choices) {
-      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'action choice-button', textContent: choice });
-      button.addEventListener('click', () => answer(choice));
-      choices.append(button);
+    for(const [i,[id,subject]] of math.entries()){
+      const y=-52+i*113;
+      row(s,'enroll'+id,-479,y,288,[subject,id],{widths:[.45,.55],key:1});
+      row(s,'student'+id,-1,y,245,[id,studentName(id)],{widths:[.35,.65],key:0});
+      row(s,'joined'+id,456,y,254,[studentName(id),subject],{tone:'result',widths:[.53,.47],reveal:true});
+      send(s,'match'+id,'enroll'+id,'student'+id,'id '+id);
+      send(s,'name'+id,'student'+id,'joined'+id,studentName(id),1,'violet');
     }
-  } else if (state.solvedText) {
-    byId('try').classList.add('solved');
-    byId('try-text').textContent = state.solvedText;
-    byId('try-result').textContent = '';
-  } else {
-    byId('try').classList.remove('solved');
-    byId('try-result').textContent = '';
-    byId('try-text').textContent = state.s >= lesson[state.index].stages.length
-      ? (progress[state.index] >= asksCount() ? '이 단계의 예측을 모두 맞혔습니다. 처음부터 다시 볼 수도 있습니다.' : '처음부터를 눌러 다시 해 보세요.')
-      : '"다음 단계"를 눌러 질의를 한 정거장씩 옮겨 보세요. 중간에 예측 문제가 나옵니다.';
   }
-}
-function answer(choice) {
-  const ask = pendingAsk();
-  if (!ask) return;
-  if (choice !== ask.answer) {
-    state.wrong = `✗ ${choice}이(가) 아닙니다. 다시 골라 보세요.`;
-    byId('announcement').textContent = state.wrong;
-    syncTask();
-    return;
+  function buckets(s,toCount){
+    const grouped=group(enrollments);
+    const ys=[-150,8,157],x=toCount?-384:371;
+    notice(s,'groupHeader',x,-257,287,68,'과목별 묶음',[],'sql');
+    for(const [i,[subject,ids]] of grouped.entries()){
+      notice(s,'group'+i,x,ys[i],302,92,subject,[ids.join(' · ')],i===0?'keep':i===1?'source':'key',!toCount);
+    }
+    if(toCount){
+      notice(s,'countHeader',376,-257,282,68,'COUNT(*) 결과',[],'sql');
+      for(const [i,[subject,ids]] of grouped.entries()){
+        row(s,'count'+i,376,ys[i],277,[subject,ids.length],{tone:'result',reveal:true});
+        send(s,'countRows'+i,'group'+i,'count'+i,String(ids.length),0,'violet');
+      }
+      return;
+    }
+    place(s,'enrollHeader','head',-438,-265,306,80,
+      {name:'enrollments',tone:'source',columns:['subject','student_id'],widths:[.45,.55]});
+    let index=0;
+    for(const [i,[subject,ids]] of grouped.entries()){
+      for(const id of ids){
+        const y=-176+index*68;
+        row(s,'enrollment'+index,-438,y,306,[subject,id],{tone:i===0?'keep':i===1?'source':'key',widths:[.45,.55]});
+        send(s,'groupEnrollment'+index,'enrollment'+index,'group'+i,id+' · '+subject);
+        index++;
+      }
+    }
   }
-  state.wrong = '';
-  answered[state.index].add(state.s);
-  progress[state.index] = answered[state.index].size;
-  state.solvedText = `✓ 맞았습니다. ${ask.why}`;
-  byId('announcement').textContent = state.solvedText;
-  runStage(() => syncTask());
-  syncTask();
-}
-
-// Taking over from the demo starts the learner's own run from the beginning, so no prediction is skipped.
-byId('run-stage').onclick = () => {
-  takeOver();
-  if (state.busy || pendingAsk()) { syncTask(); return; }
-  state.solvedText = '';
-  runStage(() => syncTask());
-  syncTask();
-};
-byId('restart').onclick = () => {
-  state.playing = false;
-  resetRun();
-  syncPlayback();
-  byId('announcement').textContent = '처음부터 다시 시작합니다.';
-};
-
-// ---------- Demo ----------
-
-// ---------- Steps and routing ----------
-function goToStep(index) {
-  if (index < 0 || index >= lesson.length || index === state.index) return;
-  history.pushState(null, '', `#/sql/${index + 1}`);
-  showStep(index);
-}
-const stepButtons = lesson.map(({ label }, index) => {
-  const listItem = document.createElement('li');
-  const button = document.createElement('button');
-  button.type = 'button';
-  const number = document.createElement('span');
-  number.className = 'step-number';
-  number.textContent = index + 1;
-  button.append(number, document.createTextNode(label));
-  button.addEventListener('click', () => goToStep(index));
-  listItem.append(button);
-  byId('steps').append(listItem);
-  return button;
-});
-byId('prev').onclick = () => goToStep(state.index - 1);
-byId('next').onclick = () => goToStep(state.index + 1);
-window.addEventListener('hashchange', syncRoute);
-window.addEventListener('popstate', syncRoute);
-motion.addEventListener('change', () => {
-  if (lessonDemoEnabled()) state.playing = true;
-  syncPlayback();
-});
-window.addEventListener('keydown', (event) => {
-  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
-      event.target.closest?.('input, textarea, select, [contenteditable], [role="dialog"]')) return;
-  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-    event.preventDefault();
-    goToStep(state.index + (event.key === 'ArrowRight' ? 1 : -1));
+  function addEnrollment(s){
+    const next=[...enrollments,added];
+    sheet(s,'existing',-451,-90,298,'students',['id','name','grade'],students,{marked:1,rowHeight:42});
+    notice(s,'application',-451,204,298,103,'새 신청',['2 · 수학'],'key');
+    sheet(s,'enrollments',388,12,332,'enrollments',['subject','student_id'],
+      next.map(([id,subject])=>[subject,id]),
+      {tone:'source',rowHeight:43,marked:6,reveal:6,portRow:6,widths:[.45,.55]});
+    s.links.studentNumber={from:'existing',to:'application',reference:true};
+    send(s,'addNewRow','application','enrollments','2 · 수학');
   }
-});
-const initial = routeIndex();
-history.replaceState(null, '', `#/sql/${initial + 1}`);
-state.index = -1;
-showStep(initial, false);
+  function changes(s){
+    const next=[...enrollments,added];
+    notice(s,'application',-485,7,238,113,'추가한 신청',['2 · 수학'],'key');
+    notice(s,'repeatJoin',-138,-49,223,102,'JOIN',['student_id = id']);
+    notice(s,'repeatCount',-138,139,223,102,'COUNT(*)',['과목별로 세기']);
+    sheet(s,'joined',386,-124,332,'JOIN 결과',['name','subject'],join(next),
+      {tone:'result',rowHeight:43,marked:3,reveal:3,portRow:3});
+    sheet(s,'totals',386,159,332,'집계 결과',['subject','COUNT(*)'],counts(next),
+      {tone:'result',rowHeight:43,marked:0,reveal:0,portRow:0});
+    send(s,'applyJoin','application','repeatJoin','id 2');
+    send(s,'applyCount','application','repeatCount','수학 1행');
+    send(s,'addJoined','repeatJoin','joined','서준 · 수학',1,'violet');
+    send(s,'updateCount','repeatCount','totals','수학 3 → 4',1,'violet');
+    s.memo='새 신청 한 줄 → JOIN 한 행 · 수학 수 +1';
+  }
+  function sceneOf(step){
+    const i=lesson.steps.indexOf(step),s={ents:{},links:{}};
+    if(i<=2)selection(s,i);
+    else if(i===3)joins(s);
+    else if(i<=5)buckets(s,i===5);
+    else if(i===6)addEnrollment(s);
+    else changes(s);
+    return s;
+  }
+  Stage.create({steps:lesson.steps,scene:sceneOf,types,pad:65});
+  return {sceneOf};
+})();
 </script>
 </body>
 </html>

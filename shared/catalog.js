@@ -4448,9 +4448,11 @@ const courseCatalog = {
           "id": "sql",
           "title": "관계형 데이터베이스와 SQL",
           "titleEn": "Relational databases and SQL",
-          "question": "표로 저장한 데이터는 질의 하나로 어떻게 찾아질까?",
-          "format": "실험",
-          "requires": [],
+          "question": "같은 학생 표에서 행, 열, 과목별 숫자를 어떻게 골라 볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/modules"
+          ],
           "page": "database/sql.html"
         },
         {

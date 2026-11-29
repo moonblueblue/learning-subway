@@ -9,7 +9,7 @@
 <meta name="lesson-frame" content="2">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
 <script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
-<script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
+<script src="../shared/stage/stage-objects.js?v=f41e9044a6946217"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
 <link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
@@ -18,10 +18,10 @@
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=524b72385cba4a3c"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=67da25e15ebfd09e"></script>
 <script defer blocking="render" src="./observations-features-labels.en.js?v=e70e0fe2cd9b1ebf"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
-<script defer blocking="render" src="../shared/course.js?v=f528ba2454ab44ab"></script>
+<script defer blocking="render" src="../shared/course.js?v=8402fac536dba3d6"></script>
 </head>
 <body>
 <main class="shell">
@@ -167,13 +167,13 @@ function empty(parent, x, y) {
 // of ai/photo-search, so its writing reads straight. Returns a group whose (0, 0) is the sheet's centre.
 const BASE = {d: 3.4, h: 5}, FRONT = -.8;
 function sheet(g, w, width, height, {fill = '#fffdf8'} = {}) {
-  block(g, 0, 0, {w, d: BASE.d, h: BASE.h, color: 'frame', r: 5});
-  const [x, y] = P(0, FRONT, BASE.h);
+  // No base: the paper stands right on the floor.
+  const [x, y] = P(0, 0, 0);
   const at = make('g', {transform: `translate(${x.toFixed(1)} ${(y - height / 2 - 2).toFixed(1)})`}, g);
   make('rect', {x: -width / 2, y: -height / 2, width, height, rx: 4, fill, stroke: INK, 'stroke-width': 1.3}, at);
   return at;
 }
-const sheetOutline = (e, w, height) => [boxOutline(e.x, e.y, w, BASE.d, BASE.h), boxOutline(e.x, e.y + FRONT, w, .3, BASE.h + height + 4)];
+const sheetOutline = (e, w, height) => [boxOutline(e.x, e.y, w, .3, height + 4)];
 
 const LOG = {w: 6.4, width: 158, height: 92}, COL = {w: 5.4, height: 82};
 const COL_WIDTH = {input: 108, answer: 92};
@@ -227,7 +227,8 @@ const types = {
       // The dashed line runs out of the sheet to its name, so the name says what the line is.
       make('path', {d: `M${-half - 10} ${cut}H${half}`, stroke: '#a3352b', 'stroke-width': 1.8, 'stroke-dasharray': '5 4'}, s);
       pill(s, -half - 12, cut, '예측한 때', {tone: 'red', size: 14.5, align: 'right'});
-      pill(g, ...plus(P(LOG.w / 2, -BASE.d / 2), 4, 30), '기록지', {align: 'left', size: 14.5});
+      // The name sits at the sheet's upper left, clear of the line arriving from the pump below.
+      pill(s, -LOG.width / 2 - 8, -LOG.height / 2 + 12, '기록지', {size: 14.5, align: 'right'});
       if (e.observed) pill(s, 0, -LOG.height / 2 - (e.names ? 38 : 27), '관측값', {tone: 'teal', size: 15.5, sub: e.names ? '적어 둔 모든 값' : undefined});
     },
   },
@@ -253,7 +254,7 @@ const types = {
       });
       if (e.names) {
         const [name, sub] = input ? ['특징', '예측 때 고른 값'] : ['정답', '나중에 확인한 결과'];
-        pill(s, input ? 0 : 14, -COL.height / 2 - 37, name, {tone: 'teal', size: 15.5, sub});
+        pill(s, input ? 0 : 20, -COL.height / 2 - 37, name, {tone: 'teal', size: 15.5, sub});
       }
     },
   },
@@ -261,7 +262,7 @@ const types = {
 
 // Places in floor units: the pump at the left, the log sheet in the middle, the two columns of the example
 // table at the right.
-const AT = {pump: [-4.4, -15], log: [2.1, -5], input: [5, 3.6], answer: [12.8, 3.9]};
+const AT = {pump: [-4.4, -15], log: [2.1, -5], input: [5, 3.6], answer: [12.4, 3.7]};
 
 function sceneOf(step) {
   const s = step.scene;
@@ -281,8 +282,9 @@ function sceneOf(step) {
   const links = {
     reading: {from: 'pump', to: 'log', carry: {value: day.temp, tone: 'amber'}, phase: 0},
   };
-  if (s.feature) links.feature = {from: 'log', to: 'input', carry: {value: day.temp, tone: 'amber'}, phase: 1};
-  if (s.label) links.label = {from: 'log', to: 'answer', carry: {value: day.answer, tone: 'green'}, phase: 2};
+  // A column not filled yet waits on a dashed line from the log.
+  links.feature = s.feature ? {from: 'log', to: 'input', carry: {value: day.temp, tone: 'amber'}, phase: 1} : {from: 'log', to: 'input', waiting: true};
+  links.label = s.label ? {from: 'log', to: 'answer', carry: {value: day.answer, tone: 'green'}, phase: 2} : {from: 'log', to: 'answer', waiting: true};
   return {ents, links, memo: s.memo ?? null};
 }
 

@@ -4399,9 +4399,12 @@ const courseCatalog = {
           "id": "tcp",
           "title": "TCP",
           "titleEn": "TCP",
-          "question": "잃어버린 패킷은 어떻게 다시 보내고 순서를 맞출까?",
-          "format": "실험",
-          "requires": [],
+          "question": "TCP는 빠진 조각을 어떻게 되찾고, 먼저 도착한 조각은 언제 앱에 넘길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/layers",
+            "network/routing"
+          ],
           "page": "network/tcp.html"
         },
         {

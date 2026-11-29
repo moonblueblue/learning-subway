@@ -9,7 +9,7 @@
 <meta name="lesson-frame" content="2">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
 <script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
-<script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
+<script src="../shared/stage/stage-objects.js?v=f41e9044a6946217"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
 <link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
@@ -18,10 +18,10 @@
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=524b72385cba4a3c"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=67da25e15ebfd09e"></script>
 <script defer blocking="render" src="./neural.en.js?v=c3ab13ece27eb835"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
-<script defer blocking="render" src="../shared/course.js?v=f528ba2454ab44ab"></script>
+<script defer blocking="render" src="../shared/course.js?v=8402fac536dba3d6"></script>
 </head>
 <body>
 <main class="shell">
@@ -188,17 +188,17 @@ const NEURON = {w: 2.4, h: 22, board: 72};
 const types = {
   picture: {
     footprint: CARD.w + 1,
-    outlines: e => [boxOutline(e.x, e.y, CARD.w, CARD.d, CARD.h), boxOutline(e.x, e.y - .8, CARD.w, .3, CARD.h + CARD.size + 12)],
+    outlines: e => [boxOutline(e.x, e.y, CARD.w, .3, CARD.size + 12)],
     draw(g, e) {
-      block(g, 0, 0, {w: CARD.w, d: CARD.d, h: CARD.h, color: 'frame', r: 5});
-      const [x, y] = P(0, -.8, CARD.h);
+      // The picture card stands right on the floor, with no base.
+      const [x, y] = P(0, 0, 0);
       const s = make('g', {transform: `translate(${x} ${y - CARD.size / 2 - 8})`}, g);
       make('rect', {x: -CARD.size / 2 - 6, y: -CARD.size / 2 - 6, width: CARD.size + 12, height: CARD.size + 12, rx: 4, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.3}, s);
       const lit = new Set(PICTURES[e.picture].map(([r, c]) => r * 3 + c));
       grid(s, CARD.size / 3, (r, c) => lit.has(r * 3 + c) ? '#24302c' : '#f4f1ea');
       if (e.stray) frame(s, CARD.size / 3, [e.stray], RED, 3.5);
-      const named = plus(P(-CARD.w / 2, -CARD.d / 2), -4, 20);
-      pill(g, ...named, '그림', {align: 'right', size: 15.5, sub: '검은 칸 = 1'});
+      // The name sits left of the card, clear of the two lines leaving its right side.
+      pill(s, -CARD.size / 2 - 14, 0, '그림', {size: 15.5, sub: '검은 칸 = 1', align: 'right'});
       if (e.names) pill(s, 0, -CARD.size / 2 - 42, '신경망', {tone: 'teal', size: 15.5, sub: '층을 이어 쌓음'});
     },
   },

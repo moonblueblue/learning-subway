@@ -3475,9 +3475,12 @@ const courseCatalog = {
           "id": "testing",
           "title": "테스트",
           "titleEn": "Testing",
-          "question": "코드가 맞게 동작한다는 것을 어떻게 확인할까?",
-          "format": "실습",
-          "requires": [],
+          "question": "코드를 고치기 전과 후에 같은 테스트를 돌리면 무엇을 알 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/modules",
+            "software-engineering/debugging"
+          ],
           "page": "software-engineering/testing.html"
         }
       ]

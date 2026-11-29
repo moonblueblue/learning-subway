@@ -4,126 +4,50 @@
 <meta charset="utf-8">
 <script src="../shared/device-access.js?v=1f73c765843f36b1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="assert로 결과 확인하기, 경계값과 이상한 입력 고르기, 고칠 때마다 다시 돌려 회귀 잡기, 시험하기 쉬운 코드로 나누기를 문제로 익혀 보세요.">
-<title>테스트 · 레슨 6.2</title>
-<style>
-:root{color-scheme:light;--ink:#142620;--muted:#43574f;--border:#cbd9d0;--paper:#f4f7ef;--panel:#fff;--accent:#0f766e;--request:#187959;--response:#5362a0;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-button{font:inherit;color:inherit;cursor:pointer}
-button:disabled,button[aria-disabled=true]{cursor:default;opacity:.5}
-:focus-visible{outline:3px solid #a24c14;outline-offset:3px}
-.shell{max-width:1280px;margin:auto;padding:clamp(16px,2.5vw,32px)}
-header{margin-bottom:20px}
-h1,h2,p{margin:0}
-.eyebrow{color:var(--accent);font-size:.875rem;font-weight:700;margin-bottom:6px}
-h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.12;letter-spacing:-.065em}
-header p.lead{color:var(--muted);margin-top:10px}
-.workspace{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(360px,1fr);gap:20px;align-items:stretch}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;overflow:hidden}
-.actions,.navigation{display:flex;gap:8px;flex-wrap:wrap}
-.action{border:1px solid #9fb7a9;background:white;border-radius:9px;padding:7px 12px;min-height:44px;font-size:.875rem;font-weight:650}
-.action:hover:not(:disabled):not([aria-disabled=true]){background:#e4f3f1}
-.primary{background:var(--accent);color:white;border-color:var(--accent)}
-.primary:hover:not(:disabled){background:#115e59}
-.timeline{padding:15px 18px}
-.timeline-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.timeline-top span{font:700 .875rem var(--mono);color:var(--muted)}
-.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;margin:0;gap:8px}
-.steps button{height:100%;min-height:52px;text-align:left;width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:#f6f8f5;font-size:.875rem;line-height:1.45;display:flex;gap:7px;align-items:center}
-.steps button:hover{border-color:var(--accent)}
-.steps button[aria-current=step]{background:#d5efeb;border-color:var(--accent);font-weight:750}
-.step-number{font:700 .875rem var(--mono);color:var(--accent)}
-.explanation{padding:clamp(20px,2.4vw,32px);display:flex;flex-direction:column;gap:20px}
-.explanation h2{font-size:clamp(1.5rem,2.3vw,2.1rem);letter-spacing:-.055em;line-height:1.3}
-.explanation p{color:var(--muted);font-size:1.0625rem;line-height:1.75}
-.takeaway p{font-size:1rem}
-.takeaway{padding:12px 14px;background:#e9f5f3;border-left:3px solid var(--accent);border-radius:0 9px 9px 0}
-.takeaway strong{display:block;color:var(--accent);font-size:.875rem}
-.navigation{justify-content:space-between;margin-top:auto;padding-top:8px}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-
-.stage-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
-.stage-top h2{font-size:1rem}
-.score{color:var(--accent);font:700 .875rem var(--mono)}
-.case{margin:18px;padding:16px 18px;border-radius:14px;background:#e9f5f3;border:1px solid var(--border);display:grid;gap:6px}
-.case strong{color:var(--accent);font-size:.875rem}
-.case p{font-size:1.125rem;line-height:1.6;color:var(--ink)}
-.items{list-style:none;margin:0;padding:0 18px 18px;display:grid;gap:10px}
-.item{border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:grid;gap:8px;background:#fff}
-.item-top{display:flex;gap:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.item-text{font-size:1rem;font-weight:600;flex:1 1 280px}
-.workspace>*,.items>li,.item>*{min-width:0}
-.item-text.code{font:600 .9375rem/1.5 var(--mono);white-space:pre;overflow-x:auto;background:#1f2d29;color:#e8f2ec;padding:8px 12px;border-radius:8px;max-width:100%}
-.choices{display:flex;flex-wrap:wrap;gap:6px}
-.choice{min-width:68px}
-.choice[aria-pressed=true]{border-color:var(--accent);background:#d2f4dd;color:#0f5a3c}
-.choice.risk[aria-pressed=true]{border-color:#a24c14;background:#fff1e4;color:#8a3d0f}
-.feedback{font-size:.9375rem;color:var(--muted);line-height:1.6}
-.feedback:empty{display:none}
-.feedback b{margin-right:4px}
-.item.right{border-color:var(--accent);background:#f6fbf7}
-.item.right .feedback b{color:var(--accent)}
-.item.wrong{border-color:#a24c14;background:#fffaf5}
-.item.wrong .feedback b{color:#a24c14}
-.think{margin:0 18px 18px;padding:14px 16px;border-radius:12px;border:1px dashed #9fb7a9;display:grid;gap:10px}
-.think label{font-weight:700}
-.think textarea{font:inherit;min-height:84px;padding:10px 12px;border:1px solid #9fb7a9;border-radius:10px;resize:vertical}
-.think .sample-answer{color:var(--muted);line-height:1.7}
-.think .sample-answer[hidden]{display:none}
-.done{margin:0 18px 18px;padding:12px 14px;border-radius:10px;background:#d2f4dd;color:#0f5a3c;font-weight:700}
-.done[hidden]{display:none}
-.timeline{border-top:1px solid var(--border)}
-.truth{margin:0 18px 14px}
-.truth[hidden]{display:none}
-.truth table{border-collapse:collapse;font:700 1rem var(--mono);margin:0 auto}
-.truth th,.truth td{border:1px solid var(--border);padding:6px 18px;text-align:center}
-.truth th{background:#e9f5f3;color:var(--accent);font-family:system-ui,sans-serif}
-.truth td.blank{color:#9aa8a2}
-.truth td.filled{background:#d2f4dd;color:#0f5a3c}
-
-.worked-example{margin:0 0 8px;padding:0 12px}
-.worked-example table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.83rem;line-height:1.3}
-.worked-example th,.worked-example td{padding:4px 5px;border:1px solid var(--border);overflow-wrap:anywhere;vertical-align:top}
-.worked-example th{background:#e8f2eb;text-align:left}
-.worked-example td:last-child{background:#f0f7f2;font-weight:700}
-.worked-example--guide{margin:0;padding:0}
-@media(min-width:960px) and (min-height:550px){
-  .course-shell .worked-example--guide{display:none}
-}
-
-</style>
+<meta name="description" content="코드를 고치기 전과 후에 같은 테스트를 돌리면 무엇을 알 수 있을까요?">
+<title>테스트</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
+<script src="../shared/stage/stage-objects.js?v=f41e9044a6946217"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=d9c4c7ece46ac390">
-<script src="../shared/engine.js?v=fc4c2853ab27cdf0"></script>
-<script defer blocking="render" src="../shared/catalog.js"></script>
-<script defer blocking="render" src="./testing.en.js"></script>
-<script defer blocking="render" src="../shared/i18n.js"></script>
-<script defer blocking="render" src="../shared/course.js?v=09b179d99f959295"></script>
+<link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=1ed2d9c780e6ce85">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=526d917f8aff664b"></script>
+<script defer blocking="render" src="./testing.en.js?v=acf6f069439e6b8c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
+<script defer blocking="render" src="../shared/course.js?v=8402fac536dba3d6"></script>
 </head>
+
 <body>
 <main class="shell">
   <header>
-    <p class="eyebrow">6장 소프트웨어 만들기 · 레슨 6.2 · 실습</p>
+    <p class="eyebrow">소프트웨어 만들기</p>
     <h1>테스트</h1>
-    <p class="lead">코드가 맞게 동작한다는 것을 어떻게 확인할까요? 테스트가 무엇을 확인하고, 어떤 입력을 골라야 하고, 왜 시험하기 쉬운 코드가 따로 있는지 문제로 익혀 보세요.</p>
+    <p>코드를 고치기 전과 후에 같은 테스트를 돌리면 무엇을 알 수 있을까요?</p>
   </header>
   <div class="workspace">
     <div>
-      <section class="panel" aria-labelledby="practice-heading">
-        <div class="stage-top"><h2 id="practice-heading">문제 풀기</h2><span class="score" id="score" aria-live="polite"></span></div>
-        <div class="case"><strong>문제</strong><p id="case"></p></div>
-        <figure class="worked-example"><table aria-label="이 단계의 비교 예시"></table></figure>
-        <div class="truth" id="table" hidden></div>
-        <ol class="items" id="items"></ol>
-        <p class="done" id="done" role="status" hidden></p>
-        <div class="think">
-          <label for="answer">생각해 보기 · <span id="question"></span></label>
-          <textarea id="answer" placeholder="자유롭게 적어 보세요. 저장되거나 채점되지 않습니다."></textarea>
-          <div><button class="action" id="reveal" type="button" aria-expanded="false">예시 답 보기</button></div>
-          <p class="sample-answer" id="sample" hidden></p>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">기대와 실제를 비교하기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">기대와 실제를 비교하기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
         </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
         <nav class="timeline" aria-labelledby="timeline-heading">
           <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
           <ol class="steps" id="steps"></ol>
@@ -131,297 +55,475 @@ header p.lead{color:var(--muted);margin-top:10px}
       </section>
     </div>
     <section class="panel explanation" aria-labelledby="step-title">
-      <h2 id="step-title"></h2><p id="body"></p>
-      <figure class="worked-example worked-example--guide"><table aria-label="이 단계의 비교 예시"></table></figure>
-      <div class="takeaway"><strong>앞 레슨과 이어 보기</strong><p id="takeaway"></p></div>
-      <nav class="navigation" aria-label="이전 및 다음 단계"><button class="action" id="prev" type="button">이전 단계</button><button class="action primary" id="next" type="button">다음 단계</button></nav>
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
     </section>
   </div>
-  <div class="sr-only" id="announcement" role="status"></div>
+  <div id="announcement" class="sr-only" role="status"></div>
 </main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
-const BENEFIT = 'true', RISK = 'false';
-const yes = '참', no = '거짓';
-// Each step is one exercise. `choices` are the two answers; items are statements or truth-table rows.
-// A step with `table` shows its items as a truth table whose last column the learner fills in.
-const row = (p, q, answer, why) => ({ cells: [p, q], answer: answer ? 'true' : 'false', why });
-const TF = [['true', '참'], ['false', '거짓']];
-const lesson = [
-  {
-    label: '확인하는 코드',
-    example: ["is_even(4) == True라고 적어 둠", "실행하니 False가 나옴", "기대와 달라 실패 · % 2 == 1이 버그"],
-    title: '테스트는 "이 입력이면 이 결과"를 적어 둔 코드다',
-    body: '테스트는 함수에 정해진 입력을 넣고, 나와야 할 결과와 같은지 확인하는 작은 코드입니다. assert 결과 == 기대값이 거짓이면 테스트가 실패하며 어디가 틀렸는지 알려 줍니다. 사람이 매번 손으로 확인하는 대신, 컴퓨터가 몇 초 만에 수백 가지를 다시 확인합니다.',
-    link: '1.6의 디버깅에서는 버그가 생긴 뒤에 찾아 나섰습니다. 테스트는 버그가 들어오는 순간 알아채게 해 줍니다.',
-    case: '아래 함수에 대해 이 테스트는 통과할까요?\n\ndef double(n):\n    return n * 2\n\ndef is_even(n):\n    return n % 2 == 1',
-    choices: [['pass', '통과'], ['fail', '실패']],
-    items: [
-      { text: 'assert double(3) == 6', answer: 'pass', why: '3 × 2 = 6이므로 참입니다.' },
-      { text: 'assert double(-4) == -8', answer: 'pass', why: '음수도 2를 곱하면 됩니다.' },
-      { text: 'assert is_even(4) == True', answer: 'fail', why: '4 % 2는 0이라 0 == 1은 거짓, 함수가 False를 돌려줍니다. 테스트가 is_even의 버그(== 1이 아니라 == 0이어야 함)를 찾았습니다.' },
-      { text: 'assert is_even(7) == False', answer: 'fail', why: '7 % 2 == 1이 참이라 함수가 True를 돌려줍니다. 같은 버그가 반대쪽에서도 드러납니다.' },
-    ],
-    question: 'is_even의 버그를 고친 뒤 위 네 테스트를 다시 돌리면 결과가 어떻게 될까요?',
-    sample: 'return n % 2 == 0으로 고치면 네 테스트가 모두 통과합니다. 테스트를 남겨 두면 나중에 누가 다시 망가뜨려도 바로 알 수 있습니다.',
-  },
-  {
-    label: '경계값',
-    example: ["A 기준 90점", "89점은 \"B\", 90점은 \"A\"인지 확인", "실수로 >를 쓰면 90점에서 실패"],
-    title: '경계와 이상한 입력을 골라 시험한다',
-    body: '모든 입력을 시험할 수는 없으니 대표 값을 골라야 합니다. 버그는 주로 경계에 숨어 있습니다. 90점 이상이 A라면 90과 89가 경계입니다. 빈 목록, 0, 음수처럼 이상한 입력도 따로 시험해야 합니다. 이미 있는 테스트와 같은 경우를 하나 더 넣어도 새로 알게 되는 것은 없습니다.',
-    link: '4.4의 정렬에서 이미 정렬된 입력과 거꾸로 된 입력을 따로 본 것도 같은 생각입니다. 1.2에서 >=를 >로 잘못 쓰는 실수가 바로 경계 버그입니다.',
-    case: 'grade(score)는 90점 이상이면 "A", 아니면 "B"를 돌려줍니다(점수는 0–100). 이미 95점과 50점 테스트가 있습니다. 이 테스트를 더할 가치가 있을까요?',
-    choices: [['need', '더할 가치가 있다'], ['dup', '이미 있는 것과 같다']],
-    items: [
-      { text: 'assert grade(90) == "A"', answer: 'need', why: '경계의 바로 위입니다. >=를 >로 잘못 쓰면 이 테스트만 실패합니다.' },
-      { text: 'assert grade(89) == "B"', answer: 'need', why: '경계의 바로 아래입니다. 경계를 양쪽에서 붙잡습니다.' },
-      { text: 'assert grade(97) == "A"', answer: 'dup', why: '95점 테스트와 같은 경우(경계에서 먼 A)라 새로 확인하는 것이 없습니다.' },
-      { text: 'assert grade(-1) raises 오류', answer: 'need', why: '범위 밖 입력에서 조용히 "B"를 주는 것보다 오류를 내는 편이 안전합니다. 이상한 입력도 시험해야 합니다.' },
-      { text: 'assert grade(51) == "B"', answer: 'dup', why: '50점 테스트와 같은 경우입니다.' },
-    ],
-    question: '목록의 최댓값을 돌려주는 max_of(xs)를 시험한다면, 어떤 입력들을 고르겠어요?',
-    sample: '보통 목록 [3, 7, 2], 맨 앞이나 맨 끝이 최댓값인 목록, 원소가 하나인 목록, 같은 값이 여럿인 목록, 음수만 있는 목록, 그리고 빈 목록(오류를 내야 함)입니다.',
-  },
-  {
-    label: '테스트의 쓰임',
-    example: ["is_even의 버그를 고침", "double 테스트까지 네 개를 다시 실행", "다른 기능이 망가졌다면(회귀) 바로 발견"],
-    title: '고칠 때마다 다시 돌려 망가진 곳을 잡는다',
-    body: '테스트의 진짜 값어치는 코드를 바꿀 때 나옵니다. 기능을 더하거나 구조를 고친 뒤 모든 테스트를 다시 돌리면, 예전에 되던 것이 망가졌는지(회귀) 바로 압니다. 버그를 고칠 때는 그 버그를 재현하는 테스트를 먼저 써서 실패를 확인하고, 고친 뒤 통과하는지 봅니다.',
-    link: '6.1에서 인터페이스를 지키면 구현을 마음대로 바꿀 수 있다고 했습니다. 인터페이스를 확인하는 테스트가 있으면 정말 지켰는지 자신 있게 말할 수 있습니다.',
-    case: '다음 문장이 참인지 고르세요.',
-    choices: [['true', '참'], ['false', '거짓']],
-    items: [
-      { text: '테스트가 모두 통과하면 프로그램에 버그가 하나도 없다.', answer: 'false', why: '테스트는 시험한 경우에 버그가 없다는 것만 보여 줍니다. 시험하지 않은 경우의 버그는 남아 있을 수 있습니다.' },
-      { text: '버그를 고치기 전에 그 버그 때문에 실패하는 테스트를 먼저 쓰면 좋다.', answer: 'true', why: '실패를 눈으로 확인해야 테스트가 그 버그를 정말 잡는지 알 수 있고, 다시 생기는 것도 막습니다.' },
-      { text: '코드를 고칠 때마다 예전 테스트까지 모두 다시 돌리는 것이 좋다.', answer: 'true', why: '고친 곳과 멀리 떨어진 기능이 망가지는 회귀를 잡습니다. 그래서 테스트는 자동으로 빨리 돌아야 합니다.' },
-      { text: '가끔 이유 없이 실패하는 테스트는 무시해도 괜찮다.', answer: 'false', why: '들쭉날쭉한 테스트를 무시하는 습관이 생기면 진짜 실패도 놓칩니다. 원인(시간, 순서, 네트워크)을 찾아 고쳐야 합니다.' },
-    ],
-    question: '팀원이 "급하니 테스트는 나중에 쓰자"고 합니다. 어떤 위험이 있을까요?',
-    sample: '나중은 잘 오지 않고, 테스트 없이 쌓인 코드는 고칠 때마다 무엇이 망가질지 몰라 점점 손대기 무서워집니다. 최소한 핵심 경로와 방금 고친 버그의 테스트는 바로 남기는 편이 좋습니다.',
-  },
-  {
-    label: '시험하기 쉬운 코드',
-    example: ["greeting()이 안에서 현재 시각을 읽음", "시각을 인자 hour로 받게 고침", "greeting(9)는 늘 \"좋은 아침\""],
-    title: '입력과 출력이 분명한 코드가 시험하기 쉽다',
-    body: '같은 입력에 언제나 같은 결과를 돌려주고 바깥을 건드리지 않는 함수는 시험하기 쉽습니다. 현재 시각, 실제 결제, 네트워크, 화면 출력처럼 바깥에 기대는 부분은 매번 결과가 달라지거나 시험할 때마다 진짜 일이 벌어집니다. 그런 것은 인자로 받거나 6.1처럼 인터페이스 뒤로 감춰서, 테스트에서는 가짜로 바꿔 끼웁니다.',
-    link: '6.1의 "느슨하게 잇기"가 여기서 값을 냅니다. 결제 모듈이 pay(amount) 하나로만 이어져 있으면, 테스트에서는 돈이 나가지 않는 가짜 pay로 바꿔 끼울 수 있습니다.',
-    case: '이 함수는 시험하기 쉬울까요, 어려울까요?',
-    choices: [['easy', '쉽다'], ['hard', '어렵다']],
-    items: [
-      { text: 'def shipping_fee(total):\n    return 0 if total >= 30000 else 3000', answer: 'easy', why: '같은 입력에 언제나 같은 결과, 바깥을 건드리지 않습니다. 경계값 몇 개로 끝납니다.' },
-      { text: 'def greeting():\n    hour = 현재_시각().hour\n    return "좋은 아침" if hour < 12 else "안녕하세요"', answer: 'hard', why: '결과가 테스트를 돌리는 시각에 달려 있습니다. greeting(hour)처럼 시각을 인자로 받으면 쉬워집니다.' },
-      { text: 'def checkout(cart):\n    진짜_카드사.결제(order_total(cart))', answer: 'hard', why: '테스트할 때마다 실제로 돈이 나갑니다. 결제 기능을 인자로 받으면 테스트에서는 가짜를 넣을 수 있습니다.' },
-      { text: 'def print_total(cart):\n    print(order_total(cart))', answer: 'hard', why: '결과를 돌려주지 않고 화면에만 찍어서 assert로 비교하기 어렵습니다. 계산(order_total)과 출력을 나누면 계산은 쉽게 시험할 수 있습니다.' },
-    ],
-    question: 'greeting()을 시험하기 쉽게 바꾸려면 어떻게 고치면 될까요?',
-    sample: 'def greeting(hour)로 시각을 인자로 받게 하고, 부르는 쪽에서 greeting(현재_시각().hour)로 넘깁니다. 테스트는 greeting(9)와 greeting(12)처럼 경계를 바로 시험할 수 있습니다.',
-  },
-];
-
-const workedExamples = [
-  [
-    ["입력", "기대", "실제", "판정"],
-    ["is_even(4)", "True", "4 % 2 == 1 → False", "실패"],
-    ["double(3)", "6", "6", "통과"],
-  ],
-  [
-    ["점수", "기대 등급", "조건 > 90", "판정"],
-    ["89", "B", "B", "통과"],
-    ["90", "A", "B", "실패"],
-  ],
-  [
-    ["같은 테스트", "기대", "수정 전", "== 0으로 수정 후"],
-    ["is_even(4)", "True", "False ✗", "True ✓"],
-    ["is_even(7)", "False", "True ✗", "False ✓"],
-    ["double(3)", "6", "6 ✓", "6 ✓"],
-    ["double(-4)", "-8", "-8 ✓", "-8 ✓"],
-  ],
-  [
-    ["실행 시각", "고정한 호출", "결과"],
-    ["09:00", "greeting(9)", "좋은 아침"],
-    ["18:00", "greeting(9)", "좋은 아침"],
-  ],
-];
-
-const byId = (id) => document.getElementById(id);
-const state = { index: 0, picks: lesson.map((step) => step.items.map(() => null)) };
-
-function showStep(index, announce = true) {
-  state.index = index;
-  const step = lesson[index];
-  byId('step-title').textContent = step.title;
-  byId('body').textContent = step.body;
-  byId('takeaway').textContent = step.link;
-  // Text after a blank line in the question is code, shown in its own block.
-  const [caseText, ...caseCode] = step.case.split('\n\n');
-  byId('case').textContent = caseText;
-  let casePre = byId('case-code');
-  if (!casePre) { casePre = document.createElement('pre'); casePre.id = 'case-code'; casePre.className = 'item-text code'; byId('case').after(casePre); }
-  casePre.textContent = caseCode.join('\n\n');
-  casePre.hidden = !caseCode.length;
-  byId('question').textContent = step.question;
-  const [headings, ...rows] = workedExamples[index];
-  for (const table of document.querySelectorAll('.worked-example table')) {
-    table.replaceChildren();
-    const header = table.createTHead().insertRow();
-    for (const label of headings) {
-      const cell = document.createElement('th');
-      cell.scope = 'col';
-      cell.textContent = label;
-      header.append(cell);
+const lesson = {
+  "motion": true,
+  "guide": true,
+  "replay": true,
+  "question": "코드를 고치기 전과 후에 같은 테스트를 돌리면 무엇을 알 수 있을까요?",
+  "terms": [
+    {
+      "term": "테스트",
+      "meaning": "정해 둔 입력에 실제 결과가 기대와 맞는지 확인하는 일입니다.",
+      "step": 1
+    },
+    {
+      "term": "기대값",
+      "meaning": "규칙이 맞게 동작하면 나와야 할 값입니다.",
+      "step": 1
+    },
+    {
+      "term": "assert",
+      "meaning": "조건이 참이라고 확인하고 거짓이면 실패로 표시하는 코드입니다.",
+      "step": 1
+    },
+    {
+      "term": "회귀",
+      "meaning": "코드를 바꾼 뒤 전에는 되던 동작이 다시 실패하는 일입니다.",
+      "step": 3
+    },
+    {
+      "term": "경계값",
+      "meaning": "규칙의 결과가 바뀌는 경계에 놓인 입력입니다.",
+      "step": 4
+    },
+    {
+      "term": "인자",
+      "meaning": "함수를 부르는 쪽에서 함수에 건네는 값입니다.",
+      "step": 8
     }
-    const body = table.createTBody();
-    for (const values of rows) {
-      const row = body.insertRow();
-      for (const value of values) row.insertCell().textContent = value;
+  ],
+  "steps": [
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "기대와 실제",
+      "role": "문제",
+      "title": "짝수를 넣었는데 함수가 거짓을 돌려줍니다",
+      "body": "짝수인지 묻는 함수 is_even에 4를 넣으면 짝수라는 뜻의 True를 기대합니다. 코드가 잘못되어 실제로는 False가 나오고, 두 값이 달라 테스트가 실패합니다.",
+      "takeaway": "오른쪽 시험지의 기대 True와 실제 False를 비교해 보세요.",
+      "description": "입력 is_even(4)의 나머지는 0입니다. 조건이 n % 2 == 1이라 실제 False가 나와 기대 True와 달라 실패합니다.",
+      "chips": [
+        [
+          "입력",
+          "is_even(4)"
+        ],
+        [
+          "적용한 규칙",
+          "== 1"
+        ],
+        [
+          "결과",
+          "실패"
+        ]
+      ],
+      "bookmark": 1,
+      "links": [
+        {
+          "label": "디버깅",
+          "href": "debugging.html"
+        }
+      ]
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "네 가지 검사",
+      "role": "해 보기",
+      "title": "같은 오류가 짝수와 홀수 양쪽에 나타납니다",
+      "body": "is_even에 7을 넣으면 거짓을 기대하지만 이 코드는 True를 냅니다. 같은 시험지에서 두 배를 구하는 double의 3과 −4는 기대한 값과 모두 일치합니다.",
+      "takeaway": "시험지 네 줄 중에서 is_even 두 줄만 실패한 것을 찾으세요.",
+      "description": "is_even(4)와 is_even(7)은 기대와 실제가 뒤바뀌어 실패합니다. double(3)과 double(-4)는 6과 −8로 통과합니다.",
+      "chips": [
+        [
+          "입력",
+          "입력 4개"
+        ],
+        [
+          "적용한 규칙",
+          "== 1"
+        ],
+        [
+          "결과",
+          "2통과 · 2실패"
+        ]
+      ],
+      "bookmark": 5
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "고쳐서 재실행",
+      "role": "답",
+      "title": "짝수 조건을 고치고 같은 네 검사를 다시 돌립니다",
+      "body": "짝수는 2로 나눈 나머지가 0이므로 is_even의 조건을 == 0으로 고칩니다. 같은 네 검사를 다시 돌리면 짝수와 홀수 둘 다 기대에 맞고, 이미 통과하던 double 두 줄도 계속 통과합니다.",
+      "takeaway": "같은 네 줄에서 실패하던 두 줄과 이미 통과하던 두 줄을 각각 확인하세요.",
+      "description": "is_even의 조건이 == 0으로 바뀌고 True, False, 6, −8이 네 기대값과 모두 일치합니다.",
+      "chips": [
+        [
+          "입력",
+          "같은 4개"
+        ],
+        [
+          "적용한 규칙",
+          "== 0"
+        ],
+        [
+          "결과",
+          "4통과"
+        ]
+      ],
+      "bookmark": 3,
+      "links": [
+        {
+          "label": "추상화와 모듈",
+          "href": "modules.html"
+        }
+      ]
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "90점 경계",
+      "role": "사례",
+      "title": "경계 바로 아래의 89점과 경계인 90점을 비교합니다",
+      "body": "규칙은 90점 이상이면 A이고 바로 아래 89점은 B입니다. 조건을 score > 90으로 잘못 적으면 89점은 B로 통과하지만 90점도 B가 되어 실패합니다.",
+      "takeaway": "위아래 두 줄에서 기대와 실제가 다른 점수를 보세요.",
+      "description": "score > 90에서는 grade(89)가 B로 통과하고 grade(90)은 기대 A 대신 B가 되어 실패합니다.",
+      "chips": [
+        [
+          "입력",
+          "89 · 90"
+        ],
+        [
+          "적용한 규칙",
+          "> 90"
+        ],
+        [
+          "결과",
+          "90점 실패"
+        ]
+      ],
+      "bookmark": 2
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "경계 고치기",
+      "role": "사례",
+      "title": "등호를 넣으면 경계의 90점도 A입니다",
+      "body": "조건을 score >= 90으로 바꾸고 같은 두 점수를 다시 넣습니다. 89점은 여전히 B이고 90점은 A가 되어 두 검사 모두 통과합니다.",
+      "takeaway": "89점 줄은 그대로이고 90점 줄만 바뀌었는지 보세요.",
+      "description": "조건 score >= 90에서 grade(89)는 B, grade(90)은 A가 되어 둘 다 통과합니다.",
+      "chips": [
+        [
+          "입력",
+          "89 · 90"
+        ],
+        [
+          "적용한 규칙",
+          ">= 90"
+        ],
+        [
+          "결과",
+          "2통과"
+        ]
+      ],
+      "bookmark": 6
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "배송비 경계",
+      "role": "사례",
+      "title": "배송비에서도 기준 바로 아래와 기준을 고릅니다",
+      "body": "30,000원 이상이면 무료 배송이고 그 아래는 배송비 3,000원입니다. 29,999원과 30,000원을 넣어 3,000원과 0원이 각각 나오는지 확인합니다.",
+      "takeaway": "입력이 1원 차이 날 때 기대한 배송비가 서로 다른 것을 보세요.",
+      "description": "shipping_fee(29,999)는 3,000원, shipping_fee(30,000)는 0원으로 기대와 일치합니다.",
+      "chips": [
+        [
+          "입력",
+          "29,999 · 30,000"
+        ],
+        [
+          "적용한 규칙",
+          ">= 30,000"
+        ],
+        [
+          "결과",
+          "3,000원 · 0원"
+        ]
+      ],
+      "bookmark": 7
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "시계에 의존",
+      "role": "사례",
+      "title": "함수가 현재 시각을 읽으면 실행 때마다 결과가 바뀝니다",
+      "body": "greeting()은 시계에서 읽은 시각이 12시 전이면 좋은 아침을 돌려줍니다. 같은 호출도 오전 9시에는 좋은 아침, 오후 6시에는 안녕하세요가 됩니다.",
+      "takeaway": "같은 호출 앞에서 서로 다른 두 시각이 함수로 들어가는 것을 보세요.",
+      "description": "09:00과 18:00에 실행한 greeting()이 각각 현재 시각 9와 18을 읽어 좋은 아침과 안녕하세요를 돌려줍니다.",
+      "chips": [
+        [
+          "입력",
+          "09:00 · 18:00"
+        ],
+        [
+          "적용한 규칙",
+          "현재 시각"
+        ],
+        [
+          "결과",
+          "인사 다름"
+        ]
+      ],
+      "bookmark": 8
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "시각 직접 주기",
+      "role": "정리",
+      "title": "테스트가 같은 9시를 건네면 두 번 같은 결과를 봅니다",
+      "body": "greeting(hour)에 테스트가 정한 시각 9를 넣습니다. 실제 실행이 09:00이든 18:00이든 같은 9를 받으므로 두 번 모두 좋은 아침이 나오고 기대와 비교할 수 있습니다.",
+      "takeaway": "두 실행 시각 옆에서 함수로 가는 입력이 모두 9인지 보세요.",
+      "description": "09:00과 18:00에 각각 greeting(9)를 실행합니다. 둘 다 hour 9를 사용하고 기대한 좋은 아침을 돌려줍니다.",
+      "chips": [
+        [
+          "입력",
+          "두 번 모두 9"
+        ],
+        [
+          "적용한 규칙",
+          "hour 인자"
+        ],
+        [
+          "결과",
+          "좋은 아침"
+        ]
+      ],
+      "bookmark": 4,
+      "links": [
+        {
+          "label": "인터프리터",
+          "href": "../programming-languages/interpreter.html"
+        }
+      ]
     }
-  }
-  byId('sample').textContent = step.sample;
-  byId('sample').hidden = true;
-  byId('reveal').setAttribute('aria-expanded', 'false');
-  byId('reveal').textContent = '예시 답 보기';
-  byId('answer').value = '';
-  byId('count').textContent = `${index + 1} / ${lesson.length}`;
-  byId('prev').disabled = index === 0;
-  byId('next').disabled = index === lesson.length - 1;
-  stepButtons.forEach((button, i) => {
-    if (i === index) button.setAttribute('aria-current', 'step');
-    else button.removeAttribute('aria-current');
-  });
-  buildItems();
-  if (announce) byId('announcement').textContent = `${index + 1}단계. ${step.title}`;
-}
-
-function buildItems() {
-  const step = lesson[state.index];
-  const list = byId('items');
-  list.replaceChildren();
-  step.items.forEach((item, i) => {
-    const li = document.createElement('li');
-    li.className = 'item';
-    const top = document.createElement('div');
-    top.className = 'item-top';
-    const text = document.createElement('span');
-    text.className = 'item-text' + ((item.text ?? '').includes('\n') ? ' code' : '');
-    text.id = `item-${i}`;
-    text.textContent = step.table ? `${step.table[0]} ${item.cells[0]} · ${step.table[1]} ${item.cells[1]}` : item.text;
-    const choices = document.createElement('div');
-    choices.className = 'choices';
-    choices.setAttribute('role', 'group');
-    choices.setAttribute('aria-labelledby', text.id);
-    for (const [value, label] of step.choices) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = `action choice ${value === 'false' ? 'risk' : 'benefit'}`;
-      button.textContent = label;
-      button.dataset.value = value;
-      button.addEventListener('click', () => pick(i, value));
-      choices.append(button);
-    }
-    const feedback = document.createElement('p');
-    feedback.className = 'feedback';
-    feedback.setAttribute('role', 'status');
-    top.append(text, choices);
-    li.append(top, feedback);
-    list.append(li);
-  });
-  syncItems();
-}
-
-// For table steps, a compact truth table mirrors the answers so far.
-function syncTable() {
-  const step = lesson[state.index];
-  const box = byId('table');
-  box.hidden = !step.table;
-  if (!step.table) return;
-  const picks = state.picks[state.index];
-  const label = (v) => step.choices.find(([value]) => value === v)?.[1] ?? '?';
-  box.innerHTML = '';
-  const table = document.createElement('table');
-  const head = table.createTHead().insertRow();
-  step.table.forEach((h) => { const th = document.createElement('th'); th.textContent = h; head.append(th); });
-  const body = table.createTBody();
-  step.items.forEach((item, i) => {
-    const tr = body.insertRow();
-    item.cells.forEach((c) => { tr.insertCell().textContent = c; });
-    const cell = tr.insertCell();
-    cell.textContent = picks[i] === item.answer ? label(item.answer) : '?';
-    cell.className = picks[i] === item.answer ? 'filled' : 'blank';
-  });
-  box.append(table);
-}
-
-function pick(i, value) {
-  state.picks[state.index][i] = value;
-  syncItems();
-  const item = lesson[state.index].items[i];
-  byId('announcement').textContent = value === item.answer ? '맞았습니다.' : '다시 생각해 보세요.';
-}
-
-function syncItems() {
-  const step = lesson[state.index];
-  const picks = state.picks[state.index];
-  [...byId('items').children].forEach((li, i) => {
-    const item = step.items[i];
-    const picked = picks[i];
-    li.classList.toggle('right', picked === item.answer);
-    li.classList.toggle('wrong', picked !== null && picked !== item.answer);
-    for (const button of li.querySelectorAll('.choice')) button.setAttribute('aria-pressed', String(button.dataset.value === picked));
-    const feedback = li.querySelector('.feedback');
-    feedback.replaceChildren();
-    if (picked !== null) {
-      const mark = document.createElement('b');
-      mark.textContent = picked === item.answer ? '✓ 맞았습니다.' : '✗ 다시 생각해 보세요.';
-      feedback.append(mark, picked === item.answer ? item.why : '');
-    }
-  });
-  const right = picks.filter((p, i) => p === step.items[i].answer).length;
-  byId('score').textContent = `${right} / ${step.items.length} 맞힘`;
-  byId('done').hidden = right !== step.items.length;
-  byId('done').textContent = step.table ? '✓ 진리표를 모두 채웠습니다. 아래 질문도 생각해 보세요.' : '✓ 모두 맞게 골랐습니다. 아래 질문도 생각해 보세요.';
-  syncTable();
-}
-
-byId('reveal').onclick = () => {
-  const open = byId('sample').hidden;
-  byId('sample').hidden = !open;
-  byId('reveal').setAttribute('aria-expanded', String(open));
-  byId('reveal').textContent = open ? '예시 답 숨기기' : '예시 답 보기';
+  ]
 };
 
-function goToStep(index) {
-  if (index < 0 || index >= lesson.length || index === state.index) return;
-  history.pushState(null, '', `#/testing/${index + 1}`);
-  showStep(index);
-}
-const stepButtons = lesson.map(({ label }, index) => {
-  const listItem = document.createElement('li');
-  const button = document.createElement('button');
-  button.type = 'button';
-  const number = document.createElement('span');
-  number.className = 'step-number';
-  number.textContent = index + 1;
-  button.append(number, document.createTextNode(label));
-  button.addEventListener('click', () => goToStep(index));
-  listItem.append(button);
-  byId('steps').append(listItem);
-  return button;
-});
-byId('prev').onclick = () => goToStep(state.index - 1);
-byId('next').onclick = () => goToStep(state.index + 1);
-window.addEventListener('hashchange', syncRoute);
-window.addEventListener('popstate', syncRoute);
-window.addEventListener('keydown', (event) => {
-  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
-      event.target.closest?.('input, textarea, select, [contenteditable], [role="dialog"]')) return;
-  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-    event.preventDefault();
-    goToStep(state.index + (event.key === 'ArrowRight' ? 1 : -1));
+const TestingStage = (() => {
+  const {P,make,result,textWidth,INK}=Stage;
+  const colors={
+    paper:['#f3f6ed','#f9fbf4','#beccc0','#577062'],
+    blue:['#dce9f6','#eef5fd','#a9bfd9','#4e6a88'],
+    amber:['#f7e6bf','#fff2d5','#dcbb80','#865d2c'],
+    violet:['#ece3f5','#f7f0fa','#cdb8df','#74588a'],
+    green:['#deeed5','#f1f9e8','#b5cfaa','#547748'],
+    red:['#f7ddd4','#fff0e8','#dfa79b','#934e43'],
+  };
+  const pos=(x,y)=>[x/28+y/14,x/28-y/14];
+  function place(s,id,type,sx,sy,w,h,props){
+    const [x,y]=pos(sx,sy);
+    s.ents[id]={type,x,y,w,h,...props};
   }
-});
-const initial = routeIndex();
-history.replaceState(null, '', `#/testing/${initial + 1}`);
-showStep(initial, false);
+  function text(g,x,y,value,size,limit,options={}){
+    const style={x,y,fill:options.color??INK,'font-size':size,'font-weight':options.weight??760,
+      'text-anchor':options.align??'middle'};
+    if(textWidth(String(value),size,style['font-weight'])>limit){
+      style.textLength=limit;
+      style.lengthAdjust='spacingAndGlyphs';
+    }
+    make('text',style,g).textContent=value;
+  }
+  function outline(e){
+    const [x,y]=P(e.x,e.y),l=x-e.w/2,r=x+e.w/2,t=y-e.h/2,b=y+e.h/2;
+    return [[[l,t],[l+8,t-7],[r+8,t-7],[r+8,b-7],[r,b],[l,b]]];
+  }
+  function box(g,e){
+    const [front,top,right,stroke]=colors[e.tone],w=e.w,h=e.h,l=-w/2,t=-h/2,r=w/2;
+    const solid=make('g',{class:'cg-solid'},g);
+    make('path',{d:`M${l},${t} l8,-7 h${w} l-8,7 z`,fill:top,stroke,'stroke-width':1.55},solid);
+    make('path',{d:`M${r},${t} l8,-7 v${h} l-8,7 z`,fill:right,stroke,'stroke-width':1.55},solid);
+    make('rect',{x:l,y:t,width:w,height:h,rx:5,fill:front,stroke,'stroke-width':1.55},solid);
+    return solid;
+  }
+  function window(g,e){
+    const solid=box(g,e),l=-e.w/2,t=-e.h/2;
+    const [,,strip,stroke]=colors[e.tone];
+    make('rect',{x:l+1.5,y:t+1.5,width:e.w-3,height:17,fill:strip,rx:3},solid);
+    for(const offset of [10,20,30])make('circle',{cx:l+offset,cy:t+9,r:2.8,fill:stroke},solid);
+    const row=32,first=18-(e.lines.length-1)*row/2;
+    for(const [n,word] of e.lines.entries()){
+      text(solid,0,first+n*row,word,n===0?33:30,e.w-20);
+    }
+  }
+  function symbol(g,x,y,kind,hour){
+    const icon=make('g',{class:'cg-solid',transform:`translate(${x},${y})`,fill:'none',stroke:'#48655a','stroke-width':2.65},g);
+    if(kind==='clock'){
+      make('circle',{cx:0,cy:0,r:24},icon);
+      const angle=hour*Math.PI/6;
+      make('path',{d:`M0,-15 v15 L${11*Math.sin(angle)},${-11*Math.cos(angle)} M0,-21 v3 m0,36 v3 M-21,0 h3 m36,0 h3`,
+        'stroke-linecap':'round'},icon);
+      return;
+    }
+    make('rect',{x:-20,y:-22,width:40,height:44,rx:3},icon);
+    make('path',{d:'M-7,-22 v-4 h14 v8 h-14 z M-12,-7 h24 M-12,4 h24 M-12,15 h17'},icon);
+  }
+  function input(g,e){
+    const solid=box(g,e),shift=e.icon?23:0;
+    if(e.icon)symbol(solid,-e.w/2+39,3,e.icon,e.hour);
+    const gap=34,first=9-(e.lines.length-1)*gap/2;
+    for(const [n,word] of e.lines.entries()){
+      text(solid,shift,first+n*gap,word,n===0?33:30,e.w-(e.icon?89:22));
+    }
+  }
+  function passingMark(g,x,y,pass){
+    const color=pass?'#426444':'#8d443c';
+    const icon=make('g',{transform:`translate(${x},${y})`,fill:'none',stroke:color,'stroke-width':4.2,'stroke-linecap':'round'},g);
+    make('path',{d:pass?'M-9,0 l6,6 l13,-13':'M-7,-7 l14,14 M7,-7 l-14,14'},icon);
+  }
+  function worksheet(g,e){
+    const solid=box(g,e),start=-e.h/2,l=-e.w/2;
+    const row=48,cols=[.28,.22,.22,.28],marks=[0];
+    for(const fraction of cols)marks.push(marks.at(-1)+fraction*e.w);
+    const center=i=>l+(marks[i]+marks[i+1])/2;
+    const headings=e.headers??['입력','기대값','실제값','판정'];
+    text(solid,0,start+38,e.name,35,e.w-25);
+    make('rect',{x:l+8,y:start+53,width:e.w-16,height:39,rx:4,fill:'#d6e8dc'},solid);
+    for(const [i,word] of headings.entries())text(solid,center(i),start+79,word,29,e.w*cols[i]-14);
+    const expected=make('g',{},solid);
+    const revealed=result(solid);
+    for(const [i,entry] of e.rows.entries()){
+      const y=start+96+row*i;
+      const fill=i%2===0?'#f5f8ef':'#ebf1e8';
+      make('rect',{x:l+9,y,width:e.w-18,height:row-4,rx:4,fill},expected);
+      text(expected,center(0),y+32,entry[0],30,e.w*cols[0]-13);
+      text(expected,center(1),y+32,entry[1],31,e.w*cols[1]-12);
+      const pass=entry[1]===entry[2],tone=pass?'green':'red';
+      make('rect',{x:l+marks[3]+4,y:y+4,width:e.w*cols[3]-14,height:row-12,rx:5,fill:colors[tone][0]},revealed);
+      text(revealed,center(2),y+32,entry[2],31,e.w*cols[2]-12);
+      passingMark(revealed,l+marks[3]+20,y+22,pass);
+      text(revealed,center(3)+13,y+32,pass?'통과':'실패',30,e.w*cols[3]-47);
+    }
+  }
+  function speech(g,e){
+    const solid=box(g,e),l=-e.w/2,t=-e.h/2;
+    make('rect',{x:l+12,y:t+12,width:e.w-24,height:e.h-24,rx:5,fill:'#f9fcf6',stroke:'#95b5a4','stroke-width':1.4},solid);
+    if(e.expected){
+      text(solid,-e.w/2+22,-12,'기대값',30,83,{align:'start'});
+      text(solid,e.w*.16,-12,e.expected,30,e.w*.58-14);
+      const actual=result(solid);
+      text(actual,-e.w/2+22,25,'실제값',30,83,{align:'start'});
+      text(actual,e.w*.16,25,e.answer,33,e.w*.58-14);
+      return;
+    }
+    text(solid,0,-17,e.header,29,e.w-34);
+    text(result(solid),0,25,e.answer,35,e.w-34);
+  }
+  const types={
+    input:{draw:input,outlines:outline},window:{draw:window,outlines:outline},
+    worksheet:{draw:worksheet,outlines:outline},speech:{draw:speech,outlines:outline},
+  };
+  function send(s,id,from,to,value,phase=0,tone='teal'){
+    s.links[id]={from,to,phase,carry:{value,tone}};
+  }
+  const bool=value=>value?'True':'False';
+  const parity=(n,correct)=>bool(n%2===(correct?0:1));
+  function paper(s,name,rows,props={}){
+    place(s,'testSheet','worksheet',327,7,props.width??510,112+48*rows.length,
+      {tone:'paper',name,rows,headers:props.headers});
+  }
+  function first(s){
+    place(s,'testInput','input',-494,7,245,146,{tone:'amber',icon:'clip',lines:['테스트 코드','is_even(4)']});
+    place(s,'even','window',-109,7,255,129,{tone:'blue',lines:['is_even(n)','n % 2 == 1','4 % 2 → 0']});
+    paper(s,'assert로 비교',[['is_even(4)','True',parity(4,false)]],{width:438});
+    send(s,'runEven','testInput','even','4');
+    send(s,'compare','even','testSheet','False',1,'violet');
+  }
+  function suite(s,correct){
+    place(s,'testInput','input',-520,7,245,146,{tone:'amber',icon:'clip',
+      lines:['테스트 입력','짝수 판정 4 · 7','두 배 3 · -4']});
+    place(s,'even','window',-146,-92,250,99,{tone:'blue',lines:['is_even(n)',correct?'n % 2 == 0':'n % 2 == 1']});
+    place(s,'double','window',-146,105,250,99,{tone:'blue',lines:['double(n)','n × 2']});
+    const rows=[['is_even(4)','True',parity(4,correct)],['is_even(7)','False',parity(7,correct)],
+      ['double(3)','6',String(3*2)],['double(-4)','-8',String(-4*2)]];
+    paper(s,correct?'회귀 확인 · 같은 4개':'네 가지 테스트',rows);
+    send(s,'runEven','testInput','even','4 · 7');
+    send(s,'runDouble','testInput','double','3 · -4');
+    send(s,'evenResults','even','testSheet',rows[0][2]+' · '+rows[1][2],1,'violet');
+    send(s,'doubleResults','double','testSheet','6 · -8',1,'violet');
+  }
+  function grade(s,correct){
+    place(s,'gradeInputs','input',-491,7,233,114,{tone:'amber',icon:'clip',lines:['점수 경계값','89 · 90']});
+    place(s,'gradeFunction','window',-111,7,246,119,{tone:'blue',
+      lines:['grade(score)',correct?'score >= 90':'score > 90','참 A · 거짓 B']});
+    const scoreGrade=score=>(correct?score>=90:score>90)?'A':'B';
+    paper(s,'등급 비교',[['89','B',scoreGrade(89)],['90','A',scoreGrade(90)]],{width:438,headers:['점수','기대값','실제값','판정']});
+    send(s,'compareGrades','gradeInputs','gradeFunction','89 · 90');
+    send(s,'gradeResults','gradeFunction','testSheet',scoreGrade(89)+' · '+scoreGrade(90),1,'violet');
+  }
+  const fee=price=>price>=30000?'0원':'3,000원';
+  function shipping(s){
+    place(s,'shippingAmount','input',-491,7,241,114,{tone:'amber',icon:'clip',lines:['주문 금액','29,999 · 30,000']});
+    place(s,'shippingFunction','window',-111,7,246,119,{tone:'blue',lines:['shipping_fee(total)','total >= 30,000','참 무료 · 거짓 3,000원']});
+    paper(s,'배송비 비교',[['29,999','3,000원',fee(29999)],['30,000','0원',fee(30000)]],
+      {width:438,headers:['금액','기대값','실제값','판정']});
+    send(s,'checkShipping','shippingAmount','shippingFunction','29,999 · 30,000');
+    send(s,'shippingResults','shippingFunction','testSheet',fee(29999)+' · '+fee(30000),1,'violet');
+  }
+  const greeting=hour=>hour<12?'좋은 아침':'안녕하세요';
+  function clocks(s,fixed){
+    const cases=[{key:'morning',time:'09:00',hour:9,y:-93},{key:'night',time:'18:00',hour:18,y:100}];
+    for(const {key,time,hour,y} of cases){
+      const used=fixed?9:hour;
+      place(s,key+'Clock','input',-478,y,237,107,{tone:'amber',icon:'clock',hour,
+        lines:[time+' 실행',fixed?'greeting(9)':'greeting()']});
+      place(s,key+'Call','window',-72,y,255,111,{tone:'blue',
+        lines:[fixed?'greeting(hour)':'greeting()',fixed?'인자 hour = 9':'시계의 시각 '+hour]});
+      const answer=greeting(used);
+      place(s,key+'Answer','speech',344,y,276,112,{tone:fixed?'green':'violet',header:'실제 결과',answer,
+        expected:fixed?'좋은 아침':null});
+      send(s,key+'Time',key+'Clock',key+'Call',String(used));
+      send(s,key+'Greeting',key+'Call',key+'Answer',answer,1,'violet');
+    }
+    if(fixed)s.memo='같은 인자 9 → 같은 인사';
+  }
+  function sceneOf(step){
+    const index=lesson.steps.indexOf(step),s={ents:{},links:{}};
+    if(index===0)first(s);
+    else if(index<=2)suite(s,index===2);
+    else if(index<=4)grade(s,index===4);
+    else if(index===5)shipping(s);
+    else clocks(s,index===7);
+    return s;
+  }
+  Stage.create({steps:lesson.steps,scene:sceneOf,types,pad:67});
+  return {sceneOf};
+})();
 </script>
 </body>
 </html>

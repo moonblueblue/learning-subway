@@ -68,11 +68,11 @@ window.lessonText = {
   "고양이 찾기": "Find cats",
   "?": "?",
   "1–5": "1–5",
-  "2 잘못 고름": "2 wrong pick",
+  "2 잘못 고름": "2 wrong",
   "3 놓침": "3 miss",
   "실제 고양이 1·3·5": "Cats 1·3·5",
   "찾음 2 · 놓침 1": "2 found, 1 missed",
   "제안 1·2·5": "Picks 1·2·5",
-  "맞음 2 · 잘못 1": "2 right, 1 wrong",
+  "맞음 2 · 잘못 1": "2 ok · 1 wrong",
   "놓침, 잘못 고름: 따로 센다": "Misses and wrong picks: count apart",
 };

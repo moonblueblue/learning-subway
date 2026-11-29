@@ -18,10 +18,10 @@
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=2addf194af14d97c"></script>
-<script defer blocking="render" src="./new-photo-errors.en.js?v=f05d32ac8f05c4ad"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=524b72385cba4a3c"></script>
+<script defer blocking="render" src="./new-photo-errors.en.js?v=4365f3410b4c59ea"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
-<script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
+<script defer blocking="render" src="../shared/course.js?v=f528ba2454ab44ab"></script>
 </head>
 <body>
 <main class="shell">
@@ -180,7 +180,8 @@ function photoArt(parent, s, kind) {
     return;
   }
   const toy = kind === 'toy';
-  const fur = toy ? '#e39a4d' : '#e39a4d';
+  // The toy is light-blue plastic, which no real cat is.
+  const fur = toy ? '#8cb8e6' : '#e39a4d';
   const lift = toy ? -6 : 0;
   if (toy) {
     // A toy cat on a little cart: a wooden plank on two big black wheels. What a person
@@ -190,7 +191,8 @@ function photoArt(parent, s, kind) {
       make('circle', {cx, cy: 14, r: 5, fill: '#2b2f2e'}, g);
       make('circle', {cx, cy: 14, r: 1.8, fill: '#c9cfcc'}, g);
     });
-    make('path', {d: `M13 ${7 + lift}H17M17 ${3 + lift}v7M17 ${3 + lift}h3v7h-3`, fill: 'none', stroke: '#6d7a85', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, g);
+    // A big wind-up key in its back.
+    make('path', {d: `M12 ${4 + lift}H18M18 ${-2 + lift}v12M18 ${-2 + lift}h5v12h-5`, fill: 'none', stroke: '#6d7a85', 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, g);
   }
   make('ellipse', {cx: 3, cy: 6 + lift, rx: 10, ry: 7, fill: fur}, g);
   make('path', {d: `M12 ${7 + lift} Q20 ${0 + lift} 15 ${-6 + lift}`, fill: 'none', stroke: fur, 'stroke-width': 2.6, 'stroke-linecap': 'round'}, g);
@@ -211,7 +213,7 @@ function card(g, photos, w, size = PHOTO, slot = SLOT) {
   block(g, 0, 0, {w, d: CARD.d, h: CARD.h, color: 'paper', r: 5});
   return photos.map((photo, i) => {
     const [x, y] = P((i - (photos.length - 1) / 2) * slot, FRONT, CARD.h);
-    const pic = make('g', {transform: `translate(${x.toFixed(1)} ${(y - size / 2 - 2).toFixed(1)})`}, g);
+    const pic = make('g', {transform: `translate(${x.toFixed(1)} ${(y - size / 2 - 2).toFixed(1)})`, 'data-photo': photo.id}, g);
     photoArt(pic, size, photo.kind);
     make('rect', {x: -size / 2, y: -size / 2, width: size, height: size, rx: 3, fill: 'none', stroke: '#6f8079', 'stroke-width': 1.2}, pic);
     make('circle', {cx: -size / 2, cy: -size / 2, r: 9, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.2}, pic);
@@ -232,14 +234,24 @@ function mark(parent, x, y, ok, size = 18) {
   }
 }
 
-const MONITOR = 1.6, ALBUM_W = 17.6, SIZE = 34, SLOT_W = 3.7;
+const MONITOR = 1.6, ALBUM_W = 19.6, SIZE = 34, SLOT_W = 4;
 const monitorShape = Stage.objects.screen.outlines({x: 0, y: 0});
-const PERSON = {w: 2.2, h: 34};
+const PERSON = {w: 2.2, h: 52};
 
 // A gray "not opened yet" tag.
 function unopened(parent, x, y) {
-  make('circle', {cx: x, cy: y, r: 12.8, fill: '#e9ece7', stroke: INK, 'stroke-width': 1.1}, parent);
-  text(parent, x, y + 5.5, '?', 16, {fill: '#55625d', mark: 'mark'});
+  make('circle', {cx: x, cy: y, r: 10, fill: '#e9ece7', stroke: INK, 'stroke-width': 1.1}, parent);
+  text(parent, x, y + 5, '?', 14.5, {fill: '#55625d', mark: 'mark'});
+}
+
+// A person: the common person icon (a round head over rounded shoulders) standing on a small base, facing the
+// reader. Returns the screen point at the top of the shoulders.
+function standingPerson(g) {
+  block(g, 0, 0, {w: 1.8, d: 1.8, h: 4, color: 'stand', r: 4});
+  const [x, y] = P(0, 0, 4);
+  make('path', {d: `M${x - 20} ${y}V${y - 8}C${x - 20} ${y - 22} ${x - 10} ${y - 28} ${x} ${y - 28}C${x + 10} ${y - 28} ${x + 20} ${y - 22} ${x + 20} ${y - 8}V${y}Z`, fill: '#2d3033'}, g);
+  make('circle', {cx: x, cy: y - 41, r: 11, fill: '#2d3033'}, g);
+  return [x, y - 28];
 }
 
 const types = {
@@ -256,16 +268,19 @@ const types = {
       const fresh = Stage.result(g);
       NEW.forEach((photo, i) => {
         const [x, y] = spots[i];
-        const at = [x + SIZE / 2 + 5, y - SIZE - 6];
+        // A person's mark, or the gray ? of an unopened photo, sits on the card just under the photo's right corner.
+        const at = [x + SIZE / 2 - 2, y + 8];
         if (!e.opened.includes(photo.id)) unopened(g, ...at);
-        else mark((e.fresh ?? []).includes(photo.id) ? fresh : g, ...at, photo.cat, 22);
+        else mark((e.fresh ?? []).includes(photo.id) ? fresh : g, ...at, photo.cat, 16);
       });
       pill(g, ...plus(P(-ALBUM_W / 2 + 1.4, -CARD.d / 2), 0, 24), '새 사진');
       if (e.missed) {
         // The missed photo gets a red frame, and its name sits right under it.
         const [x, y] = spots[2];
-        make('rect', {x: x - SIZE / 2 - 3, y: y - SIZE - 5, width: SIZE + 6, height: SIZE + 6, rx: 4, fill: 'none', stroke: RED, 'stroke-width': 2.6}, g);
-        pill(g, x - 10, y + 22, '3 놓침', {tone: 'red', size: 15});
+        // Drawn under the photo, so the photo's number stays on top of the frame.
+        const frame = make('rect', {x: x - SIZE / 2 - 3, y: y - SIZE - 5, width: SIZE + 6, height: SIZE + 6, rx: 4, fill: 'none', stroke: RED, 'stroke-width': 2.6}, g);
+        g.insertBefore(frame, g.querySelector('[data-photo="3"]'));
+        pill(g, x - 12, y + 34, '3 놓침', {tone: 'red', size: 15});
       }
       if (e.count) pill(g, ...plus(P(-ALBUM_W / 2 + 1.8, -CARD.d / 2), -14, 70), '실제 고양이 1·3·5', {tone: 'teal', size: 14.5, sub: '찾음 2 · 놓침 1'});
     },
@@ -285,33 +300,33 @@ const types = {
       const ink = make('g', {transform: `scale(${(1 / MONITOR).toFixed(4)})`}, e.known ? glass : Stage.result(glass));
       NEW.filter(photo => SUGGESTED.includes(photo.id)).forEach((photo, i) => {
         const x = (i - 1) * 31;
-        photoArt(make('g', {transform: `translate(${x} 0)`}, ink), 27, photo.kind);
-        make('circle', {cx: x - 11, cy: 12, r: 8, fill: '#e7ddf5', stroke: VIOLET, 'stroke-width': 1.5}, ink);
-        text(ink, x - 11, 17, photo.id, 14, {fill: VIOLET, mark: 'suggested-id'});
+        // The photo sits high on the screen and its violet number just under it.
+        photoArt(make('g', {transform: `translate(${x} -6)`}, ink), 24, photo.kind);
+        make('circle', {cx: x, cy: 17, r: 7.5, fill: '#e7ddf5', stroke: VIOLET, 'stroke-width': 1.5}, ink);
+        text(ink, x, 21.8, photo.id, 13.5, {fill: VIOLET, mark: 'suggested-id'});
         // The wrong pick gets a red frame on the screen, matching its red name.
-        if (e.wrong && photo.id === '2') make('rect', {x: x - 15.5, y: -15.5, width: 31, height: 31, rx: 3, fill: 'none', stroke: '#ff7a6b', 'stroke-width': 2.6}, ink);
+        if (e.wrong && photo.id === '2') make('rect', {x: x - 14, y: -20, width: 28, height: 28, rx: 3, fill: 'none', stroke: '#ff7a6b', 'stroke-width': 2.4}, ink);
       });
       if (e.wrong) pill(g, ...plus(P(2.5 * MONITOR, 0, 50 * MONITOR), 8, 0), '2 잘못 고름', {tone: 'red', size: 15, align: 'left'});
-      if (e.count) pill(g, ...plus(P(2.5 * MONITOR, 0, 50 * MONITOR), 8, 38), '제안 1·2·5', {tone: 'teal', size: 14.5, sub: '맞음 2 · 잘못 1', align: 'left'});
+      if (e.count) pill(g, ...plus(P(2.5 * MONITOR, 0, 50 * MONITOR), 8, 48), '제안 1·2·5', {tone: 'teal', size: 14.5, sub: '맞음 2 · 잘못 1', align: 'left'});
     },
   },
 
   // A person, who opens photos and puts ○ or × on them.
   person: {
     footprint: 3.4,
-    outlines: e => [boxOutline(e.x, e.y, PERSON.w, PERSON.w, PERSON.h + 24)],
+    outlines: e => [boxOutline(e.x, e.y, PERSON.w, PERSON.w, PERSON.h)],
     draw(g) {
-      const {top: [x, y]} = block(g, 0, 0, {w: PERSON.w, d: PERSON.w, h: PERSON.h, color: 'green', r: 8});
-      make('circle', {cx: x, cy: y - 12, r: 11, fill: '#f3cfa8', stroke: INK, 'stroke-width': 1.6}, g);
-      make('path', {d: `M${x - 11} ${y - 14} Q${x} ${y - 30} ${x + 11} ${y - 14} Q${x + 4} ${y - 20} ${x - 11} ${y - 14}Z`, fill: '#4a3a2c'}, g);
-      pill(g, ...plus(P(PERSON.w / 2, -PERSON.w / 2), 6, 22), '사람', {align: 'left'});
+      standingPerson(g);
+      // The name sits over the head, clear of the memo in the bottom-right corner.
+      pill(g, ...plus(P(0, 0, 4), 0, -68), '사람');
     },
   },
 };
 
 // Places in floor units: the photo card at the lower left, the computer in the middle, the monitor at the upper
 // right; the person stands at the card's right end and opens the photos on it.
-const AT = {album: [0, -11], computer: [0, 0], monitor: [0, 9.5], person: [6.5, -3.5]};
+const AT = {album: [0, -11], computer: [0, 0], monitor: [0, 9.5], person: [12.5, -4.5]};
 
 function sceneOf(step) {
   const s = step.scene;

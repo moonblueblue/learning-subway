@@ -4,220 +4,57 @@
 <meta charset="utf-8">
 <script src="../shared/device-access.js?v=1f73c765843f36b1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="평균을 잘못 구하는 프로그램을 한 줄씩 실행하며, 기대와 실제를 비교하고 버그가 있는 줄을 좁혀 찾는 연습을 해 보세요.">
-<title>디버깅 · 레슨 1.6</title>
-<style>
-:root{color-scheme:light;--ink:#142620;--muted:#43574f;--border:#cbd9d0;--paper:#f4f7ef;--panel:#fff;--accent:#0f766e;--request:#187959;--response:#5362a0;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-button{font:inherit;color:inherit;cursor:pointer}
-button:disabled,button[aria-disabled=true]{cursor:default;opacity:.5}
-:focus-visible{outline:3px solid #a24c14;outline-offset:3px}
-.shell{max-width:1280px;margin:auto;padding:clamp(16px,2.5vw,32px)}
-header{margin-bottom:20px}
-h1,h2,p{margin:0}
-.eyebrow{color:var(--accent);font-size:.875rem;font-weight:700;margin-bottom:6px}
-h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.12;letter-spacing:-.065em}
-header p.lead{color:var(--muted);margin-top:10px}
-.workspace{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(360px,1fr);gap:20px;align-items:stretch}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;overflow:hidden}
-.stage-top,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;flex-wrap:wrap}
-.stage-top h2,.timeline h2{font-size:1rem}
-.status{color:var(--accent);font-size:.875rem;font-weight:700}
-.stage{background:#eaf3eb;border-block:1px solid var(--border)}
-svg{display:block;width:100%;height:auto;max-height:520px}
-#scene{user-select:none}
-#scene:focus-visible{outline-offset:-4px}
-#scene.is-zoomed{cursor:grab;touch-action:none}
-#scene.is-dragging{cursor:grabbing}
-.hands-on{padding:14px 18px;border-bottom:1px solid var(--border);display:grid;gap:12px}
-.try{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:#e9f5f3;border-left:3px solid var(--accent);border-radius:0 9px 9px 0;min-height:64px}
-.try strong{color:var(--accent);font-size:.875rem;margin-right:6px}
-.try-result{color:var(--accent);font-weight:700}
-.try-result:empty{display:none}
-.try.solved{background:#d2f4dd}
-.readout{font-size:1rem;color:var(--muted)}
-.readout b{color:var(--ink);font:700 1.1rem var(--mono);letter-spacing:.04em}
-.readout .total{color:var(--accent);font-size:1.3rem}
-.switch-area{display:flex;gap:10px 14px;align-items:stretch;flex-wrap:wrap}
-.switch-row{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));gap:6px;flex:1 1 320px;max-width:calc(var(--n,8) * 66px)}
-.bit-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;padding:4px 2px;border:1px solid #9fb7a9;border-radius:10px;background:#f6f8f5;line-height:1.2}
-.bit-button .place{font:600 .75rem var(--mono);color:var(--muted)}
-.bit-button .bit{font:700 1.15rem var(--mono);color:#7c8c85}
-.bit-button:hover{border-color:var(--accent)}
-.bit-button[aria-pressed=true]{background:#d2f4dd;border-color:var(--accent)}
-.bit-button[aria-pressed=true] .place,.bit-button[aria-pressed=true] .bit{color:#0f5a3c}
-.switch-actions{display:flex;gap:8px;align-items:center}
-.view-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--border)}
-.view-scale{min-width:4ch;text-align:center;color:var(--muted);font:700 .875rem var(--mono)}
-.view-hint{color:var(--muted);font-size:.875rem;margin-inline-start:auto}
-.iso-grid{fill:none;stroke:#86ad97;stroke-width:.6;stroke-opacity:.24}
-.node .face{stroke-width:.8;stroke-linejoin:round}
-.node .shadow{fill:#1f4434;opacity:.16}
-.node .highlight{fill:none;stroke:#fff;stroke-opacity:.75;stroke-width:1.1;stroke-linecap:round}
-.switch{cursor:pointer}
-.switch .face,.switch .glow,.switch .digit,.switch .tag rect,.switch .tag text{transition:fill .18s,stroke .18s,opacity .18s}
-.switch .left{fill:#d3dad6;stroke:#8c9d96}
-.switch .right{fill:#b9c4be;stroke:#8c9d96}
-.switch .top{fill:#eef1ef;stroke:#8c9d96}
-.switch.on .left{fill:#a5d6b6;stroke:#4f8f6b}
-.switch.on .right{fill:#78b592;stroke:#4f8f6b}
-.switch.on .top{fill:#d2f4dd;stroke:#4f8f6b}
-.switch .glow{fill:#4fcf87;opacity:0}
-.switch.on .glow{opacity:.55}
-.switch .digit{font:700 12px var(--mono);text-anchor:middle;dominant-baseline:central;fill:#7c8c85}
-.switch.on .digit{fill:#0f5a3c}
-.switch.on .tag rect{stroke:var(--accent)}
-.switch.on .tag text{fill:var(--accent)}
-.casing{fill:none;stroke:#eaf3eb;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
-.wire{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.wire.signal{stroke:var(--request);stroke-width:2.6}
-.chevron{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.chevron.signal{stroke:var(--request)}
-.tag rect{fill:#fff;fill-opacity:.94;stroke:#c9d6ce;stroke-width:.8}
-.tag text{font:600 12px system-ui,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
-.tag.place text{font:700 11.5px var(--mono)}
-.total rect{fill:#fff;stroke:var(--accent);stroke-width:1.2}
-.total text{font:700 20px var(--mono);fill:var(--accent);text-anchor:middle;dominant-baseline:central}
-.total.max rect{fill:#fff6ef;stroke:#a24c14}
-.total.max text{fill:#a24c14}
-.total{transform-box:fill-box;transform-origin:center}
-.total.bump{animation:bump .32s ease-out}
-.total.long text{font-size:14px}
-@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
-.note{animation:note 1.6s ease-out forwards}
-.note path{fill:none;stroke:#43574f;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.note .arc{stroke-dasharray:3 3.5}
-.note text{font:700 9.5px system-ui,sans-serif;fill:#43574f;text-anchor:middle;paint-order:stroke;stroke:#eaf3eb;stroke-width:3.5px;stroke-linejoin:round}
-@keyframes note{0%{opacity:0}10%{opacity:1}72%{opacity:1}100%{opacity:0}}
-.packet{stroke:white;stroke-width:1.6;fill:var(--request)}
-.packet-halo{opacity:.22;fill:var(--request)}
-.packet-label{font:700 9.5px var(--mono);fill:#0f5a3c;text-anchor:middle;paint-order:stroke;stroke:#eaf3eb;stroke-width:3px;stroke-linejoin:round}
-@media(prefers-reduced-motion:reduce){.switch .face,.switch .glow,.switch .digit,.switch .tag rect,.switch .tag text{transition:none}.note,.total.bump{animation:none}}
-.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.875rem}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.sample{width:22px;border-top:3px solid var(--request)}
-.dot{width:13px;height:13px;border-radius:4px;border:1px solid #8c9d96;background:#eef1ef}
-.dot.on{border-color:#4f8f6b;background:#bfecce}
-.actions,.navigation{display:flex;gap:8px;flex-wrap:wrap}
-.action{border:1px solid #9fb7a9;background:white;border-radius:9px;padding:7px 12px;min-height:44px;font-size:.875rem;font-weight:650}
-.action:hover:not(:disabled):not([aria-disabled=true]){background:#e4f3f1}
-.primary{background:var(--accent);color:white;border-color:var(--accent)}
-.primary:hover:not(:disabled){background:#115e59}
-.timeline{padding:15px 18px}
-.timeline-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.timeline-top span{font:700 .875rem var(--mono);color:var(--muted)}
-.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;margin:0;gap:8px}
-.steps button{height:100%;min-height:52px;text-align:left;width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:#f6f8f5;font-size:.875rem;line-height:1.45;display:flex;gap:7px;align-items:center}
-.steps button:hover{border-color:var(--accent)}
-.steps button[aria-current=step]{background:#d5efeb;border-color:var(--accent);font-weight:750}
-.step-number{font:700 .875rem var(--mono);color:var(--accent)}
-.explanation{padding:clamp(20px,2.4vw,32px);display:flex;flex-direction:column;gap:20px}
-.explanation h2{font-size:clamp(1.5rem,2.3vw,2.1rem);letter-spacing:-.055em;line-height:1.3}
-.explanation p{color:var(--muted);font-size:1.0625rem;line-height:1.75}
-.takeaway p{font-size:1rem}
-.takeaway{padding:12px 14px;background:#e9f5f3;border-left:3px solid var(--accent);border-radius:0 9px 9px 0}
-.takeaway strong{display:block;color:var(--accent);font-size:.875rem}
-.navigation{justify-content:space-between;margin-top:auto;padding-top:8px}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-
-.cell .face{stroke:#8c9d96;stroke-width:.8;transition:fill .2s}
-.cell.empty .left{fill:#d3dad6}.cell.empty .right{fill:#b9c4be}.cell.empty .top{fill:#eef1ef}
-.cell.used .left{fill:#e6ebe8}.cell.used .right{fill:#cfd8d4}.cell.used .top{fill:#ffffff}
-.cell.changed .top{animation:flash 1s ease-out}
-@keyframes flash{0%{fill:#bfeccc}100%{fill:#ffffff}}
-.cell-value{font:700 12px var(--mono);text-anchor:middle;dominant-baseline:central;fill:#142620}
-.cell.empty .cell-value{fill:#9aa8a2}
-.address{font:600 10px var(--mono);fill:#6b7d76;text-anchor:middle}
-.tag.name{transition:opacity .25s}
-.tag.name rect{stroke:var(--accent);stroke-width:1.1}
-.tag.name text{fill:var(--accent);font-weight:700}
-.bus{fill:none;stroke:#b9cdc2;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.bus.live,.bus.held-read,.bus.held-write{stroke-width:3}
-.bus.held-read{stroke:var(--response)}
-.bus.held-write{stroke:var(--request)}
-.bus.write-lane:not(.live):not(.held-write){display:none}
-.bus.live.read{stroke:var(--response)}
-.bus.live.write{stroke:var(--request)}
-.packet-group.read .packet,.packet-group.read .packet-halo{fill:var(--response)}
-.packet-group.write .packet,.packet-group.write .packet-halo{fill:var(--request)}
-.packet-group.read .packet-label{fill:#3b4880}
-.code-area{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
-.code{list-style:none;counter-reset:line;margin:0;padding:10px 0;background:#1f2d29;border-radius:12px;color:#e8f2ec;font:600 1rem/1.5 var(--mono);flex:1 1 300px}
-.code li{counter-increment:line;padding:5px 14px 5px 46px;position:relative;white-space:pre}
-.code li.block code{color:#f2c49a}
-.code li.jumped::after{content:'↩ 이동';position:absolute;right:14px;color:#f2c49a;font-size:.8125rem}
-.code li.current.jumped::after{content:'다음'}
-.code li::before{content:counter(line);position:absolute;left:16px;color:#6f8a80}
-.code li.done{color:#8fa79c}
-.code li.current{background:#2f4a41;color:#ffffff}
-.code li.current::after{content:'다음';position:absolute;right:14px;color:#9fe3b6;font-size:.8125rem}
-.code-actions{display:flex;flex-direction:column;gap:8px;justify-content:flex-start}
-.try-choices{display:flex;gap:6px;flex-wrap:wrap}
-.try-choices:empty{display:none}
-.dot.read{background:var(--response);border-color:var(--response)}
-.dot.write{background:var(--request);border-color:var(--request)}
-@media(prefers-reduced-motion:reduce){.cell .face,.tag.name{transition:none}.cell.changed .top{animation:none}}
-</style>
+<meta name="description" content="버그가 있는 곳을 어떻게 좁혀 갈까?">
+<title>디버깅</title>
+<meta name="lesson-frame" content="2">
+<meta name="lesson-prereq-items" content="../programming/control.items.js?v=d7a77bf47397736e">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
+<script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=d9c4c7ece46ac390">
-<script src="../shared/engine.js?v=fc4c2853ab27cdf0"></script>
-<script defer blocking="render" src="../shared/catalog.js"></script>
-<script defer blocking="render" src="./debugging.en.js"></script>
-<script defer blocking="render" src="../shared/i18n.js"></script>
-<script defer blocking="render" src="../shared/course.js?v=09b179d99f959295"></script>
+<link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=1ed2d9c780e6ce85">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=c19f605d4555b1ce"></script>
+<script defer blocking="render" src="./debugging.en.js?v=e13653702c0ff90a"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
+<script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
 </head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 완성본: dist/computing-basics/computer-tasks.html).
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, types, sceneOf.
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
 <body>
 <main class="shell">
   <header>
-    <p class="eyebrow">1장 프로그래밍 입문 · 레슨 1.6 · 실습</p>
-    <h1>디버깅</h1>
-    <p class="lead">버그가 있는 곳을 어떻게 좁혀 갈까요? 2, 4, 6의 평균을 구하려다 틀리는 프로그램을 한 줄씩 실행하며 찾아보세요.</p>
+    <p class="eyebrow">1장 프로그래밍 입문</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>디버깅</h1>                                            <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>버그가 있는 곳을 어떻게 좁혀 갈까?</p>                           <!-- 레슨: 질문 (lesson.question 과 같게) -->
   </header>
   <div class="workspace">
     <div>
       <section class="panel" aria-labelledby="stage-heading">
-        <div class="stage-top"><h2 id="stage-heading">메모리와 CPU</h2></div>
+        <div class="stage-top"><h2 id="stage-heading">입력에서 평균까지</h2></div>   <!-- 레슨: 그림 제목 -->
         <div class="stage">
           <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
-            <title id="scene-title">버그가 있는 프로그램이 실행되며 메모리 칸이 바뀌는 장면</title><desc id="scene-desc"></desc>
-            <defs>
-              <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter>
-              <filter id="soft-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>
-              <radialGradient id="grid-fade"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-              <mask id="grid-mask"><rect x="-460" y="-260" width="920" height="520" fill="url(#grid-fade)"/></mask>
-            </defs>
-            <g id="world" aria-hidden="true">
-              <path id="grid" class="iso-grid" mask="url(#grid-mask)"></path>
-              <g id="casings"></g><g id="links"></g><g id="nodes"></g><g id="packets"></g>
-            </g>
+            <title id="scene-title">입력에서 평균까지</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
           </svg>
-        </div>
-        <div class="hands-on">
-          <div class="try" id="try">
-            <p><strong>해 보기</strong><span id="try-text"></span></p>
-            <p class="try-result" id="try-result" role="status"></p>
-            <div class="try-choices" id="try-choices" role="group" aria-label="예측 고르기"></div>
-          </div>
-          <p class="readout" id="readout"></p>
-          <div class="code-area">
-            <ol class="code" id="code" aria-label="프로그램"></ol>
-            <div class="code-actions">
-              <button class="action primary" id="run-line" type="button">한 줄 실행</button>
-              <button class="action" id="restart" type="button">처음부터</button>
-            </div>
-          </div>
         </div>
         <div class="view-controls" role="group" aria-label="장면 보기">
           <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
-          <output class="view-scale" id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
           <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
-          <span class="view-hint">확대 후 드래그로 이동</span>
         </div>
-        <div class="controls">
-          <div class="legend" aria-label="범례"><span><i class="dot read"></i>읽기 · 칸 → CPU</span><span><i class="dot write"></i>쓰기 · CPU → 칸</span><span><i class="dot"></i>빈 칸</span></div>
-        </div>
+        <div class="controls"></div>
         <nav class="timeline" aria-labelledby="timeline-heading">
           <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
           <ol class="steps" id="steps"></ol>
@@ -225,653 +62,307 @@ svg{display:block;width:100%;height:auto;max-height:520px}
       </section>
     </div>
     <section class="panel explanation" aria-labelledby="step-title">
-      <h2 id="step-title"></h2><p id="body"></p>
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
       <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
-      <nav class="navigation" aria-label="이전 및 다음 단계"><button class="action" id="prev" type="button">이전 단계</button><button class="action primary" id="next" type="button">다음 단계</button></nav>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
     </section>
   </div>
-  <div class="sr-only" id="announcement" role="status"></div>
+  <div id="announcement" class="sr-only" role="status"></div>
 </main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
-const byId = (id) => document.getElementById(id);
-const viewport = byId('scene');
-const viewWidth = 620;
-const viewHeight = 280;
-const maxZoom = 3;
-const center = { x: viewWidth / 2, y: viewHeight / 2 };
-const camera = { x: 0, y: 0, zoom: 1 };
-const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-
-
-
-// Convert from screen pixels to fixed viewport coordinates, accounting for SVG letterboxing.
-
-
-// A press that starts on a scene object and ends without moving counts as a tap on it.
-// Track the press separately so clicking still works after a drag captures the pointer.
-let tap = null;
-viewport.addEventListener('pointerdown', (event) => {
-  const target = event.target.closest?.('[data-hit]');
-  tap = target && event.button === 0 && event.isPrimary
-    ? { hit: target.dataset.hit, x: event.clientX, y: event.clientY, id: event.pointerId }
-    : null;
-});
-viewport.addEventListener('pointerup', (event) => {
-  if (tap && tap.id === event.pointerId && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 8) {
-    sceneTap(tap.hit);
-  }
-  tap = null;
-});
-viewport.addEventListener('pointercancel', () => { tap = null; });
-
-enableCameraDrag();
-
-
-
-byId('zoom-in').onclick = () => zoomBy(.25);
-byId('zoom-out').onclick = () => zoomBy(-.25);
-viewport.addEventListener('keydown', (event) => {
-  if (event.ctrlKey || event.metaKey || event.altKey) return;
-  const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-  const direction = directions[event.key];
-  if (direction && camera.zoom > 1) {
-    event.preventDefault();
-    setCamera(camera.x + direction[0] * 28 / camera.zoom, camera.y + direction[1] * 28 / camera.zoom, camera.zoom);
-  } else if (event.key === '+' || event.key === '=' || event.key === '-') {
-    event.preventDefault();
-    zoomBy(event.key === '-' ? -.25 : .25);
-  } else if (event.key === '0') {
-    event.preventDefault();
-    resetView();
-  }
-});
-setCamera(0, 0, 1);
-
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const cellCount = 6;
-const firstAddress = 100;
-
-// A program is a list of lines in Python. Each line has a `kind`:
-//   set   – reads variables, writes one variable with `calc`
-//   if    – tests `test`; true goes to the next line, false jumps to `to`
-//   else  – reached after the true branch, jumps to `to` (past the else branch)
-//   while – tests `test`; true enters the loop body, false jumps to `to`
-// A line with `back` jumps back to that line after it runs (the end of a loop body).
-// `asks` are predictions; each names the line it belongs to and, optionally, `when` it applies.
-const set = (code, write, calc, reads = [], show = null, extra = {}) => ({ kind: 'set', code, write, calc, reads, show, ...extra });
-const test = (kind, code, fn, reads, show, to) => ({ kind, code, test: fn, reads, show, to });
-// Every step runs a short program that should compute the average of 2, 4 and 6 (which is 4.0).
-// The programs differ only in a bug or its fix.
-const lesson = [
-  {
-    label: '증상 확인',
-    readingDiagram: {
-      title: "같은 합계라도 나누는 수가 다르면 답이 달라진다",
-      description: "입력 2, 4, 6의 합계는 12이며 값은 세 개입니다. 코드가 2로 나누면 6, 개수 3으로 나누면 기대한 4가 나옵니다.",
-      nodes: [
-        ["input", 95, 137, 124, 47, ["입력 2 · 4 · 6", "값 3개"], "plain"],
-        ["sum", 258, 137, 120, 26, ["합계 12"], "plain"],
-        ["actual", 441, 93, 134, 47, ["실제 코드", "12 ÷ 2 = 6"], "blocked"],
-        ["expected", 441, 188, 134, 47, ["개수로 나눔", "12 ÷ 3 = 4"], "active"],
-      ],
-      edges: [
-        ["input", "sum", "plain"],
-        ["sum", "actual", "blocked"],
-        ["sum", "expected", "active"],
-      ],
-      labels: [
-        [421, 134, "실제 6"],
-        [419, 228, "기대 4"],
-      ],
+const lesson = {
+  "motion": true,
+  "guide": true,
+  "replay": true,
+  "question": "버그가 있는 곳을 어떻게 좁혀 갈까?",
+  "terms": [
+    {
+      "term": "버그",
+      "meaning": "프로그램이 기대한 대로 동작하지 않게 만드는 실수",
+      "step": 1
     },
-    readingMemory: [["합계", 12], ["i", 4], ["평균", "6.0"]],
-    // The still picture lights the routes of the line that decided this step: reads purple, writes green.
-    readingRoutes: {read: ["합계"], write: ["평균"]},
-    readingCpu: '평균 = 12 / 2 = 6.0 · 기대 4.0',
-    example: ["입력 2, 4, 6", "합 12를 2로 나눔", "기대 4 · 실제 6"],
-    title: '먼저 기대한 값과 실제 값을 비교한다',
-    body: '이 프로그램은 2, 4, 6의 평균인 4.0을 구하려고 만들었습니다. 그런데 실행해 보면 다른 값이 나옵니다. 디버깅의 첫걸음은 "무엇을 기대했고 실제로 무엇이 나왔는지"를 정확히 적는 것입니다. 그래야 어디서 어긋났는지 찾을 수 있습니다.',
-    takeaway: '마지막 줄을 실행하면 평균 칸에 6.0이 적힙니다. 기대한 4.0과 다르니 어딘가에 버그가 있습니다.',
-    description: '합계에 2, 4, 6을 차례로 더해 12를 만들고, 평균을 계산합니다. 결과는 기대한 4.0이 아니라 6.0입니다.',
-    program: [
-      set('합계 = 0', '합계', () => 0, [], () => '0 적기'),
-      set('i = 1', 'i', () => 1, [], () => '1 적기'),
-      test('while', 'while i <= 3:', (v) => v.i <= 3, ['i'], (v) => `${v.i} <= 3`, 5),
-      set('    합계 = 합계 + i * 2', '합계', (v) => v['합계'] + v.i * 2, ['합계', 'i'], (v) => `${v['합계']} + ${v.i} × 2 = ${v['합계'] + v.i * 2}`),
-      set('    i = i + 1', 'i', (v) => v.i + 1, ['i'], (v) => `${v.i} + 1 = ${v.i + 1}`, { back: 2 }),
-      set('평균 = 합계 / 2', '평균', (v) => (v['합계'] / 2).toFixed(1), ['합계'], (v) => `${v['합계']} / 2 = ${(v['합계'] / 2).toFixed(1)}`),
-    ],
-    asks: [
-      { line: 5, q: '이 줄을 실행하면 평균 칸에는 무엇이 들어갈까요?', choices: ['4.0', '6.0'], answer: '6.0', why: '합계 12를 2로 나눠 6.0이 됩니다. 기대한 4.0과 다르니 버그입니다.' },
-    ],
-  },
-  {
-    label: '반씩 좁히기',
-    readingMemory: [["합계", 12], ["i", 4]],
-    // The still picture lights the routes of the line that decided this step: reads purple, writes green.
-    readingRoutes: {read: ["합계"]},
-    readingCpu: '중간 확인: 합계 12 = 기대 12 → 나눗셈 의심',
-    example: ["잘못된 평균 6", "중간값 합계는 12로 정상", "마지막 나눗셈 확인"],
-    title: '중간 값을 확인해 버그가 있는 쪽을 좁힌다',
-    body: '프로그램 중간에서 값이 맞는지 확인하면, 버그가 그 앞에 있는지 뒤에 있는지 알 수 있습니다. 0.6의 이진 탐색처럼 의심 구간을 반씩 줄이는 방법입니다. 반복이 끝났을 때 합계가 2 + 4 + 6 = 12로 맞다면, 버그는 반복 뒤에 있습니다.',
-    takeaway: '반복이 끝난 뒤 합계 칸이 12인지 확인하세요. 맞다면 남은 줄은 마지막 줄 하나뿐입니다.',
-    description: '반복이 끝난 뒤 합계 칸에 12가 들어 있습니다. 반복은 맞게 동작했으므로 버그는 마지막 줄에 있습니다.',
-    program: [
-      set('합계 = 0', '합계', () => 0, [], () => '0 적기'),
-      set('i = 1', 'i', () => 1, [], () => '1 적기'),
-      test('while', 'while i <= 3:', (v) => v.i <= 3, ['i'], (v) => `${v.i} <= 3`, 5),
-      set('    합계 = 합계 + i * 2', '합계', (v) => v['합계'] + v.i * 2, ['합계', 'i'], (v) => `${v['합계']} + ${v.i} × 2 = ${v['합계'] + v.i * 2}`),
-      set('    i = i + 1', 'i', (v) => v.i + 1, ['i'], (v) => `${v.i} + 1 = ${v.i + 1}`, { back: 2 }),
-      set('평균 = 합계 / 2', '평균', (v) => (v['합계'] / 2).toFixed(1), ['합계'], (v) => `${v['합계']} / 2 = ${(v['합계'] / 2).toFixed(1)}`),
-    ],
-    asks: [
-      { line: 5, q: '반복이 끝난 지금 합계 칸은 12입니다. 버그는 어디에 있을까요?', choices: ['3–5번째 줄 (반복)', '6번째 줄 (평균)'], answer: '6번째 줄 (평균)', why: '합계가 맞게 12이므로 반복은 문제없습니다. 값이 세 개인데 2로 나눈 6번째 줄이 버그입니다.' },
-    ],
-  },
-  {
-    label: '고치고 확인',
-    readingMemory: [["합계", 12], ["i", 4], ["평균", "4.0"]],
-    // The still picture lights the routes of the line that decided this step: reads purple, writes green.
-    readingRoutes: {read: ["합계"], write: ["평균"]},
-    readingCpu: '평균 = 12 / 3 = 4.0 = 기대 4.0',
-    example: ["합계 12", "나누는 수 2 → 3", "실제 4 = 기대 4"],
-    title: '고친 뒤에는 다시 실행해 확인한다',
-    body: '값이 세 개이니 3으로 나눠야 합니다. 고친 뒤에는 반드시 다시 실행해서 기대한 값이 나오는지 확인합니다. 고쳤다고 생각한 곳이 사실은 다른 버그를 만들 수도 있기 때문입니다.',
-    takeaway: '6번째 줄이 / 3으로 바뀌었습니다. 다시 실행하면 평균 칸에 4.0이 적힙니다.',
-    description: '마지막 줄을 합계 / 3으로 고친 프로그램입니다. 실행하면 평균은 기대한 4.0이 됩니다.',
-    program: [
-      set('합계 = 0', '합계', () => 0, [], () => '0 적기'),
-      set('i = 1', 'i', () => 1, [], () => '1 적기'),
-      test('while', 'while i <= 3:', (v) => v.i <= 3, ['i'], (v) => `${v.i} <= 3`, 5),
-      set('    합계 = 합계 + i * 2', '합계', (v) => v['합계'] + v.i * 2, ['합계', 'i'], (v) => `${v['합계']} + ${v.i} × 2 = ${v['합계'] + v.i * 2}`),
-      set('    i = i + 1', 'i', (v) => v.i + 1, ['i'], (v) => `${v.i} + 1 = ${v.i + 1}`, { back: 2 }),
-      set('평균 = 합계 / 3', '평균', (v) => (v['합계'] / 3).toFixed(1), ['합계'], (v) => `${v['합계']} / 3 = ${(v['합계'] / 3).toFixed(1)}`),
-    ],
-    asks: [
-      { line: 5, q: '고친 뒤 평균은?', choices: ['4.0', '6.0', '3.0'], answer: '4.0', why: '12 / 3 = 4.0. 기대한 값과 같습니다.' },
-    ],
-  },
-  {
-    label: '하나 차이 버그',
-    readingMemory: [["합계", 6], ["i", 3], ["평균", "2.0"]],
-    // The still picture lights the routes of the line that decided this step: reads purple, writes green.
-    readingRoutes: {read: ["i", "합계"], write: ["평균"]},
-    readingCpu: '3 < 3 → 거짓 → 6 빠짐 · 6 / 3 = 2.0 ≠ 기대 4.0',
-    example: ["i < 3", "마지막 값 6을 건너뜀", "합 6 ÷ 3 = 2"],
-    title: '경계 조건은 한 끗 차이로 틀린다',
-    body: '이번에는 while 조건이 i <= 3이 아니라 i < 3으로 잘못 적혔습니다. 그러면 i가 3일 때 반복이 끝나 버려 6이 더해지지 않습니다. 반복 횟수가 하나 모자라거나 남는 실수를 "하나 차이(off-by-one) 버그"라고 하며, 프로그래머가 가장 자주 만드는 버그 중 하나입니다.',
-    takeaway: 'i가 3이 되자 "3 < 3 → 거짓"이 뜨고 반복이 끝납니다. 합계는 6, 평균은 2.0입니다.',
-    description: 'while 조건이 i < 3이라 i가 1, 2일 때만 반복합니다. 합계는 2 + 4 = 6이고 평균은 2.0입니다.',
-    program: [
-      set('합계 = 0', '합계', () => 0, [], () => '0 적기'),
-      set('i = 1', 'i', () => 1, [], () => '1 적기'),
-      test('while', 'while i < 3:', (v) => v.i < 3, ['i'], (v) => `${v.i} < 3`, 5),
-      set('    합계 = 합계 + i * 2', '합계', (v) => v['합계'] + v.i * 2, ['합계', 'i'], (v) => `${v['합계']} + ${v.i} × 2 = ${v['합계'] + v.i * 2}`),
-      set('    i = i + 1', 'i', (v) => v.i + 1, ['i'], (v) => `${v.i} + 1 = ${v.i + 1}`, { back: 2 }),
-      set('평균 = 합계 / 3', '평균', (v) => (v['합계'] / 3).toFixed(1), ['합계'], (v) => `${v['합계']} / 3 = ${(v['합계'] / 3).toFixed(1)}`),
-    ],
-    asks: [
-      { line: 2, when: (v) => v.i === 3, q: 'i가 3일 때 i < 3은?', choices: ['참', '거짓'], answer: '거짓', why: '3은 3보다 작지 않으므로 거짓입니다. 6을 더하기 전에 반복이 끝납니다.' },
-      { line: 5, q: '버그를 고치려면 무엇을 바꿔야 할까요?', choices: ['i < 3을 i <= 3으로', '/ 3을 / 2로'], answer: 'i < 3을 i <= 3으로', why: 'i가 3일 때도 반복해야 6이 더해집니다. 나누는 수는 이미 맞습니다.' },
-    ],
-  },
-];
-
-const step = () => lesson[state.index];
-const state = { index: 0, playing: !motion.matches, wait: 0, pc: 0, busy: false,
-  cells: Array(cellCount).fill(null), names: Array(cellCount).fill(null), wrong: '', solvedText: '', loops: 0, halted: false, lastJump: null };
-const progress = lesson.map(() => 0);
-const asksOf = (s) => s.asks;
-
-const project = (x, y, z = 0) => [14 * (x + y), 7 * (x - y) - z];
-const point = (x, y, z) => project(x, y, z).map((value) => +value.toFixed(2)).join(',');
-const mix = (a, b, t) => a + (b - a) * t;
-const gridLines = [];
-for (let i = -22; i <= 22; i += 2) {
-  gridLines.push(`M${point(i, -22, 0)}L${point(i, 22, 0)}M${point(-22, i, 0)}L${point(22, i, 0)}`);
-}
-byId('grid').setAttribute('d', gridLines.join(''));
-
-
-function drawFaces(node, h, H, fills) {
-  const faces = {
-    left: [[-h, -h, 0], [h, -h, 0], [h, -h, H], [-h, -h, H]],
-    right: [[h, -h, 0], [h, h, 0], [h, h, H], [h, -h, H]],
-    top: [[-h, -h, H], [h, -h, H], [h, h, H], [-h, h, H]],
-  };
-  for (const [name, corners] of Object.entries(faces)) {
-    const attrs = { class: 'face ' + name, points: corners.map((p) => point(...p)).join(' ') };
-    if (fills) Object.assign(attrs, { fill: fills[name], stroke: fills.stroke });
-    svg('polygon', attrs, node);
-  }
-  svg('path', { class: 'highlight', d: `M${point(-h, -h, H)}L${point(h, -h, H)}L${point(h, h, H)}` }, node);
-}
-
-// Plates are small labels whose box is sized to the text.
-let plates = [];
-function addPlate(node, className, x, y, text, { pad = 1.5, round = true } = {}) {
-  const group = svg('g', { class: className }, node);
-  const plate = { group, rect: svg('rect', {}, group), label: svg('text', {}, group), x, y, pad, round };
-  plate.label.textContent = text;
-  plates.push(plate);
-  sizePlate(plate);
-  return plate;
-}
-
-// ---------- Memory cells in a row, the CPU at the end of the row ----------
-// The cells lie in a row across the screen with the CPU at the end. One shared bus runs just in front of the row:
-// each cell drops straight onto it, and it rises into the CPU (visual-language.md "메모리와 CPU").
-const spacing = 2.1;
-const cpuGap = 3.8;
-const cellHalf = .82, cellHeight = 14;
-const start = -((cellCount - 1) * spacing + cpuGap) / 2 + 1.2;
-const cellAt = (k) => start + spacing * k;
-const cpuAt = start + spacing * (cellCount - 1) + cpuGap;
-const laneHeight = 3;
-const busFront = 2.1;   // how far in front of the row the shared bus runs (straight down on screen)
-const writeLane = .75;   // writes run on their own lane just below the bus, shown only while lit, so a read
-                         // and a write in one picture never share (and hide) a stretch of line
-const cells = [];
-let cpu;
-function buildScene() {
-  for (let k = 0; k < cellCount; k++) {
-    const c = cellAt(k);
-    const d = 'M' + [[c, c], [c + busFront, c - busFront], [cpuAt + busFront, cpuAt - busFront], [cpuAt, cpuAt]].map(([x, y]) => project(x, y, laneHeight).join(' ')).join('L');
-    svg('path', { class: 'casing', d }, byId('casings'));
-    const wire = svg('path', { class: 'bus', d }, byId('links'));
-    const w = busFront + writeLane;
-    const writeWire = svg('path', { class: 'bus write-lane', d: 'M' + [[c, c], [c + w, c - w], [cpuAt + w, cpuAt - w], [cpuAt, cpuAt]].map(([x, y]) => project(x, y, laneHeight).join(' ')).join('L') }, byId('links'));
-    const node = svg('g', { class: 'node cell empty', transform: `translate(${28 * c} 0)` }, byId('nodes'));
-    drawShadow(node, cellHalf);
-    drawFaces(node, cellHalf, cellHeight);
-    const value = svg('text', { class: 'cell-value', x: 0, y: -cellHeight + .5 }, node);
-    // The address sits under both lanes, straight below its cell, so no wire crosses it.
-    const address = svg('text', { class: 'address', x: 0, y: project(busFront + writeLane, -busFront - writeLane, 0)[1] + 14, 'text-anchor': 'middle' }, node);
-    address.textContent = `${firstAddress + k}번지`;
-    const name = addPlate(node, 'tag name', 0, -cellHeight - 14 * cellHalf - 14, '');
-    cells.push({ node, value, name, wire, writeWire });
-  }
-  const node = svg('g', { class: 'node cpu', transform: `translate(${28 * cpuAt} 0)` }, byId('nodes'));
-  const h = 1.6, H = 9;
-  drawShadow(node, h);
-  drawFaces(node, h, H, { top: '#5d6f69', left: '#3f4f4a', right: '#2f3d39', stroke: '#26322e' });
-  for (let k = 1; k < 7; k++) {
-    const t = -h + k * 2 * h / 7;
-    svg('path', { d: `M${point(t, -h, 2)}L${point(t, -h - .45, 0)}`, stroke: '#b8a25f', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, node);
-    svg('path', { d: `M${point(h, t, 2)}L${point(h + .45, t, 0)}`, stroke: '#9a8749', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, node);
-  }
-  const mark = [[-.7, -.7, H], [.7, -.7, H], [.7, .7, H], [-.7, .7, H]];
-  svg('polygon', { points: mark.map((p) => point(...p)).join(' '), fill: '#c9b46b', opacity: .85 }, node);
-  const [cx, cy] = project(h, -h, 0);
-  addPlate(node, 'tag', cx + 30, cy + 6, 'CPU');   // right of the wires that rise into the chip
-  const work = addPlate(node, 'total', 0, -H - 14 * h - 18, '대기', { pad: 1.1, round: false });
-  cpu = { node, work };
-  new MutationObserver(() => requestAnimationFrame(placeReadingCpu)).observe(work.label, { childList: true, characterData: true, subtree: true });
-}
-
-// ---------- Packets: reads travel cell → CPU, writes travel CPU → cell ----------
-let packets = [];
-function sendPacket(k, kind, label, delay = 0) {
-  if (motion.matches) return;
-  const group = svg('g', { class: `packet-group ${kind}` }, byId('packets'));
-  svg('circle', { class: 'packet-halo', r: 9 }, group);
-  svg('circle', { class: 'packet', r: 4.6 }, group);
-  svg('text', { class: 'packet-label', y: -10 }, group).textContent = label;
-  group.setAttribute('visibility', 'hidden');
-  const route = kind === 'write' ? cells[k].writeWire : cells[k].wire;
-  packets.push({ group, wire: route, reverse: kind === 'write', start: performance.now() + delay, duration: 760 });
-  // The route lights in the legend's colour (read purple, write green) only while its packet travels.
-  setTimeout(() => { route.parentNode.append(route); route.classList.add('live', kind); }, delay);
-  setTimeout(() => route.classList.remove('live', kind), delay + 760);
-  kick();
-}
-function movePackets(now) {
-  packets = packets.filter((packet) => {
-    const t = (now - packet.start) / packet.duration;
-    if (t >= 1) { packet.group.remove(); return false; }
-    if (t < 0) return true;
-    const total = packet.wire.getTotalLength();
-    const along = mix(16, total - 22, packet.reverse ? 1 - t : t);
-    const at = packet.wire.getPointAtLength(along);
-    packet.group.setAttribute('visibility', 'visible');
-    packet.group.setAttribute('transform', `translate(${at.x} ${at.y})`);
-    return true;
-  });
-}
-
-// ---------- Running a line ----------
-const valuesByName = () => Object.fromEntries(state.names.map((name, k) => [name, state.cells[k]]).filter(([name]) => name));
-function cellOf(name) {
-  const k = state.names.indexOf(name);
-  return k >= 0 ? k : state.names.indexOf(null);
-}
-function runLine(done) {
-  const s = step();
-  const l = s.program[state.pc];
-  if (!l || state.halted) return;
-  const before = valuesByName();
-  const readMs = l.reads.length && !motion.matches ? 820 : 0;
-  state.busy = true;
-  l.reads.forEach((name) => sendPacket(state.names.indexOf(name), 'read', String(before[name])));
-  setPlate(cpu.work, l.reads.length ? '읽는 중' : '다음 줄로');
-  paintCode();
-  const finish = (next, changed = -1) => {
-    state.lastJump = next < state.pc + 1 || next > state.pc + 1 ? state.pc : null;
-    state.pc = next;
-    state.busy = false;
-    if (s.limit && state.pc === s.program.findIndex((x) => x.kind === 'while') && ++state.loops > s.limit) {
-      state.halted = true;
-      setPlate(cpu.work, '강제로 멈춤');
-      cpu.work.group.classList.add('max');
+    {
+      "term": "디버깅",
+      "meaning": "동작이 어긋난 곳을 찾아 고치는 일",
+      "step": 1
+    },
+    {
+      "term": "중간값",
+      "meaning": "최종 결과를 내기 전에 만들어진 값",
+      "step": 2
+    },
+    {
+      "term": "하나 차이 버그",
+      "meaning": "조건의 끝에서 한 번 더 하거나 한 번 덜 하는 실수",
+      "step": 4
     }
-    paint(changed);
-    done?.();
-  };
-  later(readMs, () => {
-    if (l.kind === 'set') {
-      const result = l.calc(before);
-      const target = cellOf(l.write);
-      setPlate(cpu.work, l.show ? l.show(before) : String(result));
-      sendPacket(target, 'write', String(result));
-      later(motion.matches ? 0 : 780, () => {
-        state.names[target] = l.write;
-        state.cells[target] = result;
-        finish(l.back ?? state.pc + 1, target);
+  ],
+  "steps": [
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "증상 확인",
+      "role": "문제",
+      "title": "기대한 4.0과 실제 6.0을 먼저 비교합니다",
+      "body": "2, 4, 6은 모두 더하면 12입니다. 세 수의 평균은 12를 3으로 나눈 4.0인데, 프로그램은 같은 12를 2로 나눠 6.0을 냅니다.",
+      "takeaway": "같은 12가 두 길로 가서 어디서 다른 값이 되는지 보세요.",
+      "chips": [
+        [
+          "입력",
+          "2, 4, 6"
+        ],
+        [
+          "확인",
+          "합계 12"
+        ],
+        [
+          "결과",
+          "6.0 ≠ 4.0"
+        ]
+      ],
+      "scene": {
+        "mode": "symptom"
+      },
+      "description": "입력 2, 4, 6에서 합계 12가 나옵니다. 12를 2로 나눈 실제 값은 6.0이고, 3으로 나눈 기대값은 4.0입니다."
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "중간 확인",
+      "role": "해 보기",
+      "title": "합계가 맞는지 확인한 뒤 다음 줄을 봅니다",
+      "body": "최종 답이 달라도 앞에서 만든 합계는 맞을 수 있습니다. 이 실행에서는 중간값이 기대한 12와 같으므로, 그 다음에 하는 나눗셈부터 확인합니다.",
+      "takeaway": "12가 맞다면, 다음 판에는 12를 몇으로 나누라고 적혀 있나요?",
+      "chips": [
+        [
+          "입력",
+          "2, 4, 6"
+        ],
+        [
+          "확인",
+          "12 = 12"
+        ],
+        [
+          "결과",
+          "합계 ÷ 2"
+        ]
+      ],
+      "scene": {
+        "mode": "checkpoint"
+      },
+      "description": "합계 12는 기대한 12와 같습니다. 다음 나눗셈 줄에는 ÷ 2가 적혀 있습니다."
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "고치고 확인",
+      "role": "답",
+      "title": "나누는 수만 바꿔 같은 입력으로 다시 실행합니다",
+      "body": "입력은 2, 4, 6 그대로 두고 나누는 수만 2에서 3으로 바꿉니다. 다시 실행한 값 4.0이 기대한 평균과 같습니다.",
+      "takeaway": "합계가 그대로 12인지, 마지막 결과가 4.0인지 보세요.",
+      "chips": [
+        [
+          "입력",
+          "2, 4, 6"
+        ],
+        [
+          "확인",
+          "합계 ÷ 3"
+        ],
+        [
+          "결과",
+          "평균 4.0"
+        ]
+      ],
+      "scene": {
+        "mode": "correct"
+      },
+      "description": "합계 12가 3으로 나누는 줄을 지나고 평균 4.0이 나옵니다."
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "경계에서 빠짐",
+      "role": "사례",
+      "title": "하나 차이 버그는 마지막 값을 건너뜁니다",
+      "body": "이번에는 조건이 i < 3입니다. i가 3일 때 이미 거짓이라 세 번째 값 6을 더하기 전에 반복이 끝납니다. 이번에는 나누는 줄 앞에서 합이 틀어집니다.",
+      "takeaway": "세 번째 줄과 조건판을 함께 보세요. 어느 값이 합계에 빠지나요?",
+      "chips": [
+        [
+          "입력",
+          "2, 4, 6"
+        ],
+        [
+          "확인",
+          "3 < 3"
+        ],
+        [
+          "결과",
+          "평균 2.0"
+        ]
+      ],
+      "scene": {
+        "mode": "skip"
+      },
+      "description": "세 번째 값 6이 빠집니다. 합은 2 + 4 = 6이고, 6을 3으로 나눈 평균은 2.0입니다."
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "경계를 고쳐 다시 실행",
+      "role": "정리",
+      "title": "세 번째 값까지 포함되는지 다시 확인합니다",
+      "body": "조건을 i ≤ 3으로 고치면 i가 3일 때도 참입니다. 마지막 6까지 더하면 합계는 12, 평균은 4.0으로 돌아옵니다.",
+      "takeaway": "마지막 6이 이번에는 포함되고 합과 평균이 모두 맞는지 확인하세요.",
+      "chips": [
+        [
+          "입력",
+          "2, 4, 6"
+        ],
+        [
+          "확인",
+          "3 ≤ 3"
+        ],
+        [
+          "결과",
+          "평균 4.0"
+        ]
+      ],
+      "scene": {
+        "mode": "repair"
+      },
+      "description": "3 ≤ 3이 참입니다. 세 값이 모두 더해지며 12 ÷ 3은 4.0입니다."
+    }
+  ]
+};
+
+const {block, boxOutline, faceMatrix, make, result, textWidth, INK} = Stage;
+const note = {w: 8.9, d: .65, h: 112, r: 4};
+const record = {w: 12.4, d: .65, h: 164, r: 4};
+
+function print(parent, x, y, label, size, cap, answer = false) {
+  const width = textWidth(label, size, 800) > cap ? cap : undefined;
+  make('text', {x, y, fill: INK, 'font-size': size, 'font-weight': 800, 'text-anchor': 'middle',
+    textLength: width, lengthAdjust: width && 'spacingAndGlyphs', 'data-answer': answer ? 'value' : null}, parent).textContent = label;
+}
+
+function pane(g, shape) {
+  block(g, 0, 0, {w: shape.w + .6, d: 2.1, h: 8, color: 'frame'});
+  block(g, 0, 0, {...shape, z: 8, color: 'paper', shadow: false});
+  return make('g', {class: 'cg-solid', transform: faceMatrix(0, -shape.d / 2, 8 + shape.h / 2)}, g);
+}
+
+function outline(e, shape) {
+  return [boxOutline(e.x, e.y, shape.w + .6, 2.1, 8), boxOutline(e.x, e.y, shape.w, shape.d, shape.h, 8)];
+}
+
+const green = '#dcefd2';
+const amber = '#fbe5bd';
+
+function box(parent, x, y, width, height, fill) {
+  make('rect', {x, y, width, height, rx: 4, fill, stroke: '#929f92', 'stroke-width': 1.15}, parent);
+}
+
+const types = {
+  note: {
+    footprint: 0,
+    outlines: e => outline(e, note),
+    draw(g, e) {
+      const face = pane(g, note);
+      print(face, -8, -34, e.name, 22, 105);
+      if (e.detail) print(face, -3, -2, e.detail, 25, 100, true);
+      const output = e.delayed ? result(face) : face;
+      box(output, -53, 13, 106, 36, e.pass === true ? green : amber);
+      print(output, 3, 37, e.value, 26, 96, true);
+    },
+  },
+  record: {
+    footprint: 0,
+    outlines: e => outline(e, record),
+    draw(g, e) {
+      const face = pane(g, record);
+      print(face, 4, -60, '차례 i', 20, 60);
+      [2, 4, 6].forEach((value, index) => {
+        const y = -30 + index * 29;
+        const added = e.fixed || index < 2;
+        box(face, -76, y, 152, 27, added ? green : amber);
+        print(face, -53, y + 22, 'i ' + (index + 1), 23, 35, true);
+        print(face, -8, y + 22, value, 21, 28, true);
+        print(face, 42, y + 22, added ? '더함' : '건너뜀', 20, 57, true);
       });
-    } else if (l.kind === 'else') {
-      setPlate(cpu.work, 'else 건너뛰기');
-      later(motion.matches ? 0 : 500, () => finish(l.to));
-    } else {
-      const ok = l.test(before);
-      setPlate(cpu.work, `${l.show(before)} → ${ok ? '참' : '거짓'}`);
-      later(motion.matches ? 0 : 700, () => finish(ok ? state.pc + 1 : l.to));
-    }
-  });
-}
-// Timers that a step change or reset cancels.
-let timers = [];
-function later(ms, fn) {
-  if (ms === 0) { fn(); return; }
-  timers.push(setTimeout(fn, ms));
-}
-function cancelTimers() {
-  timers.forEach(clearTimeout);
-  timers = [];
-  packets.forEach((packet) => packet.group.remove());
-  packets = [];
-  state.busy = false;
-}
-function setPlate(plate, text) {
-  plate.label.textContent = text;
-  sizePlate(plate);
-}
+    },
+  },
+};
 
-// ---------- Drawing ----------
-// Anchor the long CPU plate's right end at the chip. The page translation swaps the text (and resizes the plate)
-// after paint, so the plate is placed again whenever its text changes.
-function placeReadingCpu() {
-  if (!cpu.work.group.classList.contains('long')) return;
-  cpu.work.x = 0;
-  sizePlate(cpu.work);
-  cpu.work.x = 30 - Number(cpu.work.rect.getAttribute('width')) / 2;
-  cpu.work.y = cpu.work.home - 46;
-  sizePlate(cpu.work);
-}
+const slip = (x, y, name, value, detail, options = {}) => ({type: 'note', x, y, name, value, detail, ...options});
+const active = (from, to, value, phase = 0, tone = 'amber', via) => ({from, to, phase, carry: {value, tone}, via});
 
-function paint(changed = -1) {
-  const preview = document.querySelector(motion.matches ? '.workspace.course-reading' : '.workspace.course-reading.course-step-preview') ? step().readingMemory : null;
-  cells.forEach((cell, k) => {
-    const name = preview ? preview[k]?.[0] : state.names[k];
-    cell.node.setAttribute('class', `node cell ${name ? 'used' : 'empty'}${k === changed ? ' changed' : ''}`);
-    cell.value.textContent = name ? String(preview ? preview[k][1] : state.cells[k]) : '–';
-    setPlate(cell.name, name ?? '');
-    cell.name.group.style.opacity = name ? 1 : 0;
-    // In the still picture the routes that decided the step stay lit in the legend's colours (visual-language.md).
-    const routes = preview ? step().readingRoutes : null;
-    cell.wire.classList.toggle('held-read', Boolean(name && routes?.read?.includes(name)));
-    cell.writeWire.classList.toggle('held-write', Boolean(name && routes?.write?.includes(name)));
-  });
-  // Lit routes share the bus with grey ones: draw them last, reads then writes, so no grey wire covers them.
-  for (const cell of cells) if (cell.wire.classList.contains('held-read')) cell.wire.parentNode.append(cell.wire);
-  for (const cell of cells) if (cell.writeWire.classList.contains('held-write')) cell.writeWire.parentNode.append(cell.writeWire);
-  // The reading preview shows the step's computation and the expected value on the CPU
-  // (rules in references/visual-language.md, 1장 "정지 화면의 CPU 판"). Smaller, growing left, above the name tags.
-  cpu.work.group.classList.toggle('long', Boolean(preview && step().readingCpu));
-  cpu.work.home ??= cpu.work.y;
-  cpu.work.x = 0;
-  cpu.work.y = cpu.work.home;
-  if (preview) setPlate(cpu.work, step().readingCpu ?? '대기');
-  placeReadingCpu();
-  if (changed >= 0) {
-    const node = cells[changed].node;
-    node.classList.remove('changed');
-    node.getBBox();
-    node.classList.add('changed');
-  }
-  paintCode();
-  syncTask();
-  byId('readout').replaceChildren(...readout());
-}
-function paintCode() {
-  const program = step().program;
-  [...byId('code').children].forEach((li, i) => {
-    li.classList.toggle('done', i < state.pc);
-    li.classList.toggle('current', i === state.pc);
-    li.setAttribute('aria-current', i === state.pc ? 'step' : 'false');
-  });
-  const finished = state.pc >= program.length || state.halted;
-  // While the demo plays the button stays enabled, so a click can take over from it.
-  byId('run-line').disabled = !state.playing && (finished || state.busy || Boolean(pendingAsk()));
-  byId('run-line').textContent = state.halted ? '강제로 멈췄습니다' : finished ? '끝까지 실행했습니다' : '한 줄 실행';
-  [...byId('code').children].forEach((li, i) => li.classList.toggle('jumped', i === state.lastJump));
-}
-function readout() {
-  const strong = (text, className) => {
-    const element = document.createElement('b');
-    if (className) element.className = className;
-    element.textContent = text;
-    return element;
+const input = slip(0, -20, '입력 세 수', '2, 4, 6');
+const sum = slip(0, -5, '합계', '12', '2 + 4 + 6', {pass: true});
+const turnX = (a, b) => [[b.x, a.y]];
+const turnY = (a, b) => [[a.x, b.y]];
+
+function symptom() {
+  return {
+    ents: {
+      input, sum,
+      actual: slip(-7.5, 12, '실제 코드', '6.0', '12 ÷ 2', {delayed: true}),
+      expected: slip(8.5, 12, '기대 계산', '4.0', '12 ÷ 3', {pass: true, delayed: true}),
+    },
+    links: {
+      input: active('input', 'sum', '2, 4, 6'),
+      actual: active('sum', 'actual', '12', 1, 'amber', turnY),
+      expected: active('sum', 'expected', '12', 1, 'green', turnX),
+    },
   };
-  const used = state.names.map((name, k) => [name, k]).filter(([name]) => name);
-  if (!used.length) return ['메모리가 비어 있습니다.'];
-  const parts = ['메모리 '];
-  used.forEach(([name, k], i) => {
-    if (i) parts.push(' · ');
-    parts.push(`${firstAddress + k}번지 `, strong(`${name} = ${state.cells[k]}`, i === used.length - 1 ? 'total' : ''));
-  });
-  return parts;
 }
 
-// ---------- Code panel and predictions ----------
-function buildCode() {
-  const list = byId('code');
-  list.replaceChildren();
-  step().program.forEach((l) => {
-    const li = document.createElement('li');
-    const code = document.createElement('code');
-    code.textContent = l.code;
-    li.classList.toggle('block', l.kind !== 'set');
-    li.append(code);
-    list.append(li);
-  });
+function inspect(fixed) {
+  return {
+    ents: {
+      input,
+      sum: slip(0, -5, '중간값 확인', '기대 12', '실제 12', {pass: true}),
+      division: slip(0, 15, fixed ? '나눗셈 줄' : '나눗셈 버그', fixed ? '4.0' : '6.0', fixed ? '12 ÷ 3' : '12 ÷ 2', {pass: fixed, delayed: true}),
+    },
+    links: {input: active('input', 'sum', '2, 4, 6'), divide: active('sum', 'division', '12', 1, fixed ? 'green' : 'amber')},
+  };
 }
-// Asks answered in this step, by their position in `asks`. An ask is pending when the next line to run is
-// its line and its `when` holds. Several asks on one line are asked in order before the line runs.
-const answeredAsks = lesson.map(() => new Set());
-function pendingAsk() {
-  if (state.playing || state.busy || state.halted) return null;
-  const v = valuesByName();
-  const asks = step().asks;
-  const i = asks.findIndex((ask, k) => !answeredAsks[state.index].has(k) && ask.line === state.pc && (!ask.when || ask.when(v)));
-  return i >= 0 ? { ...asks[i], id: i } : null;
+
+function boundary(fixed) {
+  return {
+    ents: {
+      input: {type: 'record', x: 0, y: 0, fixed},
+      check: slip(0, -18.5, fixed ? '조건 확인' : '하나 차이 버그', fixed ? '참' : '거짓', fixed ? '3 ≤ 3' : '3 < 3', {pass: fixed}),
+      average: slip(0, 14.5, '평균', fixed ? '4.0' : '2.0', fixed ? '12 ÷ 3' : '6 ÷ 3', {pass: fixed, delayed: true}),
+    },
+    links: {
+      check: active('check', 'input', fixed ? '참' : '거짓'),
+      average: active('input', 'average', fixed ? '합계 12' : '합계 6', 1, fixed ? 'green' : 'amber'),
+    },
+  };
 }
-function syncTask() {
-  const program = step().program;
-  const ask = pendingAsk();
-  const choices = byId('try-choices');
-  choices.replaceChildren();
-  const allDone = answeredAsks[state.index].size >= step().asks.length;
-  if (ask) {
-    byId('try').classList.remove('solved');
-    byId('try-text').textContent = `${ask.line + 1}번째 줄 "${program[ask.line].code.trim()}" · ${ask.q}`;
-    byId('try-result').textContent = state.wrong || state.solvedText;
-    for (const choice of ask.choices) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'action choice-button';
-      button.textContent = choice;
-      button.addEventListener('click', () => answer(ask, choice));
-      choices.append(button);
-    }
-  } else if (state.solvedText) {
-    byId('try').classList.add('solved');
-    byId('try-text').textContent = state.solvedText;
-    byId('try-result').textContent = '';
-  } else {
-    byId('try').classList.remove('solved');
-    byId('try-result').textContent = '';
-    byId('try-text').textContent = state.halted ? '반복이 끝나지 않아 강제로 멈췄습니다. 처음부터 다시 볼 수 있습니다.'
-      : state.pc >= program.length
-        ? (allDone ? '이 단계의 예측을 모두 맞혔습니다. 처음부터 다시 실행해 볼 수도 있습니다.' : '처음부터를 눌러 다시 해 보세요.')
-        : '"한 줄 실행"을 눌러 다음 줄을 실행해 보세요. 예측 문제가 나오면 먼저 답을 고릅니다.';
+
+function sceneOf(step) {
+  switch (step.scene.mode) {
+    case 'symptom': return symptom();
+    case 'checkpoint': return inspect(false);
+    case 'correct': return inspect(true);
+    case 'skip': return boundary(false);
+    default: return boundary(true);
   }
 }
-function answer(ask, choice) {
-  if (choice !== ask.answer) {
-    state.wrong = `✗ ${choice}이(가) 아닙니다. 다시 골라 보세요.`;
-    byId('announcement').textContent = state.wrong;
-    syncTask();
-    return;
-  }
-  state.wrong = '';
-  answeredAsks[state.index].add(ask.id);
-  progress[state.index] = answeredAsks[state.index].size;
-  state.solvedText = `✓ 맞았습니다. ${ask.why}`;
-  byId('announcement').textContent = state.solvedText;
-  if (!pendingAsk()) runLine(() => syncTask());
-  syncTask();
-  paintCode();
-}
 
-function takeOver() {
-  if (!state.playing) return;
-  state.playing = false;
-  resetProgram();
-  syncPlayback();
-}
-function resetProgram() {
-  cancelTimers();
-  state.pc = 0;
-  state.cells = Array(cellCount).fill(null);
-  state.names = Array(cellCount).fill(null);
-  state.wrong = '';
-  state.solvedText = '';
-  state.loops = 0;
-  state.halted = false;
-  state.lastJump = null;
-  cpu.work.group.classList.remove('max');
-  setPlate(cpu.work, '대기');
-  paint();
-}
-byId('run-line').onclick = () => {
-  takeOver();
-  if (state.busy) return;
-  state.solvedText = '';
-  runLine(() => syncTask());
-  syncTask();
-  byId('announcement').textContent = `${state.pc + 1}번째 줄 실행: ${step().program[state.pc]?.code ?? ''}`;
-};
-byId('restart').onclick = () => {
-  state.playing = false;
-  resetProgram();
-  syncPlayback();
-  byId('announcement').textContent = '처음부터 다시 시작합니다.';
-};
-
-// ---------- Demo playback ----------
-let frame = null, lastFrame = null;
-function demoTick() {
-  document.querySelector('.course-step-preview')?.dispatchEvent(new Event('course-playback-start'));
-  if (state.busy) { state.wait = 200; return; }
-  if (state.pc >= step().program.length || state.halted) {
-    resetProgram();
-    state.wait = 900;
-    return;
-  }
-  runLine();
-  state.wait = 1900;
-}
-function syncPlayback() {
-  const reduced = motion.matches;
-  if (reduced) state.playing = false;
-  if (state.playing) kick();
-  syncTask();
-}
-function sceneTap() {}
-
-// ---------- Steps and routing ----------
-function showStep(index, announce = true) {
-  state.index = index;
-  state.playing = lessonDemoEnabled();
-  const s = step();
-  byId('step-title').textContent = s.title;
-  byId('body').textContent = s.body;
-  byId('takeaway').textContent = s.takeaway;
-  byId('scene-desc').textContent = s.description;
-  byId('count').textContent = `${index + 1} / ${lesson.length}`;
-  byId('prev').disabled = index === 0;
-  byId('next').disabled = index === lesson.length - 1;
-  stepButtons.forEach((button, i) => {
-    if (i === index) button.setAttribute('aria-current', 'step');
-    else button.removeAttribute('aria-current');
-  });
-  buildCode();
-  resetProgram();
-  state.wait = 1000;
-  syncPlayback();
-  if (announce) byId('announcement').textContent = `${index + 1}단계. ${s.title}`;
-}
-function goToStep(index) {
-  if (index < 0 || index >= lesson.length || index === state.index) return;
-  history.pushState(null, '', `#/debugging/${index + 1}`);
-  showStep(index);
-}
-const stepButtons = lesson.map(({ label }, index) => {
-  const listItem = document.createElement('li');
-  const button = document.createElement('button');
-  button.type = 'button';
-  const number = document.createElement('span');
-  number.className = 'step-number';
-  number.textContent = index + 1;
-  button.append(number, document.createTextNode(label));
-  button.addEventListener('click', () => goToStep(index));
-  listItem.append(button);
-  byId('steps').append(listItem);
-  return button;
-});
-byId('prev').onclick = () => goToStep(state.index - 1);
-byId('next').onclick = () => goToStep(state.index + 1);
-window.addEventListener('hashchange', syncRoute);
-window.addEventListener('popstate', syncRoute);
-motion.addEventListener('change', () => {
-  if (lessonDemoEnabled()) state.playing = true;
-  syncPlayback();
-});
-window.addEventListener('keydown', (event) => {
-  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
-      event.target.closest?.('input, textarea, select, [contenteditable], [role="dialog"]')) return;
-  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-    event.preventDefault();
-    goToStep(state.index + (event.key === 'ArrowRight' ? 1 : -1));
-  }
-});
-
-buildScene();
-byId('world').setAttribute('transform', 'translate(300 152) scale(1.02)');
-const initial = routeIndex();
-history.replaceState(null, '', `#/debugging/${initial + 1}`);
-state.index = initial;
-showStep(initial, false);
+Stage.create({steps: lesson.steps, scene: sceneOf, types});
 </script>
 </body>
 </html>

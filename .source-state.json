@@ -28,7 +28,8 @@
     "programming/control": "b736afe20168b8b8a01354ff9d4833d4880f038f",
     "programming/recursion": "15bc2943ac6fa18c32370b648dcdd9efd51ed40c",
     "programming/stack": "840cf1c6b0fbd503fc9c9289cb342e0c155c5209",
-    "programming/variables": "28b4a6dead98d1c9fa45a08d51c47c35f1fd346e"
+    "programming/variables": "28b4a6dead98d1c9fa45a08d51c47c35f1fd346e",
+    "software-engineering/debugging": "b35116d13d94bdb0bb3cf2b5d423e26ae06235c6"
   },
-  "source_tip": "ae0cd5d1f86a149b4232e29b636a739b37aae08e"
+  "source_tip": "b35116d13d94bdb0bb3cf2b5d423e26ae06235c6"
 }

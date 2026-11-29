@@ -3430,8 +3430,10 @@ const courseCatalog = {
           "title": "디버깅",
           "titleEn": "Debugging",
           "question": "버그가 있는 곳을 어떻게 좁혀 갈까?",
-          "format": "실습",
-          "requires": [],
+          "format": "단계 그림",
+          "requires": [
+            "programming/control"
+          ],
           "page": "software-engineering/debugging.html"
         },
         {

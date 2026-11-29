@@ -1,6 +1,6 @@
 {
   "lessons": {
-    "ai/gradient": "81086ac0e3403ca296691a53f53e8571cb0ca54a",
+    "ai/gradient": "1f22148935b3212ab2e7d980dae54322fead7161",
     "ai/learning-kinds": "d1d17f31df641b74933095231eabb66a2b6d89a6",
     "ai/ml": "ee436708cae782c329bb53368c490bf1b45f9bdc",
     "ai/neural": "dfa4c6afca31fdb73b5b2df683bcdfa3ce78bb8d",
@@ -40,5 +40,5 @@
     "software-engineering/debugging": "b35116d13d94bdb0bb3cf2b5d423e26ae06235c6",
     "software-engineering/devtools": "a99bd273f128a93c5a6bcbba297cc3a8e3f113be"
   },
-  "source_tip": "ee436708cae782c329bb53368c490bf1b45f9bdc"
+  "source_tip": "1f22148935b3212ab2e7d980dae54322fead7161"
 }

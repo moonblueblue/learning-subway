@@ -18,10 +18,10 @@
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=096d92d9b0784868"></script>
-<script defer blocking="render" src="./gradient.en.js?v=4084a8995126833e"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=524b72385cba4a3c"></script>
+<script defer blocking="render" src="./gradient.en.js?v=57905b810400fdaf"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
-<script defer blocking="render" src="../shared/course.js?v=52b5df42128a17b7"></script>
+<script defer blocking="render" src="../shared/course.js?v=f528ba2454ab44ab"></script>
 </head>
 <body>
 <main class="shell">
@@ -142,7 +142,7 @@ const lesson = {
     body: '골짜기의 높이는 손실, 공 자리의 내리막 방향은 기울기, 한 걸음의 크기는 학습률이 정합니다. 학습률이 알맞으면 걸음을 되풀이해 손실의 바닥에 닿고, 컴퓨터는 이렇게 w를 찾습니다.',
     takeaway: '골짜기, 기울기 화살표, 걸음 호 옆의 청록 이름이 세 낱말을 짚습니다.',
     chips: [['손실', '틀린 정도'], ['기울기', '내리막 방향'], ['학습률', '걸음 크기']],
-    scene: {ball: 1.992, from: 1, steps: [1.8, 1.96, 1.992], rate: .1, arrowAt: 1, names: true, memo: ['기울기 반대쪽으로, 학습률만큼']},
+    scene: {ball: 1.992, from: 1, steps: [1.8, 1.96, 1.992], rate: .1, arrowAt: 1, names: true, memo: ['경사하강법: 이 걸음 되풀이']},
     description: '4단계 그림에 골짜기 옆 손실, 기울기 화살표 옆 기울기, 걸음 호 옆 학습률이라는 청록 이름이 붙습니다.'
   }
   ]
@@ -190,10 +190,10 @@ const types = {
       const ball = (parent, w, faded) => {
         const [x, y] = at(w);
         make('circle', {cx: x, cy: y, r: 9, fill: '#8a6fc0', stroke: VIOLET, 'stroke-width': 2, opacity: faded ? .35 : 1}, parent);
-        // A ball that has not moved has its name above; a moved ball has it below right, clear of the arc.
+        // A ball that has not moved has its name above; a moved ball has it on its right, clear of the arc and above the lower bars.
         if (faded) return;
         if (e.from === undefined) pill(parent, x, y - 25, `w = ${round(w)}`, {tone: 'violet', size: 14.5});
-        else pill(parent, x + 14, y + 14, `w = ${round(w)}`, {tone: e.over ? 'red' : 'violet', size: 14.5, align: 'left'});
+        else pill(parent, x + 14, y + 20, `w = ${round(w)}`, {tone: e.over ? 'red' : 'violet', size: 14.5, align: 'left'});
       };
       if (e.from === undefined) ball(g, e.ball);
       else {
@@ -224,26 +224,28 @@ const types = {
       }
       const named = plus(P(wx(0) - e.x - .3, -DEPTH / 2), -8, -10);
       if (e.names) pill(g, ...named, '손실', {tone: 'teal', size: 15.5, sub: '틀린 정도', align: 'right'});
-      else pill(g, ...named, '손실', {align: 'right', size: 14.5});
+      else pill(g, ...named, '손실 = 기둥 높이', {align: 'right', size: 14.5});
     },
   },
   // The card with the update rule and this step's numbers.
   card: {
     footprint: 6,
-    outlines: e => [boxOutline(e.x, e.y, 5, 3.4, 5), boxOutline(e.x, e.y - .8, 5, .3, 5 + 104)],
+    outlines: e => [boxOutline(e.x, e.y, 2.6, 1.4, 4), boxOutline(e.x, e.y - .3, 5, .3, 4 + 104)],
     draw(g, e) {
-      block(g, 0, 0, {w: 5, d: 3.4, h: 5, color: 'frame', r: 5});
-      const [x, y] = P(0, -.8, 5);
+      // A small gray stand holds the card upright.
+      block(g, 0, 0, {w: 2.6, d: 1.4, h: 4, color: 'stand', r: 3});
+      const [x, y] = P(0, -.3, 4);
       const s = make('g', {transform: `translate(${x} ${y - 54})`}, g);
       make('rect', {x: -92, y: -50, width: 184, height: 100, rx: 4, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.3}, s);
       text(s, 0, -28, 'w ← w − 학습률 × 기울기', 14.5, {fill: MUTED, weight: 800});
       e.lines.forEach((line, i) => text(s, 0, -2 + i * 24, line.text, 15.5, {fill: line.fill ?? INK, mark: 'card'}));
-      pill(g, ...plus(P(2.5, -1.7), 4, 20), '고치는 식', {align: 'left', size: 14.5});
+      // The card's name sits just left of the card.
+      pill(s, -106, 0, '고치는 식', {align: 'right', size: 14.5});
     },
   },
 };
 
-const AT = {valley: [0, 0], card: [-4, 13]};
+const AT = {valley: [0, 0], card: [-2.4, 14.4]};
 
 function sceneOf(step) {
   const s = step.scene;

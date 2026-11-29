@@ -4856,10 +4856,10 @@ const courseCatalog = {
           "id": "decision-owner",
           "title": "누가 어떤 결정을 내리는가",
           "titleEn": "Who makes which decision?",
-          "question": "같은 센서 경보가 작업자와 알림 프로그램에 각각 어떤 결정을 맡길까요?",
-          "format": "실험",
+          "question": "알림 프로그램이 경보를 내면, 점검 순서는 누가 정하고 실제 고장은 언제 알까요?",
+          "format": "단계 그림",
           "requires": [
-            "ai/new-photo-errors"
+            "ai/regression-classification"
           ],
           "page": "ai/decision-owner.html"
         },

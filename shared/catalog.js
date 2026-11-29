@@ -4131,9 +4131,13 @@ const courseCatalog = {
           "id": "locks",
           "title": "동시성과 락",
           "titleEn": "Concurrency and locks",
-          "question": "두 스레드가 같은 값을 동시에 고치면 무슨 일이 생길까?",
-          "format": "실험",
-          "requires": [],
+          "question": "두 스레드가 같은 count에 1씩 더할 때, count의 결과와 걸리는 시간은 무엇이 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/process",
+            "os/scheduling",
+            "computer-architecture/cpu"
+          ],
           "page": "os/locks.html"
         },
         {

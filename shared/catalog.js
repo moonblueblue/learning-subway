@@ -4903,8 +4903,8 @@ const courseCatalog = {
           "id": "prediction-row",
           "title": "한 행의 단위와 예측 시각 정하기",
           "titleEn": "Defining a row and prediction time",
-          "question": "어느 설비의 어느 시점에 대한 한 행을 만들고 정답 창은 어디에 둘까요?",
-          "format": "실험",
+          "question": "예측 표의 한 행은 무엇이고, 그 행의 특징과 정답은 어디까지의 기록에서 가져올까요?",
+          "format": "단계 그림",
           "requires": [
             "ai/observations-features-labels"
           ],

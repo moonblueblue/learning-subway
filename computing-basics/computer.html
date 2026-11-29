@@ -9,7 +9,7 @@
 <meta name="lesson-frame" content="2">
 <meta name="lesson-prereq-items" content="computer-tasks.items.js?v=2f7ceb00b5fdefd8">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
-<script src="../shared/stage/stage.js?v=db8bade8127cd6f4"></script>
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
 <script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
@@ -20,7 +20,7 @@
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="./computer.items.js?v=1442ab25743363ea"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=a104057bf34508c8"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=ebae25da459d36c9"></script>
 <script defer blocking="render" src="./computer.en.js?v=6b88cd08398fd20e"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
 <script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
@@ -239,12 +239,13 @@ const types = {
         .map(([x, y]) => corner(x, y).join(',')).join(' ');
       make('polygon', {points: sticker, fill: '#f6f8f4', stroke: '#9aabb2', 'stroke-width': 1.1}, detail);
       if (e.value) star(detail, ...plus(corner(-.04, .07), 0, -1), e.arrival, .89);
-      pill(g, e.recap ? 10 : 19, e.recap ? -69 : 40, 'SSD', {sub: e.recap ? '저장장치' : undefined, tone: e.recap ? 'teal' : 'paper', size: e.recap ? 16 : undefined});
+      pill(g, e.recap ? 10 : e.opening ? -36 : 19, e.recap ? -69 : 40, 'SSD', {sub: e.recap ? '저장장치' : undefined, tone: e.recap ? 'teal' : 'paper', size: e.recap ? 16 : undefined});
     },
   },
 };
 
 const elbow = (a, b) => [[a.x, (a.y + b.y) / 2], [b.x, (a.y + b.y) / 2]];
+const toDrive = (a, b) => [[b.x, a.y]];
 const outerReturn = (a, b) => [[9.9, a.y], [9.9, b.y]];
 const mark = {value: '★', tone: 'green'};
 
@@ -263,8 +264,8 @@ function sceneOf(step) {
     ents.result = {type: 'monitor', x: 4.8, y: 10.8, window: 'app', value: true, captionX: 18};
     status('autosave', '자동 저장 꺼짐', plus(P(0, -11.9), -29, -106), 'gray');
     status('hiddenSave', '저장 여부 ?', plus(P(0, .1), 31, -46), 'gray');
-    links.blank = {from: 'original', to: 'blank', via: elbow};
-    links.result = {from: 'original', to: 'result', via: elbow};
+    links.blank = {from: 'original', to: 'blank', via: elbow, reference: true};
+    links.result = {from: 'original', to: 'result', via: elbow, reference: true};
     return {ents, links, memo};
   }
 
@@ -277,21 +278,28 @@ function sceneOf(step) {
   const hasFile = mode === 'save' || closed || opens || off || powerOn || recap;
 
   ents.ram = {type: 'ram', x: 0, y: -10.8, value: hasWorking, arrival: opens, recap};
-  ents.drive = {type: 'ssd', x: 5, y: 1, value: hasFile, arrival: mode === 'save', recap};
+  ents.drive = {type: 'ssd', x: 5, y: 1, value: hasFile, arrival: mode === 'save', opening: opens, recap};
   ents.result = {
     type: 'monitor', x: -3, y: 12, captionX: recap ? 56 : 18,
     window: off ? 'off' : (closed || powerOn || recap) ? 'desktop' : 'app',
     value: hasWorking, arrival: mode === 'draw' || opens,
   };
 
-  links.display = {from: 'ram', to: 'result', via: elbow, waiting: !hasWorking};
-  if (mode === 'draw') links.display.carry = mark;
+  links.display = {from: 'ram', to: 'result', via: elbow};
+  if (mode === 'draw' || opens) {
+    links.display.carry = mark;
+    links.display.phase = opens ? 1 : 0;
+  } else if (hasWorking) {
+    links.display.reference = true;
+  } else {
+    links.display.waiting = true;
+  }
 
   if (opens) {
-    links.read = {from: 'drive', to: 'ram', via: elbow, carry: mark};
+    links.read = {from: 'drive', to: 'ram', via: outerReturn, carry: mark};
     status('read', '파일 열기', plus(P(5, 1), 12, -55));
   } else {
-    links.save = {from: 'ram', to: 'drive', via: elbow, waiting: mode !== 'save'};
+    links.save = {from: 'ram', to: 'drive', via: recap ? elbow : toDrive, waiting: mode !== 'save'};
     if (mode === 'save') links.save.carry = mark;
     if (mode === 'save') status('save', '저장', plus(P(5, 1), 12, -55));
     if (recap) status('save', '저장 방향', plus(P(3.75, -4.9), -20, 19));

@@ -380,14 +380,9 @@ const Stage = (() => {
     function stopFlow() {
       cancelAnimationFrame(flow.frame);
       flow.running = false;
-      for (const dot of flow.dots) { dot.el.remove(); dot.path.remove(); }
+      for (const dot of flow.dots) dot.el.remove();
       flow.dots = [];
       if (stage.layers) showResults(!wantsMotion());
-    }
-    function trimmed(points, start, end) {
-      // The dot starts a little past the line's start (never under the object it leaves) and stops before the arrowhead.
-      const along = (from, to, by) => { const d = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1; return [from[0] + (to[0] - from[0]) * by / d, from[1] + (to[1] - from[1]) * by / d]; };
-      return [along(points[0], points[1], start), ...points.slice(1, -1), along(points.at(-1), points.at(-2), end)];
     }
     function startFlow() {
       stopFlow();
@@ -397,8 +392,8 @@ const Stage = (() => {
       if (!carrying.length) return showResults(true);
       const phases = [...new Set(carrying.map(link => link.spec.phase ?? 0))].sort((a, b) => a - b);
       for (const link of carrying) {
-        const points = link.points ?? linePoints(link.spec, now);
-        const path = make('path', {d: smooth(trimmed(points, .8, 1.3)), fill: 'none', stroke: 'none'}, stage.layers.dots);
+        // The line already clears both objects. Follow the whole visible stroke, including short first segments.
+        const path = link.el.firstElementChild;
         const {value, tone = 'amber'} = link.spec.carry;
         const width = Math.max(22, textWidth(value, 12, 800) + 12);
         const el = make('g', {class: 'cg-dot', 'data-link': link.key, opacity: 0}, stage.layers.dots);

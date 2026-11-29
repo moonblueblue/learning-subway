@@ -5144,7 +5144,7 @@ const courseCatalog = {
           "title": "과소적합과 과적합 판별",
           "titleEn": "Diagnosing underfitting and overfitting",
           "question": "같은 검증 행에서 학습 오차와 검증 오차를 함께 보면 어떤 실패를 구별할까요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "ai/minibatch-epoch"
           ],

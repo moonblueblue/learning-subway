@@ -156,7 +156,11 @@ const Stage = (() => {
   }
   // A floor route with a filled arrowhead at its end. The arrowhead lies on the floor like every object: drawn
   // in floor units and projected, so its base runs along the other floor axis, at the angle of the grid lines.
-  function route(parent, points, {waiting} = {}) {
+  function route(parent, points, {waiting, reference} = {}) {
+    if (reference) {
+      make('path', {d: smooth(points), fill: 'none', stroke: '#75847e', 'stroke-width': 2, 'stroke-linecap': 'round'}, parent);
+      return;
+    }
     const [ex, ey] = points.at(-1), [lx, ly] = points.at(-2);
     const length = Math.hypot(ex - lx, ey - ly) || 1;
     const dir = [(ex - lx) / length, (ey - ly) / length], side = [-dir[1], dir[0]];
@@ -294,7 +298,11 @@ const Stage = (() => {
     function drawLine(link, ents) {
       link.el.replaceChildren();
       link.points = linePoints(link.spec, ents);
-      route(link.el, link.points, {waiting: link.spec.waiting});
+      route(link.el, link.points, link.spec);
+      link.el.dataset.flow = link.spec.waiting ? 'waiting' : link.spec.reference ? 'reference' : link.spec.carry ? 'active' : 'unclassified';
+      link.el.dataset.from = link.spec.from;
+      link.el.dataset.to = link.spec.to;
+      link.el.dataset.phase = link.spec.phase ?? 0;
       const [line, head] = link.el.children;
       // Drawing in: the line grows from its start; the arrowhead appears once it is nearly there.
       if (link.draw < 1) {
@@ -302,7 +310,7 @@ const Stage = (() => {
         line.setAttribute('stroke-dasharray', link.spec.waiting ? '5 5' : `${(length * link.draw).toFixed(1)} ${length.toFixed(1)}`);
         // A line of no length would still show its round cap as a dot.
         line.style.opacity = link.draw < .02 ? 0 : link.spec.waiting ? link.draw : 1;
-        head.style.opacity = link.draw > .97 ? 1 : 0;
+        if (head) head.style.opacity = link.draw > .97 ? 1 : 0;
       }
       link.el.setAttribute('opacity', link.opacity.toFixed(3));
     }
@@ -330,7 +338,7 @@ const Stage = (() => {
       for (const e of Object.values(scene.ents)) {
         drawBody(make('g', {transform: `translate(${P(e.x, e.y).map(n => n.toFixed(2)).join(' ')})`}, probe), e);
       }
-      for (const spec of Object.values(scene.links)) route(probe, linePoints(spec, scene.ents), {waiting: spec.waiting});
+      for (const spec of Object.values(scene.links)) route(probe, linePoints(spec, scene.ents), spec);
       const box = probe.getBBox();
       probe.remove();
       return box;
@@ -385,7 +393,7 @@ const Stage = (() => {
       stopFlow();
       if (!stage.scene || !wantsMotion()) return;
       const now = states();
-      const carrying = [...stage.links.values()].filter(link => link.spec.carry && !link.spec.waiting && now[link.spec.from] && now[link.spec.to]);
+      const carrying = [...stage.links.values()].filter(link => link.el.dataset.flow === 'active' && now[link.spec.from] && now[link.spec.to]);
       if (!carrying.length) return showResults(true);
       const phases = [...new Set(carrying.map(link => link.spec.phase ?? 0))].sort((a, b) => a - b);
       for (const link of carrying) {
@@ -393,9 +401,9 @@ const Stage = (() => {
         const path = make('path', {d: smooth(trimmed(points, .8, 1.3)), fill: 'none', stroke: 'none'}, stage.layers.dots);
         const {value, tone = 'amber'} = link.spec.carry;
         const width = Math.max(22, textWidth(value, 12, 800) + 12);
-        const el = make('g', {class: 'cg-dot', opacity: 0}, stage.layers.dots);
+        const el = make('g', {class: 'cg-dot', 'data-link': link.key, opacity: 0}, stage.layers.dots);
         make('rect', {x: -width / 2, y: -11, width, height: 22, rx: 11, fill: tones[tone][0], stroke: INK, 'stroke-width': 1.2}, el);
-        make('text', {y: 4.3, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800, fill: INK}, el).textContent = value;
+        make('text', {y: 4.3, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800, fill: INK}, el).textContent = say(value);
         const from = phases.indexOf(link.spec.phase ?? 0) * (PHASE.travel + PHASE.gap);
         flow.dots.push({el, path, length: path.getTotalLength(), from, to: from + PHASE.travel});
       }

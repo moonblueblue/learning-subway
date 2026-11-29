@@ -9,7 +9,7 @@
 <meta name="lesson-frame" content="2">
 <meta name="lesson-prereq-items" content="computer-tasks.items.js?v=2f7ceb00b5fdefd8">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
-<script src="../shared/stage/stage.js?v=db8bade8127cd6f4"></script>
+<script src="../shared/stage/stage.js?v=a3fa5bc647dd5012"></script>
 <script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
@@ -20,7 +20,7 @@
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="./repeatable-instructions.items.js?v=d4fedf064848f268"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=a104057bf34508c8"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=ebae25da459d36c9"></script>
 <script defer blocking="render" src="./repeatable-instructions.en.js?v=d7fae34ff112698b"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
 <script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
@@ -258,7 +258,8 @@ function sceneOf(step) {
   commands.forEach((sequence, i) => {
     const instruction = i === 0 ? 'instructionA' : 'instructionB';
     ents[instruction] = {type: 'instruction', x: compare ? lanes[i] : 0, y: 0, commands: sequence, nextOnly, openPlacement, compare, recap};
-    links['input' + i] = {from: 'start', to: instruction, via: elbow};
+    links['input' + i] = {from: 'start', to: instruction, via: elbow,
+      ...(openPlacement ? {reference: true} : {carry: {value: nextOnly ? '★ □ □' : '빈 카드', tone: 'teal'}})};
   });
 
   const outputs = openPlacement
@@ -277,7 +278,7 @@ function sceneOf(step) {
     const value = nextOnly ? CIRCLE : ents[instruction].commands.join(' → ');
     links['output' + i] = {
       from: instruction, to: result, via: elbow,
-      carry: openPlacement ? undefined : {value, tone: 'amber'},
+      ...(openPlacement ? {reference: true} : {carry: {value, tone: 'amber'}, phase: 1}),
     };
   });
 

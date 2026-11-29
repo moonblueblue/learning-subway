@@ -3879,9 +3879,12 @@ const courseCatalog = {
           "id": "process",
           "title": "프로세스와 스레드",
           "titleEn": "Processes and threads",
-          "question": "실행 중인 프로그램은 무엇을 가지고 있을까?",
-          "format": "실험",
-          "requires": [],
+          "question": "한 스레드가 데이터 구역의 값을 바꾸면, 그 값은 어디까지 보일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/sharing-cpu",
+            "programming/stack"
+          ],
           "page": "os/process.html"
         },
         {

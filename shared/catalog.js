@@ -3902,9 +3902,13 @@ const courseCatalog = {
           "id": "scheduling",
           "title": "CPU 스케줄링",
           "titleEn": "CPU scheduling",
-          "question": "CPU 하나가 여러 일을 어떻게 번갈아 할까?",
-          "format": "실험",
-          "requires": [],
+          "question": "CPU 코어 하나를 일 셋이 함께 기다릴 때, 각 일이 기다리는 시간은 무엇이 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/sharing-cpu",
+            "os/process",
+            "os/interrupts"
+          ],
           "page": "os/scheduling.html"
         },
         {

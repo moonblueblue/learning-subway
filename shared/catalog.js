@@ -5063,7 +5063,7 @@ const courseCatalog = {
           "title": "제곱 오차와 이상치",
           "titleEn": "Squared error and outliers",
           "question": "온도 예측의 큰 오차 하나가 평균제곱오차를 얼마나 바꿀까요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "ai/regression-classification"
           ],

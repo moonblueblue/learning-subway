@@ -8,36 +8,24 @@
 <title>그림의 작은 칸</title>
 <meta name="lesson-frame" content="2">
 <meta name="lesson-prereq-items" content="bits.items.js?v=ab6695da50c6e198">
-<style>
-#figure { fill: var(--ink); }
-#figure text { font: 650 15px system-ui, sans-serif; }
-#figure .figure-number { font: 750 16px ui-monospace, monospace; }
-#figure .figure-caption { fill: #344e43; }
-#figure .figure-chip { fill: #fff; stroke: #9aac9f; }
-#figure .figure-wire { fill: none; stroke: #187959; stroke-width: 2; stroke-linecap: round; marker-end: url(#media-tip); }
-#figure .figure-zoom { fill: none; stroke: #8d6226; stroke-width: 1.6; stroke-dasharray: 5 3; }
-#figure .figure-focus { fill: none; stroke: #aa5919; stroke-width: 2.4; }
-#figure .figure-outline { fill: none; stroke: #6f8a7b; stroke-width: 1.2; }
-#figure .figure-pending { fill: #f6faf7; stroke: #7f9c8c; stroke-width: 1.4; stroke-dasharray: 5 4; }
-#figure .figure-compare { fill: #874610; font-weight: 750; }
-#figure rect[data-changed] { stroke: #0f766e; stroke-width: 3; }
-#scene.is-zoomed { cursor: grab; touch-action: none; }
-#scene.is-dragging { cursor: grabbing; }
-</style>
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=db8bade8127cd6f4"></script>
+<script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=b27fe2f7eadd5950">
-<link rel="stylesheet" href="../shared/lesson-frame.css?v=43626da713e5fe4e">
-<link rel="stylesheet" href="../shared/figures.css?v=8d3ffbfa712122d6">
+<link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=1ed2d9c780e6ce85">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
-<script defer blocking="render" src="../shared/figures.js?v=664b1e5738d1a909"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="./media.items.js?v=bc0583dd2ad757c7"></script>
-<script defer blocking="render" src="../shared/lesson-frame.js?v=9a3590e2c4cb37b6"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=5955c1a45768b2a4"></script>
-<script defer blocking="render" src="./media.en.js?v=d037c4e391fa777e"></script>
-<script defer blocking="render" src="../shared/i18n.js?v=2465e7fc02b94d15"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=13929676c7851159"></script>
+<script defer blocking="render" src="./media.en.js?v=85428e283ba089b9"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
 <script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
 </head>
+
 <body>
 <main class="shell">
   <header>
@@ -48,16 +36,11 @@
   <div class="workspace">
     <div>
       <section class="panel" aria-labelledby="stage-heading">
-        <div class="stage-top"><h2 id="stage-heading">칸과 비트, 그리고 색</h2></div>
+        <div class="stage-top"><h2 id="stage-heading">픽셀의 밝기와 색</h2></div>
         <div class="stage">
           <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
-            <title id="scene-title">픽셀과 그 값을 적은 숫자</title>
+            <title id="scene-title">픽셀의 밝기와 색</title>
             <desc id="scene-desc"></desc>
-            <defs>
-              <marker id="media-tip" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" refX="8" refY="5" orient="auto">
-                <path d="M1 1 8 5 1 9Z" fill="#187959"/>
-              </marker>
-            </defs>
             <g id="figure" aria-hidden="true"></g>
           </svg>
         </div>
@@ -85,379 +68,270 @@
   </div>
   <div id="announcement" class="sr-only" role="status"></div>
 </main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
+const heartBytes = [0x00, 0x66, 0xff, 0xff, 0xff, 0x7e, 0x3c, 0x18];
+const heart = heartBytes.map(byte => byte.toString(2).padStart(8, '0'));
+const rowBits = heart[1].slice(0, 4);
+const darkness = ['#272d2b', '#666e6a', '#a7aeaa', '#f2f5f2'];
+const shadePairs = ['00', '01', '10', '11'];
+const red = [255, 0, 0];
+const orange = [255, 160, 0];
+const lights = ['#992f33', '#215e46', '#2f559f'];
+const stages = {
+  heart: heart.slice(0, 4).flatMap(row => [...row.slice(0, 4)].map(bit => bit === '1' ? darkness[3] : darkness[0])),
+  shades: Array.from({length: 16}, (_, i) => darkness[i % 4]),
+};
+const tileColors = rgb => Array.from({length: 16}, (_, i) => i === 15 ? `rgb(${rgb.join(' ')})` : darkness[0]);
+const chips = (bits, result) => [['그림 크기', '8 × 8'], ['픽셀 하나', bits], ['결과', result]];
+
 const lesson = {
-  "question": "그림의 색은 어떤 수로 적을까?",
-  "terms": [
-    {
-      "term": "픽셀",
-      "meaning": "화면의 그림을 이루는 아주 작은 칸 하나",
-      "step": 1
-    },
-    {
-      "term": "밝기 단계",
-      "meaning": "한 픽셀이 가질 수 있는 밝기의 가짓수. 픽셀마다 쓰는 비트 수로 정해진다",
-      "step": 2
-    },
-    {
-      "term": "RGB",
-      "meaning": "빨강(Red), 초록(Green), 파랑(Blue) 세 빛의 세기로 색을 적는 방법",
-      "step": 4
-    },
-    {
-      "term": "채널",
-      "meaning": "RGB 가운데 빛 하나의 세기 값. 0부터 255까지, 1바이트",
-      "step": 4
-    }
+  motion: true,
+  guide: true,
+  replay: true,
+  question: '그림의 색은 어떤 수로 적을까?',
+  terms: [
+    {term: '픽셀', meaning: '화면에 보이는 그림을 이루는 작은 칸 하나', step: 1},
+    {term: '밝기 단계', meaning: '한 픽셀이 나타낼 수 있는 밝고 어두운 정도', step: 2},
+    {term: 'RGB', meaning: '빨강, 초록, 파랑 빛의 세기로 색을 적는 방법', step: 5},
+    {term: '채널', meaning: 'RGB 가운데 빛 하나의 세기를 적는 값', step: 5},
   ],
-  "steps": [
+  steps: [
     {
-      "label": "픽셀",
-      "title": "그림은 작은 칸으로 나뉩니다",
-      "body": "화면의 그림은 픽셀이라는 아주 작은 칸이 모여 만들어집니다. 칸마다 켜짐과 꺼짐만 정한다면 칸 하나가 비트 하나입니다. 8 × 8 그림은 64비트, 곧 8바이트입니다. 한 줄 8칸은 바이트 하나와 같습니다. 바이트는 정보에 표시를 붙이는 약속에서 본 스위치 여덟 개의 묶음입니다.",
-      "links": [
-        {
-          "label": "정보에 표시를 붙이는 약속",
-          "href": "bits.html"
-        }
-      ],
-      "takeaway": "하트 둘째 줄의 비트 8개를 오른쪽에 펼쳤습니다. 1 아래 칸은 밝고 0 아래 칸은 어둡습니다.",
-      "description": "비트 1 아래 칸은 밝고 0 아래 칸은 어둡습니다. 화살표가 같은 열로 곧게 내려갑니다.",
-      "figure": {
-        "custom": true
-      }
+      figure: {custom: true}, label: '픽셀', role: '문제',
+      title: '한 줄의 비트가 픽셀마다 밝기를 정합니다',
+      body: '화면의 작은 칸 하나가 픽셀입니다. 칸마다 밝음 1과 어두움 0만 적으면 8×8 그림의 값은 64비트, 즉 8바이트입니다.',
+      takeaway: '둘째 줄 앞의 0·1·1·0과 확대된 둘째 줄의 어둡고 밝은 칸을 짝지어 보세요.',
+      chips: chips('1비트', '밝기 2가지'), scene: {mode: 'heart'},
+      description: '8×8 하트의 작은 윤곽 옆에 왼쪽 위 4×4가 확대되어 있습니다. 둘째 줄 앞 네 비트 0110이 화면에서 어두움, 밝음, 밝음, 어두움으로 나타납니다.',
     },
     {
-      "label": "밝기",
-      "title": "비트를 늘리면 밝기를 나눌 수 있습니다",
-      "body": "칸 하나에 비트를 2개 쓰면 00, 01, 10, 11 네 가지 조합이 생깁니다. 조합마다 밝기를 하나씩 붙이면 밝기 단계가 넷이 됩니다.",
-      "takeaway": "00, 01, 10, 11이 서로 다른 밝기 칸 넷을 가리킵니다. 왼쪽 그림은 두 칸씩 같은 밝기입니다.",
-      "description": "두 자리 묶음 넷이 서로 다른 밝기 칸 넷을 가리킵니다. 왼쪽 그림의 같은 열 두 칸씩이 같은 밝기입니다.",
-      "figure": {
-        "custom": true,
-        "changed": [
-          "shade-squares"
-        ]
-      },
-      "predict": {
-        "prompt": "픽셀 하나에 비트를 2개 쓰면 밝기를 몇 가지로 나눌 수 있을까요?",
-        "options": [
-          {
-            "text": "4가지",
-            "why": "두 비트는 00, 01, 10, 11 네 조합이고 조합마다 밝기 하나를 붙입니다.",
-            "correct": true
-          },
-          {
-            "text": "2가지",
-            "why": "비트 개수를 가짓수로 센 것입니다. 비트가 하나 늘 때마다 가짓수는 두 배가 됩니다."
-          },
-          {
-            "text": "3가지",
-            "why": "켜진 비트가 0개·1개·2개인 경우만 센 것입니다. 01과 10은 다른 조합이라 다른 밝기가 됩니다."
-          }
-        ],
-        "before": {
-          "custom": true,
-          "hide": [
-            "answer"
-          ],
-          "description": "왼쪽 8 × 8 칸은 테두리만 있습니다. 오른쪽에는 픽셀마다 2비트라는 글자와 몇 가지인지 묻는 점선 칸 하나가 있습니다."
-        }
-      }
+      figure: {custom: true}, label: '밝기', role: '해 보기',
+      title: '두 비트는 네 밝기를 나타냅니다',
+      body: '픽셀에 두 비트를 적으면 00, 01, 10, 11 네 가지를 구별합니다. 네 표시에 어두운 쪽부터 밝기 한 단계씩 정할 수 있습니다.',
+      takeaway: '밝기표의 00부터 11까지가 확대 화면에서 차례로 더 밝아지는지 보세요.',
+      chips: chips('2비트', '밝기 4가지'), scene: {mode: 'shades'},
+      description: '밝기표에 00, 01, 10, 11과 서로 다른 회색 견본이 있고, 화면에 같은 순서로 밝기가 나타납니다.',
     },
     {
-      "label": "크기",
-      "title": "비트가 두 배면 그림도 두 배",
-      "body": "칸 수는 그대로 64개입니다. 칸마다 적는 비트가 2개라 64 × 2 = 128비트로 두 배가 됩니다. 실제 회색조 사진은 칸마다 8비트를 써서 256단계 밝기를 적습니다.",
-      "takeaway": "같은 눈금에서 아래 막대가 위 막대의 두 배 길이입니다. 늘어난 부분이 둘째 비트 64칸입니다.",
-      "description": "같은 눈금에서 둘째 막대가 첫째 막대 길이의 정확히 두 배입니다. 늘어난 부분이 둘째 비트 64칸입니다.",
-      "figure": {
-        "part": "bars",
-        "unit": "비트",
-        "max": 128,
-        "labelWidth": 150,
-        "exactLabels": true,
-        "bars": [
-          {
-            "id": "one-bit",
-            "label": "픽셀마다 1비트",
-            "total": 64,
-            "segments": [
-              {
-                "id": "b1",
-                "label": "64칸 × 1비트",
-                "value": 64,
-                "kind": "a"
-              }
-            ]
-          },
-          {
-            "id": "two-bits",
-            "label": "픽셀마다 2비트",
-            "total": 128,
-            "segments": [
-              {
-                "id": "b2a",
-                "label": "첫째 비트 64칸",
-                "value": 64,
-                "kind": "a"
-              },
-              {
-                "id": "b2b",
-                "label": "둘째 비트 64칸",
-                "value": 64,
-                "kind": "b"
-              }
-            ]
-          }
-        ],
-        "legend": [
-          {
-            "kind": "a",
-            "label": "첫째 비트"
-          },
-          {
-            "kind": "b",
-            "label": "늘어난 둘째 비트"
-          }
-        ],
-        "changed": [
-          "b2b"
-        ]
-      },
-      "predict": {
-        "prompt": "8×8 칸 그림을 픽셀마다 2비트로 적으면 그림 전체는 몇 비트일까요?",
-        "options": [
-          {
-            "text": "128비트",
-            "why": "칸 64개가 그대로이고 칸마다 2비트라 64 × 2 = 128입니다.",
-            "correct": true
-          },
-          {
-            "text": "64비트",
-            "why": "칸 수가 같으니 크기도 같다고 본 것입니다. 칸마다 적는 비트가 늘었습니다."
-          },
-          {
-            "text": "256비트",
-            "why": "밝기 가짓수 4를 칸마다 곱한 것입니다. 칸마다 적는 것은 가짓수가 아니라 비트 2개입니다."
-          }
-        ],
-        "before": {
-          "part": "bars",
-          "unit": "비트",
-          "max": 128,
-          "labelWidth": 150,
-          "exactLabels": true,
-          "bars": [
-            {
-              "id": "one-bit",
-              "label": "픽셀마다 1비트",
-              "total": 64,
-              "segments": [
-                {
-                  "id": "b1",
-                  "label": "64칸 × 1비트",
-                  "value": 64,
-                  "kind": "a"
-                }
-              ]
-            }
-          ],
-          "legend": [
-            {
-              "kind": "a",
-              "label": "첫째 비트"
-            }
-          ],
-          "description": "픽셀마다 1비트인 막대 하나만 있습니다. 64칸 × 1비트로 64입니다."
-        }
-      }
+      figure: {custom: true}, label: '크기', role: '해 보기',
+      title: '같은 64칸에 두 배의 비트가 듭니다',
+      body: '그림의 픽셀 수는 그대로 64개입니다. 각 픽셀에 한 비트를 적으면 64비트이고, 두 비트씩 적으면 128비트입니다.',
+      takeaway: '두 비트 테이프에 처음과 같은 길이의 보라색 구간 하나가 더 붙었는지 보세요.',
+      chips: chips('1→2비트', '64→128비트'), scene: {mode: 'size'},
+      description: '같은 8×8 화면에서 테이프 두 개로 나뉩니다. 64비트 테이프에는 한 구간, 128비트 테이프에는 같은 길이 구간이 두 개 있습니다.',
     },
     {
-      "label": "색",
-      "title": "색은 빛 세 가지의 세기입니다",
-      "body": "화면의 색은 빨강, 초록, 파랑 빛을 얼마나 세게 켜는지로 만듭니다. 세 빛의 세기를 각각 0–255(8비트)로 정하므로 픽셀 하나의 색은 3바이트입니다. 세 값은 이 한 픽셀의 것입니다. 다른 칸은 자기 세 값을 따로 가집니다. 빨강과 초록을 함께 켜면 노랑, 셋을 모두 켜면 흰색이 됩니다.",
-      "takeaway": "초록을 0에서 160으로 올리면 같은 한 픽셀만 빨강에서 주황으로 바뀝니다. 세 채널 값은 각각 1바이트입니다.",
-      "description": "위 줄 255 · 0 · 0은 4행 4열을 빨강으로, 아래 줄 255 · 160 · 0은 같은 칸을 주황으로 만듭니다. 초록 값만 바뀌었고 다른 63칸은 그대로입니다.",
-      "figure": {
-        "custom": true,
-        "changed": [
-          "orange-pixel"
-        ]
-      },
-      "predict": {
-        "prompt": "4행 4열의 초록만 0에서 160으로 올립니다. 화면에서 색이 바뀌는 칸은 어디일까요?",
-        "options": [
-          {
-            "text": "4행 4열 한 칸만",
-            "why": "세 값은 그 한 픽셀의 것이라 다른 칸은 자기 값을 그대로 가집니다.",
-            "correct": true
-          },
-          {
-            "text": "4행 전체 8칸",
-            "why": "1단계에서 한 줄 8칸이 바이트 하나였던 것을 떠올려 줄 단위로 바뀐다고 본 것인데, 이 세 값은 픽셀 하나의 것입니다."
-          },
-          {
-            "text": "화면 전체",
-            "why": "세 값이 화면 전체의 설정이라고 본 것인데, 픽셀마다 자기 세 값이 따로 있습니다."
-          }
-        ],
-        "before": {
-          "custom": true,
-          "hide": [
-            "answer"
-          ],
-          "description": "위 줄 255 · 0 · 0의 화면에서 4행 4열이 빨강입니다. 아래 줄 255 · 160 · 0의 화면은 테두리만 있고 가운데에 물음표가 있습니다."
-        }
-      }
-    }
+      figure: {custom: true}, label: '색', role: '사례',
+      title: '초록값을 올리면 한 픽셀만 색이 바뀝니다',
+      body: '4행 4열 픽셀의 빨강과 파랑은 255와 0으로 그대로 둡니다. 초록만 0에서 160으로 올리면 그 픽셀만 빨강에서 주황으로 바뀝니다.',
+      takeaway: '두 기록의 초록 열과 두 화면의 테두리 친 4행 4열 한 칸을 견줘 보세요.',
+      chips: chips('RGB 세 값', '빨강 → 주황'), scene: {mode: 'color'},
+      description: '같은 색 기록지에서 두 화면으로 갈라집니다. 255, 0, 0이면 4행 4열이 빨강이고 255, 160, 0이면 같은 칸이 주황입니다.',
+    },
+    {
+      figure: {custom: true}, label: 'RGB 채널', role: '정리',
+      title: '픽셀 하나의 색은 세 채널에 적습니다',
+      body: 'RGB는 픽셀마다 빨강, 초록, 파랑 빛의 세기를 따로 적습니다. 예의 세 채널은 각각 0부터 255까지인 1바이트 값으로, 픽셀 하나에 총 3바이트가 듭니다.',
+      takeaway: '주황 픽셀의 세 칸이 각각 1바이트이고, 다른 픽셀에는 각자의 세 값이 있습니다.',
+      chips: chips('RGB 세 값', '3바이트'), scene: {mode: 'recap', memo: ['픽셀 하나 · 3 × 8비트 = 3바이트']},
+      description: 'RGB 기록지의 빨강 255, 초록 160, 파랑 0 아래에 각각 1바이트씩이 보입니다. 세 값이 표시된 화면의 주황색 4행 4열 픽셀 하나를 정합니다.',
+    },
   ],
-  "review": {
-    "own": [
-      "media-1",
-      "media-2"
-    ],
-    "prereq": {
-      "ref": "computing-basics/bits",
-      "id": "bits-2"
-    },
-    "fallback": "media-3"
-  }
 };
 
-const byId = id => document.getElementById(id);
-const viewport = byId('scene');
-const drawing = byId('figure');
-const viewWidth = 620;
-const viewHeight = 280;
-const center = {x: viewWidth / 2, y: viewHeight / 2};
-const camera = {x: 0, y: 0, zoom: 1};
-const maxZoom = 2.2;
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const {P, plus, block, faceMatrix, boxOutline, make, pill, result, INK} = Stage;
+const sharedScreen = Stage.objects.screen;
+const monitorScale = 2.65;
+const monitorOutline = sharedScreen.outlines({x: 0, y: 0});
+const plate = {
+  shades: {w: 7.6, h: 126},
+  rgb: {w: 12.9, h: 131},
+};
+const plateDepth = .45;
+const plateLift = 8;
+const rail = {w: 3.45, d: 10.65, h: 8};
+const unit = {w: 2.24, d: 2.23, h: 27};
+const stripDepth = 4.5;
+const stripWidth = 2.45;
+const stripHeight = 6;
 
-// The picture is 8 × 8 pixels. These three figures keep the old lesson's drawings, values and places (card).
-const size = 8;
-const heart = [0x00, 0x66, 0xFF, 0xFF, 0xFF, 0x7E, 0x3C, 0x18];
-const fromBytes = rows => rows.flatMap(row => Array.from({length: size}, (_, c) => row >> (size - 1 - c) & 1));
-const gradient = Array.from({length: size * size}, (_, i) => Math.floor((i % size) / 2));
-const shades = {2: ['#22352f', '#e3f6e9'], 4: ['#22352f', '#557366', '#9fc2b0', '#e8f8ee']};
-const selectedPixel = 3 * size + 3; // row 4, column 4
-const channelNames = ['빨강', '초록', '파랑'];
-
-function text(x, y, value, className = 'figure-caption', anchor = 'start') {
-  svg('text', {x, y, class: className, 'text-anchor': anchor}, drawing).textContent = String(value);
-}
-function wire(d) {
-  svg('path', {d, class: 'figure-wire'}, drawing);
-}
-function grid(image, x, y, cellSize) {
-  image.forEach((fill, index) => {
-    svg('rect', {x: x + index % size * cellSize, y: y + Math.floor(index / size) * cellSize,
-      width: cellSize - 1, height: cellSize - 1, fill, stroke: '#6f8a7b', 'stroke-width': .65}, drawing);
-  });
+function print(g, x, y, text, size, {fill = INK, mark = null, weight = 850, length = null} = {}) {
+  make('text', {x, y, 'text-anchor': 'middle', fill, 'font-size': size, 'font-weight': weight,
+    textLength: length, lengthAdjust: length ? 'spacingAndGlyphs' : null, 'data-answer': mark}, g).textContent = text;
 }
 
-function pixelRow() {
-  const image = fromBytes(heart);
-  grid(image.map(bit => shades[2][bit]), 46, 79, 19);
-  text(46, 67, '8 × 8 하트');
-  svg('rect', {x: 44, y: 97, width: 155, height: 20, class: 'figure-focus'}, drawing);
-  svg('path', {d: 'M200 97 271 146 M200 117 271 181', class: 'figure-zoom'}, drawing);
-  text(274, 71, '둘째 줄의 비트');
-  image.slice(size, 2 * size).forEach((bit, column) => {
-    const x = 274 + column * 40;
-    svg('rect', {x, y: 80, width: 34, height: 31, rx: 5, class: 'figure-chip'}, drawing);
-    text(x + 17, 102, bit, 'figure-number', 'middle');
-    wire(`M${x + 17} 116v27`);
-    svg('rect', {x, y: 147, width: 34, height: 34, fill: shades[2][bit], stroke: '#688677'}, drawing);
-  });
-  text(274, 204, '같은 줄의 픽셀');
-  text(397, 204, '0 어두움');
-  text(484, 204, '1 밝음');
-  text(310, 260, '8 × 8 × 1비트 = 64비트', 'figure-caption', 'middle');
+function rocker(g, y, bit) {
+  const on = bit === '1';
+  const base = {w: unit.w, d: unit.d, color: on ? 'keyOn' : 'key', shadow: false};
+  block(g, 0, y, {...base, h: unit.h, z: rail.h, r: 3});
+  block(g, -.1, y, {...base, w: 1.59, d: 1.62, h: 5, z: rail.h + unit.h, r: 2});
+  const [x, v] = P(unit.w / 2, y, rail.h + unit.h / 2);
+  const face = make('g', {transform: `matrix(1 -.5 0 1 ${x} ${v})`}, g);
+  print(face, 0, 10, bit, 34, {mark: 'row-bit', length: 23, fill: on ? '#154c39' : '#3c5047'});
 }
 
-function fourShades(hidden, changed) {
-  text(46, 67, '8 × 8 픽셀');
-  text(278, 67, '픽셀마다 2비트');
-  if (hidden) {
-    // Before the prediction: the outline of the picture and one dashed box asking how many (card).
-    svg('rect', {x: 46, y: 79, width: 151, height: 151, class: 'figure-outline'}, drawing);
-    svg('rect', {x: 278, y: 81, width: 288, height: 113, rx: 6, class: 'figure-pending'}, drawing);
-    text(422, 143, '몇 가지?', 'figure-caption', 'middle');
-    return;
+function paperFace(g, {w, h}) {
+  block(g, 0, 0, {w: w + .55, d: 1.85, h: plateLift, r: 3, color: 'frame'});
+  block(g, 0, 0, {w, d: plateDepth, h, z: plateLift, r: 4, color: 'paper', shadow: false});
+  return make('g', {transform: faceMatrix(0, -plateDepth / 2, plateLift + h / 2)}, g);
+}
+
+function paperOutline(e) {
+  const {w, h} = plate[e.kind];
+  return [boxOutline(e.x, e.y, w + .55, 1.85, plateLift), boxOutline(e.x, e.y, w, plateDepth, h, plateLift)];
+}
+
+const heartPath = heart.map((row, y) => [...row.matchAll(/1+/g)].map(run => {
+  return `M${run.index} ${y}h${run[0].length}v1h-${run[0].length}z`;
+}).join('')).join('');
+
+function drawPixels(g, e) {
+  const heartCrop = e.picture === 'heart';
+  const values = e.rgb ? tileColors(e.rgb) : stages[e.picture];
+  const x0 = heartCrop ? -5.3 : -15.6;
+  const side = 7.8;
+  const y0 = -15.6;
+  const rowResult = e.arrival ? result(g) : g;
+  if (heartCrop) {
+    make('path', {d: heartPath, transform: 'translate(-27 -7) scale(2)', fill: '#eff6ec'}, g);
+    make('rect', {x: -28.2, y: -8, width: 9.8, height: 9.8, fill: 'none', stroke: '#d8b66d', 'stroke-width': .8}, g);
   }
-  grid(gradient.map(level => shades[4][level]), 46, 79, 19);
-  shades[4].forEach((shade, level) => {
-    const x = 278 + level * 78;
-    svg('rect', {x, y: 81, width: 54, height: 31, rx: 5, class: 'figure-chip'}, drawing);
-    text(x + 27, 103, level.toString(2).padStart(2, '0'), 'figure-number', 'middle');
-    wire(`M${x + 27} 116v27`);
-    const square = svg('rect', {x, y: 147, width: 54, height: 47, fill: shade, stroke: '#688677'}, drawing);
-    if (changed) square.setAttribute('data-changed', '');
+  values.forEach((color, i) => {
+    const row = Math.floor(i / 4);
+    const x = x0 + (i % 4) * side;
+    const y = y0 + row * side;
+    make('rect', {x, y, width: side - .3, height: side - .3, rx: .35, fill: color, stroke: '#838881', 'stroke-width': .18, 'data-answer': 'pixel'}, row === 1 ? rowResult : g);
   });
-  text(278, 217, '어두움');
-  text(566, 217, '밝음', 'figure-caption', 'end');
+  if (heartCrop) {
+    make('rect', {x: x0 - .4, y: y0 + side - .45, width: 4 * side + .5, height: side + .45,
+      rx: .5, stroke: '#e6b967', 'stroke-width': .8, fill: 'none'}, g);
+  }
+  if (e.rgb) {
+    make('rect', {x: x0 + 3 * side - .3, y: y0 + 3 * side - .3, width: side + .3, height: side + .3,
+      rx: .6, fill: 'none', stroke: '#fff7dc', 'stroke-width': 1.04}, g);
+  }
 }
 
-function colorPixel(hidden, changed) {
-  const cellSize = 11.5, gridX = 375;
-  const positions = [96, 190, 284];
-  channelNames.forEach((name, channel) => text(positions[channel], 75, name, 'figure-caption', 'middle'));
-  [[255, 0, 0], [255, 160, 0]].forEach((color, row) => {
-    const y = 106 + 105 * row;
-    const gridY = y - cellSize * 3.5;
-    svg('rect', {x: 52, y: y - 19, width: 276, height: 38, rx: 7, class: 'figure-chip'}, drawing);
-    color.forEach((value, channel) => text(positions[channel], y + 6, value, 'figure-number', 'middle'));
-    wire(`M333 ${y}h37`);
-    if (row === 1 && hidden) {
-      // Before the prediction the lower screen is only an outline with a question mark (card).
-      svg('rect', {x: gridX, y: gridY, width: cellSize * size - 1, height: cellSize * size - 1, class: 'figure-outline'}, drawing);
-      text(gridX + cellSize * size / 2, y + 6, '?', 'figure-number', 'middle');
-      return;
+const types = {
+  bits: {
+    footprint: 0,
+    outlines: e => [boxOutline(e.x, e.y, rail.w, rail.d, rail.h + unit.h + 5)],
+    draw(g) {
+      block(g, 0, 0, {...rail, color: 'frame', r: 5});
+      for (let i = rowBits.length - 1; i >= 0; i--) rocker(g, (i - 1.5) * 2.57, rowBits[i]);
+      pill(g, 5, 66, '둘째 줄 비트 스위치', {size: 18});
+    },
+  },
+  picture: {
+    footprint: 0,
+    outlines(e) {
+      const center = P(e.x, e.y);
+      return monitorOutline.map(shape => shape.map(([x, y]) => plus(center, x * monitorScale, y * monitorScale)));
+    },
+    draw(g, e) {
+      const monitor = make('g', {transform: `scale(${monitorScale})`}, g);
+      sharedScreen.draw(monitor, {});
+      const face = make('g', {transform: faceMatrix(0, -.225, 46)}, monitor);
+      drawPixels(face, e);
+      const redOnly = e.rgb && e.rgb[1] === 0;
+      const caption = e.rgb ? redOnly ? '4행 4열 · G 0' : '4행 4열 · G 160'
+        : e.picture === 'heart' ? '8×8 하트 · 4×4 확대' : '화면 · 4×4 확대';
+      pill(g, redOnly ? 40 : 4, redOnly ? 65 : 82, caption, {size: 18});
+      if (e.picture === 'heart') pill(g, 4, 116, '0 어두운 픽셀 · 1 밝은 픽셀', {size: 18});
+    },
+  },
+  paper: {
+    footprint: 0,
+    outlines: paperOutline,
+    draw(g, e) {
+      const face = paperFace(g, plate[e.kind]);
+      if (e.kind === 'shades') {
+        shadePairs.forEach((bits, i) => {
+          const y = -38 + i * 27;
+          print(face, -22, y + 1, bits, 27, {mark: 'shade-code'});
+          make('rect', {x: 5, y: y - 20, width: 30, height: 24, rx: 3,
+            fill: darkness[i], stroke: '#79877b', 'stroke-width': 1.4, 'data-answer': 'swatch'}, face);
+        });
+        pill(g, 7, 56, '밝기표', {size: 18});
+        return;
+      }
+      const cols = [-58, 0, 58];
+      const names = e.single ? ['빨강', '초록', '파랑'] : ['R', 'G', 'B'];
+      cols.forEach((x, i) => print(face, x, -35, names[i], e.single ? 18 : 22, {fill: lights[i]}));
+      const rows = e.single ? [orange] : [red, orange];
+      rows.forEach((rgb, row) => {
+        const y = -7 + row * 37;
+        rgb.forEach((value, i) => {
+          const x = cols[i];
+          const focus = i === 1 && !e.single;
+          make('rect', {x: x - 25, y: y - 22, width: 50, height: 28, rx: 4, fill: focus ? '#dbefda' : '#f8f3eb',
+            stroke: focus ? '#6c9c72' : '#c8c9b8', 'stroke-width': 1.4}, face);
+          print(face, x, y, value, value < 10 ? 32 : 23, {fill: lights[i], mark: 'channel'});
+          if (e.single) {
+            make('rect', {x: x - 25, y: 18, width: 50, height: 25, rx: 4, fill: '#f8f3eb', stroke: '#c8c9b8', 'stroke-width': 1.4}, face);
+            print(face, x, 36, '1바이트', 17.3, {fill: lights[i], weight: 750, mark: 'channel-size'});
+          }
+        });
+      });
+      pill(g, 11, 79, e.single ? 'RGB 채널' : '4행 4열의 색 값', {size: 18, tone: e.single ? 'teal' : 'paper'});
+    },
+  },
+  tape: {
+    footprint: 0,
+    outlines: e => [boxOutline(e.x, e.y, stripWidth, e.parts * stripDepth, stripHeight)],
+    draw(g, e) {
+      const n = e.parts;
+      const d = n * stripDepth;
+      block(g, 0, 0, {w: stripWidth, d, h: stripHeight, r: 2, color: 'yellow'});
+      if (n === 2) {
+        block(g, 0, d / 4, {w: stripWidth, d: d / 2, h: 2, z: stripHeight - 2, r: 2, shadow: false, color: 'purple'});
+        const seam = [P(-stripWidth / 2, 0, stripHeight), P(stripWidth / 2, 0, stripHeight)];
+        make('path', {d: 'M' + seam[0].join(' ') + 'L' + seam[1].join(' '), fill: 'none', stroke: '#564667', 'stroke-width': 1.8}, g);
+      }
+      for (let hole = 0; hole < 4 * n; hole++) {
+        const [cx, cy] = P(-.83, d * (hole + .5) / (4 * n) - d / 2, stripHeight);
+        make('ellipse', {cx, cy, rx: 2.8, ry: 1.6, fill: '#746a61'}, g);
+      }
+      const [x, y] = P(0, 0, stripHeight);
+      print(g, x, y - (n === 1 ? 40 : 60), n === 1 ? '64비트' : '128비트', 27, {mark: 'size'});
+      pill(g, 9, 64, n === 1 ? '1비트씩 테이프' : '2비트씩 테이프', {size: 18});
+    },
+  },
+};
+
+const forkAt = y => (a, b) => a.x === b.x ? [[a.x, y]] : [[a.x, y], [b.x, y]];
+const picture = (x, y, attributes) => ({type: 'picture', x, y, ...attributes});
+
+function sceneOf(step) {
+  const {mode, memo = null} = step.scene;
+  const ents = {};
+  const links = {};
+  if (mode === 'heart' || mode === 'shades') {
+    const fromBits = mode === 'heart';
+    ents.input = fromBits ? {type: 'bits', x: 0, y: -13.5} : {type: 'paper', kind: 'shades', x: 0, y: -13.5};
+    ents.screen = picture(0, 6.4, {picture: mode, arrival: fromBits});
+    links.screen = {from: 'input', to: 'screen', carry: fromBits ? {value: rowBits, tone: 'amber'} : undefined};
+  } else if (mode === 'size') {
+    ents.screen = picture(-5.1, -8.9, {picture: 'shades'});
+    ents.short = {type: 'tape', x: -5.1, y: 10.3, parts: 1};
+    ents.long = {type: 'tape', x: 5.1, y: 10.3, parts: 2};
+    links.short = {from: 'screen', to: 'short', via: forkAt(0)};
+    links.long = {from: 'screen', to: 'long', via: forkAt(0)};
+  } else {
+    const single = mode === 'recap';
+    ents.rgb = {type: 'paper', kind: 'rgb', x: -3, y: -16, single};
+    if (!single) {
+      ents.screen = picture(.85, 2.55, {rgb: red});
+      links.screen = {from: 'rgb', to: 'screen', via: forkAt(-6.5)};
     }
-    const image = Array.from({length: size * size}, (_, index) => index === selectedPixel ? `rgb(${color.join(',')})` : shades[2][0]);
-    grid(image, gridX, gridY, cellSize);
-    const cellX = gridX + selectedPixel % size * cellSize;
-    const focus = svg('rect', {x: cellX - 1, y: y - cellSize / 2 - 1, width: cellSize + 1, height: cellSize + 1, class: 'figure-focus'}, drawing);
-    if (row === 1 && changed) focus.setAttribute('data-changed', '');
-    svg('path', {d: `M${cellX + cellSize + 2} ${y}H473l12 11`, class: 'figure-zoom'}, drawing);
-    text(491, y + 17, '4행 4열');
-  });
-  wire('M190 131v55');
-  text(207, 164, '+160', 'figure-compare');
-  text(190, 263, '3 × 8비트 = 3바이트', 'figure-caption', 'middle');
-}
-
-function drawFigure(index, {hide, changed}) {
-  const hidden = hide.includes('answer');
-  if (index === 0) pixelRow();
-  else if (index === 1) fourShades(hidden, changed.includes('shade-squares'));
-  else if (index === 3) colorPixel(hidden, changed.includes('orange-pixel'));
-}
-
-byId('zoom-in').onclick = () => zoomBy(.3);
-byId('zoom-out').onclick = () => zoomBy(-.3);
-enableCameraDrag();
-
-viewport.addEventListener('keydown', event => {
-  if (camera.zoom === 1) return;
-  const direction = {ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowDown: [0, 1]}[event.key];
-  if (!direction) return;
-  event.preventDefault();
-  setCamera(camera.x + direction[0] * 18, camera.y + direction[1] * 18, camera.zoom);
-});
-
-window.addEventListener('keydown', event => {
-  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
-      event.target.closest?.('input, textarea, select, [contenteditable], [role="dialog"]')) return;
-  const zoom = {'+': () => zoomBy(.3), '-': () => zoomBy(-.3), '0': resetView}[event.key];
-  if (zoom) {
-    event.preventDefault();
-    zoom();
+    ents.changed = picture(13.6, 5.4, {rgb: orange});
+    links.changed = {from: 'rgb', to: 'changed', via: forkAt(-6.5)};
   }
-});
-setCamera(0, 0, 1);
+  return {ents, links, memo};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types});
 </script>
 </body>
 </html>

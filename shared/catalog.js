@@ -4761,8 +4761,10 @@ const courseCatalog = {
           "title": "신경망",
           "titleEn": "Neural networks",
           "question": "숫자를 곱하고 더하는 층을 쌓으면 어떻게 그림을 알아볼까?",
-          "format": "실험",
-          "requires": [],
+          "format": "단계 그림",
+          "requires": [
+            "ai/gradient"
+          ],
           "page": "ai/neural.html"
         },
         {

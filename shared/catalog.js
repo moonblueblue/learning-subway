@@ -3643,9 +3643,12 @@ const courseCatalog = {
           "id": "hierarchy",
           "title": "메모리 계층",
           "titleEn": "The memory hierarchy",
-          "question": "레지스터, 캐시, RAM, 디스크는 왜 속도가 이렇게 다를까?",
-          "format": "실험",
-          "requires": [],
+          "question": "같은 16칸을 차례로 읽을 때와 건너뛰며 읽을 때, 걸리는 시간은 무엇이 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/cpu",
+            "computing-basics/computer"
+          ],
           "page": "computer-architecture/hierarchy.html"
         }
       ]

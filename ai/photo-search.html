@@ -18,10 +18,10 @@
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=0ad276e968b8b036"></script>
-<script defer blocking="render" src="./photo-search.en.js?v=ef8e00ee374c8fd1"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=524b72385cba4a3c"></script>
+<script defer blocking="render" src="./photo-search.en.js?v=e1220a2fdb45416f"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
-<script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
+<script defer blocking="render" src="../shared/course.js?v=f528ba2454ab44ab"></script>
 </head>
 <body>
 <main class="shell">
@@ -180,7 +180,8 @@ function photoArt(parent, s, kind) {
     return;
   }
   const toy = kind === 'toy';
-  const fur = toy ? '#e39a4d' : '#e39a4d';
+  // The toy is light-blue plastic, which no real cat is.
+  const fur = toy ? '#8cb8e6' : '#e39a4d';
   const lift = toy ? -6 : 0;
   if (toy) {
     // A toy cat on a little cart: a wooden plank on two big black wheels. What a person
@@ -190,7 +191,8 @@ function photoArt(parent, s, kind) {
       make('circle', {cx, cy: 14, r: 5, fill: '#2b2f2e'}, g);
       make('circle', {cx, cy: 14, r: 1.8, fill: '#c9cfcc'}, g);
     });
-    make('path', {d: `M13 ${7 + lift}H17M17 ${3 + lift}v7M17 ${3 + lift}h3v7h-3`, fill: 'none', stroke: '#6d7a85', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, g);
+    // A big wind-up key in its back.
+    make('path', {d: `M12 ${4 + lift}H18M18 ${-2 + lift}v12M18 ${-2 + lift}h5v12h-5`, fill: 'none', stroke: '#6d7a85', 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, g);
   }
   make('ellipse', {cx: 3, cy: 6 + lift, rx: 10, ry: 7, fill: fur}, g);
   make('path', {d: `M12 ${7 + lift} Q20 ${0 + lift} 15 ${-6 + lift}`, fill: 'none', stroke: fur, 'stroke-width': 2.6, 'stroke-linecap': 'round'}, g);
@@ -234,7 +236,17 @@ function mark(parent, x, y, ok, size = 18) {
 const ALBUM_W = 10.4, EXAMPLES_W = 7.2;
 const MONITOR = 1.6;
 const monitorShape = Stage.objects.screen.outlines({x: 0, y: 0});
-const PERSON = {w: 2.2, h: 34};
+const PERSON = {w: 2.2, h: 52};
+
+// A person: the common person icon (a round head over rounded shoulders) standing on a small base, facing the
+// reader. Returns the screen point at the top of the shoulders.
+function standingPerson(g) {
+  block(g, 0, 0, {w: 1.8, d: 1.8, h: 4, color: 'stand', r: 4});
+  const [x, y] = P(0, 0, 4);
+  make('path', {d: `M${x - 20} ${y}V${y - 8}C${x - 20} ${y - 22} ${x - 10} ${y - 28} ${x} ${y - 28}C${x + 10} ${y - 28} ${x + 20} ${y - 22} ${x + 20} ${y - 8}V${y}Z`, fill: '#2d3033'}, g);
+  make('circle', {cx: x, cy: y - 41, r: 11, fill: '#2d3033'}, g);
+  return [x, y - 28];
+}
 
 const types = {
   computer,
@@ -259,10 +271,11 @@ const types = {
       const answers = e.revealOnArrival === false ? g : Stage.result(g);
       EXAMPLES.forEach((photo, i) => {
         const [x, y] = spots[i];
-        mark(answers, x + PHOTO / 2 + 6, y - PHOTO - 6, photo.answer, 22);  // on the photo's top-right corner, like the checks on the screen
+        mark(answers, x + PHOTO / 2 - 8, y - 9, photo.answer, 16);  // inside the photo's bottom-right corner, away from its letter
       });
       // In the recap the name carries the method's name as its second line.
-      if (e.term) pill(g, ...plus(P(0, CARD.d / 2, CARD.h + PHOTO + 8), -40, -30), '정답 붙인 예시', {sub: e.term, tone: 'teal', size: 14.5});
+      // In the recap the method's name takes the place of the card's name: learning from these examples.
+      if (e.term) pill(g, ...plus(P(0, -CARD.d / 2), -46, 34), e.term, {sub: '예시로 배우기', tone: 'teal', size: 14.5});
       else pill(g, ...plus(P(EXAMPLES_W / 2, -CARD.d / 2), 4, 22), '정답 붙인 예시', {align: 'left'});
     },
   },
@@ -311,24 +324,23 @@ const types = {
       } else {
         SUGGESTED.forEach((photo, i) => {
           const x = (i - .5) * 46;
-          photoArt(make('g', {transform: `translate(${x} 3)`}, ink), 32, photo.kind);
-          make('circle', {cx: x - 16, cy: 15, r: 8.5, fill: '#e7ddf5', stroke: VIOLET, 'stroke-width': 1.6}, ink);
-          text(ink, x - 16, 20, photo.id, 14.5, {fill: VIOLET, mark: 'suggested-id'});
-          if (e.checked) mark(marks, x + 15, -12, photo.id === '1', 21);
+          photoArt(make('g', {transform: `translate(${x - 4} 3)`}, ink), 27, photo.kind);
+          make('circle', {cx: x - 18, cy: 15, r: 8.5, fill: '#e7ddf5', stroke: VIOLET, 'stroke-width': 1.6}, ink);
+          text(ink, x - 18, 20, photo.id, 14.5, {fill: VIOLET, mark: 'suggested-id'});
+          // The person's mark sits beside the photo, not on it.
+          if (e.checked) mark(marks, x + 20, 10, photo.id === '1', 15);
         });
       }
-      pill(g, ...plus(P(2.5 * MONITOR, 0, 66 * MONITOR), 8, 6), '컴퓨터의 제안', {align: 'left', tone: 'violet'});
+      pill(g, ...plus(P(2.5 * MONITOR, 0, 66 * MONITOR), 16, 6), '컴퓨터의 제안', {align: 'left', tone: 'violet'});
     },
   },
 
   // A person who checks the suggestion. Their ○ and × go onto the monitor, next to what they checked.
   person: {
     footprint: 3.4,
-    outlines: e => [boxOutline(e.x, e.y, PERSON.w, PERSON.w, PERSON.h + 24)],
+    outlines: e => [boxOutline(e.x, e.y, PERSON.w, PERSON.w, PERSON.h)],
     draw(g, e) {
-      const {top: [x, y]} = block(g, 0, 0, {w: PERSON.w, d: PERSON.w, h: PERSON.h, color: 'green', r: 8});
-      make('circle', {cx: x, cy: y - 12, r: 11, fill: '#f3cfa8', stroke: INK, 'stroke-width': 1.6}, g);
-      make('path', {d: `M${x - 11} ${y - 14} Q${x} ${y - 30} ${x + 11} ${y - 14} Q${x + 4} ${y - 20} ${x - 11} ${y - 14}Z`, fill: '#4a3a2c'}, g);
+      standingPerson(g);
       pill(g, ...plus(P(PERSON.w / 2, -PERSON.w / 2), 6, e.term ? 30 : 22), '사람', {align: 'left', sub: e.term, tone: e.term ? 'teal' : 'paper', size: e.term ? 14.5 : 13.5});
     },
   },
@@ -357,7 +369,8 @@ function sceneOf(step) {
   }
   const voice = s.layout === 'voice', recap = s.layout === 'recap';
   ents.input = voice ? {type: 'recorder', ...at('album')} : {type: 'album', ...at('album')};
-  ents.computer = {type: 'computer', ...at('computer'), tag: voice ? '자막 쓰기' : '고양이 찾기', hidden: Boolean(s.hidden)};
+  // In the recap the computer's own pill names what it is: the AI, a program that suggests.
+  ents.computer = {type: 'computer', ...at('computer'), tag: recap ? 'AI · 제안하는 프로그램' : voice ? '자막 쓰기' : '고양이 찾기', hidden: Boolean(s.hidden)};
   ents.monitor = {type: 'monitor', ...at('monitor'), caption: voice ? '배 사 와' : null, checked: Boolean(s.check), known: Boolean(s.check)};
   links.input = {from: 'input', to: 'computer', via: intoComputer, carry: {value: voice ? '녹음' : '사진 1·2·3', tone: 'amber'}, phase: 0};
   links.suggest = {from: 'computer', to: 'monitor', carry: {value: voice ? '배 사 와' : '1, 2', tone: 'violet'}, phase: 1};
@@ -369,9 +382,6 @@ function sceneOf(step) {
   if (recap) {
     ents.examples = {type: 'examples', ...at('examples'), revealOnArrival: false, term: s.terms.examples};
     links.examples = {from: 'examples', to: 'computer', carry: {value: 'A ○ · B ×', tone: 'amber'}, phase: 0};
-    const spot = {at: plus(P(AT.computer[0] - 2.3, AT.computer[1] - 2.3, 30), -4, -4), align: 'right'};    // against the computer's left side
-    const [text, sub] = s.region;
-    ents.region = {type: 'region', x: 0, y: 0, ...spot, text, sub};
   }
   return {ents, links, memo: s.memo ?? null};
 }

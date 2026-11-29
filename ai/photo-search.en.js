@@ -87,5 +87,7 @@ window.lessonText = {
   "○ ×": "○ ×",
   "제안하는 프로그램": "A program that suggests",
   "확인": "Check",
-  "AI가 제안 + 사람이 확인": "AI suggests + a person checks",
+  "AI가 제안 + 사람이 확인": "AI suggests, people check",
+  "예시로 배우기": "From examples",
+  "AI · 제안하는 프로그램": "AI · suggests",
 };

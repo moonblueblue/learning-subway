@@ -3668,9 +3668,11 @@ const courseCatalog = {
           "id": "toolchain",
           "title": "코드에서 실행까지",
           "titleEn": "From code to execution",
-          "question": "작성한 코드는 어떤 과정을 거쳐 CPU에서 돌아갈까?",
-          "format": "실험",
-          "requires": [],
+          "question": "코드에 문제가 있으면, 소스 코드에서 CPU까지 가는 길에서 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/machine"
+          ],
           "page": "programming-languages/toolchain.html"
         },
         {

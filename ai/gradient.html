@@ -9,7 +9,7 @@
 <meta name="lesson-frame" content="2">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
 <script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
-<script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
+<script src="../shared/stage/stage-objects.js?v=f41e9044a6946217"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
 <link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
@@ -18,10 +18,10 @@
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=524b72385cba4a3c"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=67da25e15ebfd09e"></script>
 <script defer blocking="render" src="./gradient.en.js?v=57905b810400fdaf"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
-<script defer blocking="render" src="../shared/course.js?v=f528ba2454ab44ab"></script>
+<script defer blocking="render" src="../shared/course.js?v=8402fac536dba3d6"></script>
 </head>
 <body>
 <main class="shell">
@@ -230,11 +230,10 @@ const types = {
   // The card with the update rule and this step's numbers.
   card: {
     footprint: 6,
-    outlines: e => [boxOutline(e.x, e.y, 2.6, 1.4, 4), boxOutline(e.x, e.y - .3, 5, .3, 4 + 104)],
+    outlines: e => [boxOutline(e.x, e.y, 5, .3, 104)],
     draw(g, e) {
-      // A small gray stand holds the card upright.
-      block(g, 0, 0, {w: 2.6, d: 1.4, h: 4, color: 'stand', r: 3});
-      const [x, y] = P(0, -.3, 4);
+      // The card stands right on the floor, with no base.
+      const [x, y] = P(0, 0, 0);
       const s = make('g', {transform: `translate(${x} ${y - 54})`}, g);
       make('rect', {x: -92, y: -50, width: 184, height: 100, rx: 4, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.3}, s);
       text(s, 0, -28, 'w ← w − 학습률 × 기울기', 14.5, {fill: MUTED, weight: 800});

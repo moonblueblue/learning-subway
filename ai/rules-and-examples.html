@@ -18,10 +18,10 @@
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=b486a0c4ad9bce94"></script>
-<script defer blocking="render" src="./rules-and-examples.en.js?v=f7071e4db65d1163"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=524b72385cba4a3c"></script>
+<script defer blocking="render" src="./rules-and-examples.en.js?v=13e077c2e6fbd98c"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
-<script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
+<script defer blocking="render" src="../shared/course.js?v=f528ba2454ab44ab"></script>
 </head>
 <body>
 <main class="shell">
@@ -117,7 +117,7 @@ const lesson = {
     takeaway: 'C는 귀가 뾰족한데 ×, B는 귀가 접혔는데 ○입니다. 화면에서 바퀴 기준이 4/4입니다.',
     chips: [['사진', '예시 A–D'], ['기준', '귀? 바퀴?'], ['답', '바퀴 4/4']],
     scene: {layout: 'learn'},
-    description: "왼쪽 아래 예시 카드의 A 뾰족귀 고양이 ○, B 접힌 귀 고양이 ○, C 뾰족귀 장난감 ×, D 둥근 귀 장난감 ×가 '예시로 학습' 컴퓨터로 들어갑니다. 오른쪽 위 화면에 귀 2/4, 바퀴 4/4가 나옵니다."
+    description: "왼쪽 아래 예시 카드의 A 뾰족귀 고양이 ○, B 접힌 귀 고양이 ○, C 뾰족귀 장난감 ×, D 둥근 귀 장난감 ×가 '예시로 학습' 컴퓨터로 들어갑니다. 오른쪽 위 화면에 귀 2/4 맞음, 바퀴 4/4 맞음이 나옵니다."
   },
   {
     figure: {custom: true},
@@ -175,7 +175,8 @@ function photoArt(parent, s, kind) {
   const toy = kind.startsWith('toy');
   const art = g;
   if (!crop) make('rect', {x: -20, y: 10, width: 40, height: 10, fill: '#cfe3c4'}, g);
-  const fur = '#e39a4d', lift = toy ? -6 : 0;
+  // Toys are light-blue plastic, which no real cat is.
+  const fur = toy ? '#8cb8e6' : '#e39a4d', lift = toy ? -6 : 0;
   if (toy) {
     make('rect', {x: -15, y: 6, width: 32, height: 6, rx: 1.5, fill: '#a8733f', stroke: '#4a2e14', 'stroke-width': 1.1}, g);
     [-8, 10].forEach(cx => {
@@ -239,7 +240,17 @@ function mark(parent, x, y, ok, size = 18) {
 
 const MONITOR = 1.3, PHOTO_W = 5.6, EXAMPLES_W = 14.8;
 const monitorShape = Stage.objects.screen.outlines({x: 0, y: 0});
-const PERSON = {w: 2.2, h: 34}, RULE = {w: 6.6, h: 52};
+const PERSON = {w: 2.2, h: 52}, RULE = {w: 6.6, h: 52};
+
+// A person: the common person icon (a round head over rounded shoulders) standing on a small base, facing the
+// reader. Returns the screen point at the top of the shoulders.
+function standingPerson(g) {
+  block(g, 0, 0, {w: 1.8, d: 1.8, h: 4, color: 'stand', r: 4});
+  const [x, y] = P(0, 0, 4);
+  make('path', {d: `M${x - 20} ${y}V${y - 8}C${x - 20} ${y - 22} ${x - 10} ${y - 28} ${x} ${y - 28}C${x + 10} ${y - 28} ${x + 20} ${y - 22} ${x + 20} ${y - 8}V${y}Z`, fill: '#2d3033'}, g);
+  make('circle', {cx: x, cy: y - 41, r: 11, fill: '#2d3033'}, g);
+  return [x, y - 28];
+}
 
 const types = {
   computer,
@@ -261,7 +272,8 @@ const types = {
     outlines: e => cardOutline(e, EXAMPLES_W, EXAMPLE),
     draw(g) {
       const spots = card(g, EXAMPLES, EXAMPLES_W, EXAMPLE, EXAMPLE_SLOT);
-      EXAMPLES.forEach((photo, i) => mark(g, spots[i][0] + EXAMPLE / 2 + 6, spots[i][1] - EXAMPLE - 6, photo.answer, 22));
+      // Each answer sits inside its photo's bottom-right corner, clear of the next photo and its letter.
+      EXAMPLES.forEach((photo, i) => mark(g, spots[i][0] + EXAMPLE / 2 - 8, spots[i][1] - 9, photo.answer, 15));
       pill(g, ...plus(P(EXAMPLES_W / 2, -CARD.d / 2), 4, 22), '정답 붙인 예시', {align: 'left'});
     },
   },
@@ -293,8 +305,9 @@ const types = {
       const face = Stage.result(make('g', {transform: faceMatrix(0, -.225, 46)}, scaled));
       const ink = make('g', {transform: `scale(${(1 / MONITOR).toFixed(4)})`}, face);
       if (e.scores) {
-        text(ink, 0, -4, '귀 2/4', 20, {fill: '#d6dcd9', mark: 'score'});
-        text(ink, 0, 19, '바퀴 4/4', 20, {fill: '#ffd27a', mark: 'score'});
+        // How many of the four examples each candidate rule gets right.
+        text(ink, 0, -3, '귀 2/4 맞음', 14, {fill: '#d6dcd9', mark: 'score'});
+        text(ink, 0, 17, '바퀴 4/4 맞음', 14, {fill: '#ffd27a', mark: 'score'});
       } else {
         text(ink, 0, 8, e.answer, 21, {fill: '#fff', mark: 'answer'});
       }
@@ -304,11 +317,9 @@ const types = {
   // A person.
   person: {
     footprint: 3.4,
-    outlines: e => [boxOutline(e.x, e.y, PERSON.w, PERSON.w, PERSON.h + 24)],
+    outlines: e => [boxOutline(e.x, e.y, PERSON.w, PERSON.w, PERSON.h)],
     draw(g) {
-      const {top: [x, y]} = block(g, 0, 0, {w: PERSON.w, d: PERSON.w, h: PERSON.h, color: 'green', r: 8});
-      make('circle', {cx: x, cy: y - 12, r: 11, fill: '#f3cfa8', stroke: INK, 'stroke-width': 1.6}, g);
-      make('path', {d: `M${x - 11} ${y - 14} Q${x} ${y - 30} ${x + 11} ${y - 14} Q${x + 4} ${y - 20} ${x - 11} ${y - 14}Z`, fill: '#4a3a2c'}, g);
+      standingPerson(g);
       pill(g, ...plus(P(PERSON.w / 2, -PERSON.w / 2), 6, 22), '사람', {align: 'left'});
     },
   },
@@ -348,7 +359,7 @@ function sceneOf(step) {
     const [a, b] = LANES.fan;
     const spots = [
       {at: plus(P(a[0] - 2.3, a[1] - 2.3, 26), -6, -10), align: 'right'},   // left of the upper computer
-      {at: plus(P(b[0] + 2.3, b[1] - 2.3, 0), 6, 30), align: 'left'},      // below right of the lower computer
+      {at: plus(P(b[0] + 2.3, b[1] - 2.3, 0), 74, 2), align: 'left'},      // right of the lower computer, above the memo
     ];
     s.regions.forEach(([text, sub], i) => { ents['region' + i] = {type: 'region', x: 0, y: 0, ...spots[i], text, sub}; });
   }

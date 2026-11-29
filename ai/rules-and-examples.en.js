@@ -34,7 +34,7 @@ window.lessonText = {
   "아래 컴퓨터는 예시에 더 잘 맞는 기준을 찾습니다": "The lower computer finds the rule that fits the examples better",
   "아래 컴퓨터는 사람이 정답을 붙인 예시 네 장을 받았습니다. 귀가 뾰족하면 고양이라고 해 보면 네 장 중 둘만 맞고, 바퀴가 있으면 아니라고 해 보면 넷 다 맞습니다. 예시를 보고 더 잘 맞는 기준을 찾는 일을 학습이라고 합니다.": "The lower computer got four example photos that a person had labelled. Trying 'pointed ears means a cat' gets only two of the four right; trying 'wheels means not a cat' gets all four. Finding the rule that fits the examples best is called learning.",
   "C는 귀가 뾰족한데 ×, B는 귀가 접혔는데 ○입니다. 화면에서 바퀴 기준이 4/4입니다.": "C has pointed ears but ×; B has folded ears but ○. On the screen the wheels rule scores 4/4.",
-  "왼쪽 아래 예시 카드의 A 뾰족귀 고양이 ○, B 접힌 귀 고양이 ○, C 뾰족귀 장난감 ×, D 둥근 귀 장난감 ×가 '예시로 학습' 컴퓨터로 들어갑니다. 오른쪽 위 화면에 귀 2/4, 바퀴 4/4가 나옵니다.": "From the example card at the lower left — A, a cat with pointed ears ○; B, a cat with folded ears ○; C, a toy with pointed ears ×; D, a toy with round ears × — the examples go into the 'Learn from examples' computer. The screen at the upper right shows ears 2/4, wheels 4/4.",
+  "왼쪽 아래 예시 카드의 A 뾰족귀 고양이 ○, B 접힌 귀 고양이 ○, C 뾰족귀 장난감 ×, D 둥근 귀 장난감 ×가 '예시로 학습' 컴퓨터로 들어갑니다. 오른쪽 위 화면에 귀 2/4 맞음, 바퀴 4/4 맞음이 나옵니다.": "From the example card at the lower left — A, a cat with pointed ears ○; B, a cat with folded ears ○; C, a toy with pointed ears ×; D, a toy with round ears × — the examples go into the 'Learn from examples' computer. The screen at the upper right shows by ears: 2/4 right, by wheels: 4/4 right.",
 
   "기준이 갈랐다": "Rules decided",
   "같은 사진, 다른 기준이 답을 갈랐습니다": "Same photo; the different rules made the difference",
@@ -80,9 +80,10 @@ window.lessonText = {
   "귀가 뾰족하면": "Pointed ears",
   "→ 고양이": "→ cat",
   "아님": "Not a cat",
-  "귀 2/4": "Ears 2/4",
   "A–D": "A–D",
   "사람이 적어 줌": "From a person",
   "예시에서 찾음": "From examples",
   "같은 사진 + 다른 기준 = 다른 답": "Same photo + different rule = different answer",
+  "귀 2/4 맞음": "Ears: 2/4",
+  "바퀴 4/4 맞음": "Wheels: 4/4",
 };

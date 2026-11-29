@@ -4710,10 +4710,12 @@ const courseCatalog = {
         {
           "id": "cache",
           "title": "캐시",
-          "titleEn": "Caching",
-          "question": "같은 읽기 요청은 언제 캐시에서 끝나고 언제 DB까지 갈까?",
-          "format": "실험",
-          "requires": [],
+          "titleEn": "Cache",
+          "question": "A, A, B, A를 차례로 읽으면 데이터베이스는 몇 번 조회할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/sql"
+          ],
           "page": "system-design/cache.html"
         },
         {

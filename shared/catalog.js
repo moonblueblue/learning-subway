@@ -3817,9 +3817,12 @@ const courseCatalog = {
           "id": "limits",
           "title": "계산할 수 없는 문제",
           "titleEn": "Problems computers cannot solve",
-          "question": "컴퓨터가 원리적으로 풀 수 없는 문제도 있을까?",
-          "format": "실습",
-          "requires": [],
+          "question": "어떤 프로그램이든 받아서 언젠가 끝나는지 언제나 맞게 알려 주는 프로그램을 만들 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/complexity",
+            "math/proof"
+          ],
           "page": "algorithms/limits.html"
         }
       ]

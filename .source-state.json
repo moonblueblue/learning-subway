@@ -10,6 +10,7 @@
     "ai/rules-and-examples": "9f9d4fe87bbf0ed3f07e7d6042073a3f10094c0f",
     "computer-architecture/adder": "3bdee9a7a1f4097578b48c169295be8c071b4a34",
     "computer-architecture/alu": "5e3001a2909e9710d55c18320b44534762f7e451",
+    "computer-architecture/cpu": "bc96742cabf1cd34db3f5f72b327e3a4c722c5b5",
     "computer-architecture/gates": "cf441201393cb9e17fdd59504eae841318bea4ac",
     "computer-architecture/memory": "ee58590e2010df438f78495e778379b0e65d60c5",
     "computing-basics/bits": "ed8422ed9444af908372514d0035a765a21121d1",
@@ -42,5 +43,5 @@
     "software-engineering/debugging": "b35116d13d94bdb0bb3cf2b5d423e26ae06235c6",
     "software-engineering/devtools": "a99bd273f128a93c5a6bcbba297cc3a8e3f113be"
   },
-  "source_tip": "ee58590e2010df438f78495e778379b0e65d60c5"
+  "source_tip": "bc96742cabf1cd34db3f5f72b327e3a4c722c5b5"
 }

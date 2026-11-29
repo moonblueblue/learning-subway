@@ -3619,9 +3619,12 @@ const courseCatalog = {
           "id": "cpu",
           "title": "CPU의 한 사이클",
           "titleEn": "One CPU cycle",
-          "question": "명령 하나를 가져오고, 해석하고, 실행하는 동안 무슨 일이 생길까?",
-          "format": "실험",
-          "requires": [],
+          "question": "명령 하나를 가져오고, 해석하고, 실행하는 동안 무슨 일이 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/alu",
+            "computer-architecture/memory"
+          ],
           "page": "computer-architecture/cpu.html"
         },
         {

@@ -4094,9 +4094,12 @@ const courseCatalog = {
           "id": "filesystem",
           "title": "파일 시스템",
           "titleEn": "File systems",
-          "question": "파일 이름은 디스크의 어느 칸으로 이어질까?",
-          "format": "실험",
-          "requires": [],
+          "question": "한 파일의 이름이 두 개일 때, 하나를 지우면 어느 디스크 칸을 계속 읽을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/what-os-does",
+            "os/syscall"
+          ],
           "page": "os/filesystem.html"
         },
         {

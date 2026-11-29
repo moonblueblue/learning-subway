@@ -4754,10 +4754,12 @@ const courseCatalog = {
         {
           "id": "queue",
           "title": "메시지 큐",
-          "titleEn": "Message queues",
-          "question": "바로 호출하는 대신 큐에 넣으면 무엇이 달라질까?",
-          "format": "실험",
-          "requires": [],
+          "titleEn": "Message queue",
+          "question": "메일 발송을 큐에 맡기면 사용자는 언제 답을 받고, 같은 일이 다시 오면 어떻게 하나요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/stackqueue"
+          ],
           "page": "system-design/queue.html"
         },
         {

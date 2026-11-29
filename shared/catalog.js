@@ -4722,9 +4722,11 @@ const courseCatalog = {
           "id": "loadbalancing",
           "title": "로드밸런싱",
           "titleEn": "Load balancing",
-          "question": "요청이 한 서버에 몰리면 어떻게 되고, 나누면 무엇이 달라질까?",
-          "format": "실험",
-          "requires": [],
+          "question": "요청을 서버에 어떻게 나누고 서버 한 대가 멈추면 어디로 보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "system-design/parallel"
+          ],
           "page": "system-design/loadbalancing.html"
         },
         {

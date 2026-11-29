@@ -4717,7 +4717,7 @@ const courseCatalog = {
           "title": "처음 보는 사진에서 놓친 것과 잘못 고른 것은 무엇일까?",
           "titleEn": "What did the program miss or pick by mistake in new photos?",
           "question": "제안된 사진만 열어 보면 어떤 실수를 찾고 어떤 실수가 남을까요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "ai/rules-and-examples"
           ],

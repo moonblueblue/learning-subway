@@ -5,315 +5,333 @@
 <script src="../shared/device-access.js?v=1f73c765843f36b1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="제안된 사진만 열어 보면 어떤 실수를 찾고 어떤 실수가 남을까요?">
-<title>처음 보는 사진에서 놓친 것과 잘못 고른 것은 무엇일까? · 1.3</title>
-<link rel="stylesheet" href="../shared/reading-lesson.css">
-<style>
-.check-text{fill:#172e26;font-size:14px;font-weight:700}
-.check-small{font-size:12px}
-.check-box{fill:#fbfdf9;stroke:#6b8478;stroke-width:1.15}
-.check-examples{fill:#edf0fa}
-.check-logic{fill:#e5ebfa;stroke:#657da5}
-.check-input{fill:#f4f8f5}
-.check-pick{fill:#e8eefb;stroke:#6a7da8}
-.check-skip{fill:#f7f8f7}
-.check-unknown{fill:#fff;stroke-dasharray:4 3}
-.check-found{fill:#e2f4e9;stroke:#378368}
-.check-wrong{fill:#fbeee5;stroke:#a64a25}
-.check-miss{fill:#f4eaf9;stroke:#89569a}
-.check-wrong-text{fill:#963f22}
-.check-miss-text{fill:#693782}
-.check-line{fill:none;stroke:#317263;stroke-width:2}
-.check-tip{fill:#317263}
-.check-practice,body.course-shell .workspace:not(.course-reading) .check-reading{display:none}
-body.course-shell .workspace:not(.course-reading) .check-practice{display:inline}
-</style>
+<title>처음 보는 사진에서 놓친 것과 잘못 고른 것은 무엇일까?</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
+<script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=d9c4c7ece46ac390">
-<script src="../shared/engine.js?v=fc4c2853ab27cdf0"></script>
-<script defer blocking="render" src="../shared/catalog.js"></script>
-<script defer blocking="render" src="./new-photo-errors.en.js"></script>
-<script defer blocking="render" src="../shared/i18n.js"></script>
-<script defer blocking="render" src="../shared/course.js?v=09b179d99f959295"></script>
+<link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=1ed2d9c780e6ce85">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=2addf194af14d97c"></script>
+<script defer blocking="render" src="./new-photo-errors.en.js?v=f05d32ac8f05c4ad"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
+<script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
 </head>
 <body>
 <main class="shell">
-  <header><p class="eyebrow">AI 공통 본선 · 1.3</p><h1>처음 보는 사진에서 놓친 것과 잘못 고른 것은 무엇일까?</h1><p>제안된 사진만 열어 보면 어떤 실수를 찾고 어떤 실수가 남을까요?</p></header>
+  <header>
+    <p class="eyebrow">1장 공통 본선</p>
+    <h1>처음 보는 사진에서 놓친 것과 잘못 고른 것은 무엇일까?</h1>
+    <p>제안된 사진만 열어 보면 어떤 실수를 찾고 어떤 실수가 남을까요?</p>
+  </header>
   <div class="workspace">
     <div>
       <section class="panel" aria-labelledby="stage-heading">
-        <div class="stage-top"><h2 id="stage-heading">제안과 실제 비교</h2></div>
-        <div class="stage"><svg id="scene" viewBox="0 0 620 280" role="img" aria-labelledby="scene-title scene-desc"><title id="scene-title">처음 보는 사진에서 놓친 것과 잘못 고른 것은 무엇일까?</title><desc id="scene-desc"></desc></svg></div>
+        <div class="stage-top"><h2 id="stage-heading">제안과 실제 확인</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">제안과 실제 확인</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
         <div class="controls"></div>
         <nav class="timeline" aria-labelledby="timeline-heading">
           <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
           <ol class="steps" id="steps"></ol>
         </nav>
       </section>
-      <div class="hands-on">
-        <p class="try"><strong>다른 입력으로 확인</strong></p>
-        <p id="prompt" class="try"></p>
-        <p id="feedback" class="readout" role="status"></p>
-        <div id="choices"></div>
-
-      </div>
     </div>
     <section class="panel explanation" aria-labelledby="step-title">
-      <h2 id="step-title"></h2><p id="body"></p>
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
       <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
-      <nav class="navigation" aria-label="이전 및 다음 단계"><button class="action" id="prev" type="button">이전 단계</button><button class="action primary" id="next" type="button">다음 단계</button></nav>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
     </section>
   </div>
-  <div class="sr-only" id="announcement" role="status"></div>
+  <div id="announcement" class="sr-only" role="status"></div>
 </main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
-const lesson = [
-  {
-    label: '새 사진 준비', title: '기준을 고른 예시와 처음 보는 사진을 나눕니다',
-    body: '앞에서는 앱이 예시를 보고 기준을 고르는 과정을 봤습니다. 이번 앱에는 사진을 고르는 기준이 이미 있습니다. 검토하는 동안 그 기준을 고정해 두고 처음 보는 사진 1–6을 줍니다.',
-    takeaway: '왼쪽의 A–D는 이미 기준을 고르는 데 썼습니다. 오른쪽의 1–6으로 그 기준이 새 사진에서도 맞는지 살펴봅니다.',
-    description: '왼쪽에 기준 고르기에 쓴 정답 있는 예시 A부터 D가 있습니다. 사진 1부터 6은 오른쪽에 따로 있고, 이미 고른 기준을 이 새 사진의 제안에 사용합니다.',
-    example: ['정답이 있는 예시 A–D', '기준을 고름', '처음 보는 사진 1–6'],
-    practiceDescription: '왼쪽 A–D는 기준을 고를 때 이미 사용했습니다. 오른쪽 7–12는 프로그램이 아직 보지 않았습니다.',
-    quiz: ['기준을 고른 뒤 처음 보는 사진에서 앱이 잘 맞히는지 확인하려면 어느 묶음을 줄까요?', '새 사진 7–12', '예시 A–D', '7–12는 아직 기준을 고르는 데 사용한 적이 없습니다.'],
-  },
-  {
-    label: '앱이 고른 사진', title: '앱이 먼저 후보를 고릅니다',
-    body: '앱이 같은 기준으로 1–6을 살펴보고 1번, 2번, 5번을 제안합니다. 사람은 아직 어느 사진도 열어 확인하지 않았습니다.',
-    takeaway: '위쪽 제안 줄은 채워졌습니다. 아래쪽 실제 줄은 모두 확인 전입니다.',
-    description: '사진 1, 2, 5에는 제안 표시가 있고 3, 4, 6은 제안에서 빠졌습니다. 사람이 확인할 실제 줄은 모두 확인 전입니다.',
-    example: ['새 사진 1–6', '앱이 고양이 후보를 제안', '1·2·5 제안 · 실제 미확인'],
-    practiceDescription: '이번 새 묶음의 7과 8은 제안, 9부터 12는 제외라고 표시됩니다. 실제는 모두 확인 전입니다.',
-    quiz: ['이번에 앱이 제안한 번호는 어느 쪽일까요?', '7번과 8번', '9번과 10번', '7번과 8번의 위쪽 칸에 제안이 표시되어 있습니다.'],
-  },
-  {
-    label: '제안한 사진 확인', title: '제안만 살펴봐도 잘못 고른 사진을 발견합니다',
-    body: '사람이 앱의 제안에 나온 1번, 2번, 5번만 엽니다. 2번에 보인 고양이 얼굴은 받침에 놓인 장난감이었습니다. 아직 나머지 사진은 열어 보지 않았습니다.',
-    takeaway: '2번 아래에 받침과 장난감이 보입니다. 3·4·6은 여전히 확인 전입니다.',
-    description: '제안된 1번, 2번, 5번을 사람이 열었습니다. 1번과 5번은 고양이, 2번은 받침 달린 장난감이므로 잘못 골랐습니다. 3번, 4번, 6번은 확인 전입니다.',
-    example: ['제안한 사진 1·2·5', '사람이 제안 목록만 확인', '2번 장난감을 잘못 고름'],
-    practiceDescription: '이번에 사람이 제안된 7과 8을 확인합니다. 7은 고양이이고 8은 받침에 놓인 장난감입니다. 9부터 12는 확인 전입니다.',
-    quiz: ['고양이 사진으로 잘못 고른 것은 어느 번호일까요?', '8번', '7번', '8번을 열어 보니 고양이 모양 장난감이었습니다.'],
-  },
-  {
-    label: '빠진 사진 확인', title: '제안에서 빠진 사진을 열면 놓친 고양이도 찾습니다',
-    body: '제안에 없던 3번, 4번, 6번까지 모두 엽니다. 3번에는 상자 뒤 고양이가 있었습니다. 2번은 잘못 골랐고, 3번은 고양이인데 놓쳤습니다.',
-    takeaway: '2번과 3번은 어긋나는 방향이 다릅니다. 각각의 제안 줄과 실제 줄을 위아래로 비교하세요.',
-    description: '제안에서 빠졌던 3은 고양이, 4는 나무, 6은 개로 확인됐습니다. 2는 골랐는데 장난감이어서 잘못 고른 경우입니다. 3은 고르지 않았는데 고양이여서 놓친 경우입니다.',
-    example: ['제안에 없던 사진 3·4·6', '사람이 나머지도 확인', '3번 고양이를 놓침'],
-    practiceDescription: '이번 묶음에서 9, 10, 11에는 고양이가 있고 12에는 개가 있습니다. 네 장은 모두 앱이 제안하지 않았습니다.',
-    quiz: ['앱이 놓친 고양이 사진 세 장은 무엇일까요?', '9·10·11번', '8·9·10번', '9, 10, 11번은 실제 고양이인데 앱 제안에서 빠졌습니다.'],
-  },
-  {
-    label: '두 오류 세기', title: '놓친 사진과 잘못 고른 사진을 따로 셉니다',
-    body: '윗줄은 실제 고양이 사진을 펼칩니다. 아랫줄은 앱이 제안한 사진을 펼칩니다. 각각에서 무엇이 어긋났는지 셉니다.',
-    takeaway: '실제 고양이 3장 중 2장을 찾았습니다. 앱이 제안한 3장 중 1장은 장난감이었습니다.',
-    description: '실제 고양이 묶음은 1, 3, 5의 세 장입니다. 그중 두 장을 찾고 3을 놓쳤습니다. 앱 제안 묶음은 1, 2, 5의 세 장입니다. 고양이 두 장이 들어 있고 2는 장난감입니다.',
-    example: ['실제 고양이 묶음과 앱 제안 묶음', '각 묶음에서 어긋난 사진을 셈', '고양이 1장 놓침 · 장난감 1장 잘못 고름'],
-    practiceDescription: '새 묶음에는 실제 고양이 7, 9, 10, 11 네 장이 있습니다. 앱 제안은 7과 8 두 장입니다. 8은 장난감입니다.',
-    quiz: ['두 줄에서 전체 수를 읽으면 실제 고양이와 앱 제안은 각각 몇 장일까요?', '실제 4장 · 제안 2장', '실제 2장 · 제안 4장', '위쪽 실제 고양이 줄은 7·9·10·11 네 장, 아래쪽 제안 줄은 7과 8 두 장입니다.'],
-  },
-].map((step, index) => ({...step, readingDiagram: {
-  figure: `check-photo-${index}`, staticOnly: true, title: step.label, description: step.description,
-}}));
+// New photos 1–5. What is really in each photo, and which ones the computer suggests as cats.
+const NEW = [
+  {id: '1', kind: 'cat', cat: true},
+  {id: '2', kind: 'toy', cat: false},     // a toy cat on wheels: suggested, but not a cat
+  {id: '3', kind: 'catBox', cat: true},   // a cat behind a box: a cat, but not suggested
+  {id: '4', kind: 'dog', cat: false},
+  {id: '5', kind: 'cat', cat: true},
+];
+const SUGGESTED = ['1', '2', '5'];
 
-const slug = 'new-photo-errors';
-const byId = id => document.getElementById(id);
-const state = {index: -1, answers: new Map()};
-const feedbackMessages = ['✓ 맞았습니다.', '✗ 다시 생각해 보세요.'];
-const scene = byId('scene');
-const workspace = scene.closest('.workspace');
-
-const positions = [124, 201, 278, 355, 432, 509];
-const gallery = [[1,'slate',true], [2,'toy',true], [3,'hidden',false], [4,'tree',false], [5,'gold',true], [6,'dog',false]];
-const otherGallery = [[7,'cream',true], [8,'plush',true], [9,'hidden',false], [10,'slate',false], [11,'gold',false], [12,'dog',false]];
-const art = {
-  slate: ['#dbe7ed', '#8293a0', '고양이'], toy: ['#e9e1f1', '#d9a277', '장난감'], hidden: ['#e9e3d6', '#d49e64', '고양이'],
-  tree: ['#dbecee', '#648a64', '나무'], gold: ['#e7ead7', '#e7b969', '고양이'], dog: ['#e4e4ef', '#b98660', '개'],
-  cream: ['#ede8d7', '#e4c89b', '고양이'], plush: ['#e1e8f2', '#a77baf', '장난감'],
-  trainingAmber: ['#f9edd3','#db9d62','고양이'], trainingFolded: ['#e1ecf5','#8293a7','고양이'],
-  trainingPointed: ['#dcf0e5','#ca9c64','장난감'], trainingRound: ['#f0e5ec','#bd9dbb','장난감'],
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  question: '제안된 사진만 열어 보면 어떤 실수를 찾고 어떤 실수가 남을까요?',
+  terms: [
+    {term: '잘못 고름', meaning: '컴퓨터가 제안했지만 실제로는 아닌 것', step: 2},
+    {term: '놓침', meaning: '실제로는 맞는데 컴퓨터가 제안하지 않은 것', step: 4}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: '제안만 열기', role: '문제',
+    title: '제안 셋 중 하나가 틀렸습니다. 실수는 그것뿐일까요?',
+    body: '새 사진 다섯 장 가운데 컴퓨터가 1, 2, 5를 고양이로 제안했습니다. 사람이 제안된 세 장만 열어 보니 1과 5는 고양이, 2는 아니었습니다. 3과 4는 열어 보지 않았습니다.',
+    takeaway: '화면에는 1, 2, 5만 있고, 사진 카드의 3과 4에는 아직 회색 ?가 붙어 있습니다.',
+    chips: [['제안', '1 · 2 · 5'], ['확인', '1 ○ · 2 × · 5 ○'], ['안 연 사진', '3 · 4']],
+    scene: {opened: SUGGESTED},
+    description: '왼쪽 아래 사진 카드의 1–5가 고양이 찾기 컴퓨터로 들어가고, 오른쪽 위 화면에 1, 2, 5가 나옵니다. 오른쪽 아래 사람이 카드의 1과 5에 ○, 2에 ×를 붙였고, 3과 4는 ?입니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '잘못 고름', role: '해 보기',
+    title: '제안했는데 아닌 것은 잘못 고른 것입니다',
+    body: '2는 화면에 제안으로 올라왔지만, 열어 보니 바퀴 달린 장난감이었습니다. 컴퓨터가 제안했는데 실제로는 아닌 것을 잘못 고름이라고 합니다. 제안을 열어 보면 이 실수는 찾을 수 있습니다.',
+    takeaway: '화면의 2와 카드의 2에 붙은 ×를 짝지어 보세요.',
+    chips: [['제안', '1 · 2 · 5'], ['확인', '1 ○ · 2 × · 5 ○'], ['안 연 사진', '3 · 4']],
+    scene: {opened: SUGGESTED, wrong: true},
+    description: "1단계 그림에서 화면 오른쪽에 '2 잘못 고름'이라는 빨강 이름이 붙습니다. 카드의 2에는 ×가 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '빠진 사진 열기', role: '해 보기',
+    title: '제안에서 빠진 사진도 열어 봅니다',
+    body: '이번에는 제안되지 않은 3과 4도 열어 봅니다. 4는 개라서 빠진 것이 맞습니다. 그런데 3에는 상자 뒤에 숨은 고양이가 있습니다.',
+    takeaway: '카드의 3과 4의 ?가 ○와 ×로 바뀌었습니다. 3은 ○인데 화면에는 없습니다.',
+    chips: [['제안', '1 · 2 · 5'], ['확인', '3 ○ · 4 ×'], ['안 연 사진', '없음']],
+    scene: {opened: ['1', '2', '3', '4', '5'], wrong: true, fresh: ['3', '4']},
+    description: '사람이 카드의 3과 4도 열어 3에 ○, 4에 ×를 붙입니다. 3은 상자 뒤 고양이이고, 화면의 제안 1, 2, 5에는 없습니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '놓침', role: '답',
+    title: '고양이인데 빠진 것은 놓친 것입니다',
+    body: '3은 실제로 고양이인데 컴퓨터가 제안하지 않았습니다. 이런 실수를 놓침이라고 합니다. 제안만 열어 보면 잘못 고름은 찾지만, 놓침은 빠진 사진까지 열어야 보입니다.',
+    takeaway: '2는 화면에 있는데 ×이고, 3은 화면에 없는데 ○입니다.',
+    chips: [['제안', '1 · 2 · 5'], ['확인', '모두 열어 봄'], ['실수', '2 잘못 · 3 놓침']],
+    scene: {opened: ['1', '2', '3', '4', '5'], wrong: true, missed: true},
+    description: "화면 오른쪽에 '2 잘못 고름', 카드의 3 아래에 '3 놓침'이라는 빨강 이름이 붙습니다. 2는 화면에 있지만 ×, 3은 화면에 없지만 ○입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '따로 세기', role: '정리',
+    title: '두 실수는 다른 묶음에서 셉니다',
+    body: '실제 고양이 1, 3, 5 가운데 컴퓨터가 찾은 것은 둘이고 하나를 놓쳤습니다. 제안 1, 2, 5 가운데 맞은 것은 둘이고 하나를 잘못 골랐습니다. 놓침은 실제 고양이 묶음에서, 잘못 고름은 제안 묶음에서 셉니다.',
+    takeaway: '사진 카드 옆 세기와 화면 옆 세기가 서로 다른 묶음을 셉니다.',
+    chips: [['찾음', '고양이 3 중 2'], ['맞음', '제안 3 중 2'], ['실수', '놓침 1 · 잘못 1']],
+    scene: {opened: ['1', '2', '3', '4', '5'], wrong: true, missed: true, counts: true, memo: ['놓침, 잘못 고름: 따로 센다']},
+    description: '사진 카드 옆에 실제 고양이 1·3·5 중 찾음 2, 화면 옆에 제안 1·2·5 중 맞음 2라는 청록 이름이 붙습니다.'
+  }
+  ]
 };
-const isCat = kind => art[kind][2] === '고양이';
 
-function text(group, x, y, value, style = '') {
-  svg('text', {x, y, class: 'check-text ' + style, 'text-anchor': 'middle'}, group).textContent = value;
+// ---- The figure ----------------------------------------------------------------------------------------------
+// Drawn on the shared stage (guide: docs/stage-lesson-guide.md). The photo card, the monitor, the person and the
+// ○ × marks are the ones of ai/photo-search, copied so they look the same. Colours: amber = the computer's task and
+// what goes in, violet = its suggestion, green ○ / red × = what a person found when they opened a photo, gray ? =
+// a photo nobody opened yet, red pills = the names of the two mistakes, teal = the recap counts.
+const {P, plus, block, pill, boxOutline, faceMatrix, make, INK} = Stage;
+const {computer, label} = Stage.objects;
+const VIOLET = '#5b3f8c', GREEN = '#2f6b26', RED = '#a3352b';
+function text(parent, x, y, value, size, {fill = INK, weight = 850, anchor = 'middle', mark = null} = {}) {
+  make('text', {x, y, 'text-anchor': anchor, 'font-size': size, 'font-weight': weight, fill, 'data-answer': mark}, parent).textContent = value;
 }
 
-function box(group, x, y, width, height, tone = '') {
-  svg('rect', {x, y, width, height, rx: 6, class: 'check-box ' + tone}, group);
-}
-
-function arrow(group, x, y, end) {
-  svg('path', {d:`M${x} ${y}H${end - 8}`, class:'check-line'}, group);
-  svg('polygon', {points:`${end - 8},${y - 5} ${end},${y} ${end - 8},${y + 5}`, class:'check-tip'}, group);
-}
-
-function photo(group, x, y, kind, opened = false, scale = 1) {
-  const [background, body, content] = art[kind];
-  const image = svg('g', {transform:`translate(${x} ${y}) scale(${scale})`}, group);
-  svg('rect', {x:-27,y:-20,width:54,height:40,rx:5,fill:background,stroke:'#768981'}, image);
-  if (kind === 'tree') {
-    svg('circle', {cx:12,cy:-8,r:4,fill:'#eace82'}, image);
-    svg('path', {d:'M-23 14Q-11 6 -2 13Q7 2 21 12V17H-23Z',fill:'#a2bd8c'}, image);
-    svg('path', {d:'M-12 15V-2',stroke:'#70584a','stroke-width':3}, image);
-    svg('path', {d:'M-24 5L-12 -14L0 5Z',fill:body}, image);
+// One photo, centred on (0, 0) of `parent`, `s` screen units square: a cat, a toy cat on a wooden stand, or a dog.
+function photoArt(parent, s, kind) {
+  const g = make('g', {transform: `scale(${(s / 40).toFixed(4)})`}, parent);
+  make('rect', {x: -20, y: -20, width: 40, height: 40, rx: 3, fill: '#d9ecf6'}, g);
+  make('rect', {x: -20, y: 10, width: 40, height: 10, fill: '#cfe3c4'}, g);
+  if (kind === 'dog') {
+    make('ellipse', {cx: 3, cy: 7, rx: 11, ry: 7, fill: '#b07a45'}, g);
+    make('rect', {x: -6, y: 9, width: 3.2, height: 8, rx: 1.4, fill: '#b07a45'}, g);
+    make('rect', {x: 9, y: 9, width: 3.2, height: 8, rx: 1.4, fill: '#b07a45'}, g);
+    make('path', {d: 'M13 3 Q19 -3 17 -6', fill: 'none', stroke: '#b07a45', 'stroke-width': 2.6, 'stroke-linecap': 'round'}, g);
+    make('circle', {cx: -8, cy: -4, r: 7.5, fill: '#b07a45'}, g);
+    make('ellipse', {cx: -14, cy: -1, rx: 4.5, ry: 3.4, fill: '#d9a978'}, g);
+    make('circle', {cx: -17.6, cy: -2, r: 1.6, fill: INK}, g);
+    make('path', {d: 'M-4 -11 Q2 -9 1 0 Q-3 -4 -4 -11Z', fill: '#6f4724'}, g);
+    make('circle', {cx: -9.5, cy: -6, r: 1.2, fill: INK}, g);
     return;
   }
-  const stand = opened && content === '장난감';
-  if (stand) {
-    svg('ellipse', {cx:0,cy:15,rx:16,ry:3.5,fill:'#9e4c28'}, image);
-    svg('path', {d:'M-3 6H3V16H-3Z',fill:'#60443a'}, image);
+  if (kind === 'catBox') {
+    // A cat half hidden behind a cardboard box: only its head and ears show above the box.
+    make('circle', {cx: 2, cy: -3, r: 7.5, fill: '#e39a4d'}, g);
+    make('path', {d: 'M-4.5 -6 L-4 -15 L1 -9.5Z M8.5 -6 L8 -15 L3 -9.5Z', fill: '#e39a4d'}, g);
+    make('circle', {cx: -0.5, cy: -4, r: 1.2, fill: INK}, g);
+    make('circle', {cx: 4.5, cy: -4, r: 1.2, fill: INK}, g);
+    make('rect', {x: -16, y: 1, width: 30, height: 17, rx: 1, fill: '#c9955a', stroke: '#7a5124', 'stroke-width': 1.2}, g);
+    make('path', {d: 'M-16 6H14M-1 1V6', stroke: '#7a5124', 'stroke-width': 1}, g);
+    return;
   }
-  const face = svg('g', {transform:stand ? 'translate(0 -5) scale(.78)' : ''}, image);
-  const dog = kind === 'dog';
-  const rounded = ['plush','trainingFolded','trainingRound'].includes(kind);
-  const shape = dog || rounded ? 'M-16 -5Q-21 -18-11 -15L-7 -10Q0 -13 7 -10L11 -15Q21 -18 16 -5Q21 13 0 14Q-21 13-16 -5Z' :
-    'M-16 -2L-17 -15L-7 -10Q0 -13 7 -10L17 -15L16 -2Q20 13 0 14Q-20 13-16 -2Z';
-  svg('path', {d:shape,fill:body,stroke:'#6a5141'}, face);
-  if (kind === 'trainingFolded') svg('path', {d:'M-18 -10L-11 -5L-10 -10M18 -10L11 -5L10 -10',stroke:'#495971',fill:'none'}, face);
-  if (dog) svg('path', {d:'M-13 -11Q-27 -12-23 6Q-18 8-15 1M13 -11Q27 -12 23 6Q18 8 15 1',fill:'#796158'}, face);
-  if (kind === 'toy' || kind === 'gold') svg('path', {d:'M-5 -10L-4 -4M0 -11V-4M5 -10L4 -4',stroke:'#ae704d','stroke-width':1.7}, face);
-  for (const eye of [-6,6]) svg('circle', {cx:eye,cy:0,r:1.7,fill:'#302d29'}, face);
-  svg('path', {d:'M-3 5H3L0 8Z',fill:'#634737'}, face);
-  if (kind === 'hidden' && !opened) svg('path', {d:'M-22 -4L4 1V17H-22Z',fill:'#aa8055',stroke:'#795636'}, image);
-}
-
-function separatePhotos(group, trial) {
-  const set = trial ? otherGallery : gallery;
-  box(group, 26, 63, 185, 148, 'check-examples');
-  text(group, 118.5, 86, '이미 쓴 예시와 정답');
-  for (const [i, [kind, name]] of [['trainingAmber','A'],['trainingFolded','B'],['trainingPointed','C'],['trainingRound','D']].entries()) {
-    const x = 77 + i % 2 * 82;
-    const y = 113 + Math.floor(i / 2) * 51;
-    photo(group, x, y, kind, true, .78);
-    text(group, x, y + 31, `${name} · ${art[kind][2]}`, 'check-small');
+  const toy = kind === 'toy';
+  const fur = toy ? '#e39a4d' : '#e39a4d';
+  const lift = toy ? -6 : 0;
+  if (toy) {
+    // A toy cat on a little cart: a wooden plank on two big black wheels. What a person
+    // notices when they open the photo.
+    make('rect', {x: -15, y: 6, width: 32, height: 6, rx: 1.5, fill: '#a8733f', stroke: '#4a2e14', 'stroke-width': 1.1}, g);
+    [-8, 10].forEach(cx => {
+      make('circle', {cx, cy: 14, r: 5, fill: '#2b2f2e'}, g);
+      make('circle', {cx, cy: 14, r: 1.8, fill: '#c9cfcc'}, g);
+    });
+    make('path', {d: `M13 ${7 + lift}H17M17 ${3 + lift}v7M17 ${3 + lift}h3v7h-3`, fill: 'none', stroke: '#6d7a85', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, g);
   }
-  arrow(group, 213, 137, 237);
-  box(group, 242, 105, 112, 64, 'check-logic');
-  text(group, 298, 131, '예시에서 고른');
-  text(group, 298, 153, '기준');
-  arrow(group, 357, 137, 382);
-  box(group, 387, 63, 207, 148, 'check-input');
-  text(group, 490.5, 86, '확인에 쓸 새 사진');
-  for (const [i, [id, kind]] of set.entries()) {
-    const x = 425 + i % 3 * 65;
-    const y = 113 + Math.floor(i / 3) * 51;
-    photo(group, x, y, kind, false, .78);
-    text(group, x, y + 31, id, 'check-small');
+  make('ellipse', {cx: 3, cy: 6 + lift, rx: 10, ry: 7, fill: fur}, g);
+  make('path', {d: `M12 ${7 + lift} Q20 ${0 + lift} 15 ${-6 + lift}`, fill: 'none', stroke: fur, 'stroke-width': 2.6, 'stroke-linecap': 'round'}, g);
+  make('circle', {cx: -7, cy: -4 + lift, r: 7, fill: fur}, g);
+  make('path', {d: `M-13 ${-7 + lift} L-12 ${-15 + lift} L-7 ${-10 + lift}Z M-1 ${-7 + lift} L-2 ${-15 + lift} L-7 ${-10 + lift}Z`, fill: fur}, g);
+  make('circle', {cx: -9.5, cy: -5 + lift, r: 1.2, fill: INK}, g);
+  make('circle', {cx: -4.5, cy: -5 + lift, r: 1.2, fill: INK}, g);
+  if (!toy) {
+    make('rect', {x: -4, y: 11, width: 3, height: 6, rx: 1.3, fill: fur}, g);
+    make('rect', {x: 7, y: 11, width: 3, height: 6, rx: 1.3, fill: fur}, g);
   }
 }
 
-function comparisons(group, set, step, trial) {
-  text(group, 62, 83, '새 사진');
-  text(group, 62, 136, '프로그램 제안');
-  text(group, 62, 189, '사람이 확인한');
-  text(group, 62, 207, '실제');
-  for (const [i, [id, kind, picked]] of set.entries()) {
-    const x = positions[i];
-    const mid = x + 36;
-    const opened = step === 3 || (step === 2 && picked);
-    const cat = isCat(kind);
-    const error = opened && picked !== cat;
-    const wrong = error && picked;
-    const miss = error && !picked;
-    text(group, mid, 61, id, 'check-small');
-    photo(group, mid, 91, kind, false, .87);
-    box(group, x, 116, 72, 33, picked ? 'check-pick' : 'check-skip');
-    text(group, mid, 138, picked ? '제안' : '제외', 'check-small');
-    const resultTone = !opened ? 'check-unknown' : wrong ? 'check-wrong' : miss ? 'check-miss' : 'check-found';
-    box(group, x, 157, 72, 58, resultTone);
-    if (opened) {
-      photo(group, mid, 176, kind, true, .67);
-      text(group, mid, 207, art[kind][2], 'check-small');
-    } else {
-      text(group, mid, 191, '확인 전', 'check-small');
-    }
-    if (error && !trial) {
-      text(group, mid, 236, wrong ? '× 잘못 고름' : '! 놓침', wrong ? 'check-small check-wrong-text' : 'check-small check-miss-text');
-    }
+// A card lying on the floor with photos standing up on it, each with its number at the upper left. Photos are
+// drawn upright so the animals read at a glance. w along x, in floor units.
+const CARD = {d: 3.4, h: 5}, PHOTO = 32, SLOT = 3.3, FRONT = -.8;
+function card(g, photos, w, size = PHOTO, slot = SLOT) {
+  block(g, 0, 0, {w, d: CARD.d, h: CARD.h, color: 'paper', r: 5});
+  return photos.map((photo, i) => {
+    const [x, y] = P((i - (photos.length - 1) / 2) * slot, FRONT, CARD.h);
+    const pic = make('g', {transform: `translate(${x.toFixed(1)} ${(y - size / 2 - 2).toFixed(1)})`}, g);
+    photoArt(pic, size, photo.kind);
+    make('rect', {x: -size / 2, y: -size / 2, width: size, height: size, rx: 3, fill: 'none', stroke: '#6f8079', 'stroke-width': 1.2}, pic);
+    make('circle', {cx: -size / 2, cy: -size / 2, r: 9, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.2}, pic);
+    text(pic, -size / 2, -size / 2 + 5.2, photo.id, 14.5, {mark: 'photo-id'});
+    return [x, y];
+  });
+}
+const cardOutline = (e, w, size = PHOTO) => [boxOutline(e.x, e.y, w, CARD.d, CARD.h), boxOutline(e.x, e.y + FRONT, w, .3, CARD.h + size + 4)];
+const BIG = 54, EXAMPLE = 38, EXAMPLE_SLOT = 3.6;
+
+// A yes/no mark a person gives: green ○ or red ×.
+function mark(parent, x, y, ok, size = 18) {
+  make('circle', {cx: x, cy: y, r: size * .58, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.1}, parent);
+  if (ok) make('circle', {cx: x, cy: y, r: size * .34, fill: 'none', stroke: GREEN, 'stroke-width': 3.4, 'data-answer': 'mark'}, parent);
+  else {
+    make('path', {d: `M${x - size * .32} ${y - size * .32}L${x + size * .32} ${y + size * .32}M${x + size * .32} ${y - size * .32}L${x - size * .32} ${y + size * .32}`,
+      stroke: RED, 'stroke-width': 3.4, 'stroke-linecap': 'round', 'data-answer': 'mark'}, parent);
   }
 }
 
-function countErrors(group, set, trial) {
-  const rows = [
-    ['실제 고양이', set.filter(([,kind]) => isCat(kind)), '✓ 찾음', '! 놓침'],
-    ['앱이 제안한 사진', set.filter(([, ,picked]) => picked), '✓ 고양이', '× 잘못 고름'],
-  ];
-  for (const [row, [name, items, matchLabel, errorLabel]] of rows.entries()) {
-    const y = 70 + row * 86;
-    box(group, 25, y, 565, 73, row ? 'check-examples' : 'check-input');
-    text(group, 91, y + 29, name, 'check-small');
-    if (!trial) text(group, 91, y + 51, `전체 ${items.length}장`, 'check-small');
-    for (const [i, [id, kind, picked]] of items.entries()) {
-      const x = 189 + i * 96;
-      const matches = row ? isCat(kind) : picked;
-      photo(group, x, y + 26, kind, true, .83);
-      text(group, x - 28, y + 31, id, 'check-small');
-      text(group, x, y + 59, matches ? matchLabel : errorLabel,
-        'check-small ' + (matches ? '' : row ? 'check-wrong-text' : 'check-miss-text'));
-    }
-    if (!trial) {
-      const same = items.filter(([, kind, picked]) => row ? isCat(kind) : picked).length;
-      const count = items.length - same;
-      box(group, 470, y + 9, 109, 55, row ? 'check-wrong' : 'check-miss');
-      text(group, 524.5, y + 33, row ? `${same}장 맞음` : `${same}장 찾음`, 'check-small');
-      text(group, 524.5, y + 54, row ? `${count}장 잘못 고름` : `${count}장 놓침`, 'check-small');
-    }
-  }
+const MONITOR = 1.6, ALBUM_W = 17.6, SIZE = 34, SLOT_W = 3.7;
+const monitorShape = Stage.objects.screen.outlines({x: 0, y: 0});
+const PERSON = {w: 2.2, h: 34};
+
+// A gray "not opened yet" tag.
+function unopened(parent, x, y) {
+  make('circle', {cx: x, cy: y, r: 12.8, fill: '#e9ece7', stroke: INK, 'stroke-width': 1.1}, parent);
+  text(parent, x, y + 5.5, '?', 16, {fill: '#55625d', mark: 'mark'});
 }
 
-for (const [index, step] of lesson.entries()) {
-  const template = document.createElement('template');
-  template.id = step.readingDiagram.figure;
-  const canvas = svg('svg', {viewBox:'0 0 620 280'}, template.content);
-  const figure = svg('g', {}, canvas);
-  for (const trial of [false,true]) {
-    const group = svg('g', {class: trial ? 'check-practice' : 'check-reading'}, figure);
-    const set = trial ? otherGallery : gallery;
-    if (index === 0) separatePhotos(group, trial);
-    else if (index === 4) countErrors(group, set, trial);
-    else comparisons(group, set, index, trial);
-    if (trial) {
-      const y = index === 0 || index === 4 ? 232 : 226;
-      box(group, 166, y, 288, 32, 'check-unknown check-practice-result');
-      text(group, 310, y + 21, '선택 대기', 'check-answer');
-    }
-  }
-  document.body.append(template);
+const types = {
+  computer,
+  region: label,
+
+  // The new photos. A person's ○ or × sits on the top-right corner of each photo they opened; the ones nobody
+  // opened carry a gray ?. Marks that are new in this step appear when the person's check arrives.
+  album: {
+    footprint: ALBUM_W + 1,
+    outlines: e => cardOutline(e, ALBUM_W, SIZE),
+    draw(g, e) {
+      const spots = card(g, NEW, ALBUM_W, SIZE, SLOT_W);
+      const fresh = Stage.result(g);
+      NEW.forEach((photo, i) => {
+        const [x, y] = spots[i];
+        const at = [x + SIZE / 2 + 5, y - SIZE - 6];
+        if (!e.opened.includes(photo.id)) unopened(g, ...at);
+        else mark((e.fresh ?? []).includes(photo.id) ? fresh : g, ...at, photo.cat, 22);
+      });
+      pill(g, ...plus(P(-ALBUM_W / 2 + 1.4, -CARD.d / 2), 0, 24), '새 사진');
+      if (e.missed) {
+        // The missed photo gets a red frame, and its name sits right under it.
+        const [x, y] = spots[2];
+        make('rect', {x: x - SIZE / 2 - 3, y: y - SIZE - 5, width: SIZE + 6, height: SIZE + 6, rx: 4, fill: 'none', stroke: RED, 'stroke-width': 2.6}, g);
+        pill(g, x - 10, y + 22, '3 놓침', {tone: 'red', size: 15});
+      }
+      if (e.count) pill(g, ...plus(P(-ALBUM_W / 2 + 1.8, -CARD.d / 2), -14, 70), '실제 고양이 1·3·5', {tone: 'teal', size: 14.5, sub: '찾음 2 · 놓침 1'});
+    },
+  },
+
+  // The shared monitor, larger, with the suggested photos and their numbers in violet.
+  monitor: {
+    footprint: 0,
+    outlines(e) {
+      const c = P(e.x, e.y);
+      return monitorShape.map(shape => shape.map(([x, y]) => plus(c, x * MONITOR, y * MONITOR)));
+    },
+    draw(g, e) {
+      const scaled = make('g', {transform: `scale(${MONITOR})`}, g);
+      Stage.objects.screen.draw(scaled, {});
+      const glass = make('g', {transform: faceMatrix(0, -.225, 46)}, scaled);
+      const ink = make('g', {transform: `scale(${(1 / MONITOR).toFixed(4)})`}, e.known ? glass : Stage.result(glass));
+      NEW.filter(photo => SUGGESTED.includes(photo.id)).forEach((photo, i) => {
+        const x = (i - 1) * 31;
+        photoArt(make('g', {transform: `translate(${x} 0)`}, ink), 27, photo.kind);
+        make('circle', {cx: x - 11, cy: 12, r: 8, fill: '#e7ddf5', stroke: VIOLET, 'stroke-width': 1.5}, ink);
+        text(ink, x - 11, 17, photo.id, 14, {fill: VIOLET, mark: 'suggested-id'});
+        // The wrong pick gets a red frame on the screen, matching its red name.
+        if (e.wrong && photo.id === '2') make('rect', {x: x - 15.5, y: -15.5, width: 31, height: 31, rx: 3, fill: 'none', stroke: '#ff7a6b', 'stroke-width': 2.6}, ink);
+      });
+      if (e.wrong) pill(g, ...plus(P(2.5 * MONITOR, 0, 50 * MONITOR), 8, 0), '2 잘못 고름', {tone: 'red', size: 15, align: 'left'});
+      if (e.count) pill(g, ...plus(P(2.5 * MONITOR, 0, 50 * MONITOR), 8, 38), '제안 1·2·5', {tone: 'teal', size: 14.5, sub: '맞음 2 · 잘못 1', align: 'left'});
+    },
+  },
+
+  // A person, who opens photos and puts ○ or × on them.
+  person: {
+    footprint: 3.4,
+    outlines: e => [boxOutline(e.x, e.y, PERSON.w, PERSON.w, PERSON.h + 24)],
+    draw(g) {
+      const {top: [x, y]} = block(g, 0, 0, {w: PERSON.w, d: PERSON.w, h: PERSON.h, color: 'green', r: 8});
+      make('circle', {cx: x, cy: y - 12, r: 11, fill: '#f3cfa8', stroke: INK, 'stroke-width': 1.6}, g);
+      make('path', {d: `M${x - 11} ${y - 14} Q${x} ${y - 30} ${x + 11} ${y - 14} Q${x + 4} ${y - 20} ${x - 11} ${y - 14}Z`, fill: '#4a3a2c'}, g);
+      pill(g, ...plus(P(PERSON.w / 2, -PERSON.w / 2), 6, 22), '사람', {align: 'left'});
+    },
+  },
+};
+
+// Places in floor units: the photo card at the lower left, the computer in the middle, the monitor at the upper
+// right; the person stands at the card's right end and opens the photos on it.
+const AT = {album: [0, -11], computer: [0, 0], monitor: [0, 9.5], person: [6.5, -3.5]};
+
+function sceneOf(step) {
+  const s = step.scene;
+  const at = name => ({x: AT[name][0], y: AT[name][1]});
+  const ents = {
+    album: {type: 'album', ...at('album'), opened: s.opened, fresh: s.fresh ?? (s.wrong ? [] : SUGGESTED), missed: s.missed, count: s.counts},
+    computer: {type: 'computer', ...at('computer'), tag: '고양이 찾기'},
+    monitor: {type: 'monitor', ...at('monitor'), known: s.wrong, wrong: s.wrong, count: s.counts},
+    person: {type: 'person', ...at('person')},
+  };
+  const links = {
+    input: {from: 'album', to: 'computer', carry: {value: '1–5', tone: 'amber'}, phase: 0},
+    suggest: {from: 'computer', to: 'monitor', carry: {value: '1 · 2 · 5', tone: 'violet'}, phase: 1},
+    // The person takes the photos they open from the card; their ○ and × appear on the card when those arrive.
+    open: {from: 'album', to: 'person', carry: {value: s.fresh ? '3 · 4' : '1 · 2 · 5', tone: 'green'}, phase: 2},
+  };
+  return {ents, links, memo: s.memo ?? null};
 }
 
-function updatePhotoCheck() {
-  const practice = scene.querySelector('.check-practice');
-  if (!practice || state.index < 0) return;
-  const step = lesson[state.index];
-  const selected = state.answers.get(state.index);
-  const correct = selected === step.quiz[1];
-  const status = correct ? 'correct' : selected === undefined ? 'waiting' : 'retry';
-  if (practice.dataset.status !== status) {
-    practice.dataset.status = status;
-    practice.querySelector('.check-answer').textContent = correct ? selected : selected === undefined ? '선택 대기' : '다시 선택';
-    const card = practice.querySelector('.check-practice-result');
-    card.classList.toggle('check-found', correct);
-    card.classList.toggle('check-wrong', status === 'retry');
-    card.classList.toggle('check-unknown', status === 'waiting');
-  }
-  const reading = workspace.classList.contains('course-reading');
-  const parts = reading ? [step.description] : [step.practiceDescription,
-    correct ? step.quiz[3] : status === 'retry' ? feedbackMessages[1] : ''];
-  const localized = parts.filter(Boolean).map(part => window.courseI18n?.translate(part) ?? part).join(' ');
-  for (const id of ['scene-desc', 'course-diagram-desc']) {
-    const node = byId(id);
-    if (node && node.textContent !== localized) node.textContent = localized;
-  }
-}
-
-const practiceChanges = new MutationObserver(updatePhotoCheck);
-practiceChanges.observe(scene, {childList:true});
-practiceChanges.observe(workspace, {attributes:true, attributeFilter:['class']});
-practiceChanges.observe(byId('choices'), {childList:true, subtree:true, attributes:true, attributeFilter:['aria-pressed']});
-window.addEventListener('course:lang', updatePhotoCheck);
+Stage.create({steps: lesson.steps, scene: sceneOf, types});
 </script>
-<script src="../shared/reading-lesson.js?v=b4d45e8ddc5bfaac"></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 {
   "lessons": {
+    "ai/new-photo-errors": "aa8a28cc7ab9a19d92988c3480f921f14658885d",
     "ai/photo-search": "c451b034c43f3a2c41ed8aab4ea25f6ab5bf7079",
     "ai/rules-and-examples": "db7f018924b254dc7b1d72e2b8253ef925fbe5ec",
     "computer-architecture/adder": "8059e41fe1b95274ba0fb1165add6218eb537ded",
@@ -29,5 +30,5 @@
     "programming/stack": "6a3a68f632c178a93a4947be5679e79d436cba8c",
     "programming/variables": "8291a9110901af3e6035bf8a33dcff9aa2b0a123"
   },
-  "source_tip": "db7f018924b254dc7b1d72e2b8253ef925fbe5ec"
+  "source_tip": "aa8a28cc7ab9a19d92988c3480f921f14658885d"
 }

@@ -4870,8 +4870,8 @@ const courseCatalog = {
           "id": "two-sensor-alert",
           "title": "온도와 진동, 두 조건으로 경보 내기",
           "titleEn": "Two-sensor alert rules",
-          "question": "온도가 그대로일 때 진동이, 진동이 그대로일 때 온도가 경보를 바꾸는 이유는 무엇일까요?",
-          "format": "실험",
+          "question": "두 조건을 '그리고'로 묶은 경보 규칙은 언제 경보를 낼까요?",
+          "format": "단계 그림",
           "requires": [
             "ai/rules-and-examples"
           ],

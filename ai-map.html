@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <script src="shared/device-access.js?v=1f73c765843f36b1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// The old AI map is retired: every AI line now has its own subject map, as computer science does.
+(() => {
+  const query = new URLSearchParams(location.search);
+  const subjects = {1: 'ai', 2: 'ai-search', 3: 'ai-applied', 4: 'ai-vision', 5: 'ai-robotics', 6: 'ai-generative', 7: 'ai-retrieval', 8: 'ai-systems'};
+  const next = new URLSearchParams({subject: subjects[query.get('line')] ?? 'ai'});
+  if (query.get('lang')) next.set('lang', query.get('lang'));
+  location.replace('./map.html?' + next);
+})();
+</script>
 <title>AI 노선도</title>
 <script>
 // This entry can stay cached. Every navigation asks Pages for the currently published view.

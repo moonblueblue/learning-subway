@@ -47,7 +47,7 @@ function renderTopicNavigation() {
       if (topic.id === 'ai') nav.append(document.createElement('hr'));
       nav.append(link);
     }
-    const entry = topic.line ? './ai-map.html?v=f151c1fc27eab65c' : './index.html';
+    const entry = topic.line ? './ai-map.html?v=fa5a15a928c8187b' : './index.html';
     const [path, query] = entry.split('?');
     const params = new URLSearchParams(query);
     if (topic.line) params.set('line', topic.line);

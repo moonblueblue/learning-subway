@@ -286,8 +286,11 @@
   menu.setAttribute('aria-controls', 'course-drawer');
   menu.setAttribute('aria-haspopup', 'dialog');
   menu.setAttribute('aria-expanded', 'false');
-  const brand = element('a', 'course-brand', aiLine ? 'AI 노선도' : 'Learning Subway');
-  brand.href = aiLine ? '../ai-map.html?v=f151c1fc27eab65c&' + new URLSearchParams({line: aiLine.id, lesson: pageRef}) : '../index.html';
+  // The brand returns, through the first page, to the subject map that draws this lesson (a lesson on no map
+  // returns to the first map). Going through index.html keeps the lesson's page transition from being aborted.
+  const brand = element('a', 'course-brand', 'Learning Subway');
+  const subject = courseCatalog.subjectOf?.[pageRef];
+  brand.href = '../index.html' + (subject ? '?' + new URLSearchParams({subject}) : '');
   bar.append(menu, brand);
   // Language switch (Korean default, English second); CSS keeps it at the right end of the bar.
   const langSwitch = element('div');

@@ -21,7 +21,7 @@
 <script defer blocking="render" src="./computer.items.js?v=1442ab25743363ea"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
 <script defer blocking="render" src="../shared/catalog.js?v=a104057bf34508c8"></script>
-<script defer blocking="render" src="./computer.en.js?v=33cf3e39e311676a"></script>
+<script defer blocking="render" src="./computer.en.js?v=6b88cd08398fd20e"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
 <script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
 </head>
@@ -36,10 +36,10 @@
   <div class="workspace">
     <div>
       <section class="panel" aria-labelledby="stage-heading">
-        <div class="stage-top"><h2 id="stage-heading">작업 창과 저장한 파일</h2></div>
+        <div class="stage-top"><h2 id="stage-heading">화면과 컴퓨터 안의 부품</h2></div>
         <div class="stage">
           <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
-            <title id="scene-title">작업 창과 저장한 파일</title>
+            <title id="scene-title">화면과 컴퓨터 안의 부품</title>
             <desc id="scene-desc"></desc>
             <g id="figure" aria-hidden="true"></g>
           </svg>
@@ -70,219 +70,240 @@
 </main>
 <script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
-const STAR = '★';
-const BLANK = '□';
-
 const lesson = {
   motion: true,
   guide: true,
   replay: true,
   question: '똑같이 만든 두 작업 중 창을 닫은 뒤 다시 열 수 있는 것은 어느 쪽일까요?',
   terms: [
-    {term: '메모리', meaning: '컴퓨터가 지금 작업 중인 내용을 두는 곳', step: 8},
-    {term: '저장장치', meaning: '컴퓨터가 파일을 보관하는 곳', step: 8}
+    {term: '메모리', meaning: '지금 작업 중인 내용을 두는 곳. 이 그림에서는 램', step: 9},
+    {term: '저장장치', meaning: '파일을 보관하는 부품. 이 그림에서는 SSD', step: 9}
   ],
   steps: [
     {
-      figure: {custom: true},
-      label: '같은 별 카드', role: '문제',
+      figure: {custom: true}, label: '같은 그림 둘', role: '문제',
       title: '같은 그림으로 시작했는데 결과가 다릅니다',
-      body: '자동 저장을 끈 그림 앱에서 똑같은 별 카드를 두 장 만들었습니다. 창을 닫은 뒤 한쪽은 빈 새 작업이고, 다른 쪽에는 그렸던 별이 다시 보입니다.',
-      takeaway: '왼쪽 별 카드에서 두 길이 갈라지고, 오른쪽 창 둘 중 하나에만 별이 있습니다.',
-      chips: [['작업', '별 카드'], ['파일', '저장 여부 ?'], ['다시 연 창', '빈 카드 · 별']],
+      body: '자동 저장을 끈 그림 앱에서 똑같은 별을 그렸습니다. 창을 닫은 뒤 한쪽 작업에서는 별이 다시 보이지만, 다른 쪽에서 새로 연 창은 비어 있습니다.',
+      takeaway: '같은 별에서 길이 갈라집니다. 오른쪽 화면 두 대 중 어느 쪽에만 별이 있나요?',
+      chips: [['램', '?'], ['SSD', '저장 여부 ?'], ['화면', '빈 카드 · 별']],
       scene: {mode: 'question'},
-      description: '두 작업의 같은 별 그림이 있는 왼쪽 창에서 길이 갈라집니다. 가운데 두 파일 목록에 저장 여부가 물음표로 표시되고, 오른쪽 위 창에는 빈 카드, 아래 창에는 별 카드가 보입니다.'
+      description: '왼쪽 화면 속 앱에 별이 한 개 있습니다. 저장 여부가 가려진 두 갈래 끝의 화면에서 위쪽 창은 비어 있고 아래쪽 창에는 별이 보입니다.'
     },
     {
-      figure: {custom: true},
-      label: '저장 안 함', role: '해 보기',
-      title: '저장하지 않고 닫으면 새 작업은 빈 카드입니다',
-      body: '이번에는 저장 없이 창을 닫습니다. 별 파일을 만든 적이 없어서 새 작업을 열면 빈 카드부터 시작합니다.',
-      takeaway: '가운데 파일 목록은 비어 있고, 오른쪽 새 작업 창에 별이 돌아오지 않습니다.',
-      chips: [['작업', '별 카드'], ['파일', '없음'], ['다시 연 창', '빈 카드']],
+      figure: {custom: true}, label: '저장 안 함', role: '해 보기',
+      title: '저장 없이 닫으면 새 작업은 빈 카드입니다',
+      body: '저장하지 않고 그림 앱의 창을 닫습니다. SSD에 별 파일이 생기지 않았고, 새 창에 보일 별도 램에 없습니다.',
+      takeaway: '왼쪽 두 부품과 오른쪽 새 창 어디에도 별이 없습니다.',
+      chips: [['램', '별 없음'], ['SSD', '파일 없음'], ['화면', '빈 카드']],
       scene: {mode: 'discard'},
-      description: '왼쪽의 별을 그렸던 창에서 가운데 파일 목록으로 향하는 길에 저장 없이 닫기가 표시되어 있습니다. 가운데 목록은 비어 있습니다. 오른쪽에는 파일을 열지 않고 시작한 새 작업 창의 빈 카드가 있습니다.'
+      description: '왼쪽의 램과 가운데 SSD의 표시 칸이 모두 비어 있습니다. 오른쪽 모니터 속 새 작업 창에는 별이 없습니다.'
     },
     {
-      figure: {custom: true},
-      label: '파일로 저장', role: '해 보기',
-      title: '저장하면 별이 작업 창과 파일에 함께 있습니다',
-      body: '같은 별 카드를 그리고 이번에는 저장합니다. 작업 창의 별은 그대로 있고, 같은 그림을 담은 파일이 따로 생깁니다.',
-      takeaway: '파일 복사본이 도착한 뒤 왼쪽 창과 가운데 파일에 별이 하나씩 보입니다.',
-      chips: [['작업', '별 카드'], ['파일', '별 카드'], ['다시 연 창', '아직 안 엶']],
+      figure: {custom: true}, label: '별 다시 그리기', role: '해 보기',
+      title: '작업 창의 별은 램에도 있습니다',
+      body: '별을 다시 그립니다. 작업 중인 별은 컴퓨터 안의 램에 들어 있고 그 모습을 작업 창에서 볼 수 있습니다. 아직 파일은 없습니다.',
+      takeaway: '램에 생긴 별이 오른쪽 창에도 보이고, SSD는 비어 있습니다.',
+      chips: [['램', '별'], ['SSD', '파일 없음'], ['화면', '별']],
+      scene: {mode: 'draw'},
+      description: '왼쪽 초록 램에 별이 있고 그 값이 오른쪽 화면에 도착하면 앱 창에도 별이 나타납니다. SSD의 파일 표시는 비어 있습니다.'
+    },
+    {
+      figure: {custom: true}, label: '파일로 저장', role: '해 보기',
+      title: '파일로 저장해도 작업 사본은 남습니다',
+      body: '별을 저장합니다. 램과 화면의 별은 그대로이고, SSD에 같은 별을 담은 파일이 따로 생깁니다.',
+      takeaway: '램의 별이 계속 보이는 동안 사본이 SSD에 도착하는지 보세요.',
+      chips: [['램', '별'], ['SSD', '별 파일'], ['화면', '별']],
       scene: {mode: 'save'},
-      description: '열린 작업 창에 별이 있습니다. 저장한 파일이 왼쪽 작업 창에서 가운데 파일 목록으로 흘러가면, 작업 창의 별은 남고 목록에도 별이 새겨진 파일이 나타납니다.'
+      description: '램의 별이 화면에 보이는 동안 별 사본이 램에서 SSD로 흐릅니다. SSD에 닿으면 세 곳에 같은 별이 보입니다.'
     },
     {
-      figure: {custom: true},
-      label: '창을 닫기', role: '해 보기',
+      figure: {custom: true}, label: '창 닫기', role: '해 보기',
       title: '창을 닫아도 저장한 파일은 남습니다',
-      body: '저장하고 나서 작업 창을 닫습니다. 화면에서 작업이 사라져도 별 카드는 파일 목록에 있습니다.',
-      takeaway: '왼쪽 작업 창에서 별이 사라졌습니다. 가운데 별 파일은 같은 자리에 있습니다.',
-      chips: [['작업', '창 닫힘'], ['파일', '별 카드'], ['다시 연 창', '아직 안 엶']],
-      scene: {mode: 'closed'},
-      description: '왼쪽 작업 창이 닫혀 별이 보이지 않습니다. 가운데 파일 목록에는 전 단계와 같은 별 파일이 남아 있습니다.'
+      body: '그림 앱의 창을 닫습니다. 작업에 쓰던 별은 램과 화면에서 사라지고, SSD에는 저장해 둔 파일이 남습니다.',
+      takeaway: '램과 화면에서 별이 사라졌지만, SSD에서는 별을 그대로 볼 수 있습니다.',
+      chips: [['램', '별 없음'], ['SSD', '별 파일'], ['화면', '창 닫힘']],
+      scene: {mode: 'close'},
+      description: '왼쪽 램의 별이 사라지고 오른쪽 화면에는 앱 창이 없습니다. 가운데 SSD에만 별 파일이 있습니다.'
     },
     {
-      figure: {custom: true},
-      label: '파일 다시 열기', role: '답',
-      title: '작업 창으로 불러와도 파일은 그대로입니다',
-      body: '파일 목록에서 별 카드를 엽니다. 오른쪽 작업 창에 같은 별이 나타나고, 보관해 둔 파일도 그대로 남습니다.',
-      takeaway: '가운데 별 파일이 제자리인 동안 오른쪽 창에 같은 별이 나타나는 것을 보세요.',
-      chips: [['작업', '창 닫힘'], ['파일', '별 카드'], ['다시 연 창', '별 카드']],
+      figure: {custom: true}, label: '파일 열기', role: '답',
+      title: '저장한 파일을 램으로 다시 불러옵니다',
+      body: 'SSD의 별 파일을 엽니다. SSD의 파일은 제자리에 있고, 그 사본이 램으로 와서 오른쪽 앱 창에 별이 다시 보입니다.',
+      takeaway: 'SSD에서 램으로 가는 별에 이어, 램에서 화면으로 가는 화살표를 보세요.',
+      chips: [['램', '별'], ['SSD', '별 파일'], ['화면', '별']],
       scene: {mode: 'open'},
-      description: '왼쪽의 원래 창은 닫혀 있습니다. 가운데 별 파일에서 복사본이 오른쪽 작업 창으로 이동해 별이 표시되고, 가운데 별 파일은 그대로 남습니다.'
+      description: '가운데 SSD의 별 파일에서 복사본이 왼쪽 램으로 갑니다. SSD에는 별이 계속 보이고, 램에 도착한 별은 오른쪽 앱 창에도 나타납니다.'
     },
     {
-      figure: {custom: true},
-      label: '전원 끄기', role: '사례',
-      title: '컴퓨터 전원을 꺼도 저장한 파일은 남습니다',
-      body: '이번에는 컴퓨터 전원을 끕니다. 컴퓨터가 작업 중에 두던 내용은 사라지고, 앞에서 저장해 둔 별 카드는 파일로 남습니다.',
-      takeaway: '왼쪽 컴퓨터와 오른쪽 화면이 꺼져 있어도 가운데 파일에는 별이 있습니다.',
-      chips: [['작업', '전원 꺼짐'], ['파일', '별 카드'], ['다시 연 창', '꺼짐']],
+      figure: {custom: true}, label: '전원 끄기', role: '사례',
+      title: '전원을 꺼도 SSD의 파일은 남습니다',
+      body: '컴퓨터 전원을 끕니다. 램에 있던 작업 사본은 사라지고, SSD에 저장해 둔 별 파일은 남습니다.',
+      takeaway: '전원 꺼짐 표시 아래의 램과 SSD 가운데 별이 남아 있는 쪽을 보세요.',
+      chips: [['램', '별 없음'], ['SSD', '별 파일'], ['화면', '꺼짐']],
       scene: {mode: 'off'},
-      description: '왼쪽 본체에 전원 꺼짐 표시가 있고, 오른쪽 화면은 꺼져 있습니다. 가운데 파일 목록의 별 카드는 지워지지 않습니다.'
+      description: '컴퓨터 전원 꺼짐이 표시됩니다. 초록 램은 비었고 오른쪽 화면은 어두우며, 가운데 SSD에는 별 파일이 남았습니다.'
     },
     {
-      figure: {custom: true},
-      label: '다시 켜고 열기', role: '사례',
-      title: '다시 켠 뒤에도 저장한 별 카드를 열 수 있습니다',
-      body: '컴퓨터를 다시 켭니다. 저장해 둔 별 카드를 목록에서 열면 같은 별이 작업 창에 돌아옵니다.',
-      takeaway: '왼쪽의 전원이 켜지고, 가운데에 남아 있던 파일의 사본이 오른쪽 창으로 갑니다.',
-      chips: [['작업', '전원 켜짐'], ['파일', '별 카드'], ['다시 연 창', '별 카드']],
-      scene: {mode: 'restart'},
-      description: '왼쪽 본체에 전원 켜짐 표시가 있습니다. 전원을 끄기 전부터 가운데에 있던 별 파일의 복사본이 오른쪽 창에 도착하면 별이 보입니다.'
+      figure: {custom: true}, label: '전원 다시 켜기', role: '사례',
+      title: '다시 켜도 SSD의 별 파일은 그대로입니다',
+      body: '컴퓨터를 다시 켭니다. 아직 별 파일을 열지 않아 작업 사본은 없고, SSD에 보관한 파일은 그대로 있습니다.',
+      takeaway: '화면은 켜졌지만 별은 앞과 같이 SSD에만 남아 있습니다.',
+      chips: [['램', '별 없음'], ['SSD', '별 파일'], ['화면', '켜짐']],
+      scene: {mode: 'powerOn'},
+      description: '컴퓨터 전원이 켜져 화면에 바탕 화면이 보입니다. SSD에는 같은 별 파일이 남고 램에는 그 별의 작업 사본이 아직 없습니다.'
     },
     {
-      figure: {custom: true},
-      label: '메모리와 저장', role: '정리',
+      figure: {custom: true}, label: '메모리와 저장', role: '정리',
       title: '메모리는 작업을 담고 저장장치는 파일을 보관합니다',
-      body: '창에서 보고 있는 별의 작업 사본은 메모리에 있습니다. 저장장치에는 보관할 별 파일이 따로 있어서 창을 닫거나 컴퓨터 전원을 꺼도 파일이 남습니다.',
-      takeaway: '가운데 파일과 오른쪽 작업 사본 사이에서 두 화살표가 어느 방향으로 가는지 보세요.',
-      chips: [['작업', '작업 창'], ['파일', '별 카드'], ['다시 연 창', '별 카드']],
-      scene: {mode: 'restart', recap: true, memo: ['저장 → 파일, 열기 → 작업 사본']},
-      description: '가운데 저장장치의 별 파일과 오른쪽 메모리의 작업 사본에 같은 별이 있습니다. 파일 열기 화살표는 파일에서 작업 사본으로 가고, 저장 화살표는 작업 사본에서 파일로 돌아옵니다.'
+      body: '지금 작업하는 사본은 메모리인 램에 있고, 보관하는 파일은 저장장치인 SSD에 있습니다. 저장과 파일 열기는 두 부품 사이에서 반대 방향으로 사본을 만듭니다.',
+      takeaway: '저장할 때와 파일을 열 때 어느 부품으로 사본이 가는지 화살표를 따라가 보세요.',
+      chips: [['램', '별 없음'], ['SSD', '별 파일'], ['화면', '켜짐']],
+      scene: {mode: 'recap', memo: ['저장 → SSD, 열기 → 램']},
+      description: '왼쪽 램은 메모리, 가운데 SSD는 저장장치로 표시됩니다. 저장 화살표는 램에서 SSD로, 열기 화살표는 SSD에서 램으로 갑니다. 아직 파일을 열지 않았으므로 별은 SSD에만 보입니다.'
     }
   ]
 };
 
-const {P, plus, make, block, pill, faceMatrix, boxOutline, INK} = Stage;
-const {screen, computer, label} = Stage.objects;
-const tray = {w: 4.5, d: 3.4, h: 7};
-const paper = {w: 2.8, d: .16, h: 30, z: tray.h};
-const wall = {w: tray.w, d: .35, h: 24, z: tray.h};
-const FRONT = -1.48;
-const BACK = 1.48;
+const {P, plus, block, boxOutline, faceMatrix, make, pill, INK} = Stage;
+const {screen, label} = Stage.objects;
+Stage.palette.ramBoard = [['#3b936b', '#297253'], ['#276e52', '#18523b']];
+Stage.palette.silverDrive = [['#f1f5f7', '#ccd8e0'], ['#b8c8d3', '#8fa4b2']];
+const dimm = {w: 6.7, d: .54, h: 37};
+const drive = {w: 4.1, d: 3.55, h: 13};
+
+function star(g, x, y, pending, scale = 1) {
+  const value = pending ? Stage.result(g) : g;
+  make('path', {
+    d: 'M0 -12 3.7 -4 12 -3.5 6 2.5 7.4 11 0 6.6 -7.4 11 -6 2.5 -12 -3.5 -3.7 -4Z',
+    transform: `translate(${x} ${y}) scale(${scale})`, fill: '#6d3b88', 'data-star': '',
+  }, value);
+}
 
 const types = {
-  screen,
-  computer,
   label,
-  files: {
-    footprint: 5.3,
-    outlines(e) {
-      return [
-        boxOutline(e.x, e.y, tray.w, tray.d, tray.h),
-        boxOutline(e.x, e.y + BACK, wall.w, wall.d, wall.h, wall.z),
-        boxOutline(e.x, e.y + FRONT, wall.w, wall.d, 11, wall.z),
-        ...(e.mark ? [boxOutline(e.x, e.y, paper.w, paper.d, paper.h, paper.z)] : []),
-        ...(e.hidden ? [boxOutline(e.x, e.y, tray.w, tray.d, 5, tray.h + 20)] : []),
-      ];
-    },
+  monitor: {
+    ...screen,
     draw(g, e) {
-      block(g, 0, 0, {...tray, color: 'frame', r: 6});
-      block(g, 0, BACK, {...wall, color: 'yellow', r: 5});
-      const side = {w: .28, d: 2.68, h: 13, z: tray.h, color: 'frame', r: 4};
-      block(g, -2.1, 0, side);
-      if (e.mark) {
-        const sheet = e.revealOnArrival ? Stage.result(g) : g;
-        block(sheet, 0, 0, {...paper, color: 'paper', r: 3});
-        const print = make('g', {class: 'cg-solid', transform: faceMatrix(0, -.09, tray.h + 16)}, sheet);
-        make('text', {
-          x: 0, y: 6, 'font-size': 16, 'font-weight': 850, 'text-anchor': 'middle', fill: '#245d44',
-        }, print).textContent = e.mark;
+      screen.draw(g, {});
+      // The shared monitor's content group places the app on the real display face.
+      const emptyContent = g.querySelector('.cg-result');
+      const display = emptyContent.parentNode;
+      emptyContent.remove();
+      if (e.window === 'app') {
+        const app = make('g', {class: 'cg-solid'}, display);
+        make('rect', {x: -25, y: -15, width: 50, height: 30, rx: 2, fill: '#fffaf1', stroke: '#789587', 'stroke-width': .8}, app);
+        make('path', {d: 'M-24 -9H24', stroke: '#86a89a', 'stroke-width': 1.6}, app);
+        make('circle', {cx: -20, cy: -12, r: 1.4, fill: '#bb6f58'}, app);
+        make('circle', {cx: -15.3, cy: -12, r: 1.4, fill: '#657f73'}, app);
+        if (e.value) star(app, 0, 3.7, e.arrival, .91);
+      } else if (e.window === 'desktop') {
+        make('rect', {x: -30, y: -16, width: 60, height: 32, rx: 3, fill: '#45667d'}, display);
       }
-      block(g, 2.1, 0, side);
-      block(g, 0, FRONT, {...wall, h: 11, color: 'yellow', r: 4});
-      if (e.hidden) {
-        block(g, 0, 0, {...tray, h: 5, z: tray.h + 20, color: 'base', r: 5});
+      pill(g, e.captionX ?? 18, 33, '화면');
+    },
+  },
+  ram: {
+    footprint: 6.9,
+    outlines: e => [boxOutline(e.x, e.y, dimm.w, dimm.d, dimm.h)],
+    draw(g, e) {
+      block(g, 0, 0, {...dimm, color: 'ramBoard', r: 4});
+      const front = make('g', {class: 'cg-solid', transform: faceMatrix(0, -.28, 19)}, g);
+      [-31.5, -10.5, 10.5, 31.5].forEach((x, i) => {
+        make('rect', {x: x - (i === 1 ? 10.5 : 9), y: -14, width: i === 1 ? 21 : 18, height: 22, rx: 2, fill: i === 1 ? '#e8f3e9' : '#293734', stroke: '#163626', 'stroke-width': 1.3}, front);
+      });
+      for (let i = 0; i < 12; i++) {
+        const x = -41 + i * 7.3 + (i >= 7 ? 3 : 0);
+        make('rect', {x, y: 12, width: 4.4, height: 5, rx: .65, fill: '#f3cd72'}, front);
       }
-      pill(g, e.recap ? -7 : 14, e.recap ? 47 : 34, '파일 목록');
+      if (e.value) star(front, -10.5, -3, e.arrival, .75);
+      pill(g, -18, e.recap ? 51 : 38, '램', {sub: e.recap ? '메모리' : undefined, tone: e.recap ? 'teal' : 'paper', size: e.recap ? 16 : undefined});
+    },
+  },
+  ssd: {
+    footprint: 5.3,
+    outlines: e => [boxOutline(e.x, e.y, drive.w, drive.d, drive.h)],
+    draw(g, e) {
+      block(g, 0, 0, {...drive, color: 'silverDrive', r: 6});
+      const detail = make('g', {class: 'cg-solid'}, g);
+      const corner = (x, y) => P(x, y, drive.h);
+      for (const x of [-1.65, 1.65]) {
+        for (const y of [-1.35, 1.35]) {
+          const [cx, cy] = corner(x, y);
+          make('ellipse', {cx, cy, rx: 2.6, ry: 1.8, fill: '#6e818d', stroke: '#465760', 'stroke-width': 1}, detail);
+        }
+      }
+      const port = [[-.9, .4], [.95, .4], [.95, -.33], [-.9, -.33]]
+        .map(([x, z]) => P(x, -1.79, 5 + 4 * z).join(',')).join(' ');
+      make('polygon', {points: port, fill: '#293734', stroke: '#4c6270', 'stroke-width': 1}, detail);
+      const sticker = [[-1.24, -1.10], [-1.24, 1.12], [1.19, 1.12], [1.19, -1.10]]
+        .map(([x, y]) => corner(x, y).join(',')).join(' ');
+      make('polygon', {points: sticker, fill: '#f6f8f4', stroke: '#9aabb2', 'stroke-width': 1.1}, detail);
+      if (e.value) star(detail, ...plus(corner(-.04, .07), 0, -1), e.arrival, .89);
+      pill(g, e.recap ? 10 : 19, e.recap ? -69 : 40, 'SSD', {sub: e.recap ? '저장장치' : undefined, tone: e.recap ? 'teal' : 'paper', size: e.recap ? 16 : undefined});
     },
   },
 };
 
-const lanes = [-5, 5];
-const elbow = (a, b) => a.x === b.x ? [] : [[a.x, (a.y + b.y) / 2], [b.x, (a.y + b.y) / 2]];
+const elbow = (a, b) => [[a.x, (a.y + b.y) / 2], [b.x, (a.y + b.y) / 2]];
+const outerReturn = (a, b) => [[9.9, a.y], [9.9, b.y]];
+const mark = {value: '★', tone: 'green'};
 
 function sceneOf(step) {
-  const {mode, recap, memo = null} = step.scene;
-  const compare = mode === 'question';
-  const isOff = mode === 'off';
-  const powered = isOff || mode === 'restart';
-  const isClosed = mode === 'closed' || mode === 'open';
-  const opens = mode === 'open' || mode === 'restart';
-  const ents = {
-    work: powered
-      ? {type: 'computer', x: 0, y: -11.7}
-      : {type: 'screen', x: 0, y: -11.7, result: isClosed ? null : STAR, revealOnArrival: false},
-  };
+  const {mode, memo = null} = step.scene;
+  const ents = {};
   const links = {};
 
-  function labelAt(key, owner, offset, text, tone = 'paper', sub) {
-    const {x, y} = ents[owner];
-    const at = plus(P(x, y), ...offset);
-    ents[key] = {type: 'label', x: 0, y: 0, at, text, tone, sub};
+  function status(key, text, at, tone = 'amber') {
+    ents[key] = {type: 'label', x: 0, y: 0, text, at, tone};
   }
 
-  if (powered) {
-    labelAt('workStatus', 'work', [-21, -96], isOff ? '전원 꺼짐' : '전원 켜짐', isOff ? 'gray' : 'amber');
+  if (mode === 'question') {
+    ents.original = {type: 'monitor', x: 0, y: -11.9, window: 'app', value: true, captionX: -11};
+    ents.blank = {type: 'monitor', x: -4.8, y: 10.8, window: 'app', value: false, captionX: 18};
+    ents.result = {type: 'monitor', x: 4.8, y: 10.8, window: 'app', value: true, captionX: 18};
+    status('autosave', '자동 저장 꺼짐', plus(P(0, -11.9), -29, -106), 'gray');
+    status('hiddenSave', '저장 여부 ?', plus(P(0, .1), 31, -46), 'gray');
+    links.blank = {from: 'original', to: 'blank', via: elbow};
+    links.result = {from: 'original', to: 'result', via: elbow};
+    return {ents, links, memo};
   }
-  else {
-    labelAt('workName', 'work', [7, 25], compare ? '둘 다 같은 작업' : '작업 창');
-    if (isClosed) labelAt('workStatus', 'work', [-15, -103], '창 닫힘', 'gray');
-    if (compare) labelAt('workStatus', 'work', [-42, -101], '자동 저장 꺼짐', 'gray');
+
+  const recap = mode === 'recap';
+  const opens = mode === 'open';
+  const powerOn = mode === 'powerOn';
+  const off = mode === 'off';
+  const closed = mode === 'close';
+  const hasWorking = mode === 'draw' || mode === 'save' || opens;
+  const hasFile = mode === 'save' || closed || opens || off || powerOn || recap;
+
+  ents.ram = {type: 'ram', x: 0, y: -10.8, value: hasWorking, arrival: opens, recap};
+  ents.drive = {type: 'ssd', x: 5, y: 1, value: hasFile, arrival: mode === 'save', recap};
+  ents.result = {
+    type: 'monitor', x: -3, y: 12, captionX: recap ? 56 : 18,
+    window: off ? 'off' : (closed || powerOn || recap) ? 'desktop' : 'app',
+    value: hasWorking, arrival: mode === 'draw' || opens,
+  };
+
+  links.display = {from: 'ram', to: 'result', via: elbow, waiting: !hasWorking};
+  if (mode === 'draw') links.display.carry = mark;
+
+  if (opens) {
+    links.read = {from: 'drive', to: 'ram', via: elbow, carry: mark};
+    status('read', '파일 열기', plus(P(5, 1), 12, -55));
+  } else {
+    links.save = {from: 'ram', to: 'drive', via: elbow, waiting: mode !== 'save'};
+    if (mode === 'save') links.save.carry = mark;
+    if (mode === 'save') status('save', '저장', plus(P(5, 1), 12, -55));
+    if (recap) status('save', '저장 방향', plus(P(3.75, -4.9), -20, 19));
   }
-
-  const saved = mode === 'save' || isClosed || powered;
-  const positions = compare ? lanes : [0];
-  positions.forEach((x, i) => {
-    const file = i === 0 ? 'filesA' : 'filesB';
-    const out = i === 0 ? 'screenA' : 'screenB';
-    ents[file] = {type: 'files', x, y: 0, mark: saved ? STAR : null, hidden: mode === 'question', revealOnArrival: mode === 'save', recap};
-
-    if (mode === 'question') labelAt('choice' + i, file, [0, -77], '저장 여부 ?', 'gray');
-    if (mode === 'discard') {
-      labelAt('choice' + i, file, [-16, -75], '저장 없이 닫기', 'amber');
-    }
-    if (mode === 'save') labelAt('choice' + i, file, [-35, -79], '저장', 'amber');
-    if (opens && !recap) labelAt('choice' + i, file, [-30, -76], '파일 열기', 'amber');
-
-    if (compare || mode === 'discard' || mode === 'save') {
-      links['in' + i] = {from: 'work', to: file, via: elbow};
-      if (mode === 'save') links['in' + i].carry = {value: STAR, tone: 'green'};
-    }
-    if (mode === 'save' || mode === 'closed') return;
-
-    const restores = opens || i === 1;
-    const showsCopy = opens && !recap;
-    ents[out] = {type: 'screen', x, y: 11.5, result: isOff ? null : (restores ? STAR : BLANK), revealOnArrival: showsCopy};
-    if (!recap) {
-      const name = isOff ? '꺼진 화면' : restores ? '다시 연 창' : mode === 'discard' ? '빈 새 작업 창' : '새 작업 창';
-      labelAt('screenName' + i, out, [33, 36], name);
-    }
-    if (!isOff && mode !== 'discard') {
-      links['out' + i] = {from: file, to: out, via: elbow};
-      if (showsCopy) links['out' + i].carry = {value: STAR, tone: 'green'};
-    }
-    if (recap) {
-      labelAt('storageName', file, [-28, -81], '저장장치', 'teal');
-      labelAt('memoryName', out, [-100, -52], '메모리', 'teal', '작업 사본');
-      labelAt('openDirection', file, plus(P(0, 5.4), -8, -37), '파일 열기', 'amber');
-      labelAt('saveDirection', file, plus(P(5.6, 5.4), 6, 33), '저장', 'amber');
-      links.save = {from: out, to: file, via: (a, b) => [[a.x + 5.6, a.y], [b.x + 5.6, b.y]]};
-    }
-  });
+  if (mode === 'discard') status('discard', '저장 없이 닫기', plus(P(0, -10.8), -20, -79), 'gray');
+  if (off || powerOn || recap) {
+    status('power', off ? '컴퓨터 전원 꺼짐' : '컴퓨터 전원 켜짐', plus(P(0, -10.8), -15, -79), off ? 'gray' : 'amber');
+  }
+  if (recap) {
+    links.read = {from: 'drive', to: 'ram', via: outerReturn, waiting: true};
+    status('read', '열기 방향', plus(P(9.9, -6.2), -52, 46));
+  }
   return {ents, links, memo};
 }
 

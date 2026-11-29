@@ -5088,7 +5088,7 @@ const courseCatalog = {
           "title": "미분과 편미분으로 민감도 읽기",
           "titleEn": "Reading sensitivity with derivatives",
           "question": "모델의 손실이 두 매개변수 중 어느 쪽에 더 민감한지 어떻게 읽을까요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "ai/logistic-log-loss"
           ],

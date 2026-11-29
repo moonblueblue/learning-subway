@@ -4,6 +4,7 @@
     "ai/base-rate-bayes": "a63b36800b807e1e595f49272b002c8664232683",
     "ai/decision-owner": "8baca30707463c9d34cd8134f8d66ff2523ceee5",
     "ai/delayed-labels": "149f3b5e12d3c5caa99130a4e257b77d98bfb897",
+    "ai/derivatives-sensitivity": "e75b3e152c3d6aa22346980365b4f8f8a90e4167",
     "ai/dot-product": "27fbe36618f58593a7bc000598113df4d478b3d6",
     "ai/fit-preprocessing": "a554055afee3074c81fbf6e74937c2a155829419",
     "ai/future-leakage": "666a8b4273dcd13fd92b83cb1e30b09e1b284013",
@@ -81,5 +82,5 @@
     "software-engineering/debugging": "b35116d13d94bdb0bb3cf2b5d423e26ae06235c6",
     "software-engineering/devtools": "a99bd273f128a93c5a6bcbba297cc3a8e3f113be"
   },
-  "source_tip": "ece3d1f30c253d59c5dac89707a8fc19b10a2463"
+  "source_tip": "e75b3e152c3d6aa22346980365b4f8f8a90e4167"
 }

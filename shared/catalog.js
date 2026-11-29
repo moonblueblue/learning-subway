@@ -3441,8 +3441,10 @@ const courseCatalog = {
           "title": "개발 도구",
           "titleEn": "Developer tools",
           "question": "터미널과 git은 무엇을 대신해 줄까?",
-          "format": "실습",
-          "requires": [],
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/computer"
+          ],
           "page": "software-engineering/devtools.html"
         },
         {

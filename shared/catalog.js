@@ -5172,7 +5172,7 @@ const courseCatalog = {
           "title": "혼동행렬에서 건수 읽기",
           "titleEn": "Counting outcomes in a confusion matrix",
           "question": "여섯 경보 판정을 실제 고장과 맞대면 네 가지 결과가 몇 건씩 나오나요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "ai/regularization-early-stop"
           ],

@@ -3,6 +3,7 @@
     "ai/alert-baseline": "6499768c3f62485c4c906889ee3ab4b13f9e3416",
     "ai/base-rate-bayes": "a63b36800b807e1e595f49272b002c8664232683",
     "ai/chain-rule-backprop": "ebe6b5bfda9e8b1330662e9ec6a57d11db0f8958",
+    "ai/confusion-matrix": "55e9c2dfdbd3ea426d4f2494df9a7dd303307229",
     "ai/decision-owner": "8baca30707463c9d34cd8134f8d66ff2523ceee5",
     "ai/delayed-labels": "149f3b5e12d3c5caa99130a4e257b77d98bfb897",
     "ai/derivatives-sensitivity": "e75b3e152c3d6aa22346980365b4f8f8a90e4167",
@@ -94,5 +95,5 @@
     "software-engineering/modules": "2acbb95d51c92fc5ae36fe20ab328eeaf3bde687",
     "software-engineering/testing": "7b3e88ed03bcef77260ed9b0c9d0a167f08e1045"
   },
-  "source_tip": "047c6afc1ff827eb1b7eb452922b044b06e481f1"
+  "source_tip": "55e9c2dfdbd3ea426d4f2494df9a7dd303307229"
 }

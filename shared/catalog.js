@@ -5161,7 +5161,7 @@ const courseCatalog = {
           "title": "정규화와 조기 종료",
           "titleEn": "Regularization and early stopping",
           "question": "검증 오차가 커지기 전에 어느 학습 결과를 남길까요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "ai/fit-diagnosis"
           ],

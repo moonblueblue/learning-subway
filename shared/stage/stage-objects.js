@@ -7,7 +7,27 @@
 Stage.objects = (() => {
   const {P, plus, block, pill, faceMatrix, icon, boxOutline, make, INK} = Stage;
   // Sizes in floor units (heights in screen units), for lessons that place labels beside these objects.
-  const size = {keyboard: {w: 6.6, d: 4.2, h: 6}, photo: {half: 2.1}, computer: {half: 2.3, h: 44}, screen: {stand: 1.1}};
+  const size = {keyboard: {w: 6.6, d: 4.2, h: 6}, photo: {half: 2.1}, computer: {half: 2.3, h: 44}, screen: {stand: 1.1}, person: {base: 1.8, h: 52}};
+
+  // Person colours (block faces, like Stage.palette). Registered here, before any figure is drawn, as palette
+  // 'person-<key>'. The Korean name is for a lesson that labels the colours.
+  const personColors = {
+    indigo:   {name: '남보라', faces: [['#b9c3ea', '#9eaadf'], ['#8f9cd6', '#6f7ec2']]},
+    teal:     {name: '청록',   faces: [['#a9e0d6', '#8ad2c5'], ['#5fb8a8', '#3f9b8c']]},
+    apricot:  {name: '살구',   faces: [['#ffd9b8', '#fcc795'], ['#f5ad72', '#e8915a']]},
+    sky:      {name: '하늘',   faces: [['#c9e3f7', '#b0d4f1'], ['#8dbde6', '#6aa3d6']]},
+    charcoal: {name: '차콜',   faces: [['#8a9893', '#77857f'], ['#66736e', '#525e59']]},
+    green:    {name: '초록',   faces: [['#cfe9bf', '#b9dea4'], ['#98cb7d', '#7bb762']]},
+  };
+  for (const [key, {faces}] of Object.entries(personColors)) Stage.palette['person-' + key] = faces;
+  // Random picks, for drafts and samples. Call once (at the top of the lesson script), not inside sceneOf: the
+  // scene is drawn again on every step, so a pick made there would change the person's colour from step to step.
+  const randomPersonColor = () => { const keys = Object.keys(personColors); return keys[Math.floor(Math.random() * keys.length)]; };
+  function pickPersonColors(n) {
+    const keys = Object.keys(personColors);
+    for (let i = keys.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [keys[i], keys[j]] = [keys[j], keys[i]]; }
+    return Array.from({length: n}, (_, i) => keys[i % keys.length]);
+  }
   const KEYBOARD = size.keyboard, BASE = size.photo.half, HALF = size.computer.half, STAND = size.screen.stand;
   const KEYS = [[1, 2, 3], [4, 5, 6]];  // back row, front row
 
@@ -26,7 +46,32 @@ Stage.objects = (() => {
   }
 
   return {
-    size, picture,
+    size, picture, personColors, randomPersonColor, pickPersonColors,
+
+    // A person: the common person icon (a round head over rounded shoulders) on a small light base, facing the
+    // reader, with the gradient, ink outline and top highlight of the blocks. color: one of personColors' keys
+    // (indigo by default). label: the pill over the head ('사람' by default; false for none). sub, tone: the pill's
+    // second line and tone, for a recap step that names what the person does.
+    person: {
+      footprint: size.person.base + 1.6,
+      outlines: e => [boxOutline(e.x, e.y, size.person.base + .4, size.person.base + .4, size.person.h)],
+      draw(g, e) {
+        const key = e.color ?? 'indigo';
+        if (!personColors[key]) throw new Error(`Stage.objects.person: no colour "${key}". Use one of ${Object.keys(personColors).join(', ')}.`);
+        const B = size.person.base;
+        block(g, 0, 0, {w: B, d: B, h: 4, color: 'base', r: 4});
+        const [x, y] = P(0, 0, 4);
+        const body = make('g', {class: 'cg-solid', 'data-color': key}, g);
+        const shoulders = `M${x - 20} ${y}V${y - 8}C${x - 20} ${y - 22} ${x - 10} ${y - 28} ${x} ${y - 28}C${x + 10} ${y - 28} ${x + 20} ${y - 22} ${x + 20} ${y - 8}V${y}Z`;
+        const shine = {fill: 'none', stroke: '#fff', 'stroke-opacity': .7, 'stroke-width': 1.5, 'stroke-linecap': 'round'};
+        make('path', {d: shoulders, fill: `url(#cg-person-${key}-side)`, stroke: INK, 'stroke-width': 1.8, 'stroke-linejoin': 'round'}, body);
+        make('path', {d: `M${x - 15} ${y - 13}C${x - 13} ${y - 20} ${x - 7} ${y - 24} ${x} ${y - 24.5}`, ...shine}, body);
+        make('circle', {cx: x, cy: y - 41, r: 11, fill: `url(#cg-person-${key}-top)`, stroke: INK, 'stroke-width': 1.8}, body);
+        make('path', {d: `M${x - 7} ${y - 45}A7.5 7.5 0 0 1 ${x - 1} ${y - 48.5}`, ...shine}, body);
+        const label = e.label ?? '사람';
+        if (label) pill(g, x, y - (e.sub ? 75 : 68), label, {sub: e.sub, tone: e.tone ?? 'paper'});
+      },
+    },
 
     // A number keyboard with keys 1–6. typed: the numbers typed (their keys are green, the same height as the rest).
     keyboard: {

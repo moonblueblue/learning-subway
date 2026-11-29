@@ -103,7 +103,8 @@
     "software-engineering/debugging": "b35116d13d94bdb0bb3cf2b5d423e26ae06235c6",
     "software-engineering/devtools": "a99bd273f128a93c5a6bcbba297cc3a8e3f113be",
     "software-engineering/modules": "2acbb95d51c92fc5ae36fe20ab328eeaf3bde687",
-    "software-engineering/testing": "7b3e88ed03bcef77260ed9b0c9d0a167f08e1045"
+    "software-engineering/testing": "7b3e88ed03bcef77260ed9b0c9d0a167f08e1045",
+    "system-design/parallel": "9413901d343c95bb974baea4e5b0233c586677e2"
   },
-  "source_tip": "4f6172bdff4cf7703b55c9dcb245a2c8c2fb736a"
+  "source_tip": "9413901d343c95bb974baea4e5b0233c586677e2"
 }

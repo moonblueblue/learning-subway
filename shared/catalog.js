@@ -4700,9 +4700,11 @@ const courseCatalog = {
           "id": "parallel",
           "title": "병렬 처리",
           "titleEn": "Parallel processing",
-          "question": "일꾼을 늘리면 일은 늘린 만큼 빨라질까?",
-          "format": "실험",
-          "requires": [],
+          "question": "같은 사진을 처리하는 일꾼을 늘리면 얼마나 빨라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/process"
+          ],
           "page": "system-design/parallel.html"
         },
         {

@@ -24,11 +24,11 @@
     "os/sharing-cpu": "0d56942536a5dd6c018299a357781f0084caf731",
     "os/what-os-does": "31321ad4a532fbfa4f1fc3f21ab12dd2434e2ec1",
     "programming/backtracking": "35fa14f7d549518f00e10e9d194c44be602cabab",
-    "programming/collections": "a603c6bf0de7bda3c6a5b7c03d87519f04e5c75d",
+    "programming/collections": "6c16544e364f8a433c1902e98893a6c8d2691086",
     "programming/control": "b736afe20168b8b8a01354ff9d4833d4880f038f",
     "programming/recursion": "c98610fa257eff0621e62eaa14a29f18b189420f",
     "programming/stack": "840cf1c6b0fbd503fc9c9289cb342e0c155c5209",
     "programming/variables": "28b4a6dead98d1c9fa45a08d51c47c35f1fd346e"
   },
-  "source_tip": "840cf1c6b0fbd503fc9c9289cb342e0c155c5209"
+  "source_tip": "6c16544e364f8a433c1902e98893a6c8d2691086"
 }

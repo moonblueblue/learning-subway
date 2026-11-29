@@ -566,146 +566,146 @@ const courseCatalog = {
             },
             {
               "id": "1.4",
-              "stationId": "1.10",
-              "ref": "ai/decision-owner",
-              "part": "1.10"
+              "stationId": "1.13",
+              "ref": "ai/observations-features-labels",
+              "part": "1.51"
             },
             {
               "id": "1.5",
-              "stationId": "1.11",
-              "ref": "ai/method-choice",
-              "part": "1.10"
+              "stationId": "1.4",
+              "ref": "ai/ml",
+              "part": "1.51"
             },
             {
               "id": "1.6",
-              "stationId": "1.1",
-              "ref": "ai/two-sensor-alert",
-              "part": "1.10"
+              "stationId": "1.5",
+              "ref": "ai/gradient",
+              "part": "1.51"
             },
             {
               "id": "1.7",
-              "stationId": "1.12",
-              "ref": "ai/rule-inference",
-              "part": "1.10"
+              "stationId": "1.6",
+              "ref": "ai/neural",
+              "part": "1.51"
             },
             {
               "id": "1.8",
-              "stationId": "1.13",
-              "ref": "ai/observations-features-labels",
-              "part": "1.10"
+              "stationId": "1.25",
+              "ref": "ai/regression-classification",
+              "part": "1.54"
             },
             {
               "id": "1.9",
+              "stationId": "1.10",
+              "ref": "ai/decision-owner",
+              "part": "1.54"
+            },
+            {
+              "id": "1.10",
+              "stationId": "1.1",
+              "ref": "ai/two-sensor-alert",
+              "part": "1.54"
+            },
+            {
+              "id": "1.11",
               "stationId": "1.14",
               "ref": "ai/prediction-row",
               "part": "1.14"
             },
             {
-              "id": "1.10",
+              "id": "1.12",
               "stationId": "1.15",
               "ref": "ai/sampling-bias",
               "part": "1.14"
             },
             {
-              "id": "1.11",
+              "id": "1.13",
               "stationId": "1.16",
               "ref": "ai/delayed-labels",
               "part": "1.14"
             },
             {
-              "id": "1.12",
+              "id": "1.14",
               "stationId": "1.17",
               "ref": "ai/missing-readings",
               "part": "1.14"
             },
             {
-              "id": "1.13",
+              "id": "1.15",
               "stationId": "1.18",
               "ref": "ai/future-leakage",
               "part": "1.14"
             },
             {
-              "id": "1.14",
+              "id": "1.16",
+              "stationId": "1.46",
+              "ref": "ai/sensor-data-retention",
+              "part": "1.14"
+            },
+            {
+              "id": "1.17",
               "stationId": "1.2",
               "ref": "math/vectors",
               "part": "1.2"
             },
             {
-              "id": "1.15",
+              "id": "1.18",
               "stationId": "1.19",
               "ref": "ai/dot-product",
               "part": "1.2"
             },
             {
-              "id": "1.16",
+              "id": "1.19",
               "stationId": "1.3",
               "ref": "math/statistics",
               "part": "1.2"
             },
             {
-              "id": "1.17",
+              "id": "1.20",
               "stationId": "1.20",
               "ref": "ai/base-rate-bayes",
               "part": "1.2"
             },
             {
-              "id": "1.18",
+              "id": "1.21",
               "stationId": "1.21",
               "ref": "ai/resampling",
               "part": "1.2"
             },
             {
-              "id": "1.19",
+              "id": "1.22",
               "stationId": "1.22",
               "ref": "ai/temporal-split",
-              "part": "1.22"
-            },
-            {
-              "id": "1.20",
-              "stationId": "1.23",
-              "ref": "ai/fit-preprocessing",
-              "part": "1.22"
-            },
-            {
-              "id": "1.21",
-              "stationId": "1.24",
-              "ref": "ai/alert-baseline",
-              "part": "1.22"
-            },
-            {
-              "id": "1.22",
-              "stationId": "1.4",
-              "ref": "ai/ml",
-              "part": "1.22"
+              "part": "1.2"
             },
             {
               "id": "1.23",
-              "stationId": "1.25",
-              "ref": "ai/regression-classification",
-              "part": "1.22"
+              "stationId": "1.23",
+              "ref": "ai/fit-preprocessing",
+              "part": "1.2"
             },
             {
               "id": "1.24",
+              "stationId": "1.24",
+              "ref": "ai/alert-baseline",
+              "part": "1.2"
+            },
+            {
+              "id": "1.25",
               "stationId": "1.26",
               "ref": "ai/squared-error",
               "part": "1.26"
             },
             {
-              "id": "1.25",
+              "id": "1.26",
               "stationId": "1.27",
               "ref": "ai/logistic-log-loss",
               "part": "1.26"
             },
             {
-              "id": "1.26",
+              "id": "1.27",
               "stationId": "1.28",
               "ref": "ai/derivatives-sensitivity",
-              "part": "1.26"
-            },
-            {
-              "id": "1.27",
-              "stationId": "1.5",
-              "ref": "ai/gradient",
               "part": "1.26"
             },
             {
@@ -716,153 +716,111 @@ const courseCatalog = {
             },
             {
               "id": "1.29",
-              "stationId": "1.6",
-              "ref": "ai/neural",
-              "part": "1.6"
+              "stationId": "1.30",
+              "ref": "ai/chain-rule-backprop",
+              "part": "1.30"
             },
             {
               "id": "1.30",
-              "stationId": "1.30",
-              "ref": "ai/chain-rule-backprop",
-              "part": "1.6"
+              "stationId": "1.31",
+              "ref": "ai/minibatch-epoch",
+              "part": "1.30"
             },
             {
               "id": "1.31",
-              "stationId": "1.31",
-              "ref": "ai/minibatch-epoch",
-              "part": "1.6"
+              "stationId": "1.32",
+              "ref": "ai/fit-diagnosis",
+              "part": "1.30"
             },
             {
               "id": "1.32",
-              "stationId": "1.32",
-              "ref": "ai/fit-diagnosis",
-              "part": "1.6"
+              "stationId": "1.33",
+              "ref": "ai/regularization-early-stop",
+              "part": "1.30"
             },
             {
               "id": "1.33",
-              "stationId": "1.33",
-              "ref": "ai/regularization-early-stop",
-              "part": "1.6"
-            },
-            {
-              "id": "1.34",
               "stationId": "1.34",
               "ref": "ai/confusion-matrix",
               "part": "1.34"
             },
             {
-              "id": "1.35",
+              "id": "1.34",
               "stationId": "1.35",
               "ref": "ai/threshold-precision-recall",
               "part": "1.34"
             },
             {
-              "id": "1.36",
+              "id": "1.35",
               "stationId": "1.36",
               "ref": "ai/probability-calibration",
               "part": "1.34"
             },
             {
-              "id": "1.37",
+              "id": "1.36",
               "stationId": "1.9",
               "ref": "ai/error-cost-threshold",
               "part": "1.34"
             },
             {
-              "id": "1.38",
+              "id": "1.37",
               "stationId": "1.37",
               "ref": "ai/group-failures-handoff",
               "part": "1.34"
             },
             {
-              "id": "1.39",
-              "stationId": "1.7",
-              "ref": "math/graph",
-              "part": "1.7"
-            },
-            {
-              "id": "1.40",
-              "stationId": "1.38",
-              "ref": "ai/route-state-cost",
-              "part": "1.7"
-            },
-            {
-              "id": "1.41",
-              "stationId": "1.39",
-              "ref": "algorithms/traversal",
-              "part": "1.7"
-            },
-            {
-              "id": "1.42",
-              "stationId": "1.8",
-              "ref": "algorithms/shortest",
-              "part": "1.7"
-            },
-            {
-              "id": "1.43",
-              "stationId": "1.40",
-              "ref": "ai/closed-unreachable",
-              "part": "1.7"
-            },
-            {
-              "id": "1.44",
+              "id": "1.38",
               "stationId": "1.41",
               "ref": "software-engineering/testing",
               "part": "1.41"
             },
             {
-              "id": "1.45",
+              "id": "1.39",
               "stationId": "1.42",
               "ref": "ai/pinned-versions",
               "part": "1.41"
             },
             {
-              "id": "1.46",
+              "id": "1.40",
               "stationId": "1.43",
               "ref": "ai/seeds-repeated-runs",
               "part": "1.41"
             },
             {
-              "id": "1.47",
+              "id": "1.41",
               "stationId": "1.44",
               "ref": "ai/ablation",
               "part": "1.41"
             },
             {
-              "id": "1.48",
+              "id": "1.42",
               "stationId": "1.45",
               "ref": "ai/recording-nonreproduction",
               "part": "1.41"
             },
             {
-              "id": "1.49",
-              "stationId": "1.46",
-              "ref": "ai/sensor-data-retention",
-              "part": "1.46"
-            },
-            {
-              "id": "1.50",
+              "id": "1.43",
               "stationId": "1.47",
               "ref": "ai/risk-ranking",
-              "part": "1.46"
+              "part": "1.47"
             },
             {
-              "id": "1.51",
+              "id": "1.44",
               "stationId": "1.48",
               "ref": "ai/alert-map-join",
-              "part": "1.46"
+              "part": "1.47"
             },
             {
-              "id": "1.52",
+              "id": "1.45",
               "stationId": "1.49",
               "ref": "ai/prediction-vs-route-errors",
-              "part": "1.46"
+              "part": "1.47"
             },
             {
-              "id": "1.53",
+              "id": "1.46",
               "stationId": "1.50",
               "ref": "ai/inspection-release-report",
-              "part": "1.46"
+              "part": "1.47"
             }
           ],
           "tracks": [],
@@ -878,7 +836,7 @@ const courseCatalog = {
               "titleEn": "How can AI help me?"
             },
             {
-              "start": "1.10",
+              "start": "1.54",
               "title": "문제를 AI로 표현하기",
               "titleEn": "Framing an AI problem"
             },
@@ -889,13 +847,8 @@ const courseCatalog = {
             },
             {
               "start": "1.2",
-              "title": "수치와 불확실성",
-              "titleEn": "Numbers and uncertainty"
-            },
-            {
-              "start": "1.22",
-              "title": "실험 설계",
-              "titleEn": "Designing experiments"
+              "title": "수치와 실험",
+              "titleEn": "Numbers and experiments"
             },
             {
               "start": "1.26",
@@ -903,9 +856,9 @@ const courseCatalog = {
               "titleEn": "From loss to learning"
             },
             {
-              "start": "1.6",
-              "title": "신경망과 일반화",
-              "titleEn": "Neural networks and generalization"
+              "start": "1.30",
+              "title": "일반화",
+              "titleEn": "Generalization"
             },
             {
               "start": "1.34",
@@ -913,17 +866,12 @@ const courseCatalog = {
               "titleEn": "Decisions and the cost of errors"
             },
             {
-              "start": "1.7",
-              "title": "이동 경로 결정",
-              "titleEn": "Choosing a route"
-            },
-            {
               "start": "1.41",
               "title": "재현 가능한 검증",
               "titleEn": "Reproducible evaluation"
             },
             {
-              "start": "1.46",
+              "start": "1.47",
               "title": "경보를 점검으로 연결하기",
               "titleEn": "From alerts to inspections"
             }
@@ -936,182 +884,218 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "2.1",
+              "stationId": "2.34",
+              "ref": "ai/route-state-cost",
+              "part": "2.31"
+            },
+            {
+              "id": "2.2",
+              "stationId": "2.35",
+              "ref": "math/graph",
+              "part": "2.31"
+            },
+            {
+              "id": "2.3",
+              "stationId": "2.36",
+              "ref": "algorithms/traversal",
+              "part": "2.31"
+            },
+            {
+              "id": "2.4",
+              "stationId": "2.37",
+              "ref": "algorithms/shortest",
+              "part": "2.31"
+            },
+            {
+              "id": "2.5",
               "stationId": "2.1",
               "ref": "ai/warehouse-state-identity",
               "part": "2.1"
             },
             {
-              "id": "2.2",
+              "id": "2.6",
               "stationId": "2.6",
               "ref": "ai/warehouse-cost-objectives",
               "part": "2.1"
             },
             {
-              "id": "2.3",
+              "id": "2.7",
               "stationId": "2.7",
               "ref": "algorithms/complexity",
               "part": "2.1"
             },
             {
-              "id": "2.4",
+              "id": "2.8",
               "stationId": "2.2",
               "ref": "ai/uniform-cost-expansion",
               "part": "2.1"
             },
             {
-              "id": "2.5",
+              "id": "2.9",
               "stationId": "2.8",
               "ref": "ai/reopen-cheaper-states",
               "part": "2.1"
             },
             {
-              "id": "2.6",
+              "id": "2.10",
               "stationId": "2.3",
               "ref": "ai/warehouse-distance-lower-bound",
               "part": "2.3"
             },
             {
-              "id": "2.7",
+              "id": "2.11",
               "stationId": "2.9",
               "ref": "ai/astar-cumulative-estimated-cost",
               "part": "2.3"
             },
             {
-              "id": "2.8",
+              "id": "2.12",
               "stationId": "2.10",
               "ref": "ai/heuristic-admissible-consistent",
               "part": "2.3"
             },
             {
-              "id": "2.9",
+              "id": "2.13",
               "stationId": "2.11",
               "ref": "ai/obstacle-aware-heuristic",
               "part": "2.3"
             },
             {
-              "id": "2.10",
+              "id": "2.14",
+              "stationId": "2.38",
+              "ref": "ai/closed-unreachable",
+              "part": "2.3"
+            },
+            {
+              "id": "2.15",
               "stationId": "2.12",
               "ref": "ai/search-budget-vs-unreachable",
               "part": "2.3"
             },
             {
-              "id": "2.11",
+              "id": "2.16",
+              "stationId": "2.30",
+              "ref": "ai/local-search-random-restarts",
+              "part": "2.3"
+            },
+            {
+              "id": "2.17",
               "stationId": "2.4",
               "ref": "ai/order-variables-domains-constraints",
               "part": "2.4"
             },
             {
-              "id": "2.12",
+              "id": "2.18",
+              "stationId": "2.39",
+              "ref": "ai/rule-inference",
+              "part": "2.4"
+            },
+            {
+              "id": "2.19",
               "stationId": "2.13",
               "ref": "ai/warehouse-backtracking-order",
               "part": "2.4"
             },
             {
-              "id": "2.13",
+              "id": "2.20",
               "stationId": "2.14",
               "ref": "ai/constraint-propagation-candidates",
               "part": "2.4"
             },
             {
-              "id": "2.14",
+              "id": "2.21",
               "stationId": "2.15",
               "ref": "ai/precedence-predicates",
               "part": "2.4"
             },
             {
-              "id": "2.15",
+              "id": "2.22",
               "stationId": "2.16",
               "ref": "ai/explain-order-conflict",
               "part": "2.4"
             },
             {
-              "id": "2.16",
+              "id": "2.23",
               "stationId": "2.5",
               "ref": "ai/warehouse-action-preconditions",
               "part": "2.5"
             },
             {
-              "id": "2.17",
+              "id": "2.24",
               "stationId": "2.17",
               "ref": "ai/regress-delivery-subgoals",
               "part": "2.5"
             },
             {
-              "id": "2.18",
+              "id": "2.25",
               "stationId": "2.18",
               "ref": "ai/warehouse-resource-conflicts",
               "part": "2.5"
             },
             {
-              "id": "2.19",
+              "id": "2.26",
               "stationId": "2.19",
               "ref": "ai/repair-warehouse-plan",
               "part": "2.5"
             },
             {
-              "id": "2.20",
+              "id": "2.27",
               "stationId": "2.20",
               "ref": "ai/verify-warehouse-plan",
               "part": "2.5"
             },
             {
-              "id": "2.21",
+              "id": "2.28",
               "stationId": "2.21",
               "ref": "ai/bayes-network-conditional-independence",
               "part": "2.21"
             },
             {
-              "id": "2.22",
+              "id": "2.29",
               "stationId": "2.22",
               "ref": "ai/bayes-variable-elimination",
               "part": "2.21"
             },
             {
-              "id": "2.23",
+              "id": "2.30",
               "stationId": "2.23",
               "ref": "ai/rejection-sampling-inference",
               "part": "2.21"
             },
             {
-              "id": "2.24",
+              "id": "2.31",
               "stationId": "2.24",
               "ref": "ai/hidden-markov-warehouse-state",
               "part": "2.21"
             },
             {
-              "id": "2.25",
+              "id": "2.32",
               "stationId": "2.25",
               "ref": "ai/observation-value-utility",
               "part": "2.21"
             },
             {
-              "id": "2.26",
+              "id": "2.33",
               "stationId": "2.26",
               "ref": "ai/game-tree-minimax",
               "part": "2.26"
             },
             {
-              "id": "2.27",
+              "id": "2.34",
               "stationId": "2.27",
               "ref": "ai/alpha-beta-branch-pruning",
               "part": "2.26"
             },
             {
-              "id": "2.28",
+              "id": "2.35",
               "stationId": "2.28",
               "ref": "ai/stochastic-opponent-expectimax",
               "part": "2.26"
             },
             {
-              "id": "2.29",
+              "id": "2.36",
               "stationId": "2.29",
               "ref": "ai/monte-carlo-tree-iteration",
-              "part": "2.26"
-            },
-            {
-              "id": "2.30",
-              "stationId": "2.30",
-              "ref": "ai/local-search-random-restarts",
               "part": "2.26"
             }
           ],
@@ -1122,6 +1106,11 @@ const courseCatalog = {
           "destinationEn": "Warehouse delivery planner",
           "projectRef": "projects/warehouse-planner",
           "parts": [
+            {
+              "start": "2.31",
+              "title": "처음 만나는 탐색",
+              "titleEn": "First steps in search"
+            },
             {
               "start": "2.1",
               "title": "탐색 문제의 비용",
@@ -1151,8 +1140,7 @@ const courseCatalog = {
             {
               "start": "2.26",
               "title": "경쟁과 큰 탐색 공간",
-              "titleEn": "Adversarial and large-scale search",
-              "elective": true
+              "titleEn": "Adversarial and large-scale search"
             }
           ]
         },
@@ -1361,6 +1349,11 @@ const courseCatalog = {
           "destinationEn": "Item-level demand forecasting",
           "projectRef": "projects/item-demand-forecast",
           "parts": [
+            {
+              "start": "3.33",
+              "title": "처음 만나는 예측",
+              "titleEn": "First steps in prediction"
+            },
             {
               "start": "3.6",
               "title": "예측 표본 만들기",
@@ -1581,6 +1574,11 @@ const courseCatalog = {
           "destinationEn": "Defect inspection and manual retrieval",
           "projectRef": "projects/defect-inspection-retrieval",
           "parts": [
+            {
+              "start": "4.31",
+              "title": "처음 만나는 사진 인식",
+              "titleEn": "First steps in image recognition"
+            },
             {
               "start": "4.6",
               "title": "영상과 정답 좌표",
@@ -1820,6 +1818,11 @@ const courseCatalog = {
           "destinationEn": "Navigation policy evaluation",
           "projectRef": "projects/motion-policy-evaluation",
           "parts": [
+            {
+              "start": "5.33",
+              "title": "처음 만나는 로봇 학습",
+              "titleEn": "First steps in robot learning"
+            },
             {
               "start": "5.1",
               "title": "관측과 제어 문제",
@@ -2096,6 +2099,11 @@ const courseCatalog = {
           "projectRef": "projects/small-language-model",
           "parts": [
             {
+              "start": "6.39",
+              "title": "처음 만나는 생성 모델",
+              "titleEn": "First steps in text generation"
+            },
+            {
               "start": "6.2",
               "title": "텍스트에서 학습 표본까지",
               "titleEn": "From text to training samples"
@@ -2216,31 +2224,31 @@ const courseCatalog = {
               "id": "7.13",
               "stationId": "7.4",
               "ref": "ai/rag-prompt-data-boundaries",
-              "part": "7.4"
+              "part": "7.37"
             },
             {
               "id": "7.14",
               "stationId": "7.16",
               "ref": "ai/rag-context-passage-budget",
-              "part": "7.4"
+              "part": "7.37"
             },
             {
               "id": "7.15",
               "stationId": "7.17",
               "ref": "ai/rag-citation-source-ids",
-              "part": "7.4"
+              "part": "7.37"
             },
             {
               "id": "7.16",
               "stationId": "7.18",
               "ref": "ai/rag-conflicting-documents-abstention",
-              "part": "7.4"
+              "part": "7.37"
             },
             {
               "id": "7.17",
               "stationId": "7.6",
               "ref": "ai/rag-gold-context-diagnosis",
-              "part": "7.4"
+              "part": "7.37"
             },
             {
               "id": "7.18",
@@ -2347,6 +2355,11 @@ const courseCatalog = {
           "projectRef": "projects/document-support-agent",
           "parts": [
             {
+              "start": "7.34",
+              "title": "처음 만나는 근거 찾기",
+              "titleEn": "First steps in finding evidence"
+            },
+            {
               "start": "7.1",
               "title": "문서와 검색 기준선",
               "titleEn": "Documents and retrieval baselines"
@@ -2357,7 +2370,7 @@ const courseCatalog = {
               "titleEn": "Finding and reranking candidates"
             },
             {
-              "start": "7.4",
+              "start": "7.37",
               "title": "근거로 응답하기",
               "titleEn": "Answers grounded in evidence"
             },
@@ -2609,6 +2622,11 @@ const courseCatalog = {
           "destinationEn": "Operating an inference service",
           "projectRef": "projects/inference-service-operations",
           "parts": [
+            {
+              "start": "8.37",
+              "title": "처음 만나는 서비스",
+              "titleEn": "First steps in serving"
+            },
             {
               "start": "8.3",
               "title": "한 요청이 GPU를 지나는 길",
@@ -4784,22 +4802,9 @@ const courseCatalog = {
           "question": "같은 센서 경보가 작업자와 알림 프로그램에 각각 어떤 결정을 맡길까요?",
           "format": "실험",
           "requires": [
-            "programming/variables",
-            "programming/control",
-            "programming/stack"
+            "ai/new-photo-errors"
           ],
           "page": "ai/decision-owner.html"
-        },
-        {
-          "id": "method-choice",
-          "title": "사람이 정한 규칙과 사례로 배운 규칙",
-          "titleEn": "Human-set and learned rules",
-          "question": "같은 온도를 두 규칙에 줬을 때 왜 다른 경보가 나올까요?",
-          "format": "실험",
-          "requires": [
-            "ai/decision-owner"
-          ],
-          "page": "ai/method-choice.html"
         },
         {
           "id": "two-sensor-alert",
@@ -4808,7 +4813,7 @@ const courseCatalog = {
           "question": "온도가 그대로일 때 진동이, 진동이 그대로일 때 온도가 경보를 바꾸는 이유는 무엇일까요?",
           "format": "실험",
           "requires": [
-            "ai/method-choice"
+            "ai/rules-and-examples"
           ],
           "page": "ai/two-sensor-alert.html"
         },
@@ -4830,7 +4835,7 @@ const courseCatalog = {
           "question": "펌프의 기록과 모델의 입력, 맞힐 정답을 어떻게 나누나요?",
           "format": "실험",
           "requires": [
-            "ai/rule-inference"
+            "ai/new-photo-errors"
           ],
           "page": "ai/observations-features-labels.html"
         },
@@ -5182,7 +5187,7 @@ const courseCatalog = {
           "question": "설비 데이터에서 작업자를 식별하는 열과 필요 기간을 어떻게 줄일까요?",
           "format": "실험",
           "requires": [
-            "ai/recording-nonreproduction"
+            "ai/future-leakage"
           ],
           "page": "ai/sensor-data-retention.html"
         },
@@ -5193,7 +5198,7 @@ const courseCatalog = {
           "question": "경보 후보가 여러 대이고 두 대만 볼 수 있으면 어떻게 선정할까요?",
           "format": "실험",
           "requires": [
-            "ai/sensor-data-retention"
+            "ai/error-cost-threshold"
           ],
           "page": "ai/risk-ranking.html"
         },

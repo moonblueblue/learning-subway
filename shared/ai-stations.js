@@ -15,12 +15,38 @@ const aiStationMap = {
         "ref": "ai/new-photo-errors"
       },
       {
-        "id": "1.10",
-        "ref": "ai/decision-owner"
+        "id": "1.13",
+        "ref": "ai/observations-features-labels"
       },
       {
-        "id": "1.11",
-        "ref": "ai/method-choice"
+        "id": "1.4",
+        "ref": "ai/ml"
+      },
+      {
+        "id": "1.5",
+        "ref": "ai/gradient"
+      },
+      {
+        "id": "1.6",
+        "ref": "ai/neural"
+      },
+      {
+        "id": "1.54",
+        "title": "학습의 세 종류",
+        "titleEn": "Three kinds of learning"
+      },
+      {
+        "id": "1.55",
+        "title": "문제에 맞는 방법 고르기",
+        "titleEn": "Choosing a method for the problem"
+      },
+      {
+        "id": "1.25",
+        "ref": "ai/regression-classification"
+      },
+      {
+        "id": "1.10",
+        "ref": "ai/decision-owner"
       },
       {
         "id": "1.1",
@@ -28,14 +54,6 @@ const aiStationMap = {
         "aliases": [
           "math/logic"
         ]
-      },
-      {
-        "id": "1.12",
-        "ref": "ai/rule-inference"
-      },
-      {
-        "id": "1.13",
-        "ref": "ai/observations-features-labels"
       },
       {
         "id": "1.14",
@@ -56,6 +74,10 @@ const aiStationMap = {
       {
         "id": "1.18",
         "ref": "ai/future-leakage"
+      },
+      {
+        "id": "1.46",
+        "ref": "ai/sensor-data-retention"
       },
       {
         "id": "1.2",
@@ -90,14 +112,6 @@ const aiStationMap = {
         "ref": "ai/alert-baseline"
       },
       {
-        "id": "1.4",
-        "ref": "ai/ml"
-      },
-      {
-        "id": "1.25",
-        "ref": "ai/regression-classification"
-      },
-      {
         "id": "1.26",
         "ref": "ai/squared-error"
       },
@@ -110,16 +124,8 @@ const aiStationMap = {
         "ref": "ai/derivatives-sensitivity"
       },
       {
-        "id": "1.5",
-        "ref": "ai/gradient"
-      },
-      {
         "id": "1.29",
         "ref": "ai/learning-rate"
-      },
-      {
-        "id": "1.6",
-        "ref": "ai/neural"
       },
       {
         "id": "1.30",
@@ -158,24 +164,9 @@ const aiStationMap = {
         "ref": "ai/group-failures-handoff"
       },
       {
-        "id": "1.7",
-        "ref": "math/graph"
-      },
-      {
-        "id": "1.38",
-        "ref": "ai/route-state-cost"
-      },
-      {
-        "id": "1.39",
-        "ref": "algorithms/traversal"
-      },
-      {
-        "id": "1.8",
-        "ref": "algorithms/shortest"
-      },
-      {
-        "id": "1.40",
-        "ref": "ai/closed-unreachable"
+        "id": "1.56",
+        "title": "모델이 무엇을 보고 판단했나",
+        "titleEn": "What did the model look at?"
       },
       {
         "id": "1.41",
@@ -196,10 +187,6 @@ const aiStationMap = {
       {
         "id": "1.45",
         "ref": "ai/recording-nonreproduction"
-      },
-      {
-        "id": "1.46",
-        "ref": "ai/sensor-data-retention"
       },
       {
         "id": "1.47",
@@ -225,7 +212,7 @@ const aiStationMap = {
         "titleEn": "How can AI help me?"
       },
       {
-        "start": "1.10",
+        "start": "1.54",
         "title": "문제를 AI로 표현하기",
         "titleEn": "Framing an AI problem"
       },
@@ -236,13 +223,8 @@ const aiStationMap = {
       },
       {
         "start": "1.2",
-        "title": "수치와 불확실성",
-        "titleEn": "Numbers and uncertainty"
-      },
-      {
-        "start": "1.22",
-        "title": "실험 설계",
-        "titleEn": "Designing experiments"
+        "title": "수치와 실험",
+        "titleEn": "Numbers and experiments"
       },
       {
         "start": "1.26",
@@ -250,9 +232,9 @@ const aiStationMap = {
         "titleEn": "From loss to learning"
       },
       {
-        "start": "1.6",
-        "title": "신경망과 일반화",
-        "titleEn": "Neural networks and generalization"
+        "start": "1.30",
+        "title": "일반화",
+        "titleEn": "Generalization"
       },
       {
         "start": "1.34",
@@ -260,17 +242,12 @@ const aiStationMap = {
         "titleEn": "Decisions and the cost of errors"
       },
       {
-        "start": "1.7",
-        "title": "이동 경로 결정",
-        "titleEn": "Choosing a route"
-      },
-      {
         "start": "1.41",
         "title": "재현 가능한 검증",
         "titleEn": "Reproducible evaluation"
       },
       {
-        "start": "1.46",
+        "start": "1.47",
         "title": "경보를 점검으로 연결하기",
         "titleEn": "From alerts to inspections"
       }
@@ -278,6 +255,37 @@ const aiStationMap = {
   },
   "2": {
     "stations": [
+      {
+        "id": "2.31",
+        "title": "막힌 통로를 피하는 길",
+        "titleEn": "A way around a blocked aisle"
+      },
+      {
+        "id": "2.32",
+        "title": "후보 길을 펼쳐 비교하기",
+        "titleEn": "Laying out candidate routes"
+      },
+      {
+        "id": "2.33",
+        "title": "길이 바뀌면 다시 계획하기",
+        "titleEn": "Replanning when the way changes"
+      },
+      {
+        "id": "2.34",
+        "ref": "ai/route-state-cost"
+      },
+      {
+        "id": "2.35",
+        "ref": "math/graph"
+      },
+      {
+        "id": "2.36",
+        "ref": "algorithms/traversal"
+      },
+      {
+        "id": "2.37",
+        "ref": "algorithms/shortest"
+      },
       {
         "id": "2.1",
         "ref": "ai/warehouse-state-identity"
@@ -315,12 +323,24 @@ const aiStationMap = {
         "ref": "ai/obstacle-aware-heuristic"
       },
       {
+        "id": "2.38",
+        "ref": "ai/closed-unreachable"
+      },
+      {
         "id": "2.12",
         "ref": "ai/search-budget-vs-unreachable"
       },
       {
+        "id": "2.30",
+        "ref": "ai/local-search-random-restarts"
+      },
+      {
         "id": "2.4",
         "ref": "ai/order-variables-domains-constraints"
+      },
+      {
+        "id": "2.39",
+        "ref": "ai/rule-inference"
       },
       {
         "id": "2.13",
@@ -393,14 +413,10 @@ const aiStationMap = {
       {
         "id": "2.29",
         "ref": "ai/monte-carlo-tree-iteration"
-      },
-      {
-        "id": "2.30",
-        "ref": "ai/local-search-random-restarts"
       }
     ],
     "transfer": {
-      "ref": "math/graph",
+      "ref": "ai/rules-and-examples",
       "row": -3,
       "direction": -1,
       "color": "#7162ae",
@@ -408,6 +424,11 @@ const aiStationMap = {
       "shortEn": "Search"
     },
     "parts": [
+      {
+        "start": "2.31",
+        "title": "처음 만나는 탐색",
+        "titleEn": "First steps in search"
+      },
       {
         "start": "2.1",
         "title": "탐색 문제의 비용",
@@ -437,13 +458,27 @@ const aiStationMap = {
       {
         "start": "2.26",
         "title": "경쟁과 큰 탐색 공간",
-        "titleEn": "Adversarial and large-scale search",
-        "elective": true
+        "titleEn": "Adversarial and large-scale search"
       }
     ]
   },
   "3": {
     "stations": [
+      {
+        "id": "3.33",
+        "title": "빵이 다 팔리면 손님 수를 알 수 있을까?",
+        "titleEn": "Do sold-out shelves show how many customers came?"
+      },
+      {
+        "id": "3.34",
+        "title": "하루 한 칸에 무엇을 적을까?",
+        "titleEn": "What goes in one row for one day?"
+      },
+      {
+        "id": "3.35",
+        "title": "내일 팔릴 수를 언제 적어 둘까?",
+        "titleEn": "When do we write down tomorrow's sales guess?"
+      },
       {
         "id": "3.6",
         "ref": "database/sql"
@@ -583,6 +618,11 @@ const aiStationMap = {
     },
     "parts": [
       {
+        "start": "3.33",
+        "title": "처음 만나는 예측",
+        "titleEn": "First steps in prediction"
+      },
+      {
         "start": "3.6",
         "title": "예측 표본 만들기",
         "titleEn": "Building prediction samples"
@@ -617,6 +657,21 @@ const aiStationMap = {
   },
   "4": {
     "stations": [
+      {
+        "id": "4.31",
+        "title": "무엇이 있는지와 어디에 있는지",
+        "titleEn": "What is there and where it is"
+      },
+      {
+        "id": "4.32",
+        "title": "빛만 바뀌면 결함도 달라질까?",
+        "titleEn": "Does the defect change when only the light changes?"
+      },
+      {
+        "id": "4.33",
+        "title": "두 사람이 그린 상자 맞춰 보기",
+        "titleEn": "Comparing boxes drawn by two people"
+      },
       {
         "id": "4.6",
         "title": "검사 사진의 픽셀과 색",
@@ -749,6 +804,11 @@ const aiStationMap = {
     },
     "parts": [
       {
+        "start": "4.31",
+        "title": "처음 만나는 사진 인식",
+        "titleEn": "First steps in image recognition"
+      },
+      {
         "start": "4.6",
         "title": "영상과 정답 좌표",
         "titleEn": "Images and labeled coordinates"
@@ -784,6 +844,21 @@ const aiStationMap = {
   },
   "5": {
     "stations": [
+      {
+        "id": "5.33",
+        "title": "로봇은 지금 어디까지 볼 수 있을까?",
+        "titleEn": "How much can the robot see right now?"
+      },
+      {
+        "id": "5.34",
+        "title": "오른쪽으로 가라고 하면 꼭 오른쪽으로 갈까?",
+        "titleEn": "Does \"go right\" always end up on the right?"
+      },
+      {
+        "id": "5.35",
+        "title": "한 번의 좋은 움직임이 끝까지 좋은 길일까?",
+        "titleEn": "Is one good move a good route to the end?"
+      },
       {
         "id": "5.1",
         "ref": "ai/hidden-state-observation"
@@ -914,7 +989,7 @@ const aiStationMap = {
       }
     ],
     "transfer": {
-      "ref": "algorithms/shortest",
+      "ref": "ai/decision-owner",
       "row": -4,
       "direction": -1,
       "color": "#b75a53",
@@ -922,6 +997,11 @@ const aiStationMap = {
       "shortEn": "Robotics & RL"
     },
     "parts": [
+      {
+        "start": "5.33",
+        "title": "처음 만나는 로봇 학습",
+        "titleEn": "First steps in robot learning"
+      },
       {
         "start": "5.1",
         "title": "관측과 제어 문제",
@@ -959,6 +1039,21 @@ const aiStationMap = {
   "6": {
     "stations": [
       {
+        "id": "6.39",
+        "title": "앞말 다음에 올 말은 하나뿐일까?",
+        "titleEn": "Is there only one word that can come next?"
+      },
+      {
+        "id": "6.40",
+        "title": "앞에 한마디 더 주면 예상이 바뀔까?",
+        "titleEn": "Does one more word before change the guess?"
+      },
+      {
+        "id": "6.41",
+        "title": "문장을 만드는 것과 사실을 확인하는 것",
+        "titleEn": "Writing a sentence and checking a fact"
+      },
+      {
         "id": "6.2",
         "ref": "ai/llm"
       },
@@ -985,6 +1080,11 @@ const aiStationMap = {
       {
         "id": "6.4",
         "ref": "ai/embedding-vocabulary-projection"
+      },
+      {
+        "id": "6.42",
+        "title": "순환 신경망과 긴 문장",
+        "titleEn": "Recurrent networks and long sentences"
       },
       {
         "id": "6.1",
@@ -1121,6 +1221,11 @@ const aiStationMap = {
     },
     "parts": [
       {
+        "start": "6.39",
+        "title": "처음 만나는 생성 모델",
+        "titleEn": "First steps in text generation"
+      },
+      {
         "start": "6.2",
         "title": "텍스트에서 학습 표본까지",
         "titleEn": "From text to training samples"
@@ -1162,6 +1267,21 @@ const aiStationMap = {
   },
   "7": {
     "stations": [
+      {
+        "id": "7.34",
+        "title": "답이 적힌 줄을 찾을 수 있을까?",
+        "titleEn": "Can we find the line with the answer?"
+      },
+      {
+        "id": "7.35",
+        "title": "두 안내문이 다르면 어느 것을 쓸까?",
+        "titleEn": "Two notices disagree: which one do we use?"
+      },
+      {
+        "id": "7.36",
+        "title": "아무 줄에도 답이 없으면?",
+        "titleEn": "What if no line has the answer?"
+      },
       {
         "id": "7.1",
         "ref": "ai/llm"
@@ -1209,6 +1329,11 @@ const aiStationMap = {
       {
         "id": "7.15",
         "ref": "ai/rag-recall-rank-metrics"
+      },
+      {
+        "id": "7.37",
+        "title": "프롬프트에 무엇을 적을까",
+        "titleEn": "What to write in a prompt"
       },
       {
         "id": "7.4",
@@ -1305,6 +1430,11 @@ const aiStationMap = {
     },
     "parts": [
       {
+        "start": "7.34",
+        "title": "처음 만나는 근거 찾기",
+        "titleEn": "First steps in finding evidence"
+      },
+      {
         "start": "7.1",
         "title": "문서와 검색 기준선",
         "titleEn": "Documents and retrieval baselines"
@@ -1315,7 +1445,7 @@ const aiStationMap = {
         "titleEn": "Finding and reranking candidates"
       },
       {
-        "start": "7.4",
+        "start": "7.37",
         "title": "근거로 응답하기",
         "titleEn": "Answers grounded in evidence"
       },
@@ -1340,6 +1470,21 @@ const aiStationMap = {
   },
   "8": {
     "stations": [
+      {
+        "id": "8.37",
+        "title": "두 요청이 동시에 오면 어디서 기다릴까?",
+        "titleEn": "Two requests at once: where does one wait?"
+      },
+      {
+        "id": "8.38",
+        "title": "첫 글자가 나온 때와 답이 끝난 때",
+        "titleEn": "When the first word appears and when the answer ends"
+      },
+      {
+        "id": "8.39",
+        "title": "긴 요청이 먼저 오면 누가 더 기다릴까?",
+        "titleEn": "A long request comes first: who waits longer?"
+      },
       {
         "id": "8.3",
         "ref": "ai/serving-request-lifecycle"
@@ -1494,6 +1639,11 @@ const aiStationMap = {
       "shortEn": "Serving"
     },
     "parts": [
+      {
+        "start": "8.37",
+        "title": "처음 만나는 서비스",
+        "titleEn": "First steps in serving"
+      },
       {
         "start": "8.3",
         "title": "한 요청이 GPU를 지나는 길",

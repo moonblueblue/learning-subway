@@ -4658,9 +4658,11 @@ const courseCatalog = {
           "id": "tls",
           "title": "TLS",
           "titleEn": "TLS",
-          "question": "브라우저의 자물쇠 표시는 무엇을 보장할까?",
-          "format": "실험",
-          "requires": [],
+          "question": "TLS는 주소와 연결에서 무엇을 확인할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/publickey"
+          ],
           "page": "security/tls.html"
         },
         {

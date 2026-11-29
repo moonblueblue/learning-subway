@@ -10,7 +10,7 @@
 <meta name="lesson-prereq-items" content="computer-tasks.items.js?v=2f7ceb00b5fdefd8">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
 <script src="../shared/stage/stage.js?v=db8bade8127cd6f4"></script>
-<script src="../shared/stage/stage-objects.js?v=7c944e4ad9316028"></script>
+<script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
 <link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
@@ -21,7 +21,7 @@
 <script defer blocking="render" src="./repeatable-instructions.items.js?v=d4fedf064848f268"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
 <script defer blocking="render" src="../shared/catalog.js?v=a104057bf34508c8"></script>
-<script defer blocking="render" src="./repeatable-instructions.en.js?v=285362aa899ff12b"></script>
+<script defer blocking="render" src="./repeatable-instructions.en.js?v=d7fae34ff112698b"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
 <script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
 </head>
@@ -35,10 +35,10 @@
   <div class="workspace">
     <div>
       <section class="panel" aria-labelledby="stage-heading">
-        <div class="stage-top"><h2 id="stage-heading">지시판에서 도장 무늬까지</h2></div>
+        <div class="stage-top"><h2 id="stage-heading">지시 카드에서 도장 무늬까지</h2></div>
         <div class="stage">
           <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
-            <title id="scene-title">지시판에서 도장 무늬까지</title>
+            <title id="scene-title">지시 카드에서 도장 무늬까지</title>
             <desc id="scene-desc"></desc>
             <g id="figure" aria-hidden="true"></g>
           </svg>
@@ -91,20 +91,20 @@ const lesson = {
       label: '별의 자리', role: '문제',
       title: '같은 지시로 별이 다른 칸에 찍힙니다',
       body: '똑같이 빈 카드에 별을 한 번 찍으라고 했습니다. 자리를 정하지 않으면 예를 들어 한 사람은 첫째 칸에, 다른 사람은 셋째 칸에 찍을 수 있습니다.',
-      takeaway: '지시판의 별은 하나이고, 오른쪽 두 카드에서 별의 자리만 다릅니다.',
+      takeaway: '지시 카드의 별은 하나이고, 오른쪽 두 카드에서 별의 자리만 다릅니다.',
       chips: [['시작', '빈 카드'], ['지시', '별'], ['결과', '예: 1번 · 3번']],
       scene: {commands: [[STAR]], openPlacement: true},
-      description: '왼쪽 아래 빈 카드에서 가운데 별 모양 지시판으로 이어집니다. 지시판에 자리 물음표가 있고, 길이 갈라져 가능한 결과의 예 두 개를 보여 줍니다. 한 카드의 1번 칸, 다른 카드의 3번 칸에 별이 찍혀 있습니다.'
+      description: '왼쪽 아래 빈 카드에서 가운데 별이 적힌 종이 지시 카드으로 이어집니다. 지시 카드에 자리 물음표가 있고, 길이 갈라져 가능한 결과의 예 두 개를 보여 줍니다. 한 카드의 1번 칸, 다른 카드의 3번 칸에 별이 찍혀 있습니다.'
     },
     {
       figure: {custom: true},
       label: '첫 빈 칸', role: '해 보기',
       title: '왼쪽부터 찾으면 첫째 칸에 찍힙니다',
       body: '찍을 자리를 왼쪽부터 첫 빈 칸으로 정합니다. 왼쪽부터 살펴보면 시작 카드의 첫째 칸이 비어 있어 별을 그곳에 찍습니다.',
-      takeaway: '지시판의 주황색 자리 표지에서 오른쪽 카드의 1번 칸까지 따라가 보세요.',
+      takeaway: '지시 카드의 주황색 자리 표지에서 오른쪽 카드의 1번 칸까지 따라가 보세요.',
       chips: [['시작', '빈 카드'], ['지시', '별'], ['결과', '★ □ □']],
       scene: {commands: [[STAR]]},
-      description: '빈 카드 옆의 지시판에 별 하나와 왼쪽부터 첫 빈 칸이라는 자리 규칙이 있습니다. 별 표시가 오른쪽 카드 쪽으로 이동하면 1번 칸에 별이 생깁니다.'
+      description: '빈 카드 옆의 지시 카드에 별 하나와 왼쪽부터 첫 빈 칸이라는 자리 규칙이 있습니다. 별 표시가 오른쪽 카드 쪽으로 이동하면 1번 칸에 별이 생깁니다.'
     },
     {
       figure: {custom: true},
@@ -114,67 +114,70 @@ const lesson = {
       takeaway: '양쪽 카드의 1번 별은 그대로이고, 오른쪽 카드의 2번 칸에만 원이 생깁니다.',
       chips: [['시작', '★ □ □'], ['지시', '원'], ['결과', '★ ● □']],
       scene: {start: STAR_FIRST, commands: [STAR_CIRCLE], nextOnly: true},
-      description: '왼쪽 아래 카드와 오른쪽 카드의 1번 칸에 별이 있습니다. 지시판의 첫 번째 별은 옅고 두 번째 원이 주황색입니다. 원 표시가 오른쪽 카드에 닿으면 2번 칸에 원이 생깁니다.'
+      description: '왼쪽 아래 카드와 오른쪽 카드의 1번 칸에 별이 있습니다. 지시 카드에는 이번 차례인 ②와 파란색 원이 있습니다. 원 표시가 오른쪽 카드에 닿으면 2번 칸에 원이 생깁니다.'
     },
     {
       figure: {custom: true},
       label: '순서 바꾸기', role: '답',
       title: '순서를 바꾸면 무늬가 바뀝니다',
       body: '양쪽 다 빈 카드에서 시작하고 왼쪽부터 첫 빈 칸에 찍습니다. 위에서는 별을 먼저 찍고, 아래에서는 원을 먼저 찍어서 두 무늬가 달라집니다.',
-      takeaway: '두 지시판에서 ①에 적힌 도장을 바로 오른쪽 카드의 1번 칸과 짝지어 보세요.',
+      takeaway: '두 지시 카드에서 ①에 적힌 도장을 바로 오른쪽 카드의 1번 칸과 짝지어 보세요.',
       chips: [['시작', '빈 카드'], ['지시', '순서 바꿈'], ['결과', '두 무늬']],
       scene: {commands: [STAR_CIRCLE, CIRCLE_STAR]},
-      description: '빈 카드 하나에서 두 지시판으로 길이 갈라집니다. 위 지시판은 별, 원 순서로 오른쪽에 별·원·빈 칸을 만들고, 아래 지시판은 원, 별 순서로 원·별·빈 칸을 만듭니다.'
+      description: '빈 카드 하나에서 두 지시 카드으로 길이 갈라집니다. 위 지시 카드은 별, 원 순서로 오른쪽에 별·원·빈 칸을 만들고, 아래 지시 카드은 원, 별 순서로 원·별·빈 칸을 만듭니다.'
     },
     {
       figure: {custom: true},
       label: '같은 지시', role: '사례',
       title: '같은 지시를 따르면 동생도 같은 무늬를 만듭니다',
-      body: '나와 동생은 각자 빈 카드에서 시작합니다. 둘이 같은 지시판을 따라 왼쪽부터 원, 별 순서로 찍으면 두 카드가 같은 무늬로 끝납니다.',
-      takeaway: '한 지시판에서 갈라진 두 길의 끝에서 같은 번호의 칸을 비교해 보세요.',
+      body: '나와 동생은 각자 빈 카드에서 시작합니다. 둘이 같은 지시 카드을 따라 왼쪽부터 원, 별 순서로 찍으면 두 카드가 같은 무늬로 끝납니다.',
+      takeaway: '한 지시 카드에서 갈라진 두 길의 끝에서 같은 번호의 칸을 비교해 보세요.',
       chips: [['시작', '빈 카드'], ['지시', '같은 순서'], ['결과', '● ★ □']],
       scene: {commands: [CIRCLE_STAR], repeat: true},
-      description: '빈 카드에서 원, 별 순서가 적힌 지시판으로 향합니다. 길이 내 카드와 동생 카드로 갈라지며, 둘 다 1번에 원, 2번에 별이 찍히고 3번은 비어 있습니다.'
+      description: '빈 카드에서 원, 별 순서가 적힌 지시 카드으로 향합니다. 길이 내 카드와 동생 카드로 갈라지며, 둘 다 1번에 원, 2번에 별이 찍히고 3번은 비어 있습니다.'
     },
     {
       figure: {custom: true},
       label: '세 번 찍기', role: '사례',
       title: '세 번 찍을 때도 도장과 자리를 순서대로 적습니다',
       body: '이번 목표 무늬는 별, 별, 원입니다. 왼쪽부터 첫 빈 칸에 별을 두 번, 원을 한 번 찍으라는 지시를 받은 동생의 카드도 그 무늬와 같습니다.',
-      takeaway: '지시판의 ①②③을 읽고 동생 카드와 목표 카드의 1·2·3번을 차례로 비교해 보세요.',
+      takeaway: '지시 카드의 ①②③을 읽고 동생 카드와 목표 카드의 1·2·3번을 차례로 비교해 보세요.',
       chips: [['시작', '빈 카드'], ['지시', '세 번'], ['결과', '★ ★ ●']],
       scene: {commands: [TARGET], goal: TARGET},
-      description: '빈 카드에서 별, 별, 원 세 도장이 적힌 지시판을 거쳐 동생 카드에 이릅니다. 위쪽 목표 무늬와 동생 카드의 같은 번호 칸에 각각 별, 별, 원이 있고 두 카드 사이에 등호가 있습니다.'
+      description: '빈 카드에서 별, 별, 원 세 도장이 적힌 지시 카드을 거쳐 동생 카드에 이릅니다. 위쪽 목표 무늬와 동생 카드의 같은 번호 칸에 각각 별, 별, 원이 있고 두 카드 사이에 등호가 있습니다.'
     },
     {
       figure: {custom: true},
       label: '알고리즘', role: '정리',
       title: '따라 할 수 있게 정리한 순서를 알고리즘이라고 합니다',
       body: '별, 별, 원을 차례대로 왼쪽부터 첫 빈 칸에 찍는 지시가 알고리즘의 한 예입니다. 같은 상태에서 출발해 같은 알고리즘을 따르면 같은 무늬가 나옵니다.',
-      takeaway: '왼쪽 빈 카드부터 가운데 지시판의 도장·자리·순서, 오른쪽의 같은 무늬까지 따라가 보세요.',
+      takeaway: '왼쪽 빈 카드부터 가운데 지시 카드의 도장·자리·순서, 오른쪽의 같은 무늬까지 따라가 보세요.',
       chips: [['시작', '빈 카드'], ['알고리즘', '세 번'], ['결과', '★ ★ ●']],
-      scene: {commands: [TARGET], goal: TARGET, memo: ['같은 시작 + 같은 알고리즘 = 같은 무늬']},
-      description: '왼쪽 빈 카드에서 별, 별, 원과 자리 규칙이 있는 지시판을 거쳐 목표와 같은 무늬가 나옵니다. 오른쪽 아래 메모에 같은 시작과 같은 알고리즘이 같은 무늬를 만든다고 적혀 있습니다.'
+      scene: {commands: [TARGET], goal: TARGET, recap: true, memo: ['같은 시작 + 같은 알고리즘 = 같은 무늬']},
+      description: '왼쪽 빈 카드에서 별, 별, 원과 자리 규칙이 있는 지시 카드을 거쳐 목표와 같은 무늬가 나옵니다. 오른쪽 아래 메모에 같은 시작과 같은 알고리즘이 같은 무늬를 만든다고 적혀 있습니다.'
     }
   ]
 };
 
 const {P, block, boxOutline, pill, make, INK} = Stage;
-const cardSize = {w: 4.95, d: 3.05, h: 5};
-const boardSize = {w: 5.6, d: 3.7, h: 13};
-const boardPaper = {w: 5.05, d: 2.75, h: 3, z: boardSize.h};
+const cardSize = {w: 6.65, d: 4.05, h: 5};
+const instructionSize = {w: 6.95, d: 4.55, h: 4};
+const stampInk = {[STAR]: '#6d3b88', [CIRCLE]: '#19658c'};
+const slotSpacing = 2.08;
+const stampCell = [[-.98, -1.14], [-.98, 1.14], [.98, 1.14], [.98, -1.14]]
+  .map(([x, y], i) => (i ? 'L' : 'M') + P(x, y).join(' ')).join(' ') + 'Z';
 
-function drawStamp(g, x, y, shape, color) {
-  const mark = make('g', {transform: `translate(${x} ${y}) scale(1 .76)`, fill: color}, g);
+function drawStamp(g, x, y, shape) {
+  const mark = make('g', {transform: `translate(${x} ${y}) scale(1.18 .97)`, fill: stampInk[shape], 'data-stamp': shape}, g);
   if (shape === STAR) {
     make('path', {d: 'M0 -10 L3 -3 L10 -3 L5 2 L6 9 L0 5 L-6 9 L-5 2 L-10 -3 L-3 -3Z'}, mark);
   } else {
-    make('circle', {r: 8}, mark);
+    make('circle', {r: 9.6}, mark);
   }
 }
 
-function drawNumber(g, x, y, value, color = INK) {
-  make('text', {x, y, fill: color, 'font-size': 13.5, 'font-weight': 750, 'text-anchor': 'middle'}, g).textContent = value;
+function drawNumber(g, x, y, value, color = INK, size = 18) {
+  make('text', {x, y, fill: color, 'font-size': size, 'font-weight': 750, 'text-anchor': 'middle'}, g).textContent = value;
 }
 
 const types = {
@@ -186,42 +189,38 @@ const types = {
       const print = make('g', {class: 'cg-solid'}, g);
       const ink = e.ink && Stage.result(print);
       e.slots.forEach((shape, i) => {
-        const [x, y] = P((i - 1) * 1.39, -.48, cardSize.h + .5);
+        const [x, y] = P((i - 1) * slotSpacing, -.57, cardSize.h + .5);
         make('path', {
-          d: 'M-17 0 L0 -8.5 L17 0 L0 8.5Z',
+          d: stampCell,
           transform: `translate(${x} ${y})`,
           fill: '#f1f4ec', stroke: '#757e73', 'stroke-width': 1, 'stroke-linejoin': 'round',
         }, print);
-        drawNumber(print, x + 14, y - 3, i + 1);
-        if (shape) drawStamp(e.ink?.includes(i) ? ink : print, x, y, shape, '#245d44');
+        drawNumber(print, x + 17, y - 5, i + 1);
+        if (shape) drawStamp(e.ink?.includes(i) ? ink : print, x, y, shape);
       });
       // Raise the result layer above the printed boxes.
       if (ink) print.append(ink);
-      pill(g, 13, 41, e.name);
+      pill(g, e.name === '목표 무늬' ? -13 : 13, 52, e.name);
     },
   },
-  board: {
-    footprint: 5.9,
-    outlines: ({x, y}) => [
-      boxOutline(x, y, boardSize.w, boardSize.d, boardSize.h),
-      boxOutline(x, y - .15, boardPaper.w, boardPaper.d, boardPaper.h, boardPaper.z),
-      boxOutline(x, y + 1.13, 2.05, .65, 7, boardSize.h + 2),
-    ],
+  instruction: {
+    footprint: 6.6,
+    outlines: ({x, y}) => [boxOutline(x, y, instructionSize.w, instructionSize.d, instructionSize.h)],
     draw(g, e) {
-      block(g, 0, 0, {...boardSize, color: 'frame', r: 6});
-      block(g, 0, -.15, {...boardPaper, color: 'paper', r: 4});
-      block(g, 0, 1.13, {w: 2.05, d: .65, h: 7, z: boardSize.h + 2, color: 'stand', r: 4});
-      e.commands.forEach((shape, i) => {
-        const [x, y] = P((i - (e.commands.length - 1) / 2) * 1.4, -.4, boardSize.h + boardPaper.h);
-        const ink = e.nextOnly && i === 0 ? '#6e766b' : '#89560c';
-        drawNumber(g, x, y - 4, '①②③'[i], ink);
-        drawStamp(g, x, y + 8, shape, ink);
+      block(g, 0, 0, {...instructionSize, color: 'paper', r: 4});
+      const print = make('g', {class: 'cg-solid'}, g);
+      const commands = e.nextOnly ? e.commands.slice(1) : e.commands;
+      commands.forEach((shape, i) => {
+        const rank = (i - (commands.length - 1) / 2) * slotSpacing;
+        const [x, y] = P(rank, -.2, instructionSize.h);
+        drawNumber(print, x + 7, y - 5, e.nextOnly ? '②' : '①②③'[i], INK, 20);
+        drawStamp(print, x - 4, y + 8, shape);
       });
-      pill(g, e.compare ? 12 : 30, 39, '지시판');
+      pill(g, e.compare ? 23 : 30, e.recap ? 66 : (e.compare ? 53 : 56), '지시 카드', {sub: e.recap ? '알고리즘' : undefined, tone: e.recap ? 'teal' : 'paper'});
       if (e.openPlacement) {
-        pill(g, 7, -62, '자리 ?', {tone: 'gray', align: 'right'});
+        pill(g, 7, -57, '찍을 자리 ?', {tone: 'gray', align: 'right'});
       } else {
-        pill(g, e.compare ? 0 : -54, -71, '첫 빈 칸', {sub: '왼쪽부터', tone: 'amber'});
+        pill(g, e.compare ? 0 : -53, -65, '첫 빈 칸', {sub: '왼쪽부터', tone: 'amber'});
       }
     },
   },
@@ -247,19 +246,19 @@ function fillCard(start, commands) {
 // Both bends follow floor axes. Keep a straight section beside each object.
 const elbow = (a, b) => a.x === b.x ? [] : [[a.x, (a.y + b.y) / 2], [b.x, (a.y + b.y) / 2]];
 
-const lanes = [-4.85, 4.85];
+const lanes = [-5.25, 5.25];
 
 function sceneOf(step) {
-  const {start = BLANK, commands, openPlacement, nextOnly, repeat, goal, memo = null} = step.scene;
+  const {start = BLANK, commands, openPlacement, nextOnly, repeat, goal, recap, memo = null} = step.scene;
   const compare = commands.length === 2;
   const twoResults = compare || openPlacement || repeat || goal;
   const ents = {start: {type: 'card', x: 0, y: -12, slots: start, name: repeat ? '각자 빈 카드' : '출발 카드'}};
   const links = {};
 
   commands.forEach((sequence, i) => {
-    const board = i === 0 ? 'boardA' : 'boardB';
-    ents[board] = {type: 'board', x: compare ? lanes[i] : 0, y: 0, commands: sequence, nextOnly, openPlacement, compare};
-    links['input' + i] = {from: 'start', to: board, via: elbow};
+    const instruction = i === 0 ? 'instructionA' : 'instructionB';
+    ents[instruction] = {type: 'instruction', x: compare ? lanes[i] : 0, y: 0, commands: sequence, nextOnly, openPlacement, compare, recap};
+    links['input' + i] = {from: 'start', to: instruction, via: elbow};
   });
 
   const outputs = openPlacement
@@ -268,16 +267,16 @@ function sceneOf(step) {
   if (repeat) outputs.push(outputs[0]);
 
   outputs.forEach((output, i) => {
-    const board = compare && i === 1 ? 'boardB' : 'boardA';
+    const instruction = compare && i === 1 ? 'instructionB' : 'instructionA';
     const result = goal || i === 1 ? 'resultB' : 'resultA';
     const x = goal ? lanes[1] : (twoResults ? lanes[i] : 0);
     const name = openPlacement ? '결과 예시'
       : goal || (repeat && i === 1) ? '동생 카드'
       : repeat ? '내 카드' : '결과 카드';
     ents[result] = {type: 'card', x, y: 11.5, name, ...output};
-    const value = nextOnly ? CIRCLE : ents[board].commands.join(' → ');
+    const value = nextOnly ? CIRCLE : ents[instruction].commands.join(' → ');
     links['output' + i] = {
-      from: board, to: result, via: elbow,
+      from: instruction, to: result, via: elbow,
       carry: openPlacement ? undefined : {value, tone: 'amber'},
     };
   });

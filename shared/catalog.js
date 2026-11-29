@@ -3733,9 +3733,12 @@ const courseCatalog = {
           "id": "stackqueue",
           "title": "스택과 큐",
           "titleEn": "Stacks and queues",
-          "question": "먼저 넣은 것을 먼저 뺄까, 나중에 넣은 것을 먼저 뺄까?",
-          "format": "실험",
-          "requires": [],
+          "question": "같은 순서로 넣고 같은 횟수만큼 꺼내면, 스택과 큐에서는 각각 어떤 값이 나올까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/complexity",
+            "programming/collections"
+          ],
           "page": "algorithms/stackqueue.html"
         },
         {

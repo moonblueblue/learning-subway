@@ -4835,7 +4835,7 @@ const courseCatalog = {
           "title": "관측값·특징·정답 구분하기",
           "titleEn": "Observations, features and labels",
           "question": "펌프의 기록과 모델의 입력, 맞힐 정답을 어떻게 나누나요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "ai/new-photo-errors"
           ],

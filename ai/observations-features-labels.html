@@ -5,239 +5,285 @@
 <script src="../shared/device-access.js?v=1f73c765843f36b1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="펌프의 기록과 모델의 입력, 맞힐 정답을 어떻게 나누나요?">
-<title>관측값·특징·정답 구분하기 · T05</title>
-<link rel="stylesheet" href="../shared/reading-lesson.css">
-<style>
-.record-card{fill:#fff;stroke:#99afa3;stroke-width:1.25}
-.record-card.feature{fill:#d5efeb;stroke:#278276}
-.record-card.field{fill:#edf2fb;stroke:#677f9f}
-.record-card.outcome{fill:#f7f0d8;stroke:#947235}
-.record-card.pending{fill:#f9fbf9;stroke:#73877c;stroke-dasharray:5 4}
-.record-label,.record-detail{fill:#142620;font-size:16px;font-weight:700}
-.record-detail{fill:#43574f;font-size:14px;font-weight:600}
-.record-line,.record-boundary{fill:none;stroke:#41645a;stroke-width:2;stroke-linecap:round}
-.record-boundary{stroke:#7b9285;stroke-dasharray:5 4}
-.record-tip{fill:#41645a}
-.record-practice,body.course-shell .workspace:not(.course-reading) .record-reading{display:none}
-body.course-shell .workspace:not(.course-reading) .record-practice{display:inline}
-</style>
+<title>관측값·특징·정답 구분하기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
+<script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=d9c4c7ece46ac390">
-<script src="../shared/engine.js?v=fc4c2853ab27cdf0"></script>
-<script defer blocking="render" src="../shared/catalog.js"></script>
-<script defer blocking="render" src="./observations-features-labels.en.js"></script>
-<script defer blocking="render" src="../shared/i18n.js"></script>
-<script defer blocking="render" src="../shared/course.js?v=09b179d99f959295"></script>
+<link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=1ed2d9c780e6ce85">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=3be6e48cb00b5005"></script>
+<script defer blocking="render" src="./observations-features-labels.en.js?v=7ecd194b4fb400e0"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
+<script defer blocking="render" src="../shared/course.js?v=52b5df42128a17b7"></script>
 </head>
 <body>
 <main class="shell">
-  <header><p class="eyebrow">AI 공통 본선 · T05</p><h1>관측값·특징·정답 구분하기</h1><p>펌프의 기록과 모델의 입력, 맞힐 정답을 어떻게 나누나요?</p></header>
+  <header>
+    <p class="eyebrow">1장 공통 본선</p>
+    <h1>관측값·특징·정답 구분하기</h1>
+    <p>펌프의 기록과 모델의 입력, 맞힐 정답을 어떻게 나누나요?</p>
+  </header>
   <div class="workspace">
     <div>
       <section class="panel" aria-labelledby="stage-heading">
-        <div class="stage-top"><h2 id="stage-heading">센서 기록과 예측</h2></div>
-        <div class="stage"><svg id="scene" viewBox="0 0 620 280" role="img" aria-labelledby="scene-title scene-desc"><title id="scene-title">관측값·특징·정답 구분하기</title><desc id="scene-desc"></desc></svg></div>
+        <div class="stage-top"><h2 id="stage-heading">기록에서 예시 한 줄로</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">기록에서 예시 한 줄로</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
         <div class="controls"></div>
         <nav class="timeline" aria-labelledby="timeline-heading">
           <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
           <ol class="steps" id="steps"></ol>
         </nav>
       </section>
-      <div class="hands-on">
-        <p class="try"><strong>다른 입력으로 확인</strong></p>
-        <p id="prompt" class="try"></p>
-        <p id="feedback" class="readout" role="status"></p>
-        <div id="choices"></div>
-      </div>
     </div>
     <section class="panel explanation" aria-labelledby="step-title">
-      <h2 id="step-title"></h2><p id="body"></p>
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
       <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
-      <nav class="navigation" aria-label="이전 및 다음 단계"><button class="action" id="prev" type="button">이전 단계</button><button class="action primary" id="next" type="button">다음 단계</button></nav>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
     </section>
   </div>
-  <div class="sr-only" id="announcement" role="status"></div>
+  <div id="announcement" class="sr-only" role="status"></div>
 </main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
-const lesson = [
+// The question each example answers: will pump C stop within 24 hours of 08:00?
+// Monday: 74°C at 08:00, a person found it stopped at 14:20. Tuesday: 73°C at 08:00, still running at Wednesday 08:00.
+const DAYS = {
+  mon: {temp: '74°C', answer: '멈춤', lines: [['월 08:00', '74°C'], ['월 14:20', '멈춤']]},
+  tue: {temp: '73°C', answer: '안 멈춤', lines: [['화 08:00', '73°C'], ['수 08:00', '안 멈춤']]},
+};
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  question: '펌프의 기록과 모델의 입력, 맞힐 정답을 어떻게 나누나요?',
+  terms: [
+    {term: '특징', meaning: '예측할 때 모델에 넣으려고 고른 값', step: 2},
+    {term: '정답', meaning: '예측한 뒤에 확인한 실제 결과', step: 3},
+    {term: '관측값', meaning: '재거나 확인해서 적어 둔 모든 값', step: 4}
+  ],
+  steps: [
   {
-    label: '특징 고르기',
-    title: '온도계 기록에서 온도값을 골라 모델에 넣습니다',
-    body: '온도계는 어느 펌프에서 언제 몇 도를 읽었는지 한 건의 기록으로 남깁니다. 월요일 08:00에 펌프 C가 24시간 안에 멈출지 예측합니다. 이 모델이 입력으로 쓰는 74°C를 특징이라고 합니다.',
-    takeaway: '출발점은 원기록의 온도 칸입니다. 펌프 이름과 기록 시각으로 어느 기록인지 찾습니다.',
-    example: ['월 08:00 · C · 74°C', '온도값 고르기', '특징 74°C'],
-    readingDiagram: {figure: 'feature-from-record', staticOnly: true, title: '특징 고르기',
-      description: '왼쪽 원기록의 펌프 C, 월요일 08:00, 74°C 중 온도값만 오른쪽 모델 입력 칸으로 옮겨 특징으로 씁니다.'},
-    quiz: ['화요일 08:00의 온도계 기록에서 이 모델에 입력할 값은 무엇일까요?',
-      '73°C', '화요일 08:00', '이 모델은 온도를 입력으로 씁니다. 화요일 기록에서 고른 온도값은 73°C입니다.'],
-    practiceDescription: '화요일 08:00에 펌프 C의 온도계가 73°C를 기록했습니다. 원기록에서 모델에 넣을 값을 골라 보세요.',
-    result: ['73°C'],
+    figure: {custom: true},
+    label: '기록과 예시', role: '문제',
+    title: '펌프 기록으로 예시 한 줄을 만들려면 무엇을 어디에 넣을까요?',
+    body: '사진 예시는 고양이 사진 한 장과 사람이 붙인 정답 고양이 한 쌍이었습니다. 이번에는 펌프 C가 08:00부터 24시간 안에 멈출지 맞히는 예시를 만듭니다. 월요일 08:00에 온도계가 74°C를 기록지에 남겼고, 14:20에 점검자가 펌프가 멈춘 것을 확인해 적었습니다. 기록지의 빨강 점선은 예측하는 08:00입니다.',
+    takeaway: '예시 표의 월 줄은 입력과 정답 두 칸이 모두 ?입니다. 기록지에는 값이 둘 있습니다.',
+    chips: [['관측값', '74°C · 멈춤'], ['특징', '?'], ['정답', '?']],
+    scene: {day: 'mon', rows: ['mon']},
+    description: '왼쪽 펌프 C에서 기록지로 74°C가 갑니다. 기록지에는 월 14:20 멈춤도 적혀 있고, 두 줄 사이에 빨강 예측 점선이 있습니다. 오른쪽 예시 표의 입력 판과 정답 판은 월 줄이 ?입니다.'
   },
   {
-    label: '나중에 정답 붙이기',
-    title: '예측 뒤 현장에서 확인한 결과를 정답으로 붙입니다',
-    body: '월요일 08:00에는 74°C로 예측합니다. 같은 날 14:20에 현장에서 펌프가 멈췄음을 확인했습니다. 24시간 안에 멈추는지를 맞히는 문제의 정답은 이때 ‘멈춤’이 됩니다.',
-    takeaway: '시간 경계 왼쪽의 74°C는 예측에 쓴 특징입니다. 오른쪽의 14:20 확인 기록이 정답을 정합니다.',
-    example: ['월 08:00 · 특징 74°C', '월 14:20 · 정지 확인', '정답 · 멈춤'],
-    readingDiagram: {figure: 'later-field-label', staticOnly: true, title: '나중에 정답 붙이기',
-      description: '월요일 08:00 예측에는 특징 74°C를 씁니다. 같은 날 14:20의 현장 기록에서 펌프 정지가 확인되어 정답 멈춤을 붙입니다.'},
-    quiz: ['화요일 08:00 예측의 정답을 ‘안 멈춤’으로 확정하는 때는 언제일까요?',
-      '수요일 08:00', '화요일 08:00', '24시간 동안 멈추지 않았다는 것을 확인할 수 있는 때는 수요일 08:00입니다.'],
-    practiceDescription: '화요일 08:00에 특징 73°C로 예측합니다. 수요일 08:00까지 24시간 내내 펌프가 가동됐습니다.',
-    result: ['안 멈춤', '수 08:00에 붙임'],
+    figure: {custom: true},
+    label: '특징 고르기', role: '해 보기',
+    title: '예측할 때 알 수 있는 온도를 입력으로 고릅니다',
+    body: '08:00에 예측할 때 손에 있는 값은 그때 잰 온도 74°C뿐입니다. 이 값을 입력 판의 월 줄에 넣습니다. 예측할 때 모델에 넣으려고 고른 값을 특징이라고 합니다.',
+    takeaway: '기록지에서 입력 판으로 74°C가 갔고, 정답 판의 월 줄은 아직 ?입니다.',
+    chips: [['관측값', '74°C · 멈춤'], ['특징', '74°C'], ['정답', '?']],
+    scene: {day: 'mon', rows: ['mon'], feature: true},
+    description: '1단계 그림에서 기록지에서 입력 판으로 74°C가 가서 월 줄에 들어갑니다. 정답 판의 월 줄은 ?입니다.'
   },
   {
-    label: '날짜별로 짝 맞추기',
-    title: '같은 예측의 특징과 정답을 한 행에 넣습니다',
-    body: '같은 펌프라도 월요일과 화요일 08:00에 각각 예측했습니다. 각 행의 왼쪽에는 그때 입력한 온도가, 오른쪽에는 그 예측 이후 현장에서 확인한 정답이 들어갑니다. 이렇게 모은 행으로 모델을 학습시키거나 예측을 대조할 수 있습니다.',
-    takeaway: '월요일 74°C는 그날 14:20에 확인한 ‘멈춤’과, 화요일 73°C는 수요일 08:00에 확인한 ‘안 멈춤’과 같은 행에 있습니다.',
-    example: ['월·화 08:00 예측', '74°C와 73°C', '각각 멈춤과 안 멈춤'],
-    readingDiagram: {figure: 'dated-feature-label-pairs', staticOnly: true, title: '날짜별로 짝 맞추기',
-      description: '월요일 행은 08:00 특징 74°C와 당일 14:20에 확인한 정답 멈춤을 연결합니다. 화요일 행은 08:00 특징 73°C와 수요일 08:00에 확인한 정답 안 멈춤을 연결합니다.'},
-    quiz: ['수요일 같은 펌프의 기록에서 특징과 정답이 어떻게 한 행을 이룰까요?',
-      '특징 76°C · 정답 멈춤', '특징 멈춤 · 정답 76°C', '08:00에 쓸 수 있는 온도 76°C가 특징이고, 16:10에 확인한 정지가 정답입니다.'],
-    practiceDescription: '수요일 08:00에 펌프 C의 온도는 76°C였습니다. 같은 날 16:10 현장 점검에서 정지를 확인했습니다.',
-    result: ['76°C', '멈춤'],
+    figure: {custom: true},
+    label: '나중에 정답', role: '해 보기',
+    title: '예측 뒤에 확인한 결과가 정답이 됩니다',
+    body: '점검자가 14:20에 확인한 멈춤은 08:00 예측보다 늦게 생긴 값입니다. 그래서 입력이 아니라 정답 판의 월 줄에 들어갑니다. 예측한 뒤에 확인한 실제 결과를 정답이라고 합니다.',
+    takeaway: '기록지의 멈춤은 빨강 예측 점선 아래, 곧 예측 뒤에 적힌 값입니다. 74°C가 입력 판에 들어간 뒤에 정답 판으로 갑니다.',
+    chips: [['관측값', '74°C · 멈춤'], ['특징', '74°C'], ['정답', '멈춤']],
+    scene: {day: 'mon', rows: ['mon'], feature: true, label: true},
+    description: '2단계 그림에서 기록지에서 정답 판으로 멈춤이 가서 월 줄에 들어갑니다. 입력 판으로 74°C가 간 다음입니다.'
   },
-];
-
-const slug = 'observations-features-labels';
-const byId = id => document.getElementById(id);
-const state = {index: -1, answers: new Map()};
-const feedbackMessages = ['✓ 맞았습니다.', '✗ 다시 생각해 보세요.'];
-const scene = byId('scene');
-const workspace = scene.closest('.workspace');
-
-function startCoursePractice() {
-  state.answers.clear();
-  if (state.index === 0) showStep(0);
-  else goToStep(0);
-}
-
-function recordText(parent, x, y, value, detail = false, anchor = 'middle') {
-  svg('text', {x, y, class: detail ? 'record-detail' : 'record-label', 'text-anchor': anchor}, parent).textContent = value;
-}
-
-function recordCard(parent, x, y, width, height, lines, tone = '') {
-  const card = svg('g', {}, parent);
-  svg('rect', {x, y, width, height, rx: 7, class: 'record-card ' + tone}, card);
-  for (const [index, line] of lines.entries()) {
-    const baseline = y + height / 2 + 5 + (index - (lines.length - 1) / 2) * 19;
-    recordText(card, x + width / 2, baseline, line, index > 0);
+  {
+    figure: {custom: true},
+    label: '한 줄 완성', role: '답',
+    title: '적어 둔 값은 관측값, 고른 입력은 특징, 나중 결과는 정답입니다',
+    body: '기록지에 적힌 온도와 멈춤은 모두 재거나 확인해서 적어 둔 값, 곧 관측값입니다. 그중 예측할 때 고른 74°C가 특징이 되고, 나중에 확인한 멈춤이 정답이 됩니다. 이제 월 줄도 사진과 정답 고양이처럼 입력 하나와 정답 하나를 가진 예시가 되었습니다.',
+    takeaway: '월 줄에 입력 하나와 정답 하나가 찼습니다. 왼쪽은 입력, 오른쪽은 정답입니다.',
+    chips: [['관측값', '74°C · 멈춤'], ['특징', '74°C'], ['정답', '멈춤']],
+    scene: {day: 'mon', rows: ['mon'], feature: true, label: true, known: true, observed: true},
+    description: "기록지에 '관측값'이라는 이름이 붙습니다. 예시 표의 월 줄은 입력 74°C, 정답 멈춤으로 찼습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '화요일', role: '사례',
+    title: '멈추지 않았다는 정답은 24시간이 지나야 붙습니다',
+    body: '화요일 08:00 온도는 73°C입니다. 이 값은 바로 특징이 됩니다. 그런데 펌프가 멈추지 않았다는 것은 24시간이 끝나는 수요일 08:00이 되어야 확인할 수 있습니다. 그래서 화 줄의 정답은 하루 뒤에 붙습니다.',
+    takeaway: '기록지의 안 멈춤은 예측 점선 아래 수 08:00에 적혔습니다. 예측한 화 08:00보다 하루 뒤입니다.',
+    chips: [['관측값', '73°C · 안 멈춤'], ['특징', '73°C'], ['정답', '안 멈춤']],
+    scene: {day: 'tue', rows: ['mon', 'tue'], feature: true, label: true},
+    description: '기록지가 화 08:00 73°C와 수 08:00 안 멈춤으로 바뀝니다. 기록지에서 입력 판으로 73°C, 정답 판으로 안 멈춤이 가서 화 줄을 채웁니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '이름 붙이기', role: '정리',
+    title: '관측값에서 고르면 특징, 나중에 확인하면 정답입니다',
+    body: '기록지에는 재거나 확인한 값이 모두 적힙니다. 예측할 때 그중 쓸 수 있는 값을 골라 특징으로 넣고, 예측한 뒤에 확인한 결과를 정답으로 붙입니다. 이렇게 만든 줄 하나하나가 컴퓨터가 배울 예시입니다.',
+    takeaway: '기록지, 입력 판, 정답 판 옆의 청록 이름이 세 낱말을 짚습니다.',
+    chips: [['관측값', '적어 둔 모든 값'], ['특징', '예측 때 고른 값'], ['정답', '나중에 확인한 결과']],
+    scene: {day: 'tue', rows: ['mon', 'tue'], feature: true, label: true, known: true, names: true, memo: ['관측값에서 고르면 특징, 나중에 확인하면 정답']},
+    description: '기록지 위에 관측값, 입력 판 위에 특징, 정답 판 위에 정답이라는 청록 이름이 붙습니다. 예시 표는 월, 화 두 줄입니다.'
   }
-  return card;
+  ]
+};
+
+// ---- The figure ----------------------------------------------------------------------------------------------
+// Drawn on the shared stage (guide: docs/stage-lesson-guide.md). Colours: amber = a value a sensor measured and the input it becomes, green = what a person
+// checked (멈춤, 안 멈춤), red dashed line = the moment of prediction, gray ? = an empty cell, teal = the recap names.
+const {P, plus, block, pill, boxOutline, faceMatrix, make, INK} = Stage;
+const GREEN = '#2f6b26', AMBER = '#6d4a0c';
+function text(parent, x, y, value, size, {fill = INK, weight = 850, anchor = 'middle', mark = null} = {}) {
+  make('text', {x, y, 'text-anchor': anchor, 'font-size': size, 'font-weight': weight, fill, 'data-answer': mark}, parent).textContent = value;
 }
 
-function recordArrow(parent, x1, y1, x2, y2) {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const angle = Math.atan2(dy, dx) * 180 / Math.PI;
-  const inset = 7 / Math.hypot(dx, dy);
-  svg('line', {x1, y1, x2: x2 - dx * inset, y2: y2 - dy * inset, class: 'record-line'}, parent);
-  svg('polygon', {points: '-9,-5 0,0 -9,5', transform: `translate(${x2} ${y2}) rotate(${angle})`,
-    'data-arrowhead': '', class: 'record-tip'}, parent);
+// An empty cell.
+function empty(parent, x, y) {
+  make('circle', {cx: x, cy: y, r: 10, fill: '#e9ece7', stroke: INK, 'stroke-width': 1}, parent);
+  text(parent, x, y + 5, '?', 15, {fill: '#55625d', mark: 'empty'});
 }
 
-function recordResult(parent, x, y, width, height, lines, tone, practice) {
-  const card = recordCard(parent, x, y, width, height, practice ? lines.map(() => '') : lines, practice ? 'pending' : tone);
-  if (practice) {
-    card.classList.add('record-practice-result');
-    card.dataset.tone = tone;
-  }
+// A sheet of paper standing upright at the front of a flat card on the floor, facing the reader like the photos
+// of ai/photo-search, so its writing reads straight. Returns a group whose (0, 0) is the sheet's centre.
+const BASE = {d: 3.4, h: 5}, FRONT = -.8;
+function sheet(g, w, width, height, {fill = '#fffdf8'} = {}) {
+  block(g, 0, 0, {w, d: BASE.d, h: BASE.h, color: 'frame', r: 5});
+  const [x, y] = P(0, FRONT, BASE.h);
+  const at = make('g', {transform: `translate(${x.toFixed(1)} ${(y - height / 2 - 2).toFixed(1)})`}, g);
+  make('rect', {x: -width / 2, y: -height / 2, width, height, rx: 4, fill, stroke: INK, 'stroke-width': 1.3}, at);
+  return at;
+}
+const sheetOutline = (e, w, height) => [boxOutline(e.x, e.y, w, BASE.d, BASE.h), boxOutline(e.x, e.y + FRONT, w, .3, BASE.h + height + 4)];
+
+const LOG = {w: 6.4, width: 158, height: 92}, COL = {w: 5.4, height: 82};
+const COL_WIDTH = {input: 108, answer: 92};
+const ROW_Y = {mon: 0, tue: 26};      // row centres on a column sheet, below the header
+const ROW_NAME = {mon: '월', tue: '화'};
+
+const types = {
+  // Pump C: an upright blue motor on a gray pump body, pipes going in and out of the body on both sides, and a
+  // round thermometer dial on the outlet pipe.
+  pump: {
+    footprint: 7,
+    outlines: e => [boxOutline(e.x, e.y, 6.4, 3.8, 4), boxOutline(e.x, e.y, 3.4, 3.4, 82), boxOutline(e.x + 3.3, e.y, 1.4, 1.2, 62)],
+    draw(g) {
+      block(g, 0, 0, {w: 6.4, d: 3.8, h: 4, r: 3, color: 'stand'});
+      // Inlet pipe on the left (up-left on screen), outlet on the right rising to the dial.
+      const pipe = (points, w) => {
+        const d = points.map(([x, y, z], i) => `${i ? 'L' : 'M'}${P(x, y, z).map(v => v.toFixed(1)).join(' ')}`).join('');
+        make('path', {d, fill: 'none', stroke: '#4f5b57', 'stroke-width': w, 'stroke-linejoin': 'round'}, g);
+        make('path', {d, fill: 'none', stroke: '#a9b6b1', 'stroke-width': w - 4, 'stroke-linejoin': 'round'}, g);
+      };
+      pipe([[-3.6, 0, 12], [-1.4, 0, 12]], 10);
+      block(g, 0, 0, {w: 3.4, d: 3.4, h: 20, z: 4, r: 12, color: 'stand', shadow: false});
+      block(g, 0, 0, {w: 2.2, d: 2.2, h: 58, z: 24, r: 9, color: 'computer', shadow: false});
+      pipe([[1.4, 0, 12], [3.3, 0, 12], [3.3, 0, 50]], 10);
+      const [dx, dy] = P(3.3, 0, 62);
+      make('circle', {cx: dx, cy: dy, r: 13, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.5}, g);
+      make('path', {d: `M${dx} ${dy}L${dx + 6} ${dy - 6}`, stroke: '#a3352b', 'stroke-width': 2.4, 'stroke-linecap': 'round'}, g);
+      make('circle', {cx: dx, cy: dy, r: 2, fill: INK}, g);
+      pill(g, ...plus(P(-3.2, -1.9), -6, 18), '펌프 C', {align: 'right', size: 14.5});
+    },
+  },
+
+  // The log sheet: everything measured or checked, each with its time.
+  log: {
+    footprint: LOG.w + 1,
+    outlines: e => sheetOutline(e, LOG.w, LOG.height),
+    draw(g, e) {
+      const s = sheet(g, LOG.w, LOG.width, LOG.height);
+      const half = LOG.width / 2;
+      text(s, 0, -LOG.height / 2 + 17, '펌프 C 기록', 15, {fill: '#55625d', weight: 800});
+      make('path', {d: `M${-half + 8} ${-LOG.height / 2 + 25}H${half - 8}`, stroke: '#c9c2b5', 'stroke-width': 1}, s);
+      DAYS[e.day].lines.forEach(([time, value], i) => {
+        const y = -LOG.height / 2 + 44 + i * 30;
+        text(s, -half + 9, y, time, 14.5, {anchor: 'start', weight: 750, fill: '#55625d'});
+        text(s, half - 9, y, value, 15, {anchor: 'end', fill: i === 0 ? AMBER : GREEN, mark: i === 0 ? 'reading' : 'check'});
+      });
+      // The prediction is made between the two lines: what is above was known then, what is below came later.
+      const cut = -LOG.height / 2 + 59;
+      make('path', {d: `M${-half} ${cut}H${half}`, stroke: '#a3352b', 'stroke-width': 1.8, 'stroke-dasharray': '5 4'}, s);
+      pill(s, -half - 12, cut, '예측', {tone: 'red', size: 14.5, align: 'right'});
+      pill(g, ...plus(P(LOG.w / 2, -BASE.d / 2), 4, 20), '기록지', {align: 'left', size: 14.5});
+      if (e.observed) pill(s, 0, -LOG.height / 2 - (e.names ? 30 : 20), '관측값', {tone: 'teal', size: 15.5, sub: e.names ? '적어 둔 모든 값' : undefined});
+    },
+  },
+
+  // One column of the example table: a header, then one cell per row (Monday, Tuesday).
+  // A cell this step fills appears when its value arrives.
+  column: {
+    footprint: COL.w + 1,
+    outlines: e => sheetOutline(e, COL.w, COL.height),
+    draw(g, e) {
+      const input = e.side === 'input', width = COL_WIDTH[e.side], half = width / 2;
+      const s = sheet(g, COL.w, width, COL.height);
+      make('rect', {x: -half, y: -COL.height / 2, width, height: 26, rx: 4, fill: input ? '#fbe5bd' : '#dcefd2', stroke: INK, 'stroke-width': 1.3}, s);
+      text(s, 0, -COL.height / 2 + 18, input ? '입력' : '정답', 15.5, {fill: input ? AMBER : GREEN, mark: 'header'});
+      const fresh = Stage.result(s);
+      e.rows.forEach(row => {
+        const y = ROW_Y[row];
+        make('path', {d: `M${-half + 6} ${y - 14}H${half - 6}`, stroke: '#ddd5c8', 'stroke-width': 1}, s);
+        if (input) text(s, -half + 8, y + 5, ROW_NAME[row], 14.5, {anchor: 'start', fill: '#55625d', weight: 800, mark: 'row'});
+        const x = input ? 14 : 0;
+        if (!e.filled.includes(row)) return empty(s, x, y);
+        text(row === e.fresh ? fresh : s, x, y + 5, input ? DAYS[row].temp : DAYS[row].answer, 16, {fill: input ? AMBER : GREEN, mark: 'cell'});
+      });
+      if (e.names) {
+        const [name, sub] = input ? ['특징', '예측 때 고른 값'] : ['정답', '나중에 확인한 결과'];
+        pill(s, 0, -COL.height / 2 - 30, name, {tone: 'teal', size: 15.5, sub});
+      }
+    },
+  },
+};
+
+// Places in floor units: the pump at the left, the log sheet in the middle, the two columns of the example
+// table at the right.
+const AT = {pump: [-3.2, -14.6], log: [2.1, -5], input: [5, 3.6], answer: [13.2, 4.6]};
+
+function sceneOf(step) {
+  const s = step.scene;
+  const at = name => ({x: AT[name][0], y: AT[name][1]});
+  const day = DAYS[s.day];
+  // Monday's cells are already filled from step 4 on; in step 5 Tuesday's cells fill.
+  const filled = side => s.rows.filter(row => row !== s.day || (side === 'input' ? s.feature : s.label));
+  // The cell a value arrives in during this step shows when it arrives; earlier cells stay.
+  const freshInput = s.known ? null : s.day === 'tue' ? 'tue' : s.feature && !s.label ? 'mon' : null;
+  const freshAnswer = !s.known && s.label ? s.day : null;
+  const ents = {
+    pump: {type: 'pump', ...at('pump')},
+    log: {type: 'log', ...at('log'), day: s.day, observed: s.observed || s.names, names: s.names},
+    input: {type: 'column', ...at('input'), side: 'input', rows: s.rows, filled: filled('input'), fresh: freshInput, names: s.names},
+    answer: {type: 'column', ...at('answer'), side: 'answer', rows: s.rows, filled: filled('answer'), fresh: freshAnswer, names: s.names},
+  };
+  const links = {
+    reading: {from: 'pump', to: 'log', carry: {value: day.temp, tone: 'amber'}, phase: 0},
+  };
+  if (s.feature) links.feature = {from: 'log', to: 'input', carry: {value: day.temp, tone: 'amber'}, phase: 1};
+  if (s.label) links.label = {from: 'log', to: 'answer', carry: {value: day.answer, tone: 'green'}, phase: 2};
+  return {ents, links, memo: s.memo ?? null};
 }
 
-function featureFigure(parent, practice) {
-  recordText(parent, 28, 84, '온도계 원기록', false, 'start');
-  recordCard(parent, 28, 96, 236, 128, []);
-  recordText(parent, 47, 126, '펌프 C', true, 'start');
-  recordText(parent, 47, 151, practice ? '화 08:00' : '월 08:00', true, 'start');
-  recordCard(parent, 46, 169, 198, 40, [practice ? '온도 73°C' : '온도 74°C'], 'feature');
-  recordArrow(parent, 247, 189, 340, 189);
-  recordText(parent, 465, 147, '모델 입력 · 특징');
-  recordResult(parent, 346, 163, 238, 52, ['74°C'], 'feature', practice);
-}
-
-function labelFigure(parent, practice) {
-  recordText(parent, 134, 89, '예측에 사용');
-  recordText(parent, 347, 89, '예측 이후 확인');
-  svg('line', {x1: 255, y1: 98, x2: 255, y2: 216, class: 'record-boundary'}, parent);
-  recordCard(parent, 28, 113, 214, 64, [practice ? '73°C' : '74°C', '모델 입력 · 특징'], 'feature');
-  recordCard(parent, 278, 113, 138, 64,
-    practice ? ['수 08:00', '24시간 내내 가동'] : ['월 14:20', '펌프 정지 확인'], 'field');
-  recordArrow(parent, 420, 145, 437, 145);
-  recordResult(parent, 441, 113, 151, 64, ['멈춤', '월 14:20에 붙임'], 'outcome', practice);
-  recordText(parent, 516.5, 89, '정답');
-  recordArrow(parent, 28, 215, 590, 215);
-  svg('circle', {cx: 255, cy: 215, r: 5, class: 'record-tip'}, parent);
-  recordText(parent, 255, 242, practice ? '화 08:00 예측' : '월 08:00 예측');
-}
-
-function pairFigure(parent, practice) {
-  if (practice) {
-    recordText(parent, 28, 76, '수 08:00 예측 · 펌프 C', true, 'start');
-    recordCard(parent, 28, 90, 263, 58, ['온도계 76°C', '수 08:00 기록'], 'feature');
-    recordCard(parent, 329, 90, 263, 58, ['펌프 정지 확인', '수 16:10 현장 기록'], 'field');
-    recordArrow(parent, 159.5, 151, 159.5, 173);
-    recordArrow(parent, 460.5, 151, 460.5, 173);
-    recordResult(parent, 28, 179, 263, 42, [''], 'feature', true);
-    recordResult(parent, 329, 179, 263, 42, [''], 'outcome', true);
-    recordText(parent, 159.5, 242, '모델 입력 · 특징', true);
-    recordText(parent, 460.5, 242, '정답', true);
-    return;
-  }
-
-  recordText(parent, 93, 85, '펌프 C의 예측');
-  recordText(parent, 246, 85, '모델 입력 · 특징');
-  recordText(parent, 474, 85, '정답 · 확인 시각');
-  const rows = [
-    ['월 08:00', '74°C', '멈춤', '월 14:20 · 정지 확인'],
-    ['화 08:00', '73°C', '안 멈춤', '수 08:00 · 24시간 가동'],
-  ];
-  for (const [index, [date, input, result, checkedAt]] of rows.entries()) {
-    const y = 104 + index * 72;
-    recordCard(parent, 28, y, 564, 56, []);
-    recordText(parent, 93, y + 33, date);
-    recordCard(parent, 159, y, 174, 56, [input], 'feature');
-    recordCard(parent, 354, y, 238, 56, [result, checkedAt], 'outcome');
-  }
-}
-
-lesson.forEach((step, index) => {
-  const template = document.createElement('template');
-  template.id = step.readingDiagram.figure;
-  const canvas = svg('svg', {viewBox: '0 0 620 280'}, template.content);
-  const figure = svg('g', {}, canvas);
-  const draw = [featureFigure, labelFigure, pairFigure][index];
-  draw(svg('g', {class: 'record-reading'}, figure), false);
-  draw(svg('g', {class: 'record-practice'}, figure), true);
-  document.body.append(template);
-});
-
-function updateRecordPractice() {
-  const practice = scene.querySelector('.record-practice');
-  if (!practice || workspace.classList.contains('course-reading')) return;
-  const step = lesson[state.index];
-  const correct = state.answers.get(state.index) === step.quiz[1];
-  if (practice.dataset.correct === String(correct)) return;
-  practice.dataset.correct = String(correct);
-
-  const labels = practice.querySelectorAll('.record-practice-result text');
-  labels.forEach((label, index) => { label.textContent = correct ? step.result[index] : ''; });
-  for (const card of practice.querySelectorAll('.record-practice-result')) {
-    card.querySelector('rect').setAttribute('class', 'record-card ' + (correct ? card.dataset.tone : 'pending'));
-  }
-  for (const id of ['course-diagram-desc', 'scene-desc']) {
-    const description = byId(id);
-    description.textContent = step.practiceDescription;
-    if (correct) description.append(' ', step.quiz[3]);
-  }
-}
-const practiceChanges = new MutationObserver(updateRecordPractice);
-practiceChanges.observe(scene, {childList: true});
-practiceChanges.observe(workspace, {attributes: true, attributeFilter: ['class']});
-practiceChanges.observe(byId('choices'), {childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed']});
+Stage.create({steps: lesson.steps, scene: sceneOf, types});
 </script>
-<script src="../shared/reading-lesson.js?v=b4d45e8ddc5bfaac"></script>
 </body>
 </html>

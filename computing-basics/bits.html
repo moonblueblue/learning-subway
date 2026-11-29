@@ -8,7 +8,7 @@
 <title>정보에 표시를 붙이는 약속</title>
 <meta name="lesson-frame" content="2">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
-<script src="../shared/stage/stage.js?v=db8bade8127cd6f4"></script>
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
 <script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
@@ -19,7 +19,7 @@
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="./bits.items.js?v=ab6695da50c6e198"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=d658f4a96e0fecc8"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=ebae25da459d36c9"></script>
 <script defer blocking="render" src="./bits.en.js?v=dc3e0e6568d80dcb"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
 <script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
@@ -270,23 +270,25 @@ function sceneOf(step) {
   if (mode === 'one') {
     ents.off = {type: 'record', x: -4.4, y: 2, rows: ['0'], name: '꺼짐', single: true, tone: 'gray'};
     ents.on = {type: 'record', x: 4.4, y: 2, rows: ['1'], name: '켜짐', single: true, tone: 'green'};
-    links.off = {from: 'panel', to: 'off', via: pairedVia};
-    links.on = {from: 'panel', to: 'on', via: pairedVia};
+    links.off = {from: 'panel', to: 'off', via: pairedVia, reference: true};
+    links.on = {from: 'panel', to: 'on', via: pairedVia, reference: true};
   } else if (mode === 'two' || mode === 'three') {
     ents.original = {type: 'record', x: 0, y: -4.3, rows: two, name: '두 자리 기록'};
     if (mode === 'two') {
-      links.copy = {from: 'panel', to: 'original'};
+      links.copy = {from: 'panel', to: 'original', reference: true};
     } else {
       ents.zero = {type: 'record', x: -4, y: 10.15, rows: two.map(bits => '0' + bits), name: '새 자리 0', tone: 'gray'};
       ents.one = {type: 'record', x: 5.6, y: 10.15, rows: two.map(bits => '1' + bits), name: '새 자리 1', tone: 'green'};
-      links.zero = {from: 'original', to: 'zero', via: pairedVia};
-      links.one = {from: 'original', to: 'one', via: pairedVia};
+      links.zero = {from: 'original', to: 'zero', via: pairedVia, reference: true};
+      links.one = {from: 'original', to: 'one', via: pairedVia, reference: true};
     }
   } else {
     ents.bank = {type: 'switches', x: 0, y: -7.2, large: true, bits, weights: mode !== 'bank', byte: mode === 'recap', change};
     if (mode !== 'bank') {
-      ents.screen = {type: 'readout', x: 2.8, y: 12, result: total(bits)};
-      links.output = {from: 'bank', to: 'screen', via: readoutVia, carry: carry ? {value: carry, tone: 'amber'} : undefined};
+      const sum = total(bits);
+      ents.screen = {type: 'readout', x: 2.8, y: 12, result: sum};
+      links.output = {from: 'bank', to: 'screen', via: readoutVia,
+        ...(mode === 'recap' ? {reference: true} : {carry: {value: carry ?? String(sum), tone: 'amber'}})};
     }
   }
   return {ents, links, memo};

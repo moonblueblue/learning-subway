@@ -4215,9 +4215,12 @@ const courseCatalog = {
           "id": "layers",
           "title": "네트워크 계층",
           "titleEn": "Network layers",
-          "question": "데이터는 왜 여러 겹의 봉투에 싸여 이동할까?",
-          "format": "실험",
-          "requires": [],
+          "question": "와이파이에서 이더넷으로 이어질 때, 도착지까지 남는 정보는 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/internet",
+            "computing-basics/bits"
+          ],
           "page": "network/layers.html"
         },
         {

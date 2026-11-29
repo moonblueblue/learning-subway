@@ -4,126 +4,58 @@
 <meta charset="utf-8">
 <script src="../shared/device-access.js?v=1f73c765843f36b1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="곱의 법칙, 순열과 조합, 확률과 독립, 비밀번호와 생일 문제까지 경우의 수와 확률을 문제로 익혀 보세요.">
-<title>경우의 수와 확률 · 레슨 2.4</title>
-<style>
-:root{color-scheme:light;--ink:#142620;--muted:#43574f;--border:#cbd9d0;--paper:#f4f7ef;--panel:#fff;--accent:#0f766e;--request:#187959;--response:#5362a0;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-button{font:inherit;color:inherit;cursor:pointer}
-button:disabled,button[aria-disabled=true]{cursor:default;opacity:.5}
-:focus-visible{outline:3px solid #a24c14;outline-offset:3px}
-.shell{max-width:1280px;margin:auto;padding:clamp(16px,2.5vw,32px)}
-header{margin-bottom:20px}
-h1,h2,p{margin:0}
-.eyebrow{color:var(--accent);font-size:.875rem;font-weight:700;margin-bottom:6px}
-h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.12;letter-spacing:-.065em}
-header p.lead{color:var(--muted);margin-top:10px}
-.workspace{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(360px,1fr);gap:20px;align-items:stretch}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;overflow:hidden}
-.actions,.navigation{display:flex;gap:8px;flex-wrap:wrap}
-.action{border:1px solid #9fb7a9;background:white;border-radius:9px;padding:7px 12px;min-height:44px;font-size:.875rem;font-weight:650}
-.action:hover:not(:disabled):not([aria-disabled=true]){background:#e4f3f1}
-.primary{background:var(--accent);color:white;border-color:var(--accent)}
-.primary:hover:not(:disabled){background:#115e59}
-.timeline{padding:15px 18px}
-.timeline-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.timeline-top span{font:700 .875rem var(--mono);color:var(--muted)}
-.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;margin:0;gap:8px}
-.steps button{height:100%;min-height:52px;text-align:left;width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:#f6f8f5;font-size:.875rem;line-height:1.45;display:flex;gap:7px;align-items:center}
-.steps button:hover{border-color:var(--accent)}
-.steps button[aria-current=step]{background:#d5efeb;border-color:var(--accent);font-weight:750}
-.step-number{font:700 .875rem var(--mono);color:var(--accent)}
-.explanation{padding:clamp(20px,2.4vw,32px);display:flex;flex-direction:column;gap:20px}
-.explanation h2{font-size:clamp(1.5rem,2.3vw,2.1rem);letter-spacing:-.055em;line-height:1.3}
-.explanation p{color:var(--muted);font-size:1.0625rem;line-height:1.75}
-.takeaway p{font-size:1rem}
-.takeaway{padding:12px 14px;background:#e9f5f3;border-left:3px solid var(--accent);border-radius:0 9px 9px 0}
-.takeaway strong{display:block;color:var(--accent);font-size:.875rem}
-.navigation{justify-content:space-between;margin-top:auto;padding-top:8px}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-
-.stage-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
-.stage-top h2{font-size:1rem}
-.score{color:var(--accent);font:700 .875rem var(--mono)}
-.case{margin:18px;padding:16px 18px;border-radius:14px;background:#e9f5f3;border:1px solid var(--border);display:grid;gap:6px}
-.case strong{color:var(--accent);font-size:.875rem}
-.case p{font-size:1.125rem;line-height:1.6;color:var(--ink)}
-.items{list-style:none;margin:0;padding:0 18px 18px;display:grid;gap:10px}
-.item{border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:grid;gap:8px;background:#fff}
-.item-top{display:flex;gap:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.item-text{font-size:1rem;font-weight:600;flex:1 1 280px}
-.choices{display:flex;flex-wrap:wrap;gap:6px}
-.choice{min-width:68px}
-.choice[aria-pressed=true]{border-color:var(--accent);background:#d2f4dd;color:#0f5a3c}
-.choice.risk[aria-pressed=true]{border-color:#a24c14;background:#fff1e4;color:#8a3d0f}
-.feedback{font-size:.9375rem;color:var(--muted);line-height:1.6}
-.feedback:empty{display:none}
-.feedback b{margin-right:4px}
-.item.right{border-color:var(--accent);background:#f6fbf7}
-.item.right .feedback b{color:var(--accent)}
-.item.wrong{border-color:#a24c14;background:#fffaf5}
-.item.wrong .feedback b{color:#a24c14}
-.think{margin:0 18px 18px;padding:14px 16px;border-radius:12px;border:1px dashed #9fb7a9;display:grid;gap:10px}
-.think label{font-weight:700}
-.think textarea{font:inherit;min-height:84px;padding:10px 12px;border:1px solid #9fb7a9;border-radius:10px;resize:vertical}
-.think .sample-answer{color:var(--muted);line-height:1.7}
-.think .sample-answer[hidden]{display:none}
-.done{margin:0 18px 18px;padding:12px 14px;border-radius:10px;background:#d2f4dd;color:#0f5a3c;font-weight:700}
-.done[hidden]{display:none}
-.timeline{border-top:1px solid var(--border)}
-.truth{margin:0 18px 14px}
-.truth[hidden]{display:none}
-.truth table{border-collapse:collapse;font:700 1rem var(--mono);margin:0 auto}
-.truth th,.truth td{border:1px solid var(--border);padding:6px 18px;text-align:center}
-.truth th{background:#e9f5f3;color:var(--accent);font-family:system-ui,sans-serif}
-.truth td.blank{color:#9aa8a2}
-.truth td.filled{background:#d2f4dd;color:#0f5a3c}
-
-.worked-example { min-width: 0; margin: 0; }
-.worked-example table { width: 100%; table-layout: auto; border-collapse: separate; border-spacing: 0;
-  border: 1px solid var(--border); border-radius: 8px; font-size: .85rem; line-height: 1.3; }
-.worked-example caption { padding: 0 0 4px; font-weight: 700; text-align: start; }
-.worked-example :is(th, td) { padding: 3px 6px; border-bottom: 1px solid var(--border);
-  text-align: start; overflow-wrap: anywhere; }
-.worked-example thead { background: #eff6f1; }
-.worked-example tbody tr:last-child :is(th, td) { border-bottom: 0; }
-.worked-example :is(tr.is-key :is(th, td), .is-outcome) { background: #e3f1e9; font-weight: 700; }
-.worked-example .worked-note { margin-top: 4px; font-size: .85rem; font-weight: 700; }
-@media (max-height: 720px) and (min-width: 641px) {
-  .explanation:has(.worked-example:not([hidden])) .takeaway { display: none; }
-}
-</style>
+<meta name="description" content="동전 두 개를 던져 앞면이 적어도 하나 나올 확률은 얼마이고, 어떻게 셀까요?">
+<title>경우의 수와 확률</title>
+<meta name="lesson-frame" content="2">
+<meta name="lesson-prereq-items" content="../computing-basics/bits.items.js?v=ab6695da50c6e198">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
+<script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=d9c4c7ece46ac390">
-<script src="../shared/engine.js?v=fc4c2853ab27cdf0"></script>
-<script defer blocking="render" src="../shared/catalog.js"></script>
-<script defer blocking="render" src="./counting.en.js"></script>
-<script defer blocking="render" src="../shared/i18n.js"></script>
-<script defer blocking="render" src="../shared/course.js?v=09b179d99f959295"></script>
+<link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=1ed2d9c780e6ce85">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="./counting.items.js?v=0ff93877c26dca04"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=524b72385cba4a3c"></script>
+<script defer blocking="render" src="./counting.en.js?v=754ba5b7d1ec580b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
+<script defer blocking="render" src="../shared/course.js?v=f528ba2454ab44ab"></script>
 </head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 완성본: dist/computing-basics/computer-tasks.html).
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, types, sceneOf.
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
 <body>
 <main class="shell">
   <header>
-    <p class="eyebrow">2장 CS를 위한 수학 · 레슨 2.4 · 실습</p>
-    <h1>경우의 수와 확률</h1>
-    <p class="lead">가능한 경우는 몇 가지이고, 그중 무엇이 얼마나 자주 일어날까요? 세는 법과 확률을 문제로 익혀 보세요.</p>
+    <p class="eyebrow">2장 CS를 위한 수학</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>경우의 수와 확률</h1>                                            <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>동전 두 개를 던져 앞면이 적어도 하나 나올 확률은 얼마이고, 어떻게 셀까요?</p>                           <!-- 레슨: 질문 (lesson.question 과 같게) -->
   </header>
   <div class="workspace">
     <div>
-      <section class="panel" aria-labelledby="practice-heading">
-        <div class="stage-top"><h2 id="practice-heading">참일까, 거짓일까</h2><span class="score" id="score" aria-live="polite"></span></div>
-        <div class="case"><strong>문제</strong><p id="case"></p></div>
-        <div class="truth" id="table" hidden></div>
-        <ol class="items" id="items"></ol>
-        <p class="done" id="done" role="status" hidden></p>
-        <div class="think">
-          <label for="answer">생각해 보기 · <span id="question"></span></label>
-          <textarea id="answer" placeholder="자유롭게 적어 보세요. 저장되거나 채점되지 않습니다."></textarea>
-          <div><button class="action" id="reveal" type="button" aria-expanded="false">예시 답 보기</button></div>
-          <p class="sample-answer" id="sample" hidden></p>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">선택이 이어질 때의 경우</h2></div>   <!-- 레슨: 그림 제목 -->
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">선택이 이어질 때의 경우</title>                        <!-- 레슨: 그림 제목 -->
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
         </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
         <nav class="timeline" aria-labelledby="timeline-heading">
           <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
           <ol class="steps" id="steps"></ol>
@@ -131,303 +63,573 @@ header p.lead{color:var(--muted);margin-top:10px}
       </section>
     </div>
     <section class="panel explanation" aria-labelledby="step-title">
-      <h2 id="step-title"></h2><p id="body"></p>
-      <figure class="worked-example" id="worked-example" hidden></figure>
-      <div class="takeaway"><strong>앞 레슨과 이어 보기</strong><p id="takeaway"></p></div>
-      <nav class="navigation" aria-label="이전 및 다음 단계"><button class="action" id="prev" type="button">이전 단계</button><button class="action primary" id="next" type="button">다음 단계</button></nav>
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
     </section>
   </div>
-  <div class="sr-only" id="announcement" role="status"></div>
+  <div id="announcement" class="sr-only" role="status"></div>
 </main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
-const BENEFIT = 'true', RISK = 'false';
-const yes = '참', no = '거짓';
-// Each step is one exercise. `choices` are the two answers; items are statements or truth-table rows.
-// A step with `table` shows its items as a truth table whose last column the learner fills in.
-const row = (p, q, answer, why) => ({ cells: [p, q], answer: answer ? 'true' : 'false', why });
-const TF = [['true', '참'], ['false', '거짓']];
-const lesson = [
-  {
-    worked: {"head": ["상의", "하의 1", "하의 2"], "rows": [["A", "A1", "A2"], ["B", "B1", "B2"], ["C", "C1", "C2"]], "mark": [], "note": "3 × 2 = 6가지"},
-    label: '곱의 법칙',
-    example: ["상의 3가지 · 하의 2가지", "각 상의에 하의 2가지 대응", "조합 6가지"],
-    title: '선택이 이어지면 가짓수를 곱한다',
-    body: '티셔츠 3벌과 바지 2벌로 옷을 입는 방법은 티셔츠마다 바지 2가지씩이라 3 × 2 = 6가지입니다. 이렇게 선택이 차례로 이어지면 각 단계의 가짓수를 곱합니다. 이것을 곱의 법칙이라고 합니다.',
-    link: '0.1에서 스위치 하나가 늘 때마다 가짓수가 두 배가 되어, 8개면 2 × 2 × … × 2 = 256가지였습니다. 바로 곱의 법칙입니다.',
-    case: '다음 경우의 수가 맞는지 고르세요.',
-    choices: [['true', '맞다'], ['false', '틀리다']],
-    items: [
-      { text: '숫자 4자리 비밀번호(0000–9999)는 10,000가지다.', answer: 'true', why: '자리마다 10가지씩, 10 × 10 × 10 × 10 = 10,000입니다.' },
-      { text: '동전을 3번 던지면 나오는 결과는 6가지다.', answer: 'false', why: '한 번에 2가지씩이라 2 × 2 × 2 = 8가지입니다.' },
-      { text: '비트 8개로 나타낼 수 있는 값은 256가지다.', answer: 'true', why: '2⁸ = 256. 0.1에서 확인한 수입니다.' },
-      { text: '메뉴가 전식 2개, 본식 3개, 후식 2개면 코스는 7가지다.', answer: 'false', why: '더하지 않고 곱합니다. 2 × 3 × 2 = 12가지입니다.' },
-    ],
-    question: '알파벳 대문자 26개와 숫자 10개로 만든 3자리 코드는 몇 가지일까요?',
-    sample: '자리마다 36가지라 36 × 36 × 36 = 46,656가지입니다.',
-  },
-  {
-    worked: {"head": ["회장", "부회장 후보", "역할이 있는 쌍"], "rows": [["A", "B · C", "AB · AC"], ["B", "A · C", "BA · BC"], ["C", "A · B", "CA · CB"]], "mark": [], "note": "3 × 2 = 6쌍"},
-    label: "역할이 있는 선택",
-    example: ["후보 세 명", "회장 3가지 · 부회장 2가지", "AB와 BA를 따로 셈"],
-    title: "역할이 다르면 같은 두 사람도 두 번 센다",
-    body: "후보 A, B, C 중 회장을 먼저 고르면 부회장 후보는 두 명 남습니다. AB는 A가 회장, B가 부회장이라는 뜻이라 BA와 다릅니다. 역할이 있는 여섯 쌍을 셉니다.",
-    link: "1.5에서 팩토리얼을 만들 때도, 한 자리를 정하면 다음 자리에 쓸 후보가 줄었습니다.",
-    case: "A, B, C 가운데 회장 한 명과 부회장 한 명을 고릅니다.",
-    items: [{"text": "회장이 A라면 부회장을 고르는 방법은 두 가지다.", "answer": "true", "why": "남은 후보 B와 C가 있습니다."}, {"text": "AB와 BA는 같은 역할 배정이다.", "answer": "false", "why": "AB에서는 A가 회장이고 BA에서는 B가 회장입니다."}, {"text": "같은 사람이 두 역할을 모두 맡지 않으면 여섯 가지다.", "answer": "true", "why": "3 × 2 = 6입니다."}],
-    question: "후보가 네 명이라면 두 역할을 정하는 방법은 몇 가지일까요?",
-    sample: "회장 4가지에 부회장 3가지씩이어서 4 × 3 = 12가지입니다.",
-    choices: [['true', '맞다'], ['false', '틀리다']],
-  },
-  {
-    worked: {"head": ["역할이 있는 쌍", "같은 조"], "rows": [["AB · BA", "{A, B}"], ["AC · CA", "{A, C}"], ["BC · CB", "{B, C}"]], "mark": [], "note": "6 ÷ 2 = 3조"},
-    label: "순서 없이 뽑기",
-    example: ["역할 있는 여섯 쌍", "AB·BA, AC·CA, BC·CB를 각각 합침", "6 ÷ 2 = 3조"],
-    title: "역할을 지우면 서로 뒤집힌 두 쌍이 한 조가 된다",
-    body: "A와 B를 대표로 뽑았다면 누구를 먼저 불렀는지는 상관없습니다. 직전 단계의 여섯 쌍에서 AB와 BA, AC와 CA, BC와 CB를 각각 합치면 세 조가 남습니다.",
-    link: '1.5의 팩토리얼 4! = 4 × 3 × 2 × 1이 바로 4명을 줄 세우는 방법의 수입니다.',
-    case: '다음 경우의 수가 맞는지 고르세요.',
-    choices: [['true', '맞다'], ['false', '틀리다']],
-    items: [
-      { text: '3명을 한 줄로 세우는 방법은 6가지다.', answer: 'true', why: '3! = 3 × 2 × 1 = 6입니다.' },
-      { text: '5명 중 순서 없이 대표 2명을 뽑는 방법은 20가지다.', answer: 'false', why: '순서를 따지면 20, 따지지 않으면 20 ÷ 2 = 10가지입니다.' },
-      { text: '5명 중 회장 1명, 부회장 1명을 뽑는 방법은 20가지다.', answer: 'true', why: '역할이 달라 순서가 중요합니다. 5 × 4 = 20입니다.' },
-      { text: '카드 5장을 섞는 방법은 5! = 120가지다.', answer: 'true', why: '5장을 한 줄로 세우는 순열입니다.' },
-    ],
-    question: '45개 번호 중 6개를 순서 없이 고르는 복권은 몇 가지일까요?',
-    sample: '(45 × 44 × 43 × 42 × 41 × 40) ÷ (6 × 5 × 4 × 3 × 2 × 1) = 8,145,060가지입니다. 한 장으로 1등이 될 확률은 약 814만분의 1입니다.',
-  },
-  {
-    worked: {"head": ["공정한 주사위", "1", "2", "3", "4", "5", "6"], "rows": [["짝수", "—", "✓", "—", "✓", "—", "✓"]], "mark": [], "outcomes": [2, 4, 6], "note": "짝수 눈 3개 / 전체 6개 = 1/2"},
-    label: '확률',
-    example: ["공정한 주사위", "짝수 눈은 2, 4, 6", "확률 3/6 = 1/2"],
-    title: '확률은 원하는 경우 ÷ 모든 경우다',
-    body: '모든 경우가 똑같이 일어날 만하다면, 확률은 원하는 경우의 수를 모든 경우의 수로 나눈 값입니다. 주사위에서 6이 나올 확률은 1/6입니다. 동전처럼 앞의 결과가 다음에 영향을 주지 않는 일을 독립적이라고 하며, 앞면이 몇 번 연속 나왔어도 다음 앞면 확률은 그대로 1/2입니다.',
-    link: '0.6의 상자 16개 중 찾는 수가 어디 있을지 모를 때, 첫 상자에 있을 확률은 1/16이었습니다.',
-    case: '다음 문장이 참인지 고르세요.',
-    choices: TF,
-    items: [
-      { text: '주사위 하나를 던져 짝수가 나올 확률은 1/2이다.', answer: 'true', why: '2, 4, 6 세 경우 ÷ 여섯 경우 = 1/2입니다.' },
-      { text: '동전 앞면이 3번 연속 나왔다면 다음에 앞면이 나올 확률은 1/2보다 작다.', answer: 'false', why: '동전은 앞 결과를 기억하지 않습니다. 여전히 1/2입니다.' },
-      { text: '주사위 두 개의 합이 7일 확률은 6/36 = 1/6이다.', answer: 'true', why: '(1,6), (2,5), (3,4), (4,3), (5,2), (6,1) 여섯 경우 ÷ 36입니다.' },
-      { text: '확률이 1/2이면 두 번 하면 꼭 한 번은 일어난다.', answer: 'false', why: '두 번 모두 안 일어날 확률도 1/2 × 1/2 = 1/4입니다.' },
-    ],
-    question: '동전을 두 번 던져 한 번이라도 앞면이 나올 확률은?',
-    sample: '두 번 모두 뒷면일 확률 1/4을 1에서 빼면 3/4입니다. "적어도 한 번"은 반대 경우를 빼는 것이 쉽습니다.',
-  },
-  {
-    worked: {"head": ["자릿수", "자리마다 선택", "전체"], "rows": [[1, "26", "26"], [2, "26 × 26", "676"], [12, "26 × … × 26 (12번)", "26¹² ≈ 9.5 × 10¹⁶"]], "mark": [2], "note": "소문자 26개 · 같은 글자 반복 가능"},
-    label: "자리 수와 확률",
-    example: ["소문자 12자리 비밀번호", "자리마다 26가지를 곱함", "26¹² ≈ 9.5경 가지"],
-    title: '보안과 해시는 경우의 수와 확률 위에 서 있다',
-    body: '비밀번호가 안전한 이유는 경우의 수가 너무 커서 하나씩 다 시도할 수 없기 때문입니다. 반대로 경우의 수가 넉넉해 보여도 겹칠 확률은 생각보다 빨리 커집니다. 23명만 모여도 생일이 같은 두 사람이 있을 확률이 50%를 넘습니다(생일 문제). 이 생각이 4.5 해시 테이블과 6.11 암호화에서 다시 나옵니다.',
-    link: '0.6에서 1부터 100 사이의 수를 반씩 줄여 맞히면 7번이면 충분했습니다. 2⁷ = 128 ≥ 100이기 때문입니다.',
-    case: '다음 문장이 참인지 고르세요.',
-    choices: TF,
-    items: [
-      { text: '소문자 26개로 만든 12자리 비밀번호는 26¹² ≈ 9.5경 가지다.', answer: 'true', why: '26을 12번 곱하면 약 9.5 × 10¹⁶, 곧 9.5경입니다. 조 단위를 훌쩍 넘습니다.' },
-      { text: '23명이 모이면 생일이 같은 두 사람이 있을 확률이 50%를 넘는다.', answer: 'true', why: '두 사람 짝이 253쌍이나 되어, 모두 다를 확률이 50% 아래로 떨어집니다.' },
-      { text: '1–100 중 하나를 "크다/작다" 힌트로 맞히려면 최대 7번이면 된다.', answer: 'true', why: '반씩 줄이면 100 → 50 → 25 → 13 → 7 → 4 → 2 → 1, 7번입니다.' },
-      { text: '프로그래밍 언어의 random 함수는 진짜로 예측할 수 없는 값을 만든다.', answer: 'false', why: '대부분은 정해진 계산으로 무작위처럼 보이는 수를 만듭니다(의사 난수). 시작값을 알면 다음 수를 알 수 있어, 보안에는 따로 만든 난수를 씁니다.' },
-    ],
-    question: '비밀번호에 대문자, 숫자, 기호를 섞으라고 하는 이유는 무엇일까요?',
-    sample: '자리마다 고를 수 있는 글자가 26개에서 90개 정도로 늘어나, 곱의 법칙에 따라 전체 경우의 수가 엄청나게 커지기 때문입니다. 길이를 늘리는 것도 같은 효과를 냅니다.',
-  },
-];
-
-const byId = (id) => document.getElementById(id);
-const state = { index: 0, picks: lesson.map((step) => step.items.map(() => null)) };
-
-
-function showWorkedExample(worked) {
-  const figure = byId('worked-example');
-  figure.hidden = !worked;
-  figure.replaceChildren();
-  if (!worked) return;
-  const table = document.createElement('table');
-  table.createCaption().textContent = '계산 예시';
-  const header = table.createTHead().insertRow();
-  for (const name of worked.head) {
-    const cell = document.createElement('th');
-    cell.scope = 'col';
-    cell.textContent = name;
-    header.append(cell);
-  }
-  const body = table.createTBody();
-  worked.rows.forEach((values, index) => {
-    const row = body.insertRow();
-    row.classList.toggle('is-key', worked.mark.includes(index));
-    values.forEach((value, column) => {
-      const cell = document.createElement(column === 0 ? 'th' : 'td');
-      if (column === 0) cell.scope = 'row';
-      cell.textContent = value;
-      cell.classList.toggle('is-outcome', worked.outcomes?.includes(column) ?? false);
-      row.append(cell);
-    });
-  });
-  figure.append(table);
-  if (worked.note) {
-    const note = document.createElement('p');
-    note.className = 'worked-note';
-    note.textContent = worked.note;
-    figure.append(note);
-  }
-}
-
-function showStep(index, announce = true) {
-  state.index = index;
-  const step = lesson[index];
-  showWorkedExample(step.worked);
-  byId('step-title').textContent = step.title;
-  byId('body').textContent = step.body;
-  byId('takeaway').textContent = step.link;
-  byId('case').textContent = step.case;
-  byId('question').textContent = step.question;
-  byId('sample').textContent = step.sample;
-  byId('sample').hidden = true;
-  byId('reveal').setAttribute('aria-expanded', 'false');
-  byId('reveal').textContent = '예시 답 보기';
-  byId('answer').value = '';
-  byId('count').textContent = `${index + 1} / ${lesson.length}`;
-  byId('prev').disabled = index === 0;
-  byId('next').disabled = index === lesson.length - 1;
-  stepButtons.forEach((button, i) => {
-    if (i === index) button.setAttribute('aria-current', 'step');
-    else button.removeAttribute('aria-current');
-  });
-  buildItems();
-  if (announce) byId('announcement').textContent = `${index + 1}단계. ${step.title}`;
-}
-
-function buildItems() {
-  const step = lesson[state.index];
-  const list = byId('items');
-  list.replaceChildren();
-  step.items.forEach((item, i) => {
-    const li = document.createElement('li');
-    li.className = 'item';
-    const top = document.createElement('div');
-    top.className = 'item-top';
-    const text = document.createElement('span');
-    text.className = 'item-text';
-    text.id = `item-${i}`;
-    text.textContent = step.table ? `${step.table[0]} ${item.cells[0]} · ${step.table[1]} ${item.cells[1]}` : item.text;
-    const choices = document.createElement('div');
-    choices.className = 'choices';
-    choices.setAttribute('role', 'group');
-    choices.setAttribute('aria-labelledby', text.id);
-    for (const [value, label] of step.choices) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = `action choice ${value === 'false' ? 'risk' : 'benefit'}`;
-      button.textContent = label;
-      button.dataset.value = value;
-      button.addEventListener('click', () => pick(i, value));
-      choices.append(button);
+const lesson = {
+  "motion": true,
+  "guide": true,
+  "replay": true,
+  "question": "동전 두 개를 던져 앞면이 적어도 하나 나올 확률은 얼마이고, 어떻게 셀까요?",
+  "terms": [
+    {
+      "term": "경우의 수",
+      "meaning": "일어날 수 있는 결과가 모두 몇 가지인지 센 수입니다.",
+      "step": 1
+    },
+    {
+      "term": "곱의 법칙",
+      "meaning": "선택이 차례로 이어지면 단계마다의 가짓수를 곱합니다.",
+      "step": 1
+    },
+    {
+      "term": "순서(역할)가 있는 선택",
+      "meaning": "같은 두 사람이라도 누가 어느 자리를 맡는지가 다르면 다른 경우로 셉니다.",
+      "step": 4
+    },
+    {
+      "term": "순서 없는 선택",
+      "meaning": "누가 먼저인지 따지지 않고 누가 뽑혔는지만 셉니다.",
+      "step": 5
+    },
+    {
+      "term": "확률",
+      "meaning": "모든 경우가 똑같이 일어날 만할 때, 원하는 경우의 수를 모든 경우의 수로 나눈 값입니다.",
+      "step": 6
     }
-    const feedback = document.createElement('p');
-    feedback.className = 'feedback';
-    feedback.setAttribute('role', 'status');
-    top.append(text, choices);
-    li.append(top, feedback);
-    list.append(li);
-  });
-  syncItems();
-}
-
-// For table steps, a compact truth table mirrors the answers so far.
-function syncTable() {
-  const step = lesson[state.index];
-  const box = byId('table');
-  box.hidden = !step.table;
-  if (!step.table) return;
-  const picks = state.picks[state.index];
-  const label = (v) => step.choices.find(([value]) => value === v)?.[1] ?? '?';
-  box.innerHTML = '';
-  const table = document.createElement('table');
-  const head = table.createTHead().insertRow();
-  step.table.forEach((h) => { const th = document.createElement('th'); th.textContent = h; head.append(th); });
-  const body = table.createTBody();
-  step.items.forEach((item, i) => {
-    const tr = body.insertRow();
-    item.cells.forEach((c) => { tr.insertCell().textContent = c; });
-    const cell = tr.insertCell();
-    cell.textContent = picks[i] === item.answer ? label(item.answer) : '?';
-    cell.className = picks[i] === item.answer ? 'filled' : 'blank';
-  });
-  box.append(table);
-}
-
-function pick(i, value) {
-  state.picks[state.index][i] = value;
-  syncItems();
-  const item = lesson[state.index].items[i];
-  byId('announcement').textContent = value === item.answer ? '맞았습니다.' : '다시 생각해 보세요.';
-}
-
-function syncItems() {
-  const step = lesson[state.index];
-  const picks = state.picks[state.index];
-  [...byId('items').children].forEach((li, i) => {
-    const item = step.items[i];
-    const picked = picks[i];
-    li.classList.toggle('right', picked === item.answer);
-    li.classList.toggle('wrong', picked !== null && picked !== item.answer);
-    for (const button of li.querySelectorAll('.choice')) button.setAttribute('aria-pressed', String(button.dataset.value === picked));
-    const feedback = li.querySelector('.feedback');
-    feedback.replaceChildren();
-    if (picked !== null) {
-      const mark = document.createElement('b');
-      mark.textContent = picked === item.answer ? '✓ 맞았습니다.' : '✗ 다시 생각해 보세요.';
-      feedback.append(mark, picked === item.answer ? item.why : '');
+  ],
+  "steps": [
+    {
+      "label": "옷 고르기",
+      "role": "문제",
+      "title": "선택이 이어지면 가짓수를 곱합니다",
+      "body": "선택이 차례로 이어지면 단계마다의 가짓수를 곱합니다. 이것을 곱의 법칙이라고 합니다. 상의가 3가지이고 상의마다 바지가 2가지이므로 3 × 2 = 6가지입니다.",
+      "takeaway": "상의 하나에서 나온 두 선이 어떤 옷차림 카드에 닿는지 보세요. 오른쪽 카드 여섯 장이 모든 경우입니다.",
+      "description": "상의 A, B, C에서 각각 바지 1과 2를 짝지은 두 옷차림으로 선이 갑니다. 오른쪽에는 모두 여섯 장이 있습니다.",
+      "figure": {
+        "custom": true
+      },
+      "chips": [
+        [
+          "입력",
+          "상의 3"
+        ],
+        [
+          "규칙",
+          "바지 2"
+        ],
+        [
+          "결과",
+          "6가지"
+        ]
+      ],
+      "scene": {
+        "mode": "clothes"
+      }
+    },
+    {
+      "label": "비트 두 개",
+      "role": "해 보기",
+      "title": "비트가 하나 늘면 가짓수가 두 배가 됩니다",
+      "body": "정보에 표시를 붙이는 약속에서 비트 여덟 개가 256가지를 나타냈습니다. 256은 2를 8번 곱한 수입니다. 비트가 두 개면 앞자리에 0을 붙인 경우와 1을 붙인 경우가 각각 두 가지입니다.",
+      "takeaway": "아래 막대의 두 절반을 각각 위 막대와 비교해 보세요. 0으로 시작한 두 칸과 1로 시작한 두 칸의 길이가 같습니다.",
+      "description": "비트 한 개의 두 칸 아래 비트 두 개의 네 칸이 놓입니다. 00·01과 10·11은 각각 위 막대와 같은 길이입니다.",
+      "figure": {
+        "custom": true
+      },
+      "chips": [
+        [
+          "입력",
+          "비트 1개"
+        ],
+        [
+          "규칙",
+          "한 자리 더"
+        ],
+        [
+          "결과",
+          "4가지"
+        ]
+      ],
+      "scene": {
+        "mode": "twoBits"
+      }
+    },
+    {
+      "label": "비트 세 개",
+      "role": "사례",
+      "title": "세 개면 다시 두 배입니다",
+      "body": "첫 자리에 0을 놓아도 뒷자리 두 개는 네 경우가 있습니다. 1을 놓아도 네 경우입니다. 따라서 2 × 2 × 2 = 8가지입니다.",
+      "takeaway": "새 막대의 각 절반이 바로 위의 네 칸과 같은 길이입니다.",
+      "description": "같은 눈금의 세 막대는 길이 2, 4, 8입니다. 셋째 막대는 000~011과 100~111로 나뉩니다.",
+      "figure": {
+        "custom": true
+      },
+      "chips": [
+        [
+          "입력",
+          "비트 2개"
+        ],
+        [
+          "규칙",
+          "한 자리 더"
+        ],
+        [
+          "결과",
+          "8가지"
+        ]
+      ],
+      "scene": {
+        "mode": "threeBits"
+      }
+    },
+    {
+      "label": "회장과 부회장",
+      "role": "해 보기",
+      "title": "역할이 있으면 AB와 BA를 따로 셉니다",
+      "body": "회장으로 고른 사람은 부회장 후보에서 빠집니다. 회장 3가지마다 부회장 2가지이므로 3 × 2 = 6쌍입니다. A가 회장인 AB와 B가 회장인 BA는 다른 경우입니다.",
+      "takeaway": "AB와 BA의 아래 줄을 읽고 두 사람의 자리가 어떻게 바뀌는지 보세요.",
+      "description": "회장 후보 A, B, C에서 각각 두 역할 카드로 선이 갑니다. AB와 BA는 별도 카드입니다.",
+      "figure": {
+        "custom": true
+      },
+      "chips": [
+        [
+          "입력",
+          "후보 3명"
+        ],
+        [
+          "규칙",
+          "자리 구별"
+        ],
+        [
+          "결과",
+          "6쌍"
+        ]
+      ],
+      "scene": {
+        "mode": "roles"
+      }
+    },
+    {
+      "label": "대표 두 명",
+      "role": "사례",
+      "title": "역할을 지우면 뒤집힌 두 쌍이 한 조가 됩니다",
+      "body": "대표가 두 명이고 역할이 같으면 AB와 BA가 한 조입니다. 6 ÷ 2의 2는 두 사람을 늘어놓는 순서의 수(AB, BA)입니다. 각 조에 두 순서가 있었으므로 여섯 쌍은 세 조입니다.",
+      "takeaway": "가운데 AB와 BA에서 나온 두 선이 오른쪽 A와 B로 모이는 것을 보세요.",
+      "description": "AB와 BA, AC와 CA, BC와 CB는 오른쪽의 각 조에 두 선씩 보냅니다. 6 ÷ 2 = 3입니다.",
+      "figure": {
+        "custom": true
+      },
+      "chips": [
+        [
+          "입력",
+          "6쌍"
+        ],
+        [
+          "규칙",
+          "뒤집힌 순서끼리"
+        ],
+        [
+          "결과",
+          "3조"
+        ]
+      ],
+      "scene": {
+        "mode": "groups"
+      }
+    },
+    {
+      "label": "주사위",
+      "role": "해 보기",
+      "title": "확률은 원하는 경우 ÷ 모든 경우입니다",
+      "body": "모든 경우가 똑같이 일어날 만할 때만 이 방법을 씁니다. 칸 길이가 모두 같다는 것은 주사위의 여섯 눈이 똑같이 나올 만하다는 뜻입니다. 짝수는 2, 4, 6으로 세 경우입니다. 3 ÷ 6 을 3/6 으로 적습니다. 3/6 = 1/2 입니다.",
+      "takeaway": "여섯 칸의 길이를 비교한 뒤, 범례와 같은 청록 칸만 세어 보세요.",
+      "description": "길이가 같은 여섯 칸 가운데 짝수 2, 4, 6 세 칸만 칠해집니다.",
+      "figure": {
+        "custom": true
+      },
+      "chips": [
+        [
+          "입력",
+          "주사위 한 번"
+        ],
+        [
+          "규칙",
+          "같은 가능성"
+        ],
+        [
+          "결과",
+          "3/6 = 1/2"
+        ]
+      ],
+      "scene": {
+        "mode": "dice"
+      }
+    },
+    {
+      "label": "동전 두 번",
+      "role": "해 보기",
+      "title": "동전 두 번의 모든 경우를 곱의 법칙으로 셉니다",
+      "body": "첫째 동전 결과마다 둘째 동전의 결과가 두 가지이므로 2 × 2 = 4가지입니다. AB와 BA에서 회장 자리가 구별되듯, 첫째와 둘째 동전이 구별되므로 앞뒤와 뒤앞을 따로 셉니다.",
+      "takeaway": "첫째 동전의 앞과 뒤에서 각각 선 두 개가 나갑니다. 순서가 바뀐 두 카드를 찾아보세요.",
+      "description": "첫째 동전이 앞이면 앞앞과 앞뒤, 뒤면 뒤앞과 뒤뒤로 선이 갑니다.",
+      "figure": {
+        "custom": true
+      },
+      "chips": [
+        [
+          "입력",
+          "첫째 동전 2"
+        ],
+        [
+          "규칙",
+          "둘째 동전 2"
+        ],
+        [
+          "결과",
+          "4가지"
+        ]
+      ],
+      "scene": {
+        "mode": "tosses"
+      }
+    },
+    {
+      "label": "적어도 한 번",
+      "role": "답",
+      "title": "앞면이 적어도 하나 나올 확률",
+      "body": "두 줄에 두 칸씩 모두 네 칸입니다. 앞앞, 앞뒤, 뒤앞 세 칸에 앞면이 있어서 확률은 3/4입니다. 적어도 한 번은 반대 경우(뒤뒤 1칸)를 빼서 1 − 1/4 로 구해도 같습니다.",
+      "takeaway": "둘 다 뒷면인 한 칸과 앞면이 하나라도 있는 세 칸을 비교해 보세요.",
+      "description": "네 칸 중 앞앞, 앞뒤, 뒤앞 세 칸이 청록이고 뒤뒤 한 칸이 회색입니다. 3/4가 표시됩니다.",
+      "figure": {
+        "custom": true
+      },
+      "chips": [
+        [
+          "입력",
+          "같은 크기 네 칸"
+        ],
+        [
+          "규칙",
+          "앞면 있는 칸"
+        ],
+        [
+          "결과",
+          "3/4"
+        ]
+      ],
+      "scene": {
+        "mode": "heads"
+      }
     }
-  });
-  const right = picks.filter((p, i) => p === step.items[i].answer).length;
-  byId('score').textContent = `${right} / ${step.items.length} 맞힘`;
-  byId('done').hidden = right !== step.items.length;
-  byId('done').textContent = step.table ? '✓ 진리표를 모두 채웠습니다. 아래 질문도 생각해 보세요.' : '✓ 모두 맞게 골랐습니다. 아래 질문도 생각해 보세요.';
-  syncTable();
-}
-
-byId('reveal').onclick = () => {
-  const open = byId('sample').hidden;
-  byId('sample').hidden = !open;
-  byId('reveal').setAttribute('aria-expanded', String(open));
-  byId('reveal').textContent = open ? '예시 답 숨기기' : '예시 답 보기';
+  ]
 };
 
-function goToStep(index) {
-  if (index < 0 || index >= lesson.length || index === state.index) return;
-  history.pushState(null, '', `#/counting/${index + 1}`);
-  showStep(index);
+const {P, make, result, textWidth, INK} = Stage;
+const teal = '#d5efeb';
+const gray = '#e9ece7';
+const gold = '#fbe5bd';
+const stroke = '#527971';
+const panels = {
+  choice: {width: 114, height: 63, color: 'paper'},
+  pair: {width: 134, height: 88, color: 'computer'},
+  group: {width: 154, height: 85, color: 'green'},
+  coin: {width: 122, height: 76, color: 'paper'},
+  bitBoard: {width: 548, height: 306, color: 'paper'},
+  diceBoard: {width: 538, height: 257, color: 'paper'},
+  coinBoard: {width: 548, height: 296, color: 'paper'},
+};
+
+function print(g, x, y, text, size, width, fill = INK) {
+  const compressed = textWidth(text, size, 800) > width;
+  make('text', {
+    x, y, fill, 'font-size': size, 'font-weight': 800, 'text-anchor': 'middle',
+    textLength: compressed ? width : undefined, lengthAdjust: compressed ? 'spacingAndGlyphs' : undefined,
+  }, g).textContent = text;
 }
-const stepButtons = lesson.map(({ label }, index) => {
-  const listItem = document.createElement('li');
-  const button = document.createElement('button');
-  button.type = 'button';
-  const number = document.createElement('span');
-  number.className = 'step-number';
-  number.textContent = index + 1;
-  button.append(number, document.createTextNode(label));
-  button.addEventListener('click', () => goToStep(index));
-  listItem.append(button);
-  byId('steps').append(listItem);
-  return button;
-});
-byId('prev').onclick = () => goToStep(state.index - 1);
-byId('next').onclick = () => goToStep(state.index + 1);
-window.addEventListener('hashchange', syncRoute);
-window.addEventListener('popstate', syncRoute);
-window.addEventListener('keydown', (event) => {
-  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
-      event.target.closest?.('input, textarea, select, [contenteditable], [role="dialog"]')) return;
-  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-    event.preventDefault();
-    goToStep(state.index + (event.key === 'ArrowRight' ? 1 : -1));
+
+function panel(g, {type, tint, mounted}) {
+  const body = make('g', {class: 'cg-solid'}, g);
+  const {width, height, color} = panels[type];
+  const half = width / 2;
+  const edgeY = type.endsWith('Board') ? 19 : height / 2;
+  const top = edgeY - height;
+  const [[front, lid], [edge]] = Stage.palette[color];
+  if (!mounted) make('ellipse', {cx: 0, cy: edgeY + 9, rx: half + 1, ry: 10, fill: '#24372e', opacity: .15}, body);
+  make('path', {d: `M${-half},${top} l6,-6 h${width} l-6,6 z`, fill: lid, stroke: INK, 'stroke-width': 1.4}, body);
+  make('path', {d: `M${half},${top} l6,-6 v${height} l-6,6 z`, fill: edge, stroke: INK, 'stroke-width': 1.4}, body);
+  make('rect', {x: -half, y: top, width, height, rx: 2, fill: tint ?? front, stroke: INK, 'stroke-width': 1.4}, body);
+  return make('g', {transform: `translate(0 ${edgeY - height / 2})`}, body);
+}
+
+function outline(e) {
+  const [x, y] = P(e.x, e.y);
+  const {width, height} = panels[e.type];
+  const half = width / 2;
+  const bottom = y + (e.type.endsWith('Board') ? 19 : height / 2);
+  const a = x - half, b = x + half, top = bottom - height;
+  return [[[a, top], [a + 6, top - 6], [b + 6, top - 6],
+    [b + 6, bottom - 6], [b, bottom], [a, bottom]]];
+}
+
+function drawCard(g, e) {
+  const face = panel(g, e);
+  const content = e.reveal ? result(face) : face;
+  const width = panels[e.type].width - 12;
+  const rows = e.detail ?? [];
+  const mainY = rows.length === 2 ? -18 : rows.length ? -4 : 10;
+  if (e.symbol) drawSymbol(content, 18 - panels[e.type].width / 2, mainY - 8, e.symbol);
+  print(content, e.symbol ? 10 : 0, mainY, e.value, 34, width - (e.symbol ? 34 : 0));
+  rows.forEach((line, i) => print(content, 0, mainY + 28 * (i + 1), line, 28, width));
+}
+
+const symbols = {
+  shirt: 'M-4,-9 L-9,-7 -12,-2 -7,1 -5,-2 -5,8 5,8 5,-2 7,1 12,-2 9,-7 4,-9 Q0,-4 -4,-9 Z',
+  outfit: 'M-9,-8 H9 L8,9 H3 L0,0 -3,9 H-8 Z M-6,-4 H6',
+  person: 'M-5,-5 a5,5 0 1 0 10,0 a5,5 0 1 0 -10,0 M-9,9 V7 Q0,-3 9,7 V9 Z',
+  people: 'M-10,-5 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0 M2,-5 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0 M-12,9 V7 Q0,-5 12,7 V9 Z',
+};
+
+function drawSymbol(g, x, y, kind) {
+  make('path', {d: symbols[kind], transform: `translate(${x} ${y})`, fill: teal,
+    stroke: '#315e54', 'stroke-width': 1.65, 'stroke-linejoin': 'round'}, g);
+}
+
+function segment(g, x, y, width, label, fill, hatch = false) {
+  const h = 39;
+  make('path', {d: `M${x},${y} l4,-5 h${width} l-4,5 z`, fill: '#fdfdf8', stroke}, g);
+  make('rect', {x, y, width, height: h, rx: 2, fill, stroke, 'stroke-width': 1.3}, g);
+  if (hatch) {
+    for (let dx = 7; dx < width - 1; dx += 10) {
+      const run = Math.min(dx - 1, 17);
+      make('path', {d: `M${x + dx - run},${y + 38} l${run},${-run}`, fill: 'none',
+        stroke: '#806444', opacity: .37, 'stroke-width': 1.5}, g);
+    }
   }
-});
-const initial = routeIndex();
-history.replaceState(null, '', `#/counting/${initial + 1}`);
-showStep(initial, false);
+  print(g, x + width / 2, y + 28, label, 33, width - 10);
+}
+
+function key(g, x, y, fill, label, width, hatch = false) {
+  make('rect', {x, y: y - 22, width, height: 36, rx: 5, fill: '#fffdf8', stroke, 'stroke-width': 1.3}, g);
+  make('rect', {x: x + 8, y: y - 15, width: 21, height: 20, rx: 2, fill, stroke}, g);
+  if (hatch) make('path', {d: `M${x + 13},${y + 1} l11,-11`, stroke: '#806444'}, g);
+  print(g, x + (width + 34) / 2, y + 3, label, 29, width - 42);
+}
+
+const bitRows = [
+  {name: '비트 1개', parts: [['0', 1], ['1', 1]]},
+  {name: '비트 2개', parts: [['00, 01', 2], ['10, 11', 2]]},
+  {name: '비트 3개', parts: [['000~011', 4], ['100~111', 4]]},
+];
+
+function drawBits(g, e) {
+  const face = panel(g, e);
+  print(face, 0, -115, '공통 눈금 · 가지', 29, 500);
+  const left = -123;
+  const unit = 42;
+  bitRows.slice(0, e.count).forEach(({name, parts}, row) => {
+    const y = -81 + row * 49;
+    print(face, -198, y + 27, name, 28, 119);
+    make('rect', {x: left, y, width: 8 * unit, height: 39, rx: 2, fill: '#f1f2ed'}, face);
+    parts.forEach(([label, count], i) => segment(face, left + i * count * unit, y, count * unit, label,
+      i ? gold : teal, Boolean(i)));
+    print(face, 242, y + 27, String(parts[0][1] * 2), 33, 44);
+  });
+  make('path', {d: `M${left},65 H${left + 8 * unit}`, stroke, 'stroke-width': 1.4}, face);
+  for (const tick of [0, 2, 4, 6, 8]) {
+    const x = left + tick * unit;
+    make('path', {d: `M${x},65 v7`, stroke, 'stroke-width': 1.4}, face);
+    print(face, x, 101, String(tick), 33, 29);
+  }
+  key(face, -189, 132, teal, '첫 자리 0', 171);
+  key(face, 4, 132, gold, '첫 자리 1', 171, true);
+}
+
+const pips = [
+  [[0, 0]], [[-9, -9], [9, 9]], [[-9, -9], [0, 0], [9, 9]],
+  [[-9, -9], [9, -9], [-9, 9], [9, 9]],
+  [[-9, -9], [9, -9], [0, 0], [-9, 9], [9, 9]],
+  [[-9, -10], [9, -10], [-9, 0], [9, 0], [-9, 10], [9, 10]],
+];
+
+function drawDice(g, e) {
+  const face = panel(g, e);
+  print(face, 0, -85, '주사위 한 번', 30, 400);
+  const width = 67;
+  const left = -201;
+  pips.forEach((dots, i) => {
+    const x = left + i * width;
+    const even = i % 2 === 1;
+    make('rect', {x: x + 15, y: -57, width: 37, height: 35, rx: 5, fill: '#fcfcf8', stroke}, face);
+    dots.forEach(([px, py]) => make('circle', {cx: x + width / 2 + px, cy: -39 + py, r: 2.6, fill: INK}, face));
+    segment(face, x, -5, width, String(i + 1), even ? teal : gray);
+  });
+  key(face, -233, 70, teal, '짝수 · 원하는 경우', 231);
+  key(face, 9, 70, gray, '나머지', 181);
+  print(face, 0, 112, '3/6 = 1/2', 33, 280);
+}
+
+function drawCoinBoard(g, e) {
+  const face = panel(g, e);
+  print(face, 0, -111, '두 번 던진 결과', 30, 430);
+  print(face, -169, -40, '첫째 앞', 28, 155);
+  print(face, -169, 42, '첫째 뒤', 28, 155);
+  key(face, -229, 88, teal, '앞면이 하나라도 있음', 244);
+  key(face, 30, 88, gray, '앞면 없음', 174);
+  print(face, 0, 133, '3/4 = 1 − 1/4', 33, 320);
+}
+
+function drawCoin(g, e) {
+  const face = panel(g, e);
+  const body = e.reveal ? result(face) : face;
+  const coins = make('g', {transform: 'translate(0 -6)'}, body);
+  const flips = [...e.faces];
+  flips.forEach((side, i) => {
+    const x = (i - (flips.length - 1) / 2) * 28;
+    const heads = side === 'H';
+    make('circle', {cx: x + 1, cy: -13, r: 11.5, fill: '#b49356', stroke: '#776239'}, coins);
+    make('circle', {cx: x, cy: -15, r: 11.5, fill: heads ? gold : '#f4ead0', stroke: '#776239'}, coins);
+    make('path', {d: heads
+      ? `M${x - 3},-19 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 M${x - 6},-9 q6,-7 12,0`
+      : `M${x - 5},-16 h10 M${x - 5},-12 h10`,
+      fill: 'none', stroke: '#776239', 'stroke-width': 1.35}, coins);
+  });
+  print(body, 0, 26, e.value, 34, 110);
+}
+
+const drawings = {
+  choice: drawCard, pair: drawCard, group: drawCard, coin: drawCoin,
+  bitBoard: drawBits, diceBoard: drawDice, coinBoard: drawCoinBoard,
+};
+const types = Object.fromEntries(Object.entries(drawings).map(([kind, draw]) =>
+  [kind, {draw, footprint: 0, outlines: outline}]));
+types.coinBoard.layer = -1000;
+
+// Give rows equal visual spacing and convert their positions to the two floor axes.
+function place(type, x, y, data = {}) {
+  return {type, ...floor(x, y), ...data};
+}
+function floor(x, y) {
+  return {x: x / 28 + y / 14, y: x / 28 - y / 14};
+}
+
+// Use either order of the floor axes, depending on the position of the target row.
+function branch(a, b) {
+  const [ax, ay] = P(a.x, a.y);
+  const [bx, by] = P(b.x, b.y);
+  const direction = Math.sign(by - ay) || 1;
+  const span = bx - ax;
+  const firstLeg = 94;
+  const lastLeg = 108;
+  const secondLeg = span / 2 - Math.abs(by - ay) - lastLeg;
+  return [
+    floor(ax + firstLeg, ay + direction * firstLeg / 2),
+    floor(ax + firstLeg + secondLeg, ay + direction * (firstLeg - secondLeg) / 2),
+    floor(bx - lastLeg, by + direction * lastLeg / 2),
+  ].map(p => [p.x, p.y]);
+}
+function outsideConvergence(a, b) {
+  return P(b.x, b.y)[1] >= P(a.x, a.y)[1] ? [[a.x, b.y]] : [[b.x, a.y]];
+}
+function convergence(a, b) {
+  const [ax, ay] = P(a.x, a.y);
+  const [bx, by] = P(b.x, b.y);
+  const direction = Math.sign(by - ay) || 1;
+  const span = bx - ax;
+  const sameDirection = span / 2 + Math.abs(by - ay);
+  const firstLeg = Math.min(130, sameDirection - 126);
+  const lastLeg = sameDirection - firstLeg;
+  const first = floor(ax + firstLeg, ay + direction * firstLeg / 2);
+  const last = floor(bx - lastLeg, by - direction * lastLeg / 2);
+  return [[first.x, first.y], [last.x, last.y]];
+}
+function flow(from, to, value, phase = 0, tone = 'teal', via = branch) {
+  return {from, to, phase, via, carry: {value, tone}};
+}
+
+const people = ['A', 'B', 'C'];
+const roles = ['AB', 'AC', 'BA', 'BC', 'CA', 'CB'];
+const groupNames = {AB: 'A와 B', AC: 'A와 C', BC: 'B와 C'};
+const groupColors = {
+  AB: {fill: teal, tone: 'teal'},
+  AC: {fill: gold, tone: 'amber'},
+  BC: {fill: '#e7ddf5', tone: 'violet'},
+};
+
+function split(mode) {
+  const clothes = mode === 'clothes';
+  const grouped = mode === 'groups';
+  const fromX = clothes ? -240 : -365;
+  const toX = clothes ? 160 : 27;
+  const ents = {};
+  const links = {};
+  people.forEach((person, i) => {
+    const row = 210 * (i - 1);
+    ents[person] = place('choice', fromX, row, {value: person, detail: [clothes ? '상의' : '회장'], symbol: clothes ? 'shirt' : 'person'});
+    for (const n of [0, 1]) {
+      const key = clothes ? person + (n + 1) : roles[i * 2 + n];
+      const detail = clothes ? [person + ' 상의', '바지 ' + (n + 1)] : [key[0] + ' 회장', key[1] + ' 부회장'];
+      const tint = grouped ? groupColors[[...key].sort().join('')].fill : undefined;
+      ents[key] = place('pair', toX, row + (n ? 48 : -48), {value: key, detail, tint, symbol: clothes ? 'outfit' : 'people', reveal: !grouped});
+      links[key] = flow(person, key, key, 0, n ? 'violet' : 'teal');
+    }
+  });
+  if (grouped) {
+    Object.keys(groupNames).forEach((key, i) => {
+      const id = 'group' + key;
+      const {fill, tone} = groupColors[key];
+      const reverse = key[1] + key[0];
+      ents[id] = place('group', 452, 148 * (i - 1), {value: groupNames[key], detail: ['대표 두 명'], symbol: 'people', tint: fill, reveal: true});
+      links[key + 'forward'] = flow(key, id, key, i + 1, tone, i === 0 ? outsideConvergence : convergence);
+      links[key + 'reverse'] = flow(reverse, id, reverse, i + 1, tone, i === 2 ? outsideConvergence : convergence);
+    });
+  }
+  return {ents, links, memo: grouped ? '6 ÷ 2 = 3' :
+    clothes ? '입는 방법 · 3 × 2 = 6' : '회장 · 부회장 · 3 × 2 = 6'};
+}
+
+const coins = ['HH', 'HT', 'TH', 'TT'];
+const sides = {H: '앞', T: '뒤'};
+const coinValue = key => [...key].map(side => sides[side]).join('');
+
+function tosses(final) {
+  const ents = {};
+  const links = {};
+  if (final) ents.board = place('coinBoard', 0, 165);
+  else for (const [idx, side] of ['H', 'T'].entries()) {
+    ents[side] = place('coin', -195, 215 * (idx - .5) + 12, {value: sides[side], faces: side});
+  }
+  coins.forEach((key, i) => {
+    const value = coinValue(key);
+    const x = final ? (i % 2 === 0 ? -45 : 91) : 163;
+    const y = final ? Math.floor(i / 2) * 82 - 23 : 215 * (Math.floor(i / 2) - .5) + (i % 2 === 0 ? -43 : 43) + 12;
+    ents[key] = place('coin', x, y, {value, faces: key, reveal: !final, mounted: final, tint: final ? (key === 'TT' ? gray : teal) : undefined});
+    if (!final) links[key] = flow(key[0], key, value, 0, key[1] === 'H' ? 'teal' : 'amber');
+  });
+  return {ents, links, memo: final ? null : '2 × 2 = 4'};
+}
+
+function sceneOf(step) {
+  const {mode} = step.scene;
+  if (mode === 'clothes' || mode === 'roles' || mode === 'groups') return split(mode);
+  if (mode === 'tosses' || mode === 'heads') return tosses(mode === 'heads');
+  if (mode === 'dice') return {ents: {die: place('diceBoard', 0, 139)}, links: {}};
+  return {ents: {bits: place('bitBoard', 0, 160, {count: mode === 'threeBits' ? 3 : 2})}, links: {},
+    memo: mode === 'threeBits' ? '2 × 2 × 2 = 8' : '2 × 2 = 4'};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, pad: 65});
 </script>
 </body>
 </html>

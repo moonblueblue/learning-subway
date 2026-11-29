@@ -5249,7 +5249,7 @@ const courseCatalog = {
           "title": "센서 기록의 개인정보와 보존 기한",
           "titleEn": "Sensor privacy and retention",
           "question": "설비 데이터에서 작업자를 식별하는 열과 필요 기간을 어떻게 줄일까요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "ai/future-leakage"
           ],

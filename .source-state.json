@@ -5,6 +5,7 @@
     "ai/gradient": "7199d901a06715534786f1a988daa3c9927e3cc9",
     "ai/learning-kinds": "7199d901a06715534786f1a988daa3c9927e3cc9",
     "ai/method-fit": "c9fe4b80ddeebfdc2a1b0a4f83bc5ece447f631f",
+    "ai/missing-readings": "f7510ef821a25703ea6a53caa9dcfd56beef15d9",
     "ai/ml": "7fc06a5a9b1966dd041b48af78de79a9270888bc",
     "ai/neural": "7199d901a06715534786f1a988daa3c9927e3cc9",
     "ai/new-photo-errors": "af7c17a2af6177bce6581f6ae4b77e97e5f9fdda",
@@ -60,5 +61,5 @@
     "software-engineering/debugging": "b35116d13d94bdb0bb3cf2b5d423e26ae06235c6",
     "software-engineering/devtools": "a99bd273f128a93c5a6bcbba297cc3a8e3f113be"
   },
-  "source_tip": "b99bd88a5e96e829cde173b5fc9b8382f7f380a7"
+  "source_tip": "f7510ef821a25703ea6a53caa9dcfd56beef15d9"
 }

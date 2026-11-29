@@ -4940,8 +4940,8 @@ const courseCatalog = {
           "id": "missing-readings",
           "title": "결측과 센서 고장 구별하기",
           "titleEn": "Missing readings and sensor faults",
-          "question": "빈 값과 고장 센서의 숫자를 어떻게 분리하나요?",
-          "format": "실험",
+          "question": "빈 값과 고장 센서의 숫자는 어떻게 다르고, 어떻게 가려낼까요?",
+          "format": "단계 그림",
           "requires": [
             "ai/delayed-labels"
           ],

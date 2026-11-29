@@ -24,6 +24,7 @@
     "math/counting": "8e866aa830d1efbca8def765d66794232902b33e",
     "math/graph": "15753323d52449950f65a0902204b150cb48e7c8",
     "math/logic": "8d9268b7377a40634d8d9c505cb90332ebb48d9a",
+    "math/modular": "547c9e6d21158fda658fd2d37547e18cc193a902",
     "math/proof": "80b93d515318fbec68f2261b3b252d6a21786521",
     "math/sets": "7413a15960c88e99ad78d0ab5790ff84480b35ca",
     "os/file-access": "1071044a6fde161c4180a9a5eac84aa9946f1c68",
@@ -39,5 +40,5 @@
     "software-engineering/debugging": "b35116d13d94bdb0bb3cf2b5d423e26ae06235c6",
     "software-engineering/devtools": "a99bd273f128a93c5a6bcbba297cc3a8e3f113be"
   },
-  "source_tip": "743a53e306069d6ae3ecbe11c07a6c1a84cfda35"
+  "source_tip": "547c9e6d21158fda658fd2d37547e18cc193a902"
 }

@@ -9,7 +9,7 @@
 <meta name="lesson-frame" content="2">
 <meta name="lesson-prereq-items" content="bits.items.js?v=ab6695da50c6e198">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
-<script src="../shared/stage/stage.js?v=db8bade8127cd6f4"></script>
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
 <script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
@@ -20,7 +20,7 @@
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="./text.items.js?v=cd6991e63c6dd05c"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=13929676c7851159"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=ebae25da459d36c9"></script>
 <script defer blocking="render" src="./text.en.js?v=f7a4caf364ee47a7"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
 <script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
@@ -244,8 +244,9 @@ const types = {
         pill(g, 8, 61, '유니코드 번호표', {size: 18});
       } else if (e.kind === 'number') {
         const {char, point, groups} = e.data;
-        print(face, -52, -32, char, 32, {mark: 'letter'});
-        print(face, 21, -32, point, 30, {mark: 'point'});
+        const values = e.arrival ? result(face) : face;
+        print(values, -52, -32, char, 32, {mark: 'letter'});
+        print(values, 21, -32, point, 30, {mark: 'point'});
         if (e.binary) {
           groups.forEach((group, index) => {
             const y = 1 + index * 24;
@@ -300,8 +301,9 @@ const types = {
       make('path', {...leader, d: `M${tagX} ${e.ruleDetail ? -89 : -97}V-67`}, g);
       pill(g, tagX, -110, e.rule, {tone: e.rule === '읽는 규칙 ?' ? 'gray' : 'amber', size: 18, sub: e.ruleDetail});
       if (e.mapping) {
-        make('path', {...leader, d: 'M18 32V65'}, g);
-        pill(g, 18, 80, e.mapping, {tone: 'paper', size: 22});
+        const mapping = result(g);
+        make('path', {...leader, d: 'M18 32V65'}, mapping);
+        pill(mapping, 18, 80, e.mapping, {tone: 'paper', size: 22});
       }
     },
   },
@@ -313,19 +315,20 @@ const names = ['UTF-8 ①', 'UTF-8 ②', 'UTF-8 ③'];
 
 function receiver(ents, links, mode) {
   const reveal = mode !== 'problem';
+  const bytes = {value: fileBytes, tone: 'amber'};
   ents.input = paper('mail', 0, -16);
   ents.good = {
     type: 'display', x: -4.65, y: 11.1, text: hangul.char, tagX: 17,
     rule: reveal ? 'UTF-8' : '읽는 규칙 ?', ruleDetail: reveal ? '3바이트 → 1글자' : undefined,
   };
-  links.good = {from: 'input', to: 'good', via: elbowAt(-6), carry: mode === 'match' ? {value: fileBytes, tone: 'amber'} : undefined};
+  links.good = {from: 'input', to: 'good', via: elbowAt(-6), carry: bytes};
   if (mode === 'match') return;
   ents.other = {
     type: 'display', x: 6, y: 10.1, text: garbled, tagX: 18,
     rule: reveal ? 'Windows-1252' : '읽는 규칙 ?', ruleDetail: reveal ? '1바이트 → 1글자' : undefined,
     mapping: mode === 'recap' ? hangul.bytes.map(({hex}, i) => hex + '→' + garbled[i]).join(' · ') : undefined,
   };
-  links.other = {from: 'input', to: 'other', via: elbowAt(-6)};
+  links.other = {from: 'input', to: 'other', via: elbowAt(-6), carry: bytes};
 }
 
 function sceneOf(step) {
@@ -335,9 +338,9 @@ function sceneOf(step) {
   if (mode === 'lookup') {
     ents.letter = paper('letter', 0, -16.5, {data});
     ents.table = paper('table', 0, 0, {data});
-    ents.number = paper('number', 0, 16.5, {data});
-    links.table = {from: 'letter', to: 'table'};
-    links.number = {from: 'table', to: 'number'};
+    ents.number = paper('number', 0, 16.5, {data, arrival: true});
+    links.table = {from: 'letter', to: 'table', carry: {value: data.char, tone: 'amber'}};
+    links.number = {from: 'table', to: 'number', carry: {value: String(data.point), tone: 'teal'}, phase: 1};
   } else if (mode === 'groups' || mode === 'encode') {
     const multiple = data.bytes.length > 1;
     ents.number = paper('number', multiple ? -4.65 : 0, multiple ? -20.6 : -15.2, {data, binary: true});

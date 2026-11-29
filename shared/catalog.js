@@ -4423,9 +4423,12 @@ const courseCatalog = {
           "id": "web",
           "title": "웹 요청의 여정",
           "titleEn": "The journey of a web request",
-          "question": "주소를 입력한 뒤 화면이 뜨기까지 어떤 일이 일어날까?",
-          "format": "실험",
-          "requires": [],
+          "question": "상품 페이지 주소를 눌렀을 때, 글과 그림은 어디서 와서 한 화면이 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/dns",
+            "network/tcp"
+          ],
           "page": "network/web.html"
         }
       ]

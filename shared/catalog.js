@@ -3631,9 +3631,12 @@ const courseCatalog = {
           "id": "machine",
           "title": "기계어와 어셈블리",
           "titleEn": "Machine code and assembly",
-          "question": "CPU가 알아듣는 말은 어떻게 생겼을까?",
-          "format": "실험",
-          "requires": [],
+          "question": "CPU가 알아듣는 명령은 메모리 칸 안에서 어떻게 생겼을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/cpu",
+            "computing-basics/text"
+          ],
           "page": "computer-architecture/machine.html"
         },
         {

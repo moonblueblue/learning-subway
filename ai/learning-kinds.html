@@ -19,7 +19,7 @@
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
 <script defer blocking="render" src="../shared/catalog.js?v=524b72385cba4a3c"></script>
-<script defer blocking="render" src="./learning-kinds.en.js?v=b480d7bb8c488851"></script>
+<script defer blocking="render" src="./learning-kinds.en.js?v=617e493c2e9e05a8"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
 <script defer blocking="render" src="../shared/course.js?v=f528ba2454ab44ab"></script>
 </head>
@@ -118,7 +118,7 @@ const lesson = {
     title: '해 본 결과에 받은 보상으로 배웁니다',
     body: '이번에는 정답을 미리 주지 않습니다. 컴퓨터가 사진 3을 결과 판에 보여 주자 사람이 ♥를 눌러 +1을 돌려줍니다. 개 사진을 보여 줄 때는 ♥가 없습니다. 컴퓨터는 ♥를 받은 쪽을 더 자주 보여 주게 됩니다. 해 본 결과에 받은 보상을 보고 보상이 커지는 쪽을 배우는 것을 강화 학습이라고 합니다.',
     takeaway: '결과 판의 사진 3을 본 사람에게서 컴퓨터로 ♥ +1이 되돌아갑니다.',
-    chips: [['함께 준 것', '보상 ♥'], ['컴퓨터가 한 일', '보여 주기'], ['결과', '♥ 받은 쪽을 더']],
+    chips: [['함께 준 것', '보상 ♥'], ['컴퓨터가 한 일', '보여 주기'], ['결과', '고양이를 더 자주']],
     scene: {mode: 'reward'},
     description: '컴퓨터의 알약이 보여 주기로 바뀌고 결과 판에 사진 3이 나옵니다. 오른쪽 아래 사람에게서 컴퓨터로 ♥ +1이 갑니다.'
   },
@@ -128,9 +128,9 @@ const lesson = {
     title: '함께 준 것이 배우는 방법을 가릅니다',
     body: '같은 사진 네 장인데 정답을 주면 고양이를 고르고, 아무것도 주지 않으면 비슷한 것끼리 묶고, 보상을 주면 보상을 받는 쪽을 찾아갑니다. 무엇을 함께 주느냐가 배우는 방법을 정합니다.',
     takeaway: '세 입력이 모두 컴퓨터로 가고, 결과 판에 세 결과가 한 줄씩 있습니다.',
-    chips: [['정답', '고양이 1 · 3'], ['없음', '묶음 A · B'], ['보상', '♥ 쪽을 더']],
+    chips: [['정답', '고양이 1 · 3'], ['없음', '묶음 A · B'], ['보상', '고양이를 더 자주']],
     scene: {mode: 'all'},
-    description: '두 사진 카드와 사람에게서 모두 컴퓨터로 선이 가고, 결과 판에 고양이 1 · 3, 묶음 A · B, ♥ 쪽을 더, 세 줄이 있습니다.'
+    description: '두 사진 카드와 사람에게서 모두 컴퓨터로 선이 가고, 결과 판에 고양이 1 · 3, 묶음 A · B, ♥ → 고양이 더, 세 줄이 있습니다.'
   },
   {
     figure: {custom: true},
@@ -245,7 +245,16 @@ function sheet(g, w, width, height) {
   make('rect', {x: -width / 2, y: -height / 2, width, height, rx: 4, fill: '#f7f9fb', stroke: INK, 'stroke-width': 5}, at);
   return at;
 }
-const PERSON = {w: 2.2, h: 34};
+const PERSON = {w: 2.2, h: 52};
+// A person: the common person icon (a round head over rounded shoulders) standing on a small base, facing the
+// reader. Returns the screen point at the top of the shoulders.
+function standingPerson(g) {
+  block(g, 0, 0, {w: 1.8, d: 1.8, h: 4, color: 'stand', r: 4});
+  const [x, y] = P(0, 0, 4);
+  make('path', {d: `M${x - 20} ${y}V${y - 8}C${x - 20} ${y - 22} ${x - 10} ${y - 28} ${x} ${y - 28}C${x + 10} ${y - 28} ${x + 20} ${y - 22} ${x + 20} ${y - 8}V${y}Z`, fill: '#2d3033'}, g);
+  make('circle', {cx: x, cy: y - 41, r: 11, fill: '#2d3033'}, g);
+  return [x, y - 28];
+}
 
 const types = {
   computer,
@@ -255,7 +264,8 @@ const types = {
     outlines: e => cardOutline(e, CARD_W, SIZE),
     draw(g, e) {
       const spots = card(g, PHOTOS, CARD_W, SIZE, SLOT_W);
-      PHOTOS.forEach((photo, i) => mark(g, spots[i][0] + SIZE / 2 + 3, spots[i][1] - SIZE - 4, photo.cat, 20));
+      // The person's answer sits inside each photo's top-right corner, clear of the number and the next photo.
+      PHOTOS.forEach((photo, i) => mark(g, spots[i][0] + SIZE / 2 - 7, spots[i][1] - SIZE + 5, photo.cat, 15));
       const at = plus(P(-CARD_W / 2 + 1, -CARD.d / 2), -4, 22);
       // In the recap the teal kind of learning takes the place of the plain name.
       if (e.names) pill(g, ...at, '지도 학습', {tone: 'teal', size: 15.5, sub: '정답으로', align: 'right'});
@@ -287,23 +297,23 @@ const types = {
       if (e.mode === 'reward') {
         photoArt(make('g', {transform: 'translate(-36 0)'}, shown), 46, 'cat');
         text(shown, -36 - 23 + 6, -23 + 14, '3', 14.5, {fill: INK});
-        text(shown, 28, -4, '♥ 받은 쪽', 14.5, {fill: PINK});
-        text(shown, 28, 17, '더 자주', 14.5, {fill: PINK});
+        text(shown, 28, -4, '고양이에 ♥', 14.5, {fill: PINK});
+        text(shown, 28, 17, '→ 더 자주', 14.5, {fill: PINK});
       }
-      if (e.mode === 'all') { line(-26, '고양이: 1 · 3'); line(4, '묶음 A · B'); line(34, '♥ 받은 쪽을 더', PINK); }
+      if (e.mode === 'all') { line(-26, '고양이: 1 · 3'); line(4, '묶음 A · B'); line(34, '♥ → 고양이 더', PINK); }
     },
   },
   // A person who presses ♥ for a photo they like.
   person: {
     footprint: 3.4,
-    outlines: e => [boxOutline(e.x, e.y, PERSON.w, PERSON.w, PERSON.h + 24)],
+    outlines: e => [boxOutline(e.x, e.y, PERSON.w, PERSON.w, PERSON.h)],
     draw(g, e) {
-      const {top: [x, y]} = block(g, 0, 0, {w: PERSON.w, d: PERSON.w, h: PERSON.h, color: 'green', r: 8});
-      make('circle', {cx: x, cy: y - 12, r: 11, fill: '#f3cfa8', stroke: INK, 'stroke-width': 1.6}, g);
-      make('path', {d: `M${x - 11} ${y - 14} Q${x} ${y - 30} ${x + 11} ${y - 14} Q${x + 4} ${y - 20} ${x - 11} ${y - 14}Z`, fill: '#4a3a2c'}, g);
+      const [x, y] = standingPerson(g);
       // A ♥ button in front of the person.
       const [hx, hy] = plus(P(PERSON.w / 2, -PERSON.w / 2, PERSON.h * .5), 14, 0);
       make('path', {d: `M${hx} ${hy + 7}C${hx - 13} ${hy - 2} ${hx - 7} ${hy - 13} ${hx} ${hy - 5}C${hx + 7} ${hy - 13} ${hx + 13} ${hy - 2} ${hx} ${hy + 7}Z`, fill: PINK, stroke: INK, 'stroke-width': 1}, g);
+      // While rewards flow, the ♥ +1 the person sends stays shown beside them, on the way to the computer.
+      if (e.reward) pill(g, ...plus(P(-PERSON.w / 2, -PERSON.w / 2), -6, 22), '♥ +1', {tone: 'red', size: 14.5, align: 'right'});
       const at = plus(P(PERSON.w / 2, -PERSON.w / 2), 6, 22);
       // In the recap the teal kind of learning takes the place of the plain name.
       if (e.names) pill(g, ...at, '강화 학습', {tone: 'teal', size: 15.5, sub: '보상으로', align: 'left'});
@@ -326,7 +336,7 @@ function sceneOf(step) {
     plain: {type: 'plain', ...at('plain'), names: s.names},
     computer: {type: 'computer', ...at('computer'), tag, hidden: !s.mode},
     board: {type: 'board', ...at('board'), mode: s.mode, known: s.names},
-    person: {type: 'person', ...at('person'), names: s.names},
+    person: {type: 'person', ...at('person'), names: s.names, reward: s.mode === 'reward' || s.mode === 'all'},
   };
   const links = {};
   const all = s.mode === 'all';

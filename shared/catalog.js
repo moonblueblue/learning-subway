@@ -4929,8 +4929,8 @@ const courseCatalog = {
           "id": "delayed-labels",
           "title": "정답의 관측 지연과 레이블 오류",
           "titleEn": "Delayed outcomes and label errors",
-          "question": "고장 정답이 늦게 들어오면 언제까지 판단을 기다려야 할까요?",
-          "format": "실험",
+          "question": "정답 기록이 늦게 들어오면, 정답은 언제 무엇을 기준으로 정할까요?",
+          "format": "단계 그림",
           "requires": [
             "ai/sampling-bias"
           ],

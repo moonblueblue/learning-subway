@@ -4619,8 +4619,8 @@ const courseCatalog = {
           "id": "crypto",
           "title": "암호화 기초",
           "titleEn": "Cryptography basics",
-          "question": "남이 엿봐도 내용을 모르게 하려면 어떻게 할까?",
-          "format": "실험",
+          "question": "민지가 보낸 말을 인터넷 가운데서는 읽을 수 없고 서준만 다시 읽게 하려면 어떻게 할까요?",
+          "format": "단계 그림",
           "requires": [],
           "page": "security/crypto.html"
         },

@@ -18,10 +18,10 @@
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=19a5b0ff6e1a49ac"></script>
-<script defer blocking="render" src="./ml.en.js?v=a2ea730fd80080f4"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=524b72385cba4a3c"></script>
+<script defer blocking="render" src="./ml.en.js?v=f2281d6ba5b50472"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
-<script defer blocking="render" src="../shared/course.js?v=52b5df42128a17b7"></script>
+<script defer blocking="render" src="../shared/course.js?v=f528ba2454ab44ab"></script>
 </head>
 <body>
 <main class="shell">
@@ -192,8 +192,9 @@ function table(g, rows, name, e) {
   // Each table names itself under its base: the training table on the left, the test table (lower right) on the
   // right. In the recap the teal role takes the place of that name.
   const right = name === '시험 예시';
-  const at = plus(P((right ? 1 : -1) * TABLE.w / 2, -BASE.d / 2), right ? 4 : -4, 20);
-  if (e.names) pill(g, ...at, e.names[0], {tone: 'teal', size: 15.5, sub: e.names[1], align: right ? 'left' : 'right'});
+  const at = plus(P((right ? 1 : -1) * TABLE.w / 2, -BASE.d / 2), right ? 4 : -4, 28);
+  // In the recap both roles sit at their table's lower-left, which keeps the test role clear of the memo.
+  if (e.names) pill(g, ...plus(P(-TABLE.w / 2, -BASE.d / 2), right ? -22 : -4, 28), e.names[0], {tone: 'teal', size: 15.5, sub: e.names[1], align: 'right'});
   else pill(g, ...at, name, {align: right ? 'left' : 'right', size: 14.5});
 }
 const tableHeight = rows => TABLE.head + rows.length * TABLE.row + 8;
@@ -247,7 +248,7 @@ const types = {
       const s = sheet(g, CARD.w, CARD.width, CARD.height);
       text(s, 0, -6, `${NEW_DAY}시간`, 17, {fill: AMBER});
       text(s, 0, 20, '물 ?', 15, {fill: MUTED});
-      pill(g, ...plus(P(CARD.w / 2, -BASE.d / 2), 4, 20), '새 날', {align: 'left', size: 14.5});
+      pill(g, ...plus(P(CARD.w / 2, -BASE.d / 2), 4, 28), '새 날', {align: 'left', size: 14.5});
     },
   },
   board: {
@@ -260,28 +261,31 @@ const types = {
 // Places in floor units, found from where they should sit on screen: the training table at the left, the computer
 // in the middle, the result board at the upper right and the new-day card at the lower right (the test table takes
 // its place from step 5, when the new day is done).
-const AT = {train: [-.7, -10.7], day: [13.2, -2.5], test: [13.2, -2.5], computer: [2.9, -2.9], board: [3.6, 9.3]};
+const AT = {train: [-.7, -10.7], day: [13.2, -2.5], test: [13.9, -2.9], computer: [2.9, -2.9], board: [4.4, 8.7]};
 
 function sceneOf(step) {
   const s = step.scene;
   const at = name => ({x: AT[name][0], y: AT[name][1]});
-  const rule = s.w === null ? '물 = ? × 시간' : `w = ${s.w}`;
+  const rule = s.w === null ? '물 = ? × 시간' : `가중치 w = ${s.w}`;
   const ents = {
     train: {type: 'train', ...at('train'), names: s.names && ['학습 데이터', 'w를 정함']},
     ...(s.check === 'test' ? {} : {day: {type: 'day', ...at('day')}}),
-    computer: {type: 'computer', ...at('computer'), tag: s.names ? '물 = 2 × 시간' : rule},
+    computer: {type: 'computer', ...at('computer'), tag: rule},
     board: {type: 'board', ...at('board'), w: s.w, check: s.check, known: false},
   };
   if (s.check === 'test') ents.test = {type: 'test', ...at('test'), names: s.names && ['시험 데이터', '처음 보는 예로 확인']};
   const links = {};
   if (s.learned) links.examples = {from: 'train', to: 'computer', reference: true};
   else links.examples = {from: 'train', to: 'computer', carry: {value: '예시 3줄', tone: 'amber'}, phase: 0};
+  // Before it is used, the new day's card waits on a dashed line, and so does the empty board.
+  if (!s.check || s.check === 'train') links.day = {from: 'day', to: 'computer', waiting: true};
+  if (!s.check) links.result = {from: 'computer', to: 'board', waiting: true};
   if (s.check === 'new') links.day = {from: 'day', to: 'computer', carry: {value: `${NEW_DAY}시간`, tone: 'amber'}, phase: 0};
   if (s.check === 'test') links.test = {from: 'test', to: 'computer', carry: {value: '6시간 · 1시간', tone: 'amber'}, phase: 0};
   if (s.check) links.result = {from: 'computer', to: 'board', carry: {value: s.check === 'new' ? '8톤' : s.check === 'test' ? '12 · 2' : s.w === 1 ? '2 · 3 · 5' : '4 · 6 · 10', tone: 'violet'}, phase: 1};
   if (s.names) {
     const [x, y] = P(...AT.computer);
-    ents.model = {type: 'region', x: 0, y: 0, at: [x, y - 140], text: '모델', sub: '학습을 마친 규칙', align: 'center'};
+    ents.model = {type: 'region', x: 0, y: 0, at: [x, y - 140], text: '모델', sub: '물 = 2 × 시간', align: 'center'};
   }
   return {ents, links, memo: s.memo ?? null};
 }

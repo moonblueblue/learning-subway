@@ -4980,7 +4980,7 @@ const courseCatalog = {
           "title": "기초 발생률과 베이즈 갱신",
           "titleEn": "Base rates and Bayesian updating",
           "question": "민감도가 같은 경보도 고장이 드문 곳에서는 왜 확신이 떨어질까요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "math/statistics"
           ],

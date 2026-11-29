@@ -1,5 +1,6 @@
 {
   "lessons": {
+    "ai/base-rate-bayes": "a63b36800b807e1e595f49272b002c8664232683",
     "ai/decision-owner": "8baca30707463c9d34cd8134f8d66ff2523ceee5",
     "ai/delayed-labels": "149f3b5e12d3c5caa99130a4e257b77d98bfb897",
     "ai/dot-product": "27fbe36618f58593a7bc000598113df4d478b3d6",
@@ -68,5 +69,5 @@
     "software-engineering/debugging": "b35116d13d94bdb0bb3cf2b5d423e26ae06235c6",
     "software-engineering/devtools": "a99bd273f128a93c5a6bcbba297cc3a8e3f113be"
   },
-  "source_tip": "2a76e426ca427df471e02e3d4a59105d73dd8c19"
+  "source_tip": "a63b36800b807e1e595f49272b002c8664232683"
 }

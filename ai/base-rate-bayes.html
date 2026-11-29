@@ -4,411 +4,294 @@
 <meta charset="utf-8">
 <script src="../shared/device-access.js?v=1f73c765843f36b1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="민감도가 같은 경보도 고장이 드문 곳에서는 왜 확신이 떨어질까요?">
-<title>기초 발생률과 베이즈 갱신 · T14</title>
-<link rel="stylesheet" href="../shared/reading-lesson.css">
+<meta name="description" content="고장이 드문 곳에서 경보가 울리면, 그 펌프가 정말 고장일 확률은 어떻게 셀까요?">
+<title>기초 발생률과 베이즈 갱신</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
+<script src="../shared/stage/stage-objects.js?v=f41e9044a6946217"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=d9c4c7ece46ac390">
-<script src="../shared/engine.js?v=fc4c2853ab27cdf0"></script>
-<script defer blocking="render" src="../shared/catalog.js"></script>
-<script defer blocking="render" src="./base-rate-bayes.en.js"></script>
-<script defer blocking="render" src="../shared/i18n.js"></script>
-<script defer blocking="render" src="../shared/course.js?v=09b179d99f959295"></script>
+<link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=1ed2d9c780e6ce85">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a8c30c6fefec6a14"></script>
+<script defer blocking="render" src="./base-rate-bayes.en.js?v=06286f316c9be1e0"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
+<script defer blocking="render" src="../shared/course.js?v=8402fac536dba3d6"></script>
 </head>
 <body>
 <main class="shell">
-  <header><p class="eyebrow">AI 공통 본선 · T14</p><h1>기초 발생률과 베이즈 갱신</h1><p>민감도가 같은 경보도 고장이 드문 곳에서는 왜 확신이 떨어질까요?</p></header>
+  <header>
+    <p class="eyebrow">1장 수치와 실험</p>
+    <h1>기초 발생률과 베이즈 갱신</h1>
+    <p>고장이 드문 곳에서 경보가 울리면, 그 펌프가 정말 고장일 확률은 어떻게 셀까요?</p>
+  </header>
   <div class="workspace">
     <div>
       <section class="panel" aria-labelledby="stage-heading">
-        <div class="stage-top"><h2 id="stage-heading">계산과 판단</h2></div>
-        <div class="stage"><svg id="scene" viewBox="0 0 620 280" role="img" aria-labelledby="scene-title scene-desc"><title id="scene-title">기초 발생률과 베이즈 갱신</title><desc id="scene-desc"></desc></svg></div>
+        <div class="stage-top"><h2 id="stage-heading">경보 108건 가운데 고장은 몇 건</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">경보 108건 가운데 고장은 몇 건</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
         <div class="controls"></div>
         <nav class="timeline" aria-labelledby="timeline-heading">
           <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
           <ol class="steps" id="steps"></ol>
         </nav>
       </section>
-      <div class="hands-on">
-        <p class="try"><strong>다른 입력으로 확인</strong></p>
-        <p id="prompt" class="try"></p>
-        <p id="feedback" class="readout" role="status"></p>
-        <div id="choices"></div>
-
-      </div>
     </div>
     <section class="panel explanation" aria-labelledby="step-title">
-      <h2 id="step-title"></h2><p id="body"></p>
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
       <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
-      <nav class="navigation" aria-label="이전 및 다음 단계"><button class="action" id="prev" type="button">이전 단계</button><button class="action primary" id="next" type="button">다음 단계</button></nav>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
     </section>
   </div>
-  <div class="sr-only" id="announcement" role="status"></div>
+  <div id="announcement" class="sr-only" role="status"></div>
 </main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
-const lesson = [
+// 1,000 machines: 10 failed, 990 normal (base rate 1%). The alarm sounds for 90% of failed machines and 10% of normal
+// ones: 9 + 99 = 108 alarms, so a pump with an alarm has failed with chance 9/108 ≈ 8.3%. With 100 failures the same
+// rule gives 90/180 = 50%.
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  question: '고장이 드문 곳에서 경보가 울리면, 그 펌프가 정말 고장일 확률은 어떻게 셀까요?',
+  terms: [
+    {term: '기초 발생률', meaning: '경보를 보기 전, 전체 가운데 고장인 비율. 1,000대 중 10대면 1%', step: 1},
+    {term: '민감도', meaning: '고장인 설비에서 경보가 울리는 비율', step: 2},
+    {term: '오탐률', meaning: '정상인 설비에서 경보가 울리는 비율', step: 3},
+    {term: '사후 확률', meaning: '경보를 본 뒤 고장일 확률. 경보 가운데 진짜 고장의 비율', step: 4}
+  ],
+  steps: [
   {
-    "label": "발생률에서 건수로",
-    "title": "고장과 정상 각각에 경보율을 적용합니다",
-    "body": "1,000대 중 10대가 고장입니다. 고장 10대 중 90%인 9대가 울립니다. 정상 990대 중에서도 10%인 99대가 울립니다.",
-    "takeaway": "9건과 99건이 모두 경보 쪽에 모여 108건입니다.",
-    "example": [
-      "고장 10 · 정상 990",
-      "10×.9 · 990×.1",
-      "경보 108"
-    ],
-    "readingDiagram": {
-      "nodes": [
-        [
-          "p",
-          112,
-          93,
-          157,
-          59,
-          [
-            "고장 10",
-            "× 90%"
-          ],
-          "plain"
-        ],
-        [
-          "n",
-          112,
-          197,
-          157,
-          59,
-          [
-            "정상 990",
-            "× 10%"
-          ],
-          "plain"
-        ],
-        [
-          "tp",
-          302,
-          93,
-          100,
-          37,
-          [
-            "9"
-          ],
-          "active"
-        ],
-        [
-          "fp",
-          302,
-          197,
-          100,
-          37,
-          [
-            "99"
-          ],
-          "blocked"
-        ],
-        [
-          "out",
-          493,
-          145,
-          130,
-          59,
-          [
-            "경보 합",
-            "108"
-          ],
-          "plain"
-        ]
-      ],
-      "edges": [
-        [
-          "p",
-          "tp",
-          "active",
-          "",
-          0
-        ],
-        [
-          "n",
-          "fp",
-          "blocked",
-          "",
-          0
-        ],
-        [
-          "tp",
-          "out",
-          "active",
-          "",
-          0
-        ],
-        [
-          "fp",
-          "out",
-          "blocked",
-          "",
-          0
-        ]
-      ],
-      "labels": [],
-      "bars": [],
-      "staticOnly": true,
-      "title": "발생률에서 건수로",
-      "description": "9건과 99건이 모두 경보 쪽에 모여 108건입니다."
-    },
-    "quiz": [
-      "고장이 10대이고 민감도가 90%라면 놓친 고장은 몇 대인가요?",
-      "1",
-      "9",
-      "울린 9대를 고장 10대에서 빼면 1대입니다."
-    ]
+    figure: {custom: true},
+    label: '경보가 울림', role: '문제',
+    title: '경보가 울린 펌프, 정말 고장일까요?',
+    body: '설비 1,000대 가운데 고장은 10대, 정상은 990대입니다. 경보 규칙은 고장이면 90%, 정상이면 10% 울립니다. 어느 펌프에서 경보가 울렸습니다. 이 펌프가 정말 고장일 확률은 얼마일까요?',
+    takeaway: '명단에 고장 10, 정상 990이 있고, 결과 판의 확률은 아직 ?입니다.',
+    chips: [['고장 경보', '?'], ['헛경보', '?'], ['고장일 확률', '?']],
+    scene: {stage: 1},
+    description: '왼쪽 아래 설비 명단(고장 10, 정상 990)과 왼쪽 위 경보 규칙 카드(고장이면 90%, 정상이면 10% 울림)가 가운데 컴퓨터를 기다리고, 오른쪽 위 결과 판은 ?입니다.'
   },
   {
-    "label": "경보의 분모",
-    "title": "울렸다는 조건을 적용해 분모를 108로 바꿉니다",
-    "body": "경보가 울렸을 때 정말 고장일 확률은 경보 108건 중 실제 고장 9건이므로 약 8.3%입니다. 90%는 고장부터 시작해서 경보가 울리는 비율입니다.",
-    "takeaway": "같은 고장 경보 9를 쓰지만 두 계산의 분모가 10과 108로 다릅니다.",
-    "example": [
-      "고장 경보 9",
-      "모든 경보 9+99",
-      "9/108 ≈ 8.3%"
-    ],
-    "readingDiagram": {
-      "nodes": [
-        [
-          "m96_0",
-          130.0,
-          96,
-          173,
-          37,
-          [
-            "질문"
-          ],
-          "plain"
-        ],
-        [
-          "m96_1",
-          310.0,
-          96,
-          173,
-          37,
-          [
-            "분모"
-          ],
-          "plain"
-        ],
-        [
-          "m96_2",
-          490.0,
-          96,
-          173,
-          37,
-          [
-            "비율"
-          ],
-          "plain"
-        ],
-        [
-          "m151_0",
-          130.0,
-          151,
-          173,
-          37,
-          [
-            "고장 → 경보"
-          ],
-          "plain"
-        ],
-        [
-          "m151_1",
-          310.0,
-          151,
-          173,
-          37,
-          [
-            "고장 10"
-          ],
-          "plain"
-        ],
-        [
-          "m151_2",
-          490.0,
-          151,
-          173,
-          37,
-          [
-            "9/10 = 90%"
-          ],
-          "plain"
-        ],
-        [
-          "m209_0",
-          130.0,
-          209,
-          173,
-          37,
-          [
-            "경보 → 고장"
-          ],
-          "plain"
-        ],
-        [
-          "m209_1",
-          310.0,
-          209,
-          173,
-          37,
-          [
-            "경보 108"
-          ],
-          "active"
-        ],
-        [
-          "m209_2",
-          490.0,
-          209,
-          173,
-          37,
-          [
-            "9/108 ≈ 8.3%"
-          ],
-          "active"
-        ]
-      ],
-      "edges": [],
-      "labels": [],
-      "bars": [],
-      "staticOnly": true,
-      "title": "경보의 분모",
-      "description": "같은 고장 경보 9를 쓰지만 두 계산의 분모가 10과 108로 다릅니다."
-    },
-    "quiz": [
-      "경보가 울린 대상을 조사할 때 분모는 무엇인가요?",
-      "경보 108건",
-      "전체 1,000대",
-      "주어진 조건은 경보가 울렸다는 것이므로 분모도 경보 건수입니다."
-    ]
+    figure: {custom: true},
+    label: '고장 쪽 경보', role: '해 보기',
+    title: '고장 10대에서 경보 9건',
+    body: '고장 10대에 규칙의 첫 줄 90%를 씁니다. 10 × 0.9 = 9, 진짜 고장에서 울리는 경보는 9건입니다. 고장일 때 울리는 비율을 민감도라고 합니다.',
+    takeaway: '결과 판 첫 줄에 고장인데 경보 10 × 0.9 = 9가 나옵니다.',
+    chips: [['고장 경보', '9'], ['헛경보', '?'], ['고장일 확률', '?']],
+    scene: {stage: 2},
+    description: '명단의 고장 10과 규칙의 90%가 컴퓨터로 가고, 결과 판 첫 줄에 10 × 0.9 = 9가 나옵니다.'
   },
   {
-    "label": "기초율을 변경",
-    "title": "같은 경보기라도 고장 비율이 늘면 경보를 더 믿을 수 있습니다",
-    "body": "1,000대 중 고장이 100대인 현장에 같은 경보기를 옮깁니다. 고장 경보는 90건, 정상 경보도 90건이어서 울린 경우의 고장 확률은 50%입니다.",
-    "takeaway": "×90%와 ×10%는 그대로지만 90/180과 이전의 9/108이 달라집니다.",
-    "example": [
-      "기초율 1% → 10%",
-      "100×.9 · 900×.1",
-      "90/180 = 50%"
-    ],
-    "readingDiagram": {
-      "nodes": [
-        [
-          "p",
-          112,
-          93,
-          157,
-          59,
-          [
-            "고장 100",
-            "× 90%"
-          ],
-          "plain"
-        ],
-        [
-          "n",
-          112,
-          197,
-          157,
-          59,
-          [
-            "정상 900",
-            "× 10%"
-          ],
-          "plain"
-        ],
-        [
-          "tp",
-          302,
-          93,
-          100,
-          37,
-          [
-            "90"
-          ],
-          "active"
-        ],
-        [
-          "fp",
-          302,
-          197,
-          100,
-          37,
-          [
-            "90"
-          ],
-          "blocked"
-        ],
-        [
-          "out",
-          493,
-          145,
-          145,
-          59,
-          [
-            "고장일 확률",
-            "90/180 = 50%"
-          ],
-          "plain"
-        ]
-      ],
-      "edges": [
-        [
-          "p",
-          "tp",
-          "active",
-          "",
-          0
-        ],
-        [
-          "n",
-          "fp",
-          "blocked",
-          "",
-          0
-        ],
-        [
-          "tp",
-          "out",
-          "active",
-          "",
-          0
-        ],
-        [
-          "fp",
-          "out",
-          "blocked",
-          "",
-          0
-        ]
-      ],
-      "labels": [],
-      "bars": [],
-      "staticOnly": true,
-      "title": "기초율을 변경",
-      "description": "×90%와 ×10%는 그대로지만 90/180과 이전의 9/108이 달라집니다."
-    },
-    "quiz": [
-      "검사 성능이 그대로인데 경보 후 고장 확률이 올라갔습니다. 무엇이 바뀌었나요?",
-      "실제 고장 기초율",
-      "민감도",
-      "현장에 고장이 더 흔해져, 같은 경보율에서도 진짜 경보의 비중이 커졌습니다."
-    ]
+    figure: {custom: true},
+    label: '정상 쪽 경보', role: '해 보기',
+    title: '정상 990대에서 헛경보 99건',
+    body: '정상 990대에 규칙의 둘째 줄 10%를 씁니다. 990 × 0.1 = 99, 고장이 아닌데 울리는 헛경보가 99건입니다. 정상일 때 울리는 비율을 오탐률이라고 합니다. 경보는 모두 9 + 99 = 108건입니다.',
+    takeaway: '결과 판에 정상인데 경보 990 × 0.1 = 99와 경보 합 108이 더해집니다.',
+    chips: [['고장 경보', '9'], ['헛경보', '99'], ['고장일 확률', '?']],
+    scene: {stage: 3},
+    description: '명단의 정상 990과 규칙의 10%가 컴퓨터로 가고, 결과 판에 990 × 0.1 = 99와 경보 합 108이 나옵니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '경보 중 고장', role: '답',
+    title: '경보 108건 중 고장은 9건, 약 8.3%',
+    body: '경보가 울린 펌프는 108건 가운데 하나입니다. 그중 진짜 고장은 9건이니, 고장일 확률은 9 / 108 ≈ 8.3%입니다. 경보가 고장의 90%를 잡아도, 고장이 드물면 경보 대부분이 헛경보입니다.',
+    takeaway: '결과 판 마지막 줄에 고장일 확률 9 / 108 ≈ 8.3%가 있습니다.',
+    chips: [['고장 경보', '9'], ['헛경보', '99'], ['고장일 확률', '8.3%']],
+    scene: {stage: 4},
+    description: '결과 판 마지막 줄에 고장일 확률 9 / 108 ≈ 8.3%가 나옵니다. 분모는 경보 합 108입니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '흔한 고장', role: '사례',
+    title: '고장이 흔하면 경보를 더 믿을 수 있습니다',
+    body: '다른 공장은 1,000대 가운데 고장이 100대, 정상이 900대입니다. 같은 규칙으로 고장 경보 100 × 0.9 = 90, 헛경보 900 × 0.1 = 90, 경보 180건입니다. 고장일 확률은 90 / 180 = 50%로 오릅니다.',
+    takeaway: '명단이 고장 100, 정상 900이고, 결과 판은 90 + 90 = 180, 확률 50%입니다.',
+    chips: [['고장 경보', '90'], ['헛경보', '90'], ['고장일 확률', '50%']],
+    scene: {stage: 4, common: true},
+    description: '명단의 대수가 빨강 100과 900으로 바뀌고, 결과 판이 100 × 0.9 = 90, 900 × 0.1 = 90, 합 180, 확률 90 / 180 = 50%가 됩니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '이름 붙이기', role: '정리',
+    title: '경보를 본 뒤의 확률은 기초 발생률에 달려 있습니다',
+    body: '경보를 보기 전 고장의 비율이 기초 발생률, 고장일 때와 정상일 때 경보가 울리는 비율이 민감도와 오탐률입니다. 경보를 본 뒤 고장일 확률, 사후 확률은 경보 가운데 진짜 고장의 비율입니다. 기초 발생률이 낮으면 민감도가 높아도 사후 확률은 낮습니다.',
+    takeaway: '명단의 고장 줄, 규칙 카드의 두 줄, 결과 판의 확률 옆 청록 이름을 봅니다.',
+    chips: [['기초 발생률', '1%'], ['민감도', '90%'], ['오탐률', '10%'], ['사후 확률', '8.3%']],
+    scene: {stage: 4, names: true, memo: ['드문 고장의 경보는 대부분 헛경보']},
+    description: '명단의 고장 줄에 기초 발생률, 규칙 카드의 두 줄에 민감도와 오탐률, 결과 판의 확률에 사후 확률이라는 청록 이름이 붙습니다.'
   }
-];
-const slug = 'base-rate-bayes';
-const byId = (id) => document.getElementById(id);
-const state = {index: -1, answers: new Map()};
-const feedbackMessages = ["✓ 맞았습니다.", "✗ 다시 생각해 보세요."];
+  ]
+};
 
+// ---- The figure ----------------------------------------------------------------------------------------------
+// Drawn on the shared stage (guide: docs/stage-lesson-guide.md). The cards and the board stand right on the floor (no
+// base); the computer is the shared one. Colours: red = failed machines and their alarms, gray = normal machines and
+// their false alarms, violet = the rule's rates, ink = the chance, teal = the recap names.
+const {P, pill, boxOutline, make, INK} = Stage;
+const {computer} = Stage.objects;
+const RED = '#a3352b', MUTED = '#55625d', VIOLET = '#5b3f8c', GRAY = '#6b7572', TEAL = '#2b7a78';
+function text(parent, x, y, value, size, {fill = INK, weight = 850, anchor = 'middle', mark = null} = {}) {
+  make('text', {x, y, 'text-anchor': anchor, 'font-size': size, 'font-weight': weight, fill, 'data-answer': mark}, parent).textContent = value;
+}
+function sheet(g, width, height, {board = false} = {}) {
+  const [x, y] = P(0, 0, 0);
+  const at = make('g', {transform: `translate(${x.toFixed(1)} ${(y - height / 2 - 2).toFixed(1)})`}, g);
+  make('rect', {x: -width / 2, y: -height / 2, width, height, rx: 4, fill: board ? '#f7f9fb' : '#fffdf8', stroke: INK, 'stroke-width': board ? 4 : 1.3}, at);
+  return at;
+}
+const sheetOutline = (e, w, height) => [boxOutline(e.x, e.y, w, .3, height + 4)];
+// A teal recap name left of a card line, on a short leader.
+function leftName(s, width, y, name, sub) {
+  make('path', {d: `M${-width / 2 + 4} ${y}H${-width / 2 - 26}`, stroke: TEAL, 'stroke-width': 1.6}, s);
+  pill(s, -width / 2 - 28, y, name, {tone: 'teal', size: 15, sub, align: 'right'});
+}
+
+const CARD = {w: 3.8, width: 124, height: 110, row: 46};
+const LIST = {w: 4.8, width: 164, dot: 7, cols: 20, top: 12, row: 25};
+LIST.height = LIST.top + LIST.dot * 5 + 10 + LIST.row * 2 + 6;
+const BOARD = {w: 5.6, width: 204, height: 136};
+const counts = e => e.common ? [100, 900] : [10, 990];
+
+const types = {
+  computer,
+  list: {
+    // The 1,000 machines as 100 dots, ten machines a dot: the failed ones red, the rest gray. Under them, the counts.
+    footprint: LIST.w + 1,
+    outlines: e => sheetOutline(e, LIST.w, LIST.height),
+    draw(g, e) {
+      const s = sheet(g, LIST.width, LIST.height), top = -LIST.height / 2;
+      const [bad, ok] = counts(e);
+      const at = e.common ? Stage.result(s) : s;
+      const x0 = -LIST.dot * (LIST.cols - 1) / 2, y0 = top + LIST.top + LIST.dot / 2;
+      for (let i = 0; i < 100; i++) {
+        const failed = i < bad / 10;
+        make('circle', {cx: x0 + (i % LIST.cols) * LIST.dot, cy: y0 + Math.floor(i / LIST.cols) * LIST.dot, r: 2.7, fill: failed ? RED : '#b9c0bc', 'data-answer': failed ? 'failed' : null}, failed && e.common ? at : s);
+      }
+      const rows = top + LIST.top + LIST.dot * 5 + 10;
+      [['고장', bad, RED], ['정상', ok, GRAY]].forEach(([label, n, fill], i) => {
+        const y = rows + (i + 1) * LIST.row - 7;
+        text(s, -LIST.width / 2 + 14, y, label, 15, {fill: MUTED, anchor: 'start'});
+        text(at, LIST.width / 2 - 14, y, `${n}대`, 17, {fill: e.common ? RED : fill, anchor: 'end', mark: 'count'});
+      });
+      if (e.names) leftName(s, LIST.width, rows + LIST.row - 12, '기초 발생률', '10 / 1,000 = 1%');
+      pill(s, 0, -LIST.height / 2 - 20, '설비 1,000대', {size: 14.5, sub: '점 하나 = 10대'});
+    },
+  },
+  rule: {
+    footprint: CARD.w + 1,
+    outlines: e => sheetOutline(e, CARD.w, CARD.height),
+    draw(g, e) {
+      const s = sheet(g, CARD.width, CARD.height), top = -CARD.height / 2;
+      [['고장이면', '90%'], ['정상이면', '10%']].forEach(([label, rate], i) => {
+        const y = top + 38 + i * CARD.row;
+        text(s, -CARD.width / 2 + 14, y, label, 15, {fill: MUTED, anchor: 'start'});
+        text(s, CARD.width / 2 - 14, y, rate, 17, {fill: VIOLET, anchor: 'end', mark: 'rate'});
+      });
+      if (e.names) {
+        leftName(s, CARD.width, top + 33, '민감도', '고장일 때 울림');
+        leftName(s, CARD.width, top + 33 + CARD.row, '오탐률', '정상일 때 울림');
+      }
+      pill(s, 0, -CARD.height / 2 - 16, '경보 규칙', {size: 14.5});
+    },
+  },
+  board: {
+    footprint: BOARD.w + 1,
+    outlines: e => sheetOutline(e, BOARD.w, BOARD.height),
+    draw(g, e) {
+      const s = sheet(g, BOARD.width, BOARD.height, {board: true}), top = -BOARD.height / 2;
+      text(s, 0, top + 20, '경보가 울린 펌프', 15, {fill: MUTED});
+      if (e.stage === 1) { text(s, 0, top + 76, '고장일 확률 ?', 18, {fill: MUTED}); return; }
+      const [bad, ok] = counts(e);
+      const hit = bad * .9, miss = ok * .1, all = hit + miss;
+      const L = -BOARD.width / 2 + 14, R = BOARD.width / 2 - 14;
+      const row = (i, label, value, fill, fresh, size = 16) => {
+        const y = top + 46 + i * 23 + (i >= 2 ? 5 : 0);
+        const at = fresh ? Stage.result(s) : s;
+        text(at, L, y, label, 15, {fill: MUTED, anchor: 'start'});
+        text(at, R, y, value, size, {fill, anchor: 'end', mark: 'row'});
+        return y;
+      };
+      const fresh = n => e.fresh && (e.common || e.stage === n);
+      row(0, '고장 쪽', `${bad} × 0.9 = ${hit}`, RED, fresh(2));
+      if (e.stage >= 3) {
+        row(1, '정상 쪽', `${ok} × 0.1 = ${miss}`, GRAY, fresh(3));
+        make('path', {d: `M${L} ${top + 78}H${R}`, stroke: INK, 'stroke-width': 1.2}, s);
+        row(2, '합', `${hit} + ${miss} = ${all}`, INK, fresh(3));
+      }
+      if (e.stage >= 4) {
+        const share = e.common ? '50%' : '≈ 8.3%';
+        const y = row(3, '확률', e.common ? `${hit}/${all} = ${share}` : `${hit}/${all} ${share}`, INK, fresh(4), 16.5);
+        if (e.names) {
+          const x = R - 60;
+          make('path', {d: `M${x} ${y + 6}V${BOARD.height / 2 + 28}`, stroke: TEAL, 'stroke-width': 1.6}, s);
+          pill(s, x, BOARD.height / 2 + 46, '사후 확률', {tone: 'teal', size: 15, sub: '경보를 본 뒤'});
+        }
+      }
+    },
+  },
+};
+
+// Places in floor units: the rule card at the upper left, the machine list at the lower left, the computer in the
+// middle, the result board at the upper right. They sit close so the teal names beside the cards still leave the
+// English text large enough.
+const AT = {rule: [-7.64, 0.36], list: [6.71, -11.0], computer: [-0.71, 5.0], board: [3.0, 14.43]};
+
+function sceneOf(step) {
+  const s = step.scene;
+  const at = name => ({x: AT[name][0], y: AT[name][1]});
+  const names = !!s.names, common = !!s.common;
+  const ents = {
+    list: {type: 'list', ...at('list'), names, common},
+    rule: {type: 'rule', ...at('rule'), names},
+    computer: {type: 'computer', ...at('computer'), tag: '경보 검사'},
+    board: {type: 'board', ...at('board'), stage: s.stage, common, names, fresh: !names},
+  };
+  const links = {};
+  const carry = (from, to, value, tone, phase) => ({from, to, carry: {value, tone}, phase});
+  if (s.stage === 1) {
+    links.list = {from: 'list', to: 'computer', waiting: true};
+    links.rule = {from: 'rule', to: 'computer', waiting: true};
+    links.out = {from: 'computer', to: 'board', waiting: true};
+  } else if (names) {
+    links.list = {from: 'list', to: 'computer', reference: true};
+    links.rule = {from: 'rule', to: 'computer', reference: true};
+    links.out = {from: 'computer', to: 'board', reference: true};
+  } else if (common) {
+    links.list = carry('list', 'computer', '100 · 900', 'red', 0);
+    links.rule = carry('rule', 'computer', '90% · 10%', 'violet', 0);
+    links.out = carry('computer', 'board', '50%', 'violet', 1);
+  } else {
+    const parts = {2: ['고장 10', '90%', '9'], 3: ['정상 990', '10%', '99'], 4: ['10 · 990', '90% · 10%', '9 / 108']}[s.stage];
+    links.list = carry('list', 'computer', parts[0], s.stage === 3 ? 'gray' : 'red', 0);
+    links.rule = carry('rule', 'computer', parts[1], 'violet', 0);
+    links.out = carry('computer', 'board', parts[2], 'violet', 1);
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types});
 </script>
-<script src="../shared/reading-lesson.js?v=b4d45e8ddc5bfaac"></script>
 </body>
 </html>

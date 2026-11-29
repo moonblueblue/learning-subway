@@ -4733,9 +4733,11 @@ const courseCatalog = {
           "id": "replication",
           "title": "DB 복제",
           "titleEn": "Database replication",
-          "question": "읽기를 복제본으로 나누면 무엇을 얻고 무엇을 잃을까?",
-          "format": "실험",
-          "requires": [],
+          "question": "복제본의 재고는 왜 잠시 다르고, 주 DB가 멈추면 어떤 기록이 남을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/transactions"
+          ],
           "page": "system-design/replication.html"
         },
         {

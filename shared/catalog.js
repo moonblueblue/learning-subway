@@ -4952,7 +4952,7 @@ const courseCatalog = {
           "title": "정비 기록에서 미래 정보 누수 찾기",
           "titleEn": "Finding future leakage in maintenance logs",
           "question": "예측 시점에 쓸 수 없는 정비 기록 열을 어떻게 찾나요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "ai/missing-readings"
           ],

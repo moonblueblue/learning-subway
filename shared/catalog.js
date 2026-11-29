@@ -4647,9 +4647,11 @@ const courseCatalog = {
           "id": "publickey",
           "title": "공개키 암호",
           "titleEn": "Public-key cryptography",
-          "question": "처음 만난 상대와 어떻게 비밀을 나눌까?",
-          "format": "실험",
-          "requires": [],
+          "question": "인터넷에서 비밀을 나누고 상대가 누구인지 어떻게 확인할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/crypto"
+          ],
           "page": "security/publickey.html"
         },
         {

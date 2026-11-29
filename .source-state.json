@@ -110,6 +110,7 @@
     "programming/variables": "28b4a6dead98d1c9fa45a08d51c47c35f1fd346e",
     "security/auth": "4f6172bdff4cf7703b55c9dcb245a2c8c2fb736a",
     "security/crypto": "c33b765171c8c88a37e13a63162b91ee5ade9cc3",
+    "security/publickey": "e4fcdea1a4d1b11fb2a8b4582048ca2396af0a62",
     "software-engineering/debugging": "b35116d13d94bdb0bb3cf2b5d423e26ae06235c6",
     "software-engineering/devtools": "a99bd273f128a93c5a6bcbba297cc3a8e3f113be",
     "software-engineering/modules": "2acbb95d51c92fc5ae36fe20ab328eeaf3bde687",
@@ -126,5 +127,5 @@
     "system-design/replication": "f39401f5d81e10e1580e0e538f4b87e359b1b888",
     "system-design/sharding": "66a1f45ad5f11020bd073f5afeb97dd8d08b3ae5"
   },
-  "source_tip": "b04a74c5e753c3986a7616615f6e7d080f8eeaaa"
+  "source_tip": "e4fcdea1a4d1b11fb2a8b4582048ca2396af0a62"
 }

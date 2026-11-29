@@ -4945,8 +4945,8 @@ const courseCatalog = {
           "id": "llm",
           "title": "대규모 언어 모델",
           "titleEn": "Large language models",
-          "question": "다음 단어 맞히기가 어떻게 대화가 될까?",
-          "format": "실험",
+          "question": "‘오늘 날씨가 정말’ 뒤에 언어 모델은 어떻게 글을 이어 쓸까요?",
+          "format": "단계 그림",
           "requires": [],
           "page": "ai/llm.html"
         },

@@ -16,6 +16,7 @@
     "ai/gradient": "7199d901a06715534786f1a988daa3c9927e3cc9",
     "ai/learning-kinds": "7199d901a06715534786f1a988daa3c9927e3cc9",
     "ai/learning-rate": "bb2e61bcf84ee0ff7fc290c4aac94d3bb943c1fc",
+    "ai/llm": "b04a74c5e753c3986a7616615f6e7d080f8eeaaa",
     "ai/logistic-log-loss": "ece3d1f30c253d59c5dac89707a8fc19b10a2463",
     "ai/method-fit": "c9fe4b80ddeebfdc2a1b0a4f83bc5ece447f631f",
     "ai/minibatch-epoch": "cc2d9b033f067deafbe66c026b9e0e445a2c035e",
@@ -125,5 +126,5 @@
     "system-design/replication": "f39401f5d81e10e1580e0e538f4b87e359b1b888",
     "system-design/sharding": "66a1f45ad5f11020bd073f5afeb97dd8d08b3ae5"
   },
-  "source_tip": "a25d2d9d92a9254344122735b0fca9184627fb88"
+  "source_tip": "b04a74c5e753c3986a7616615f6e7d080f8eeaaa"
 }

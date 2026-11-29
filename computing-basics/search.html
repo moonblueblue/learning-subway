@@ -9,7 +9,7 @@
 <meta name="lesson-frame" content="2">
 <meta name="lesson-prereq-items" content="repeatable-instructions.items.js?v=d4fedf064848f268">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
-<script src="../shared/stage/stage.js?v=db8bade8127cd6f4"></script>
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
 <script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
@@ -20,7 +20,7 @@
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="./search.items.js?v=2b29e4593bab933c"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=6ffc7921d283aa2a"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=ebae25da459d36c9"></script>
 <script defer blocking="render" src="./search.en.js?v=08126c51ceb522dd"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
 <script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
@@ -202,8 +202,9 @@ const types = {
         const found = e.green && visible && value === target;
         const color = found ? 'green' : out ? 'crateOut' : order >= 0 ? 'orange' : 'paper';
         const shown = visible ? value : out ? '×' : '?';
-        if (e.animate && out) drawBin(g, i, '?', 'paper');
-        const face = e.animate && out ? Stage.result(g) : g;
+        const reveal = e.animate && (out || found);
+        if (reveal) drawBin(g, i, '?', 'paper');
+        const face = reveal ? Stage.result(g) : g;
         drawBin(face, i, shown, color);
         print(g, ...plus(P(1.38, binAt(i)), 8, 22), '#' + (i + 1), 17.5, '#435750', 'box');
         if (order >= 0 && e.ranks) {
@@ -223,6 +224,7 @@ const positions = [-5.9, 5.9];
 function sceneOf(step) {
   const {mode, memo = null} = step.scene;
   const compare = mode === 'summary';
+  const searching = ['linear', 'first', 'repeat'].includes(mode);
   const ents = {note: {type: 'note', x: 0, y: compare ? -23.15 : -21}};
   const links = {};
   const lines = compare ? [sorted, shuffled] : [mode === 'linear' ? endPosition : mode === 'shuffle' ? shuffled : sorted];
@@ -242,9 +244,10 @@ function sceneOf(step) {
       tagSub: summary ? '이진 탐색' : opening || repeating ? '× 제외 · ? 미확인' : undefined,
       opened: showChecks ? checks.map(({index}) => index) : opening || mode === 'shuffle' || compare ? [checks[0].index] : [],
       first, showAll: !opening && !repeating, ranks: opening || showChecks,
-      green: mode !== 'arrange', animate: opening, summary,
+      green: mode !== 'arrange', animate: searching, summary,
     };
-    links[name] = {from: 'note', to: name, via: elbow, carry: opening ? {value: String(target), tone: 'amber'} : undefined};
+    links[name] = {from: 'note', to: name, via: elbow,
+      ...(searching ? {carry: {value: String(target), tone: 'amber'}} : {reference: true})};
   });
   return {ents, links, memo};
 }

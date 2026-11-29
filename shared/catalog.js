@@ -5037,7 +5037,7 @@ const courseCatalog = {
           "title": "단순 경보 기준선 설계",
           "titleEn": "Designing a simple alert baseline",
           "question": "간단한 온도 규칙의 비용을 어떻게 비교 기준으로 삼나요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "ai/fit-preprocessing"
           ],

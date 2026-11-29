@@ -590,234 +590,240 @@ const courseCatalog = {
             },
             {
               "id": "1.8",
+              "stationId": "1.54",
+              "ref": "ai/learning-kinds",
+              "part": "1.54"
+            },
+            {
+              "id": "1.9",
               "stationId": "1.25",
               "ref": "ai/regression-classification",
               "part": "1.54"
             },
             {
-              "id": "1.9",
+              "id": "1.10",
               "stationId": "1.10",
               "ref": "ai/decision-owner",
               "part": "1.54"
             },
             {
-              "id": "1.10",
+              "id": "1.11",
               "stationId": "1.1",
               "ref": "ai/two-sensor-alert",
               "part": "1.54"
             },
             {
-              "id": "1.11",
+              "id": "1.12",
               "stationId": "1.14",
               "ref": "ai/prediction-row",
               "part": "1.14"
             },
             {
-              "id": "1.12",
+              "id": "1.13",
               "stationId": "1.15",
               "ref": "ai/sampling-bias",
               "part": "1.14"
             },
             {
-              "id": "1.13",
+              "id": "1.14",
               "stationId": "1.16",
               "ref": "ai/delayed-labels",
               "part": "1.14"
             },
             {
-              "id": "1.14",
+              "id": "1.15",
               "stationId": "1.17",
               "ref": "ai/missing-readings",
               "part": "1.14"
             },
             {
-              "id": "1.15",
+              "id": "1.16",
               "stationId": "1.18",
               "ref": "ai/future-leakage",
               "part": "1.14"
             },
             {
-              "id": "1.16",
+              "id": "1.17",
               "stationId": "1.46",
               "ref": "ai/sensor-data-retention",
               "part": "1.14"
             },
             {
-              "id": "1.17",
+              "id": "1.18",
               "stationId": "1.2",
               "ref": "math/vectors",
               "part": "1.2"
             },
             {
-              "id": "1.18",
+              "id": "1.19",
               "stationId": "1.19",
               "ref": "ai/dot-product",
               "part": "1.2"
             },
             {
-              "id": "1.19",
+              "id": "1.20",
               "stationId": "1.3",
               "ref": "math/statistics",
               "part": "1.2"
             },
             {
-              "id": "1.20",
+              "id": "1.21",
               "stationId": "1.20",
               "ref": "ai/base-rate-bayes",
               "part": "1.2"
             },
             {
-              "id": "1.21",
+              "id": "1.22",
               "stationId": "1.21",
               "ref": "ai/resampling",
               "part": "1.2"
             },
             {
-              "id": "1.22",
+              "id": "1.23",
               "stationId": "1.22",
               "ref": "ai/temporal-split",
               "part": "1.2"
             },
             {
-              "id": "1.23",
+              "id": "1.24",
               "stationId": "1.23",
               "ref": "ai/fit-preprocessing",
               "part": "1.2"
             },
             {
-              "id": "1.24",
+              "id": "1.25",
               "stationId": "1.24",
               "ref": "ai/alert-baseline",
               "part": "1.2"
             },
             {
-              "id": "1.25",
+              "id": "1.26",
               "stationId": "1.26",
               "ref": "ai/squared-error",
               "part": "1.26"
             },
             {
-              "id": "1.26",
+              "id": "1.27",
               "stationId": "1.27",
               "ref": "ai/logistic-log-loss",
               "part": "1.26"
             },
             {
-              "id": "1.27",
+              "id": "1.28",
               "stationId": "1.28",
               "ref": "ai/derivatives-sensitivity",
               "part": "1.26"
             },
             {
-              "id": "1.28",
+              "id": "1.29",
               "stationId": "1.29",
               "ref": "ai/learning-rate",
               "part": "1.26"
             },
             {
-              "id": "1.29",
+              "id": "1.30",
               "stationId": "1.30",
               "ref": "ai/chain-rule-backprop",
               "part": "1.30"
             },
             {
-              "id": "1.30",
+              "id": "1.31",
               "stationId": "1.31",
               "ref": "ai/minibatch-epoch",
               "part": "1.30"
             },
             {
-              "id": "1.31",
+              "id": "1.32",
               "stationId": "1.32",
               "ref": "ai/fit-diagnosis",
               "part": "1.30"
             },
             {
-              "id": "1.32",
+              "id": "1.33",
               "stationId": "1.33",
               "ref": "ai/regularization-early-stop",
               "part": "1.30"
             },
             {
-              "id": "1.33",
+              "id": "1.34",
               "stationId": "1.34",
               "ref": "ai/confusion-matrix",
               "part": "1.34"
             },
             {
-              "id": "1.34",
+              "id": "1.35",
               "stationId": "1.35",
               "ref": "ai/threshold-precision-recall",
               "part": "1.34"
             },
             {
-              "id": "1.35",
+              "id": "1.36",
               "stationId": "1.36",
               "ref": "ai/probability-calibration",
               "part": "1.34"
             },
             {
-              "id": "1.36",
+              "id": "1.37",
               "stationId": "1.9",
               "ref": "ai/error-cost-threshold",
               "part": "1.34"
             },
             {
-              "id": "1.37",
+              "id": "1.38",
               "stationId": "1.37",
               "ref": "ai/group-failures-handoff",
               "part": "1.34"
             },
             {
-              "id": "1.38",
+              "id": "1.39",
               "stationId": "1.41",
               "ref": "software-engineering/testing",
               "part": "1.41"
             },
             {
-              "id": "1.39",
+              "id": "1.40",
               "stationId": "1.42",
               "ref": "ai/pinned-versions",
               "part": "1.41"
             },
             {
-              "id": "1.40",
+              "id": "1.41",
               "stationId": "1.43",
               "ref": "ai/seeds-repeated-runs",
               "part": "1.41"
             },
             {
-              "id": "1.41",
+              "id": "1.42",
               "stationId": "1.44",
               "ref": "ai/ablation",
               "part": "1.41"
             },
             {
-              "id": "1.42",
+              "id": "1.43",
               "stationId": "1.45",
               "ref": "ai/recording-nonreproduction",
               "part": "1.41"
             },
             {
-              "id": "1.43",
+              "id": "1.44",
               "stationId": "1.47",
               "ref": "ai/risk-ranking",
               "part": "1.47"
             },
             {
-              "id": "1.44",
+              "id": "1.45",
               "stationId": "1.48",
               "ref": "ai/alert-map-join",
               "part": "1.47"
             },
             {
-              "id": "1.45",
+              "id": "1.46",
               "stationId": "1.49",
               "ref": "ai/prediction-vs-route-errors",
               "part": "1.47"
             },
             {
-              "id": "1.46",
+              "id": "1.47",
               "stationId": "1.50",
               "ref": "ai/inspection-release-report",
               "part": "1.47"
@@ -4768,6 +4774,17 @@ const courseCatalog = {
           "page": "ai/neural.html"
         },
         {
+          "id": "learning-kinds",
+          "title": "학습의 세 종류",
+          "titleEn": "Three kinds of learning",
+          "question": "컴퓨터에게 정답을 주면, 아무것도 주지 않으면, 보상을 주면 각각 무엇을 배울까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai/new-photo-errors"
+          ],
+          "page": "ai/learning-kinds.html"
+        },
+        {
           "id": "gradient",
           "title": "경사하강법",
           "titleEn": "Gradient descent",
@@ -7880,6 +7897,7 @@ const courseCatalog = {
     "ai/gradient": "ai",
     "ai/neural": "ai",
     "projects/fault-inspection": "ai",
+    "ai/learning-kinds": "ai",
     "ai/regression-classification": "ai",
     "ai/decision-owner": "ai",
     "ai/two-sensor-alert": "ai",

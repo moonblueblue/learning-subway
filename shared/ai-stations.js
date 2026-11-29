@@ -32,8 +32,7 @@ const aiStationMap = {
       },
       {
         "id": "1.54",
-        "title": "학습의 세 종류",
-        "titleEn": "Three kinds of learning"
+        "ref": "ai/learning-kinds"
       },
       {
         "id": "1.55",

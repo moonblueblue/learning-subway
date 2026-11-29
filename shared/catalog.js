@@ -3608,9 +3608,11 @@ const courseCatalog = {
           "id": "memory",
           "title": "기억하는 회로",
           "titleEn": "Circuits that remember",
-          "question": "전기가 꺼지지 않는 한 값을 어떻게 기억할까?",
-          "format": "실험",
-          "requires": [],
+          "question": "입력이 바뀌어도 레지스터가 앞서 받은 값을 그대로 지키는 것은 언제일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/gates"
+          ],
           "page": "computer-architecture/memory.html"
         },
         {

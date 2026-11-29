@@ -3963,9 +3963,12 @@ const courseCatalog = {
           "id": "syscall",
           "title": "시스템 콜",
           "titleEn": "System calls",
-          "question": "프로그램이 파일을 읽을 때 운영체제는 어디에 끼어들까?",
-          "format": "실험",
-          "requires": [],
+          "question": "프로그램이 파일을 읽을 때 운영체제는 어디에 끼어들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/what-os-does",
+            "os/kernel"
+          ],
           "page": "os/syscall.html"
         },
         {

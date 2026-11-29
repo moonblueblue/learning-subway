@@ -5009,7 +5009,7 @@ const courseCatalog = {
           "title": "기간순 학습·검증·시험 분할",
           "titleEn": "Training, validation and testing in time order",
           "question": "경보 평가에서 왜 옛 기간으로 배우고 최신 시험 기간을 숨길까요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "ai/resampling"
           ],

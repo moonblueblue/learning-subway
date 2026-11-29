@@ -4788,9 +4788,11 @@ const courseCatalog = {
           "id": "consensus",
           "title": "합의",
           "titleEn": "Consensus",
-          "question": "서버 여러 대는 어떻게 하나의 값에 동의할까?",
-          "format": "실험",
-          "requires": [],
+          "question": "서버가 여러 대라면 어떤 값을 확정하고, 끊겼다가 이어지면 어느 기록을 따를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "system-design/replication"
+          ],
           "page": "system-design/consensus.html"
         },
         {

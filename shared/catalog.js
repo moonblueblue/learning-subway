@@ -4696,8 +4696,8 @@ const courseCatalog = {
           "id": "photo-search",
           "title": "AI는 어떤 일을 도와줄까?",
           "titleEn": "What can AI help us do?",
-          "question": "휴대폰은 어떻게 고양이 사진을 골라 주고, 사람은 그 제안을 어떻게 확인할까요?",
-          "format": "실험",
+          "question": "컴퓨터는 어떻게 고양이 사진을 골라 주고, 사람은 그 제안을 어떻게 확인할까요?",
+          "format": "단계 그림",
           "requires": [],
           "page": "ai/photo-search.html"
         },

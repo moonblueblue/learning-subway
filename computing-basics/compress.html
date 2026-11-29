@@ -9,7 +9,7 @@
 <meta name="lesson-frame" content="2">
 <meta name="lesson-prereq-items" content="media.items.js?v=bc0583dd2ad757c7">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
-<script src="../shared/stage/stage.js?v=db8bade8127cd6f4"></script>
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
 <script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
@@ -20,7 +20,7 @@
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="./compress.items.js?v=9b5f566bfd269557"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=13929676c7851159"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=0ad276e968b8b036"></script>
 <script defer blocking="render" src="./compress.en.js?v=d5c4b1ef8c18bc48"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
 <script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
@@ -350,7 +350,7 @@ function sceneOf(step) {
     return {ents: {sizes: {type: 'chart', x: 2, y: 2}}, links};
   }
 
-  function cardPath(prefix, dy, {average, alternate, covered, fields, arrival, method, status} = {}) {
+  function cardPath(prefix, dy, {average, alternate, covered, fields, method, status} = {}) {
     const row = alternate ? alternating : repeated;
     const runs = alternate ? alternateRuns : repeatedRuns;
     const source = prefix + 'Original';
@@ -360,11 +360,13 @@ function sceneOf(step) {
       values: average ? pattern : row, averageInput: average, runHint: average ? 0 : alternate ? 1 : row.length};
     ents[file] = {type: 'file', x: dy, y: -dy, runs, average, fields, method};
     ents[output] = {type: 'card', x: 12.8 + dy, y: 12.8 - dy, output: true,
-      values: average ? expandedMean : decode(runs), covered, arrival, status};
+      values: average ? expandedMean : decode(runs), covered, arrival: !covered, status};
     const via = (a, b) => [[a.x, b.y]];
-    links[prefix + 'Save'] = {from: source, to: file, via};
-    links[prefix + 'Open'] = {from: file, to: output, via, waiting: covered,
-      carry: arrival ? {value: average ? '평균 1' : '0 × 8', tone: 'amber'} : undefined};
+    const original = average ? pattern.join(' · ') : row.join('');
+    const saved = average ? '평균 1' : alternate ? '0 × 1 … 1 × 1' : '0 × 8';
+    links[prefix + 'Save'] = {from: source, to: file, via, carry: {value: original, tone: 'teal'}};
+    links[prefix + 'Open'] = {from: file, to: output, via,
+      ...(covered ? {waiting: true} : {carry: {value: saved, tone: 'amber'}, phase: 1})};
   }
 
   if (mode === 'recap') {
@@ -374,11 +376,11 @@ function sceneOf(step) {
   }
   if (mode === 'average' || mode === 'expand') {
     const revealed = mode === 'expand';
-    cardPath('mean', 0, {average: true, covered: !revealed, arrival: revealed, status: '원본과 다름'});
+    cardPath('mean', 0, {average: true, covered: !revealed, status: '원본과 다름'});
   } else {
     const alternate = mode === 'alternating';
     const revealed = mode === 'decode' || alternate;
-    cardPath('rle', 0, {alternate, covered: !revealed, fields: mode === 'fields' || mode === 'decode', arrival: mode === 'decode',
+    cardPath('rle', 0, {alternate, covered: !revealed, fields: mode === 'fields' || mode === 'decode',
       status: revealed ? '원본과 같음' : undefined});
   }
   return {ents, links};

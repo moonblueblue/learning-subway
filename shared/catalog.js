@@ -5077,7 +5077,7 @@ const courseCatalog = {
           "title": "로지스틱 출력과 로그 손실",
           "titleEn": "Logistic output and log loss",
           "question": "고장 분류에서 확신을 갖고 틀린 예측에 로그 손실은 얼마나 큰 값을 줄까요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "ai/squared-error"
           ],

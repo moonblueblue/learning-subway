@@ -4805,9 +4805,11 @@ const courseCatalog = {
           "id": "consistency",
           "title": "일관성 모델",
           "titleEn": "Consistency models",
-          "question": "복제된 데이터는 언제 \"같다\"고 말할 수 있을까?",
-          "format": "실험",
-          "requires": [],
+          "question": "복제본이 여러 대라면, 이전에 쓰거나 읽었던 값이 다음에도 보이게 하려면 어떤 약속이 필요할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "system-design/replication"
+          ],
           "page": "system-design/consistency.html"
         },
         {

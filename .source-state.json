@@ -110,6 +110,7 @@
     "system-design/breaker": "45c76223b615de903c7bf7b354d26a221c93cc16",
     "system-design/cache": "9bf17c003cd322284d50ce9c10c877b2b004111d",
     "system-design/consensus": "61040b77e0746b6c82d6a8a99967a233c3a5906a",
+    "system-design/consistency": "7024e0dcef16a1edb08def978fe4ac2d7ff1e57a",
     "system-design/loadbalancing": "569c4be24640f6dd8a6016306c05bc5e4547e8c9",
     "system-design/parallel": "9413901d343c95bb974baea4e5b0233c586677e2",
     "system-design/queue": "0c7350a7f80a9eb777c2fc120e7c52b9b9fdb0a7",
@@ -117,5 +118,5 @@
     "system-design/replication": "f39401f5d81e10e1580e0e538f4b87e359b1b888",
     "system-design/sharding": "66a1f45ad5f11020bd073f5afeb97dd8d08b3ae5"
   },
-  "source_tip": "6d6c6294ab4ac02151c6ac52f04bb4c0b28188f7"
+  "source_tip": "7024e0dcef16a1edb08def978fe4ac2d7ff1e57a"
 }

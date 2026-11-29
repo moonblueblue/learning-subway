@@ -5021,10 +5021,10 @@ const courseCatalog = {
           "id": "regression-classification",
           "title": "회귀·분류 출력과 정답 형식",
           "titleEn": "Regression and classification outputs",
-          "question": "같은 냉각기 기록에서 수치 예측과 고장 분류의 정답은 어떻게 다를까요?",
-          "format": "실험",
+          "question": "같은 기록으로 수와 범주를 예측하면 정답과 어떻게 견줄까요?",
+          "format": "단계 그림",
           "requires": [
-            "ai/ml"
+            "ai/method-fit"
           ],
           "page": "ai/regression-classification.html"
         },

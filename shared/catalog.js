@@ -4770,8 +4770,10 @@ const courseCatalog = {
           "title": "경사하강법",
           "titleEn": "Gradient descent",
           "question": "오차를 줄이는 방향은 어떻게 찾을까?",
-          "format": "실험",
-          "requires": [],
+          "format": "단계 그림",
+          "requires": [
+            "ai/ml"
+          ],
           "page": "ai/gradient.html"
         },
         {

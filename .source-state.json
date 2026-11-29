@@ -8,7 +8,7 @@
     "ai/observations-features-labels": "ed1107bf57f54913c5fd9775e111a5847ad1c8ea",
     "ai/photo-search": "c9dc1265e3c8749f28998afb6f0af13d75b881d6",
     "ai/rules-and-examples": "1e6e21429767c3a2733eba7983d499cba101e8fe",
-    "computer-architecture/adder": "8059e41fe1b95274ba0fb1165add6218eb537ded",
+    "computer-architecture/adder": "3bdee9a7a1f4097578b48c169295be8c071b4a34",
     "computer-architecture/gates": "cf441201393cb9e17fdd59504eae841318bea4ac",
     "computing-basics/bits": "ed8422ed9444af908372514d0035a765a21121d1",
     "computing-basics/compress": "690c5f316bbd7a3d2a74db105e42f50acf54971b",
@@ -40,5 +40,5 @@
     "software-engineering/debugging": "b35116d13d94bdb0bb3cf2b5d423e26ae06235c6",
     "software-engineering/devtools": "a99bd273f128a93c5a6bcbba297cc3a8e3f113be"
   },
-  "source_tip": "3c78a6c11501967f2aa779af8a19a898db19cd21"
+  "source_tip": "3bdee9a7a1f4097578b48c169295be8c071b4a34"
 }

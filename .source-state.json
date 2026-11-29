@@ -3,7 +3,7 @@
     "computer-architecture/adder": "8059e41fe1b95274ba0fb1165add6218eb537ded",
     "computer-architecture/gates": "7462e486e037051802a0d2563eb71bd9a85dfddd",
     "computing-basics/bits": "c59333b9b15db7cf2e9bea30fd430c0f3b34368d",
-    "computing-basics/compress": "7aa44d952a3e0bc69a68975782797e294a0dcbef",
+    "computing-basics/compress": "9904ffd44ef0c05c891dc2881f6116195c7d0051",
     "computing-basics/computer": "6b13430189c4fbb931f42ada55ccfea85a20f3ce",
     "computing-basics/computer-tasks": "452ba9258dcd253d92b904653e81ae9cd978952b",
     "computing-basics/media": "9a0af6fe09b1ba327cfc5bbfb382bc50de33e2ff",
@@ -25,5 +25,5 @@
     "programming/stack": "6a3a68f632c178a93a4947be5679e79d436cba8c",
     "programming/variables": "8291a9110901af3e6035bf8a33dcff9aa2b0a123"
   },
-  "source_tip": "ef8d53fa72f08504e830fb31112ed856e765bbea"
+  "source_tip": "9904ffd44ef0c05c891dc2881f6116195c7d0051"
 }

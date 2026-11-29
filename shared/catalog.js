@@ -4966,7 +4966,7 @@ const courseCatalog = {
           "title": "내적과 가중합",
           "titleEn": "Dot products and weighted sums",
           "question": "온도와 진동 특징의 가중 내적은 각 특징이 만든 점수를 어떻게 합칠까요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "math/vectors"
           ],

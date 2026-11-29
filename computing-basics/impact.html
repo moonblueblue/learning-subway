@@ -8,7 +8,7 @@
 <title>컴퓨팅의 영향</title>
 <meta name="lesson-frame" content="2">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
-<script src="../shared/stage/stage.js?v=db8bade8127cd6f4"></script>
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
 <script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
@@ -18,7 +18,7 @@
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=ebae25da459d36c9"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=0ad276e968b8b036"></script>
 <script defer blocking="render" src="./impact.en.js?v=55bae1b73d2be815"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
 <script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
@@ -238,13 +238,13 @@ function trailBody(g, e) {
     text(face, 0, 24, '?', 31, {mark: 'record-unknown', length: 25, fill: amber});
     return;
   }
-  const ink = e.arrival ? result(face) : face;
+  const arrived = e.arrival ? result(face) : face;
   const spots = [[-118, -1], [0, -17], [118, 1]];
-  if (e.entries > 1) path(ink, 'M-118 -1L0 -17 118 1', '#245d52', 3.3, 'none', '7 6');
+  if (e.entries > 1) path(arrived, 'M-118 -1L0 -17 118 1', '#245d52', 3.3, 'none', '7 6');
   for (const [i, [x, y]] of spots.entries()) {
     const place = places[i];
     if (e.entries === 1 && place !== latest) continue;
-    const point = make('g', {'data-place': place.time, 'data-answer': 'recorded-place'}, ink);
+    const point = make('g', {'data-place': place.time, 'data-answer': 'recorded-place'}, place === latest ? arrived : face);
     make('circle', {cx: x, cy: y, r: 12.5, fill: place === latest ? '#c45d49' : '#39806a',
       stroke: '#234c40', 'stroke-width': 1.3}, point);
     text(point, x, 33, place.time, 21, {mark: 'time'});
@@ -303,7 +303,7 @@ function monitorBody(g, e) {
   const machine = make('g', {transform: `scale(${monitorScale})`}, g);
   shared.screen.draw(machine, {result: e.video ? undefined : e.number});
   if (e.video) {
-    const face = make('g', {class: 'cg-solid', transform: faceMatrix(0, -.225, 46)}, machine);
+    const face = make('g', {class: 'cg-solid', transform: faceMatrix(0, -.225, 46)}, result(machine));
     rect(face, -29, -15, 58, 30, '#e4eee2', '#5d7368', 2);
     foldedPaper(face, -4, -7.1, .49);
     path(face, 'M15-7h2l3-3v8l-3-3h-2Z', '#3e6c5d', .65, '#3e6c5d');
@@ -386,14 +386,13 @@ function privacy(mode) {
     ents: {
       mine: obj('phone', -1.5, -20, {name: '내 휴대전화'}),
       server: obj('rack', -1.5, -7, {name: '앱 서버'}),
-      friend: obj('phone', 6.5, 11, {name: '친구 휴대전화', labelAt: [38, 44], arrival: sharing}),
-      record: obj('trail', 23, -7, {entries: sharing ? 0 : retaining ? 3 : 1, arrival: retaining}),
+      friend: obj('phone', 6.5, 11, {name: '친구 휴대전화', labelAt: [38, 44], arrival: true}),
+      record: obj('trail', 23, -7, {entries: sharing ? 0 : retaining ? 3 : 1, arrival: !sharing}),
     },
     links: {
-      upload: sharing ? flow('mine', 'server', latest.name) : {from: 'mine', to: 'server'},
-      send: {from: 'server', to: 'friend', via: turnY,
-        ...(sharing ? flow('server', 'friend', latest.name, 1) : {})},
-      keep: retaining ? flow('server', 'record', '3개') : {from: 'server', to: 'record', waiting: sharing},
+      upload: flow('mine', 'server', latest.name),
+      send: {...flow('server', 'friend', latest.name, 1), via: turnY},
+      keep: sharing ? {from: 'server', to: 'record', waiting: true} : flow('server', 'record', latest.name, 1),
     },
   };
 }
@@ -404,13 +403,13 @@ function screening(mode) {
       forms: obj('document', -10, -12, {kind: 'scores'}),
       history: obj('document', -15.5, 6.5, {kind: 'past'}),
       computer: obj('computer', 0, 0, {action: reviewed ? '사람 검토 · 80점 이상' : '합격 기록 있는 경로', below: true}),
-      decision: obj('document', 12.8, 12.8, {kind: reviewed ? 'review' : 'auto', arrival: reviewed}),
+      decision: obj('document', 12.8, 12.8, {kind: reviewed ? 'review' : 'auto', arrival: true}),
     },
     links: {
-      applications: {from: 'forms', to: 'computer', via: turnX},
-      example: {from: 'history', to: 'computer', via: (a, b) => [[a.x + 3.8, a.y], [a.x + 3.8, b.y]], waiting: reviewed},
-      decision: reviewed ? {...flow('computer', 'decision', '80점'), via: turnY}
-        : {from: 'computer', to: 'decision', via: turnY},
+      applications: {...flow('forms', 'computer', '80점'), via: turnX},
+      example: {...(reviewed ? {from: 'history', to: 'computer', waiting: true} : flow('history', 'computer', '과거 합격 기록', 1)),
+        via: (a, b) => [[a.x + 3.8, a.y], [a.x + 3.8, b.y]]},
+      decision: {...flow('computer', 'decision', reviewed ? '결과 같음' : '결과 다름', reviewed ? 1 : 2), via: turnY},
     },
   };
 }
@@ -425,8 +424,8 @@ function sceneOf(step) {
       captions: obj('monitor', 10, -5, {name: '접근성 · 음성과 자막', labelAt: [45, 68], video: true, captions: true}),
     },
     links: {
-      audio: {from: 'source', to: 'audio'},
-      captions: {from: 'source', to: 'captions', via: turnX},
+      audio: flow('source', 'audio', '같은 강의 영상'),
+      captions: {...flow('source', 'captions', '같은 강의 영상'), via: turnX},
     },
   };
   if (mode === 'power') return {
@@ -451,9 +450,9 @@ function sceneOf(step) {
       desk: obj('desk', 15, 0, {arrival: true}),
     },
     links: {
-      input: {from: 'forms', to: 'computer', via: turnX},
-      automatic: flow('computer', 'entered', '01 · 02'),
-      check: flow('computer', 'desk', '03', 0, 'amber'),
+      input: {...flow('forms', 'computer', '01 · 02 · 03'), via: turnX},
+      automatic: flow('computer', 'entered', '01 · 02', 1),
+      check: flow('computer', 'desk', '03', 1, 'amber'),
     },
   };
 }

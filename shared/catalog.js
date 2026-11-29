@@ -4933,9 +4933,12 @@ const courseCatalog = {
           "id": "attention",
           "title": "어텐션과 트랜스포머",
           "titleEn": "Attention and transformers",
-          "question": "문장에서 어떤 단어에 주목할지 어떻게 정할까?",
-          "format": "실험",
-          "requires": [],
+          "question": "‘그것’에 다른 단어의 정보를 얼마나씩 더할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/vectors",
+            "ai/neural"
+          ],
           "page": "ai/attention.html"
         },
         {

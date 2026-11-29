@@ -5102,7 +5102,7 @@ const courseCatalog = {
           "title": "학습률과 발산 진단",
           "titleEn": "Learning rate and divergence",
           "question": "같은 손실에서 한 걸음의 크기를 바꾸면 언제 수렴 대신 발산할까요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "ai/gradient"
           ],

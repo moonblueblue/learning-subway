@@ -10,6 +10,7 @@
     "ai/future-leakage": "666a8b4273dcd13fd92b83cb1e30b09e1b284013",
     "ai/gradient": "7199d901a06715534786f1a988daa3c9927e3cc9",
     "ai/learning-kinds": "7199d901a06715534786f1a988daa3c9927e3cc9",
+    "ai/learning-rate": "bb2e61bcf84ee0ff7fc290c4aac94d3bb943c1fc",
     "ai/logistic-log-loss": "ece3d1f30c253d59c5dac89707a8fc19b10a2463",
     "ai/method-fit": "c9fe4b80ddeebfdc2a1b0a4f83bc5ece447f631f",
     "ai/missing-readings": "f7510ef821a25703ea6a53caa9dcfd56beef15d9",
@@ -83,5 +84,5 @@
     "software-engineering/debugging": "b35116d13d94bdb0bb3cf2b5d423e26ae06235c6",
     "software-engineering/devtools": "a99bd273f128a93c5a6bcbba297cc3a8e3f113be"
   },
-  "source_tip": "8bd59ca456184b1e4c3a71f4c1338e108f9362fa"
+  "source_tip": "bb2e61bcf84ee0ff7fc290c4aac94d3bb943c1fc"
 }

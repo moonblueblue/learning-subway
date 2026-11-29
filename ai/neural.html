@@ -18,10 +18,10 @@
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=705815d04d931cb8"></script>
-<script defer blocking="render" src="./neural.en.js?v=ae4bfa2befc5ec2e"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=524b72385cba4a3c"></script>
+<script defer blocking="render" src="./neural.en.js?v=c3ab13ece27eb835"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
-<script defer blocking="render" src="../shared/course.js?v=52b5df42128a17b7"></script>
+<script defer blocking="render" src="../shared/course.js?v=f528ba2454ab44ab"></script>
 </head>
 <body>
 <main class="shell">
@@ -198,8 +198,8 @@ const types = {
       grid(s, CARD.size / 3, (r, c) => lit.has(r * 3 + c) ? '#24302c' : '#f4f1ea');
       if (e.stray) frame(s, CARD.size / 3, [e.stray], RED, 3.5);
       const named = plus(P(-CARD.w / 2, -CARD.d / 2), -4, 20);
-      pill(g, ...named, '그림', {align: 'right', size: 14.5});
-      if (e.names) pill(s, 0, -CARD.size / 2 - 38, '신경망', {tone: 'teal', size: 15.5, sub: '층을 이어 쌓음'});
+      pill(g, ...named, '그림', {align: 'right', size: 15.5, sub: '검은 칸 = 1'});
+      if (e.names) pill(s, 0, -CARD.size / 2 - 42, '신경망', {tone: 'teal', size: 15.5, sub: '층을 이어 쌓음'});
     },
   },
   // A neuron: a violet block with its weight board standing on top, and its value above once the picture arrives.
@@ -224,14 +224,16 @@ const types = {
       // Lines arrive from the left and leave to the right. The upper neuron's line comes up from below, so its name
       // sits right of its weight board; the others have theirs right under the block.
       if (e.kind === 'v') pill(s, NEURON.board / 2 + 10, 0, name, {size: 14.5, align: 'left'});
-      else if (e.kind === 'out' && e.names) pill(g, ...plus(P(NEURON.w / 2, -NEURON.w / 2), 8, 18), '뉴런', {tone: 'teal', size: 15.5, sub: '곱해 더하고 자름', align: 'left'});
+      else if (e.kind === 'out' && e.names) pill(g, ...plus(P(NEURON.w / 2, -NEURON.w / 2), 8, 18), '뉴런', {tone: 'teal', size: 15.5, sub: '보라 블록 하나하나', align: 'left'});
       else if (e.kind === 'out') pill(g, ...plus(P(NEURON.w / 2, -NEURON.w / 2), 8, 18), name, {size: 14.5, align: 'left'});
       else pill(g, ...plus(P(0, -NEURON.w / 2), 0, 30), name, {size: 14.5});
       // Recap names: the output block is one neuron; the lower neuron names the layer it shares with the upper one.
-      if (e.names && e.kind === 'h') pill(g, ...plus(P(0, -NEURON.w / 2), 0, 68), '층', {tone: 'teal', size: 15.5, sub: '같은 입력, 나란히'});
+      if (e.names && e.kind === 'h') pill(g, ...plus(P(0, -NEURON.w / 2), 0, 73), '층', {tone: 'teal', size: 15.5, sub: '두 찾기 뉴런이 나란히'});
       if (e.value !== undefined) {
         const shown = e.known ? g : Stage.result(g);
-        pill(shown, x, y - NEURON.board - 30, e.value, {tone: 'violet', size: 15.5});
+        // The lower neuron's value sits left of its board, clear of the upper neuron's line passing over it.
+        if (e.kind === 'h') pill(shown, x - NEURON.board / 2 - 12, y - NEURON.board / 2 - 6, e.value, {tone: 'violet', size: 15.5, align: 'right'});
+        else pill(shown, x, y - NEURON.board - 30, e.value, {tone: 'violet', size: 15.5});
       }
     },
   },
@@ -253,8 +255,11 @@ function sceneOf(step) {
   const ents = {picture: {type: 'picture', ...at('picture'), picture: s.picture, names: s.names, stray}};
   const links = {};
   s.neurons.forEach(kind => {
-    // In the recap only the verdict stays; the two values were read in steps 3–5.
-    ents[kind] = {type: 'neuron', kind, ...at(kind), value: s.hidden || s.names ? undefined : value(kind), known: s.known, names: s.names,
+    // In the recap only the verdict stays; the two values were read in steps 3–5. A negative sum shows its cut
+    // to 0 (−2 → 0), while only the 0 travels on.
+    const raw = sum(picture, WEIGHTS[kind]);
+    const badge = s.hidden ? '?' : raw < 0 ? `${sign(raw)} → 0` : value(kind);
+    ents[kind] = {type: 'neuron', kind, ...at(kind), value: s.hidden || s.names ? undefined : badge, known: s.known, names: s.names,
       lit: s.hidden || s.names ? undefined : picture, stray};
     links['in' + kind] = {from: 'picture', to: kind, carry: {value: '그림', tone: 'amber'}, phase: 0};
   });

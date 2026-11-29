@@ -62,6 +62,9 @@ window.lessonText = {
   "가로선 찾기": "Horizontal?",
   "−2 → 가로선": "−2 → horizontal",
   "2 → 세로선": "2 → vertical",
-  "같은 입력, 나란히": "Side by side",
+  "보라 블록 하나하나": "Each block",
+  "두 찾기 뉴런이 나란히": "Both finders, side by side",
+  "검은 칸 = 1": "black = 1",
+  "−2 → 0": "−2 → 0",
   "층을 이어 쌓음": "Layers stacked",
 };

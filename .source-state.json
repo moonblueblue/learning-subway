@@ -9,7 +9,7 @@
     "ai/photo-search": "c9dc1265e3c8749f28998afb6f0af13d75b881d6",
     "ai/rules-and-examples": "1e6e21429767c3a2733eba7983d499cba101e8fe",
     "computer-architecture/adder": "8059e41fe1b95274ba0fb1165add6218eb537ded",
-    "computer-architecture/gates": "7462e486e037051802a0d2563eb71bd9a85dfddd",
+    "computer-architecture/gates": "cf441201393cb9e17fdd59504eae841318bea4ac",
     "computing-basics/bits": "ed8422ed9444af908372514d0035a765a21121d1",
     "computing-basics/compress": "690c5f316bbd7a3d2a74db105e42f50acf54971b",
     "computing-basics/computer": "bb7d8bb5ed87301f83aa1902c9273292d78ea9ab",
@@ -40,5 +40,5 @@
     "software-engineering/debugging": "b35116d13d94bdb0bb3cf2b5d423e26ae06235c6",
     "software-engineering/devtools": "a99bd273f128a93c5a6bcbba297cc3a8e3f113be"
   },
-  "source_tip": "1f22148935b3212ab2e7d980dae54322fead7161"
+  "source_tip": "cf441201393cb9e17fdd59504eae841318bea4ac"
 }

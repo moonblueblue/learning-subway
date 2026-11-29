@@ -39,7 +39,9 @@
   const resolve = (lesson) => ({
     id: lesson.id, ref: lesson.ref, title: lesson.title ?? lessonsByRef.get(lesson.ref).title,
     titleEn: lesson.titleEn, capstone: lesson.capstone,
-    page: '../' + lesson.ref + '.html' + (aiLine ? '?roadmap=ai&line=' + aiLine.id : '')
+    // Every menu link names the menu it belongs to: an AI lesson that is also on another roadmap would otherwise
+    // open with its AI menu and the reader would lose the course they were following.
+    page: '../' + lesson.ref + '.html' + (aiLine ? '?roadmap=ai&line=' + aiLine.id : roadmap ? '?roadmap=' + roadmap.id : '')
   });
   const capstone = aiLine?.projectRef && resolve({
     id: '졸업 과제', ref: aiLine.projectRef, title: aiLine.destination, titleEn: aiLine.destinationEn, capstone: true

@@ -12,6 +12,7 @@
     "ai/prediction-row": "4996e059a71ec90a51480663d6381d9720e2507c",
     "ai/regression-classification": "a50644ee1f4fdd726c003a504080d361153ccf7c",
     "ai/rules-and-examples": "c9fe4b80ddeebfdc2a1b0a4f83bc5ece447f631f",
+    "ai/sampling-bias": "f2494a896f6b7dd920a985a6eb1dff04a552c51b",
     "ai/two-sensor-alert": "cd43d4ffbe43dc5159f3cd321ce5e4d60b89a06a",
     "algorithms/complexity": "e4eaf1cda2ecd6c41a152a31d061d5fda723583a",
     "algorithms/hash": "6bfd1fd244ae6526a9acac311329074aca6502c5",
@@ -56,5 +57,5 @@
     "software-engineering/debugging": "b35116d13d94bdb0bb3cf2b5d423e26ae06235c6",
     "software-engineering/devtools": "a99bd273f128a93c5a6bcbba297cc3a8e3f113be"
   },
-  "source_tip": "6bfd1fd244ae6526a9acac311329074aca6502c5"
+  "source_tip": "f2494a896f6b7dd920a985a6eb1dff04a552c51b"
 }

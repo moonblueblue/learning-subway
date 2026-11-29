@@ -4918,8 +4918,8 @@ const courseCatalog = {
           "id": "sampling-bias",
           "title": "표본 추출과 선택 편향",
           "titleEn": "Sampling and selection bias",
-          "question": "신고 장비만 뽑으면 전체 고장률이 어떻게 왜곡될까요?",
-          "format": "실험",
+          "question": "어떤 장비를 골라 조사하느냐에 따라 고장률이 어떻게 달라질까요?",
+          "format": "단계 그림",
           "requires": [
             "ai/prediction-row"
           ],

@@ -4922,9 +4922,11 @@ const courseCatalog = {
           "id": "cnn",
           "title": "합성곱 신경망",
           "titleEn": "Convolutional neural networks",
-          "question": "이미지에서 모양을 어떻게 찾아낼까?",
-          "format": "실험",
-          "requires": [],
+          "question": "그림의 선이 한 칸 옮겨 가면 필터가 찾은 위치와 가장 큰 값은 어떻게 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai/neural"
+          ],
           "page": "ai/cnn.html"
         },
         {

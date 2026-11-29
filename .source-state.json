@@ -3,6 +3,7 @@
     "ai/alert-baseline": "6499768c3f62485c4c906889ee3ab4b13f9e3416",
     "ai/base-rate-bayes": "a63b36800b807e1e595f49272b002c8664232683",
     "ai/chain-rule-backprop": "ebe6b5bfda9e8b1330662e9ec6a57d11db0f8958",
+    "ai/cnn": "9666210d1c22b4a93fc7ca2edcbe7ec8c20b5e9d",
     "ai/confusion-matrix": "55e9c2dfdbd3ea426d4f2494df9a7dd303307229",
     "ai/decision-owner": "8baca30707463c9d34cd8134f8d66ff2523ceee5",
     "ai/delayed-labels": "149f3b5e12d3c5caa99130a4e257b77d98bfb897",
@@ -123,5 +124,5 @@
     "system-design/replication": "f39401f5d81e10e1580e0e538f4b87e359b1b888",
     "system-design/sharding": "66a1f45ad5f11020bd073f5afeb97dd8d08b3ae5"
   },
-  "source_tip": "62d11cf66cd14010aaf0d080f2ff254ee95b486f"
+  "source_tip": "9666210d1c22b4a93fc7ca2edcbe7ec8c20b5e9d"
 }

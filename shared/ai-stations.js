@@ -36,8 +36,7 @@ const aiStationMap = {
       },
       {
         "id": "1.55",
-        "title": "문제에 맞는 방법 고르기",
-        "titleEn": "Choosing a method for the problem"
+        "ref": "ai/method-fit"
       },
       {
         "id": "1.25",

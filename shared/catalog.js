@@ -4199,9 +4199,11 @@ const courseCatalog = {
           "id": "virtualization",
           "title": "가상화와 컨테이너",
           "titleEn": "Virtualization and containers",
-          "question": "컴퓨터 한 대를 여러 대처럼 나눠 쓰려면 어떻게 할까?",
-          "format": "실험",
-          "requires": [],
+          "question": "가상 머신과 컨테이너는 컴퓨터 한 대를 어떻게 나누고, 한쪽이 멈추면 어디까지 영향을 받을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/kernel"
+          ],
           "page": "os/virtualization.html"
         }
       ]

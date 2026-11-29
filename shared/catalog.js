@@ -4765,10 +4765,12 @@ const courseCatalog = {
         {
           "id": "ratelimit",
           "title": "레이트 리미터",
-          "titleEn": "Rate limiters",
-          "question": "요청이 너무 많을 때 어디서 어떻게 막을까?",
-          "format": "실험",
-          "requires": [],
+          "titleEn": "Rate limiter",
+          "question": "요청이 한꺼번에 몰려도 어떻게 다른 사용자에게 처리 기회를 남길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "system-design/loadbalancing"
+          ],
           "page": "system-design/ratelimit.html"
         },
         {

@@ -114,9 +114,10 @@
     "system-design/loadbalancing": "569c4be24640f6dd8a6016306c05bc5e4547e8c9",
     "system-design/parallel": "9413901d343c95bb974baea4e5b0233c586677e2",
     "system-design/queue": "0c7350a7f80a9eb777c2fc120e7c52b9b9fdb0a7",
+    "system-design/raft": "1f7ecd9bb1eb0858785a3a7abfd8f295ec3ff672",
     "system-design/ratelimit": "a9c522490b6cc3ed58ba19e388e12f55ac599c3d",
     "system-design/replication": "f39401f5d81e10e1580e0e538f4b87e359b1b888",
     "system-design/sharding": "66a1f45ad5f11020bd073f5afeb97dd8d08b3ae5"
   },
-  "source_tip": "7024e0dcef16a1edb08def978fe4ac2d7ff1e57a"
+  "source_tip": "1f7ecd9bb1eb0858785a3a7abfd8f295ec3ff672"
 }

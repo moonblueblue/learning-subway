@@ -4816,9 +4816,11 @@ const courseCatalog = {
           "id": "raft",
           "title": "합의 구현",
           "titleEn": "Implementing consensus",
-          "question": "리더가 죽어도 기록은 어떻게 끊기지 않고 이어질까?",
-          "format": "실습",
-          "requires": [],
+          "question": "Raft에서 리더가 바뀌어도 이미 확정한 기록을 어떻게 지킬까요?",
+          "format": "단계 그림",
+          "requires": [
+            "system-design/consensus"
+          ],
           "page": "system-design/raft.html"
         }
       ]

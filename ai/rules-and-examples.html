@@ -18,7 +18,7 @@
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=524b72385cba4a3c"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a056adde6efe6a51"></script>
 <script defer blocking="render" src="./rules-and-examples.en.js?v=13e077c2e6fbd98c"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
 <script defer blocking="render" src="../shared/course.js?v=8402fac536dba3d6"></script>
@@ -277,14 +277,13 @@ const types = {
     },
   },
 
-  // The rule a person wrote, on a sheet of paper standing on a small wooden base.
+  // The rule a person wrote, on a sheet of paper standing right on the floor.
   rule: {
     footprint: RULE.w + 1,
-    outlines: e => [boxOutline(e.x, e.y, RULE.w + .5, 1.8, 8), boxOutline(e.x, e.y, RULE.w, .4, RULE.h, 8)],
+    outlines: e => [boxOutline(e.x, e.y, RULE.w, .4, RULE.h)],
     draw(g) {
-      block(g, 0, 0, {w: RULE.w + .5, d: 1.8, h: 8, r: 3, color: 'frame'});
-      block(g, 0, 0, {w: RULE.w, d: .4, h: RULE.h, z: 8, r: 3, color: 'paper', shadow: false});
-      const face = make('g', {transform: faceMatrix(0, -.2, 8 + RULE.h / 2)}, g);
+      block(g, 0, 0, {w: RULE.w, d: .4, h: RULE.h, r: 3, color: 'paper'});
+      const face = make('g', {transform: faceMatrix(0, -.2, RULE.h / 2)}, g);
       text(face, 0, -4, '귀가 뾰족하면', 15, {mark: 'rule'});
       text(face, 0, 16, '→ 고양이', 15, {fill: '#6d4a0c', mark: 'rule'});
       pill(g, ...plus(P(RULE.w / 2, -.9), 6, 22), '사람이 쓴 규칙', {align: 'left'});

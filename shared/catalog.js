@@ -4483,10 +4483,13 @@ const courseCatalog = {
         {
           "id": "storage",
           "title": "저장 엔진",
-          "titleEn": "Storage engines",
-          "question": "데이터베이스는 디스크에 데이터를 어떻게 적고 다시 찾을까?",
-          "format": "실험",
-          "requires": [],
+          "titleEn": "Storage engine",
+          "question": "데이터베이스는 디스크에 값을 어떻게 적고, 새 값과 옛 값 중 무엇을 읽을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/indexing",
+            "database/transactions"
+          ],
           "page": "database/storage.html"
         }
       ]

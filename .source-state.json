@@ -64,6 +64,7 @@
     "computing-basics/text": "53a68a529e51d7d81e949f4f4f722314a607b404",
     "database/indexing": "3fd240a79c2ad9913ec0b993c7f5d45b006713e3",
     "database/sql": "ce4dbcfed9a019bc9117636822552b1d4288cfe4",
+    "database/storage": "6d6c6294ab4ac02151c6ac52f04bb4c0b28188f7",
     "database/transactions": "ee41cbcec2df68c743d19dd5f8b50c44bb3fde8d",
     "graphics/graphics": "b505dfe8eae3eeb6e54b2141315e6a86cae46df9",
     "hci/interface": "8b2e74040e29a2931b5e540ba9345687fc4b94da",
@@ -116,5 +117,5 @@
     "system-design/replication": "f39401f5d81e10e1580e0e538f4b87e359b1b888",
     "system-design/sharding": "66a1f45ad5f11020bd073f5afeb97dd8d08b3ae5"
   },
-  "source_tip": "e198659868981a6a1c3f0f5233ac57742cc1c85a"
+  "source_tip": "6d6c6294ab4ac02151c6ac52f04bb4c0b28188f7"
 }

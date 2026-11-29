@@ -4,403 +4,379 @@
 <meta charset="utf-8">
 <script src="../shared/device-access.js?v=1f73c765843f36b1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="휴대폰은 어떻게 고양이 사진을 골라 주고, 사람은 그 제안을 어떻게 확인할까요?">
-<title>AI는 어떤 일을 도와줄까? · 1.1</title>
-<link rel="stylesheet" href="../shared/reading-lesson.css">
-<style>
-.photo-label,.photo-small,.photo-phrase,.photo-music{fill:#182f28;font-size:16px;font-weight:700}
-.photo-small{font-size:13px}
-.photo-phrase{font-size:17px}
-.photo-word{fill:#7e361a;text-decoration:underline;text-decoration-thickness:2px}
-.photo-music{font-size:24px;fill:#356954}
-.photo-card{fill:#fbfdf9;stroke:#638176;stroke-width:1.15}
-.photo-thumb{fill:#fff;stroke:#85968c}
-.photo-id{fill:#fff;stroke:#638176}
-.photo-panel{fill:#fff}
-.photo-input{fill:#f3f7f5}
-.photo-process{fill:#e8effd;stroke:#6a80aa}
-.photo-suggestion{fill:#edf0ff;stroke:#6a80aa}
-.photo-match{fill:#e2f4e9;stroke:#318068}
-.photo-error{fill:#fbeee5;stroke:#aa4e27}
-.photo-pending{fill:#fff;stroke-dasharray:4 3}
-.photo-human{fill:#d4e8e1;stroke:#356954;stroke-width:1.4}
-.photo-loop,.photo-arrow{fill:none;stroke:#327263;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.photo-tip{fill:#327263}
-.photo-card.photo-muted{fill:#f8f9f7;stroke:#84948b}
-.photo-arrow.photo-muted{stroke:#73847a;stroke-dasharray:4 3}
-.photo-tip.photo-muted{fill:#73847a}
-.photo-practice,body.course-shell .workspace:not(.course-reading) .photo-reading{display:none}
-body.course-shell .workspace:not(.course-reading) .photo-practice{display:inline}
-</style>
+<meta name="description" content="컴퓨터는 어떻게 고양이 사진을 골라 주고, 사람은 그 제안을 어떻게 확인할까요?">
+<title>AI는 어떤 일을 도와줄까?</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
+<script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=d9c4c7ece46ac390">
-<script src="../shared/engine.js?v=fc4c2853ab27cdf0"></script>
-<script defer blocking="render" src="../shared/catalog.js"></script>
-<script defer blocking="render" src="./photo-search.en.js"></script>
-<script defer blocking="render" src="../shared/i18n.js"></script>
-<script defer blocking="render" src="../shared/course.js?v=09b179d99f959295"></script>
+<link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=1ed2d9c780e6ce85">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=0ad276e968b8b036"></script>
+<script defer blocking="render" src="./photo-search.en.js?v=ef8e00ee374c8fd1"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
+<script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
 </head>
 <body>
 <main class="shell">
-  <header><p class="eyebrow">AI 공통 본선 · 1.1</p><h1>AI는 어떤 일을 도와줄까?</h1><p>휴대폰은 어떻게 고양이 사진을 골라 주고, 사람은 그 제안을 어떻게 확인할까요?</p></header>
+  <header>
+    <p class="eyebrow">1장 공통 본선</p>
+    <h1>AI는 어떤 일을 도와줄까?</h1>
+    <p>컴퓨터는 어떻게 고양이 사진을 골라 주고, 사람은 그 제안을 어떻게 확인할까요?</p>
+  </header>
   <div class="workspace">
     <div>
       <section class="panel" aria-labelledby="stage-heading">
-        <div class="stage-top"><h2 id="stage-heading">사진첩에서 찾아보기</h2></div>
-        <div class="stage"><svg id="scene" viewBox="0 0 620 280" role="img" aria-labelledby="scene-title scene-desc"><title id="scene-title">AI는 어떤 일을 도와줄까?</title><desc id="scene-desc"></desc></svg></div>
+        <div class="stage-top"><h2 id="stage-heading">컴퓨터의 제안과 사람의 확인</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">컴퓨터의 제안과 사람의 확인</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
         <div class="controls"></div>
         <nav class="timeline" aria-labelledby="timeline-heading">
           <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
           <ol class="steps" id="steps"></ol>
         </nav>
       </section>
-      <div class="hands-on">
-        <p class="try"><strong>다른 입력으로 확인</strong></p>
-        <p id="prompt" class="try"></p>
-        <p id="feedback" class="readout" role="status"></p>
-        <div id="choices"></div>
-
-      </div>
     </div>
     <section class="panel explanation" aria-labelledby="step-title">
-      <h2 id="step-title"></h2><p id="body"></p>
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
       <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
-      <nav class="navigation" aria-label="이전 및 다음 단계"><button class="action" id="prev" type="button">이전 단계</button><button class="action primary" id="next" type="button">다음 단계</button></nav>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
     </section>
   </div>
-  <div class="sr-only" id="announcement" role="status"></div>
+  <div id="announcement" class="sr-only" role="status"></div>
 </main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
-const lesson = [
-  {
-    label: '사진첩 열기', title: '사진첩에서 고양이 사진을 찾고 싶습니다',
-    body: '사진첩에는 고양이, 개, 나무 사진이 섞여 있습니다. 한 장씩 넘겨 볼 수도 있고, 사진첩 검색창에 찾고 싶은 대상을 적을 수도 있습니다.',
-    takeaway: '사람이 찾을 대상을 정하고 검색어를 적습니다. 아래 사진은 검색 전의 사진첩입니다.',
-    description: '왼쪽에서 사람이 고양이 사진을 찾으려 합니다. 오른쪽에 검색어 고양이와 여러 종류의 사진이 담긴 사진첩이 있습니다. 프로그램은 아직 사진을 고르지 않았습니다.',
-    example: ['섞여 있는 사진', '고양이 검색어 입력', '프로그램이 고르기 전'],
-    practiceDescription: '왼쪽 사람이 나무 사진을 찾으려 하고 오른쪽의 검색창이 비어 있습니다.',
-    quiz: ['이번에는 그림의 나무 사진을 찾으려 합니다. 검색창에 무엇을 적을까요?', '나무', '고양이', '찾으려는 대상은 나무입니다.'],
-    practice: ['나무 사진 찾기', '나무'],
-  },
-  {
-    label: '예시와 정답', title: '사람이 예시 사진에 정답을 붙입니다',
-    body: '프로그램이 사진을 고르기 전에, 사람은 예시 사진을 보며 고양이가 있는지 표시합니다. 사진과 답을 함께 주면 프로그램은 그 예시들에서 고양이 사진을 알아보는 데 쓸 단서를 배울 수 있습니다.',
-    takeaway: 'A와 B는 예시 사진입니다. 각각의 정답을 붙인 사람에서 프로그램 쪽으로 화살표가 이어집니다.',
-    description: '사람이 예시 A의 고양이 사진에 고양이 있음, 예시 B의 개 사진에 고양이 없음이라는 정답을 붙여 프로그램에 줍니다.',
-    example: ['예시 사진 A와 B', '사람이 정답 표시', '프로그램에 예시 전달'],
-    practiceDescription: '예시 C에 나무가 보이며 사람이 붙이는 정답 칸이 비어 있습니다.',
-    quiz: ['예시 C에 사람이 붙일 정답은 무엇일까요?', '고양이 없음', '고양이 있음', '예시 C에는 나무만 있습니다.'],
-    practice: ['예시 C에 붙일 정답', '고양이 없음'],
-  },
-  {
-    label: '프로그램의 제안', title: '프로그램이 새 사진에서 후보를 골라 줍니다',
-    body: '이제 프로그램이 예시 A와 B 대신 사진첩에서 처음 보는 사진을 살펴봅니다. 검색어가 고양이일 때 1번과 2번을 제안하고 3번을 제안에서 뺍니다.',
-    takeaway: '왼쪽은 새로 준 사진이고 오른쪽은 프로그램이 내놓은 제안입니다. 사진 번호를 따라가 보세요.',
-    description: '검색어 고양이와 처음 보는 사진 1, 2, 3이 프로그램에 들어갑니다. 프로그램은 1번과 2번을 제안하고 3번은 제외합니다. 실제로 고양이가 있는지는 아직 확인하지 않았습니다.',
-    example: ['새 사진 1·2·3', '프로그램이 사진 선별', '1·2를 제안'],
-    practiceDescription: '사진 4, 5, 6 중 제안함은 4와 6 옆에, 제외함은 5 옆에 있습니다.',
-    quiz: ['이번에 프로그램이 고른 사진 번호는 무엇일까요?', '4번과 6번', '4번과 5번', '프로그램에서 4번과 6번으로 이어지는 칸에 제안 표식이 있습니다.'],
-    practice: ['제안한 사진 번호', '4번과 6번'],
-  },
-  {
-    label: '사람이 확인', title: '사람이 후보를 열어 보고 실제와 맞댑니다',
-    body: '사람이 1번 사진을 열어 실제 고양이를 확인합니다. 2번에는 고양이 얼굴처럼 보이는 장난감이 있었습니다. 프로그램이 2번을 골랐다는 기록과 사람이 확인한 실제 결과를 둘 다 남깁니다.',
-    takeaway: '2번의 제안은 그대로 있습니다. 오른쪽에서 받침이 달린 장난감 전체가 보이고 실제 결과가 달라집니다.',
-    description: '프로그램이 추천한 1번은 사람이 열어 보니 실제 고양이입니다. 추천한 2번을 넓게 보니 받침이 있는 고양이 모양 장난감입니다. 제안과 실제가 달랐다는 결과가 2번에 표시됩니다.',
-    example: ['1·2를 제안', '사람이 원본 확인', '2는 장난감'],
-    practiceDescription: '프로그램이 제안한 사진 4와 6을 사람의 확인과 비교합니다. 4의 사진을 넓게 보면 받침 달린 장난감이고, 6에는 실제 고양이가 있습니다.',
-    quiz: ['이번 후보 중 실제로 고양이가 있는 사진은 어느 쪽일까요?', '6번만', '4번과 6번 모두', '4번은 장난감이고 6번은 고양이입니다.'],
-    practice: ['실제 고양이가 있는 사진', '6번만'],
-  },
-  {
-    label: 'AI가 돕는 일', title: '인공지능은 인식, 예측, 추천 같은 일을 돕습니다',
-    body: '인공지능(AI)은 컴퓨터가 사진 속 대상을 알아보거나, 앞으로 일어날 일을 예측하거나, 좋아할 만한 것을 추천하도록 만드는 기술입니다. 예시에서 단서를 배우게 하는 머신러닝은 AI를 만드는 방법 중 하나입니다.',
-    takeaway: '윗줄은 AI가 돕는 일입니다. 아랫줄에서 예시를 보고 배우는 방법에 머신러닝이라는 이름이 붙습니다.',
-    description: 'AI가 돕는 일의 예로 사진에서 고양이인지 인식하기, 길에서 도착 시각 예측하기, 들은 노래를 바탕으로 다음 곡 추천하기가 있습니다. AI를 만드는 방법으로는 사람이 정한 규칙을 적용하는 방법과 예시에서 배우는 머신러닝이 있습니다.',
-    example: ['사진·길·노래 기록', '인식·예측·추천', '고양이 여부·도착 시각·곡 후보'],
-    practiceDescription: '왼쪽의 들은 곡 기록이 오른쪽의 다음 곡 후보를 향합니다.',
-    quiz: ['전에 듣던 곡으로 좋아할 만한 다음 곡을 골라 준다면 어떤 일일까요?', '추천', '도착 시각 예측', '이전 노래 듣기 기록에서 다음 곡 후보를 골라 줍니다.'],
-    practice: ['들은 곡 → 다음 곡 후보', '추천'],
-  },
-  {
-    label: '음성에 적용', title: '음성 자막에서도 제안과 확인을 나눌 수 있습니다',
-    body: '이번에는 사진 대신 휴대폰에 녹음한 음성이 들어갑니다. 프로그램이 자막을 만들면, 말한 사람이 자기 말을 다시 듣고 자막이 맞는지 확인할 수 있습니다.',
-    takeaway: '왼쪽의 음성, 가운데의 첫 자막, 오른쪽에서 화자가 확인한 말을 각각 짚어 보세요.',
-    description: '왼쪽의 녹음 파형이 프로그램에 들어갑니다. 가운데 처음 나온 자막은 밤 먹었어?입니다. 오른쪽에서 말한 사람이 밥 먹었어?라고 확인합니다. 밤과 밥의 차이가 표시됩니다.',
-    example: ['휴대폰 음성 녹음', '프로그램이 첫 자막 생성', '화자가 실제 발화 확인'],
-    practiceDescription: '다른 녹음에서 처음 나온 자막은 비 먹었어?입니다. 오른쪽에서 말한 사람이 배 먹었어?라고 확인합니다.',
-    quiz: ['실습에서 프로그램이 먼저 제안한 내용은 무엇일까요?', '비 먹었어?', '배 먹었어?', '첫 자막은 비 먹었어?이며, 화자는 배 먹었어?라고 확인했습니다.'],
-    practice: ['프로그램이 제안한 자막', '비 먹었어?'],
-  },
-].map((step, index) => ({...step, readingDiagram: {
-  figure: `photo-figure-${index}`, staticOnly: true, title: step.label, description: step.description,
-}}));
+// The photos the computer is given (1–3) and the examples a person labelled first (A, B).
+const NEW = [{id: '1', kind: 'cat'}, {id: '2', kind: 'toy'}, {id: '3', kind: 'dog'}];
+const EXAMPLES = [{id: 'A', kind: 'cat', answer: true}, {id: 'B', kind: 'dog', answer: false}];
+const SUGGESTED = [{id: '1', kind: 'cat'}, {id: '2', kind: 'toy'}];
 
-const slug = 'photo-search';
-const byId = id => document.getElementById(id);
-const state = {index: -1, answers: new Map()};
-const feedbackMessages = ['✓ 맞았습니다.', '✗ 다시 생각해 보세요.'];
-const scene = byId('scene');
-const workspace = scene.closest('.workspace');
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  question: '컴퓨터는 어떻게 고양이 사진을 골라 주고, 사람은 그 제안을 어떻게 확인할까요?',
+  terms: [
+    {term: '예시', meaning: '사람이 정답을 붙여 컴퓨터에 먼저 보여 준 사진', step: 2},
+    {term: '제안', meaning: '컴퓨터가 내놓은 답. 사람이 확인하기 전까지는 맞는지 모른다', step: 3},
+    {term: '머신러닝', meaning: '정답 붙은 예시를 보고 기준을 찾는 방법', step: 6},
+    {term: 'AI', meaning: '사진 고르기, 자막 쓰기처럼 사람이 하던 판단을 돕는 프로그램', step: 6}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: '골라 준 사진', role: '문제',
+    title: '컴퓨터가 고양이 사진으로 두 장을 골랐습니다',
+    body: '사진 세 장을 주고 고양이를 찾게 했더니 화면에 1번과 2번이 나왔습니다. 아무도 고양이가 어떻게 생겼는지 적어 주지 않았습니다. 컴퓨터는 어떻게 골랐을까요?',
+    takeaway: '왼쪽 아래 사진 세 장이 컴퓨터로 들어가고, 오른쪽 위 화면에는 1과 2만 나옵니다.',
+    chips: [['넣은 것', '사진 1·2·3'], ['컴퓨터 제안', '1, 2'], ['사람 확인', '아직']],
+    scene: {layout: 'photos', hidden: true},
+    description: '왼쪽 아래 새 사진 1 고양이, 2 바퀴 달린 고양이 장난감, 3 개가 가운데 컴퓨터로 들어갑니다. 컴퓨터가 맡은 일은 가려져 있고, 오른쪽 위 화면에 1과 2가 나옵니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '예시와 정답', role: '해 보기',
+    title: '먼저 사람이 정답 붙인 예시를 보여 줬습니다',
+    body: '사진을 고르기 전에 사람이 예시 사진 두 장에 정답을 붙였습니다. A는 고양이가 맞고, B는 개라서 아닙니다. 컴퓨터는 사진과 정답을 함께 받습니다.',
+    takeaway: '정답 ○와 ×는 사람에게서 와서 예시 판에 붙고, 그 판에서 컴퓨터로 들어갑니다.',
+    chips: [['넣은 것', '예시 A·B'], ['컴퓨터 제안', '없음'], ['사람 확인', 'A ○ · B ×']],
+    scene: {layout: 'teach'},
+    description: '왼쪽 아래 사람에게서 정답이 예시 판으로 가서 A 고양이에 ○, B 개에 ×가 붙습니다. 예시 판에서 가운데 컴퓨터로 사진과 정답이 들어갑니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '새 사진 고르기', role: '해 보기',
+    title: '예시로 배운 기준으로 새 사진을 고릅니다',
+    body: "1단계의 컴퓨터가 맡은 일은 '고양이 찾기'였습니다. 예시에서 찾은 기준을 처음 보는 사진 1, 2, 3에 적용해 1과 2를 내놓습니다. 컴퓨터가 내놓은 이 답을 제안이라고 합니다.",
+    takeaway: "1단계와 같은 자리에서 '?'가 '고양이 찾기'로 바뀌었고, 화면에는 여전히 1과 2만 있습니다.",
+    chips: [['넣은 것', '사진 1·2·3'], ['컴퓨터 제안', '1, 2'], ['사람 확인', '아직']],
+    scene: {layout: 'photos'},
+    description: "왼쪽 아래 새 사진 1, 2, 3이 가운데 '고양이 찾기' 컴퓨터로 들어가고, 오른쪽 위 화면에 제안 1과 2가 나옵니다. 3은 화면에 없습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '사람이 확인', role: '답',
+    title: '컴퓨터는 제안하고, 사람이 확인합니다',
+    body: '화면의 제안 1, 2를 사람이 열어 봅니다. 1은 고양이가 맞지만 2는 바퀴 달린 고양이 장난감입니다. 제안이 맞는지는 사람이 확인해야 압니다.',
+    takeaway: '사람에게서 화면으로 확인이 가고, 사진 1에는 초록 ○, 사진 2에는 빨강 ×가 붙습니다.',
+    chips: [['넣은 것', '사진 1·2·3'], ['컴퓨터 제안', '1, 2'], ['사람 확인', '1 ○ · 2 ×']],
+    scene: {layout: 'photos', check: true},
+    description: "왼쪽 아래 새 사진 1, 2, 3이 '고양이 찾기' 컴퓨터를 거쳐 화면에 제안 1, 2로 나오고, 오른쪽 사람이 화면의 1 고양이에 ○, 2 장난감에 ×를 붙입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '음성 자막', role: '사례',
+    title: '녹음에서도 컴퓨터가 제안하고 사람이 고칩니다',
+    body: "이번에는 녹음을 주고 자막을 쓰게 합니다. 컴퓨터는 '배 사 와'라고 제안했지만, 말한 사람은 '빵 사 와'라고 했습니다. 사진이 녹음으로 바뀌어도 제안과 확인은 같습니다.",
+    takeaway: "컴퓨터가 쓴 '배 사 와'에는 ×, 그 아래 사람이 고친 '빵 사 와'에는 ○가 붙습니다. 첫 낱말이 다릅니다.",
+    chips: [['넣은 것', '녹음'], ['컴퓨터 제안', '배 사 와'], ['사람 확인', '빵 사 와']],
+    scene: {layout: 'voice', check: true},
+    description: "왼쪽 아래 녹음기에서 녹음이 '자막 쓰기' 컴퓨터로 들어가고, 화면에 '배 사 와'가 나옵니다. 오른쪽 사람이 그 자막에 ×를 붙이고, 아래에 '빵 사 와'를 ○로 적습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '이름 붙이기', role: '정리',
+    title: '예시로 배우고, 제안하고, 확인합니다',
+    body: '정답 붙은 예시에서 기준을 찾는 방법이 머신러닝입니다. 그렇게 만든 프로그램처럼 사람이 하던 판단을 돕는 프로그램을 AI라고 합니다. AI는 제안하고, 맞는지는 사람이 확인합니다.',
+    takeaway: '예시, 컴퓨터, 사람에 붙은 청록 이름을 길을 따라 차례로 읽어 보세요.',
+    chips: [['넣은 것', '예시 · 사진'], ['AI 제안', '1, 2'], ['사람 확인', '1 ○ · 2 ×']],
+    scene: {layout: 'recap', check: true,
+      region: ['AI', '제안하는 프로그램'], terms: {examples: '머신러닝', person: '확인'},
+      memo: ['AI가 제안 + 사람이 확인']},
+    description: '왼쪽 아래 새 사진과 오른쪽 아래 정답 붙인 예시가 가운데 컴퓨터로 들어가고, 화면의 제안 1, 2를 오른쪽 사람이 1 ○, 2 ×로 확인합니다. 예시에 머신러닝, 컴퓨터에 AI, 사람에 확인이라는 이름이 붙습니다.'
+  }
+  ]
+};
 
-function label(group, x, y, value, className = 'photo-label', anchor = 'middle') {
-  svg('text', {x, y, class: className, 'text-anchor': anchor}, group).textContent = value;
+// ---- The figure ----------------------------------------------------------------------------------------------
+// Drawn on the shared stage (dist/shared/stage/stage.js; guide: docs/stage-lesson-guide.md). The computer is the
+// shared one. This lesson draws the photo boards (new photos, labelled examples), a larger monitor that shows the
+// suggestion, the recorder, and the person with the card they check. Colours: amber = what goes into the computer
+// and its task, violet = the computer's suggestion, green ○ = a person said yes, red × = a person said no.
+const {P, plus, block, pill, boxOutline, faceMatrix, make, INK} = Stage;
+const {computer, label} = Stage.objects;
+const VIOLET = '#5b3f8c', GREEN = '#2f6b26', RED = '#a3352b';
+
+function text(parent, x, y, value, size, {fill = INK, weight = 850, anchor = 'middle', mark = null} = {}) {
+  make('text', {x, y, 'text-anchor': anchor, 'font-size': size, 'font-weight': weight, fill, 'data-answer': mark}, parent).textContent = value;
 }
 
-function card(group, x, y, width, height, tone = '') {
-  svg('rect', {x, y, width, height, rx: 8, class: 'photo-card ' + tone}, group);
-}
-
-function arrow(group, x1, y1, x2, y2, tone = '') {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const tipLength = 8;
-  const shaftInset = (tipLength - 1) / Math.hypot(dx, dy);
-  svg('line', {x1, y1, x2: x2 - dx * shaftInset, y2: y2 - dy * shaftInset, class: 'photo-arrow ' + tone}, group);
-  svg('polygon', {'data-arrowhead': '', points: `${-tipLength},-5 0,0 ${-tipLength},5`, class: 'photo-tip ' + tone,
-    transform: `translate(${x2} ${y2}) rotate(${Math.atan2(dy, dx) * 180 / Math.PI})`}, group);
-}
-
-function icon(group, x, y, kind) {
-  const art = svg('g', {transform: `translate(${x} ${y})`}, group);
-  if (kind === 'tree') {
-    svg('circle', {cx: 17, cy: 13, r: 5, fill: '#f7dc91'}, art);
-    svg('path', {d: 'M-24 35Q-12 19 2 33Q15 23 25 31V46H-24Z', fill: '#bdd3a8'}, art);
-    svg('path', {d: 'M-18 39H-14V29H-18Z', fill: '#684735'}, art);
-    svg('path', {d: 'M-16 9L-27 28H-5Z', fill: '#356954'}, art);
+// One photo, centred on (0, 0) of `parent`, `s` screen units square: a cat, a toy cat on a wooden stand, or a dog.
+function photoArt(parent, s, kind) {
+  const g = make('g', {transform: `scale(${(s / 40).toFixed(4)})`}, parent);
+  make('rect', {x: -20, y: -20, width: 40, height: 40, rx: 3, fill: '#d9ecf6'}, g);
+  make('rect', {x: -20, y: 10, width: 40, height: 10, fill: '#cfe3c4'}, g);
+  if (kind === 'dog') {
+    make('ellipse', {cx: 3, cy: 7, rx: 11, ry: 7, fill: '#b07a45'}, g);
+    make('rect', {x: -6, y: 9, width: 3.2, height: 8, rx: 1.4, fill: '#b07a45'}, g);
+    make('rect', {x: 9, y: 9, width: 3.2, height: 8, rx: 1.4, fill: '#b07a45'}, g);
+    make('path', {d: 'M13 3 Q19 -3 17 -6', fill: 'none', stroke: '#b07a45', 'stroke-width': 2.6, 'stroke-linecap': 'round'}, g);
+    make('circle', {cx: -8, cy: -4, r: 7.5, fill: '#b07a45'}, g);
+    make('ellipse', {cx: -14, cy: -1, rx: 4.5, ry: 3.4, fill: '#d9a978'}, g);
+    make('circle', {cx: -17.6, cy: -2, r: 1.6, fill: INK}, g);
+    make('path', {d: 'M-4 -11 Q2 -9 1 0 Q-3 -4 -4 -11Z', fill: '#6f4724'}, g);
+    make('circle', {cx: -9.5, cy: -6, r: 1.2, fill: INK}, g);
     return;
   }
-  if (kind === 'toy') {
-    svg('path', {d: 'M-24 39Q0 33 24 39L24 44Q0 50-24 44Z', fill: '#aa4e27'}, art);
-    svg('path', {d: 'M-4 36H4V41H-4Z', fill: '#623f31'}, art);
-    const figure = svg('g', {transform: 'translate(0 3) scale(.74)'}, art);
-    icon(figure, 0, 0, 'crop');
-    return;
+  const toy = kind === 'toy';
+  const fur = toy ? '#e39a4d' : '#e39a4d';
+  const lift = toy ? -6 : 0;
+  if (toy) {
+    // A toy cat on a little cart: a wooden plank on two big black wheels. What a person
+    // notices when they open the photo.
+    make('rect', {x: -15, y: 6, width: 32, height: 6, rx: 1.5, fill: '#a8733f', stroke: '#4a2e14', 'stroke-width': 1.1}, g);
+    [-8, 10].forEach(cx => {
+      make('circle', {cx, cy: 14, r: 5, fill: '#2b2f2e'}, g);
+      make('circle', {cx, cy: 14, r: 1.8, fill: '#c9cfcc'}, g);
+    });
+    make('path', {d: `M13 ${7 + lift}H17M17 ${3 + lift}v7M17 ${3 + lift}h3v7h-3`, fill: 'none', stroke: '#6d7a85', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, g);
   }
-  const dog = kind === 'dog' || kind === 'dog-spotted';
-  const crop = kind === 'crop';
-  const fur = kind === 'dog-spotted' ? '#e9c9a5' : dog ? '#b48160' : kind === 'cat-dark' ? '#677787' : crop ? '#f0bf91' : '#dcab73';
-  if (crop) art.setAttribute('transform', `translate(${x + 2} ${y}) rotate(-10 0 28)`);
-  const catShape = 'M-21 27L-20 8L-9 16Q0 13 9 16L20 8L21 27Q21 43 0 43Q-21 43-21 27Z';
-  svg('path', {d: dog ? 'M-18 20Q-15 11 0 11Q15 11 18 20Q23 44 0 44Q-23 44-18 20Z' : catShape, fill: fur, stroke: '#624834'}, art);
-  if (kind === 'dog-spotted') {
-    svg('path', {d: 'M-14 13Q-30 4-29 28Q-26 36-18 27M13 15Q32 13 29 38Q23 41 16 30M-16 21Q-2 16-3 29Q-5 35-20 31Z', fill: '#695449'}, art);
-  } else if (dog) svg('path', {d: 'M-14 14Q-33 11-28 36Q-23 39-16 28M14 14Q33 11 28 36Q23 39 16 28', fill: '#805b47'}, art);
-  else svg('path', {d: 'M-18 13L-11 19L-17 22ZM18 13L11 19L17 22Z', fill: '#efd2be'}, art);
-  if (crop) svg('path', {d: 'M-4 16L-2 22M1 16V22M6 16L4 22M16 29L21 28', fill: 'none', stroke: '#935d43', 'stroke-width': 2}, art);
-  for (const eye of [-8, 8]) svg('circle', {cx: eye, cy: 27, r: 2.2, fill: '#232521'}, art);
-  svg('path', {d: 'M-4 32H4L0 35Z', fill: '#53392f'}, art);
-  svg('path', {d: dog ? 'M-5 38Q0 43 5 38' : 'M-9 36L-18 35M9 36L18 35', fill: 'none', stroke: '#53392f'}, art);
-}
-
-function photo(group, x, y, kind, id = '') {
-  card(group, x, y, 66, 48, 'photo-thumb');
-  const fill = {tree: '#e4edff', cat: '#fbebd4', 'cat-dark': '#e0edf0', dog: '#ede3d9', 'dog-spotted': '#d9ead4', crop: '#dae1f1', toy: '#dae1f1'};
-  svg('rect', {x: x + 2, y: y + 2, width: 62, height: 44, rx: 6, fill: fill[kind]}, group);
-  icon(group, x + 33, y, kind);
-  if (id) {
-    svg('circle', {cx: x - 13, cy: y + 24, r: 10, class: 'photo-id'}, group);
-    label(group, x - 13, y + 29, id, 'photo-small');
+  make('ellipse', {cx: 3, cy: 6 + lift, rx: 10, ry: 7, fill: fur}, g);
+  make('path', {d: `M12 ${7 + lift} Q20 ${0 + lift} 15 ${-6 + lift}`, fill: 'none', stroke: fur, 'stroke-width': 2.6, 'stroke-linecap': 'round'}, g);
+  make('circle', {cx: -7, cy: -4 + lift, r: 7, fill: fur}, g);
+  make('path', {d: `M-13 ${-7 + lift} L-12 ${-15 + lift} L-7 ${-10 + lift}Z M-1 ${-7 + lift} L-2 ${-15 + lift} L-7 ${-10 + lift}Z`, fill: fur}, g);
+  make('circle', {cx: -9.5, cy: -5 + lift, r: 1.2, fill: INK}, g);
+  make('circle', {cx: -4.5, cy: -5 + lift, r: 1.2, fill: INK}, g);
+  if (!toy) {
+    make('rect', {x: -4, y: 11, width: 3, height: 6, rx: 1.3, fill: fur}, g);
+    make('rect', {x: 7, y: 11, width: 3, height: 6, rx: 1.3, fill: fur}, g);
   }
 }
 
-function person(group, x, y) {
-  svg('circle', {cx: x, cy: y, r: 13, class: 'photo-human'}, group);
-  svg('path', {d: `M${x - 25} ${y + 39}q0 -20 25 -20t25 20Z`, class: 'photo-human'}, group);
+// A card lying on the floor with photos standing up on it, each with its number at the upper left. Photos are
+// drawn upright so the animals read at a glance. w along x, in floor units.
+const CARD = {d: 3.4, h: 5}, PHOTO = 32, SLOT = 3.3, FRONT = -.8;
+function card(g, photos, w) {
+  block(g, 0, 0, {w, d: CARD.d, h: CARD.h, color: 'paper', r: 5});
+  return photos.map((photo, i) => {
+    const [x, y] = P((i - (photos.length - 1) / 2) * SLOT, FRONT, CARD.h);
+    const pic = make('g', {transform: `translate(${x.toFixed(1)} ${(y - PHOTO / 2 - 2).toFixed(1)})`}, g);
+    photoArt(pic, PHOTO, photo.kind);
+    make('rect', {x: -PHOTO / 2, y: -PHOTO / 2, width: PHOTO, height: PHOTO, rx: 3, fill: 'none', stroke: '#6f8079', 'stroke-width': 1.2}, pic);
+    make('circle', {cx: -PHOTO / 2, cy: -PHOTO / 2, r: 9, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.2}, pic);
+    text(pic, -PHOTO / 2, -PHOTO / 2 + 5.2, photo.id, 14.5, {mark: 'photo-id'});
+    return [x, y];
+  });
 }
+const cardOutline = (e, w) => [boxOutline(e.x, e.y, w, CARD.d, CARD.h), boxOutline(e.x, e.y + FRONT, w, .3, CARD.h + PHOTO + 4)];
 
-function gallery(group, trial) {
-  const target = trial ? '나무' : '고양이';
-  const who = svg('g', {}, group);
-  label(who, 136, 89, trial ? '나무 사진 찾기' : '고양이 사진 찾기');
-  person(who, 136, 123);
-  label(who, 136, 181, '사람');
-  photo(who, 103, 192, trial ? 'tree' : 'cat');
-  arrow(group, 210, 151, 280, 151);
-  card(group, 293, 66, 296, 177, 'photo-panel');
-  label(group, 313, 88, '휴대폰 사진첩', 'photo-label', 'start');
-  card(group, 313, 99, 256, 31, 'photo-input');
-  svg('circle', {cx: 329, cy: 113, r: 5, class: 'photo-loop'}, group);
-  svg('path', {d: 'M333 117l4 4', class: 'photo-loop'}, group);
-  label(group, 349, 120, trial ? '검색어 입력 전' : target, 'photo-small', 'start');
-  for (const [i, kind] of ['dog', 'cat', 'tree', 'cat-dark', 'dog', 'tree'].entries()) {
-    const cell = svg('g', {transform: `translate(${321 + i % 3 * 88} ${137 + Math.floor(i / 3) * 51})`}, group);
-    photo(cell, 0, 0, kind);
-  }
-}
-
-function examples(group, trial) {
-  label(group, 168, 83, '사람이 붙인 정답');
-  const inputs = trial ? [['C', 'tree']] : [['A', 'cat'], ['B', 'dog']];
-  for (const [index, [id, kind]] of inputs.entries()) {
-    const y = 100 + index * 64;
-    photo(group, 55, y, kind, id);
-    card(group, 145, y + 6, 147, 36, trial ? 'photo-pending' : 'photo-input');
-    label(group, 218.5, y + 29, trial ? '정답 입력 전' : kind === 'cat' ? '고양이 있음' : '고양이 없음');
-    arrow(group, 123, y + 24, 142, y + 24);
-    if (!trial) arrow(group, 295, y + 24, 386, y + 24);
-  }
-  card(group, 391, 99, 196, 114, 'photo-process');
-  label(group, 489, 149, '프로그램');
-  label(group, 489, 175, '예시에서 배우기', 'photo-small');
-}
-
-function proposals(group, trial) {
-  label(group, 128, 72, '처음 보는 사진');
-  label(group, 492, 72, '프로그램의 제안');
-  card(group, 230, 87, 149, 147, 'photo-process');
-  label(group, 304.5, 152, '프로그램');
-  label(group, 304.5, 175, '검색어 · 고양이', 'photo-small');
-  const cases = trial ? [['4', 'crop', true], ['5', 'tree', false], ['6', 'cat-dark', true]] :
-    [['1', 'cat-dark', true], ['2', 'crop', true], ['3', 'dog-spotted', false]];
-  for (const [i, [id, kind, suggested]] of cases.entries()) {
-    const y = 86 + i * 53;
-    photo(group, 91, y, kind, id);
-    arrow(group, 166, y + 24, 224, y + 24);
-    arrow(group, 384, y + 24, 425, y + 24, suggested ? '' : 'photo-muted');
-    card(group, 430, y + 5, 145, 38, suggested ? 'photo-suggestion' : 'photo-muted');
-    label(group, 452, y + 30, id);
-    label(group, 515, y + 30, suggested ? '제안함' : '제외함');
-  }
-  label(group, 501, 254, '실제는 확인 전', 'photo-small');
-}
-
-function checked(group, trial) {
-  label(group, 145, 79, '프로그램의 제안');
-  person(group, 552, 51);
-  label(group, 437, 79, '사람이 확인한 실제');
-  const cases = trial ? [['4', false], ['6', true]] : [['1', true], ['2', false]];
-  for (const [i, [id, cat]] of cases.entries()) {
-    const y = 103 + i * 65;
-    card(group, 54, y - 3, 219, 54, 'photo-suggestion');
-    photo(group, 87, y, cat ? 'cat-dark' : 'crop', id);
-    label(group, 210, y + 29, '제안함');
-    arrow(group, 280, y + 24, 321, y + 24);
-    card(group, 328, y - 3, 232, 54, cat ? 'photo-match' : 'photo-error');
-    photo(group, 360, y, cat ? 'cat-dark' : 'toy', id);
-    label(group, 490, y + 22, cat ? '고양이 있음' : '장난감');
-    label(group, 490, y + 42, cat ? '✓ 일치' : '× 불일치', 'photo-small');
+// A yes/no mark a person gives: green ○ or red ×.
+function mark(parent, x, y, ok, size = 18) {
+  make('circle', {cx: x, cy: y, r: size * .58, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.1}, parent);
+  if (ok) make('circle', {cx: x, cy: y, r: size * .34, fill: 'none', stroke: GREEN, 'stroke-width': 3.4, 'data-answer': 'mark'}, parent);
+  else {
+    make('path', {d: `M${x - size * .32} ${y - size * .32}L${x + size * .32} ${y + size * .32}M${x + size * .32} ${y - size * .32}L${x - size * .32} ${y + size * .32}`,
+      stroke: RED, 'stroke-width': 3.4, 'stroke-linecap': 'round', 'data-answer': 'mark'}, parent);
   }
 }
 
-function workAndMethods(group, trial) {
-  if (trial) {
-    label(group, 310, 81, '들었던 곡에서 다음 곡 고르기');
-    card(group, 46, 101, 175, 86, 'photo-input');
-    card(group, 400, 101, 174, 86, 'photo-suggestion');
-    label(group, 133.5, 140, '♫ ♩ ♫', 'photo-music');
-    label(group, 133.5, 167, '들은 곡');
-    label(group, 487, 140, '♬', 'photo-music');
-    label(group, 487, 167, '다음 곡 후보');
-    arrow(group, 229, 144, 390, 144);
-    return;
+const ALBUM_W = 10.4, EXAMPLES_W = 7.2;
+const MONITOR = 1.6;
+const monitorShape = Stage.objects.screen.outlines({x: 0, y: 0});
+const PERSON = {w: 2.2, h: 34};
+
+const types = {
+  computer,
+  region: label,
+
+  // The new photos the computer is asked to sort.
+  album: {
+    footprint: ALBUM_W + 1,
+    outlines: e => cardOutline(e, ALBUM_W),
+    draw(g) {
+      card(g, NEW, ALBUM_W);
+      pill(g, ...plus(P(ALBUM_W / 2, -CARD.d / 2), 4, 22), '새 사진', {align: 'left'});
+    },
+  },
+
+  // The examples a person labelled: each photo with the person's answer in front of it (shown when it arrives).
+  examples: {
+    footprint: EXAMPLES_W + 1,
+    outlines: e => cardOutline(e, EXAMPLES_W),
+    draw(g, e) {
+      const spots = card(g, EXAMPLES, EXAMPLES_W);
+      const answers = e.revealOnArrival === false ? g : Stage.result(g);
+      EXAMPLES.forEach((photo, i) => {
+        const [x, y] = spots[i];
+        mark(answers, x + PHOTO / 2 + 6, y - PHOTO - 6, photo.answer, 22);  // on the photo's top-right corner, like the checks on the screen
+      });
+      // In the recap the name carries the method's name as its second line.
+      if (e.term) pill(g, ...plus(P(0, CARD.d / 2, CARD.h + PHOTO + 8), -40, -30), '정답 붙인 예시', {sub: e.term, tone: 'teal', size: 14.5});
+      else pill(g, ...plus(P(EXAMPLES_W / 2, -CARD.d / 2), 4, 22), '정답 붙인 예시', {align: 'left'});
+    },
+  },
+
+  // A microphone on a stand: the recording.
+  recorder: {
+    footprint: 4.4,
+    outlines: e => [boxOutline(e.x, e.y, 3.2, 3.2, 8), boxOutline(e.x, e.y, 1.2, 1.2, 52, 8)],
+    draw(g) {
+      block(g, 0, 0, {w: 3.2, d: 3.2, h: 8, color: 'stand', r: 6});
+      block(g, 0, 0, {w: .5, d: .5, h: 26, z: 8, color: 'stand', r: 1, shadow: false});
+      const [x, y] = P(0, 0, 46);
+      make('rect', {x: x - 9, y: y - 14, width: 18, height: 28, rx: 9, fill: '#8d9894', stroke: INK, 'stroke-width': 1.6}, g);
+      for (let i = 0; i < 3; i++) make('path', {d: `M${x - 6} ${y - 6 + i * 6}H${x + 6}`, stroke: '#5c6763', 'stroke-width': 1.3}, g);
+      // Sound waves on both sides: it is recording someone talking.
+      [12, 19].forEach(r => [1, -1].forEach(side => make('path', {
+        d: `M${x + side * r} ${y - r * .7} Q${x + side * r * 1.45} ${y} ${x + side * r} ${y + r * .7}`,
+        fill: 'none', stroke: '#c07a1e', 'stroke-width': 2.2, 'stroke-linecap': 'round'}, g)));
+      pill(g, ...plus(P(-1.6, -1.6), -6, 22), '녹음', {align: 'right'});
+    },
+  },
+
+  // The shared monitor, larger, with what the computer suggests on its face: photos with their numbers in violet,
+  // or a caption. What it shows appears when the suggestion reaches it.
+  monitor: {
+    footprint: 0,
+    outlines(e) {
+      const c = P(e.x, e.y);
+      return monitorShape.map(shape => shape.map(([x, y]) => plus(c, x * MONITOR, y * MONITOR)));
+    },
+    draw(g, e) {
+      const scaled = make('g', {transform: `scale(${MONITOR})`}, g);
+      Stage.objects.screen.draw(scaled, {});
+      const glass = make('g', {transform: faceMatrix(0, -.225, 46)}, scaled);
+      const face = e.known ? glass : Stage.result(glass);
+      const ink = make('g', {transform: `scale(${(1 / MONITOR).toFixed(4)})`}, face);
+      const marks = make('g', {transform: `scale(${(1 / MONITOR).toFixed(4)})`}, Stage.result(glass));
+      if (e.caption) {
+        text(ink, -10, e.checked ? -6 : 6, e.caption, 16, {fill: e.checked ? '#ffc2b8' : '#fff', mark: 'caption'});
+        if (e.checked) {
+          // The person's check: × on the suggestion, their own words under it in green with ○.
+          mark(marks, 40, -12, false, 19);
+          text(marks, -10, 20, '빵 사 와', 16, {fill: '#b6f09c', mark: 'caption'});
+          mark(marks, 40, 14, true, 19);
+        }
+      } else {
+        SUGGESTED.forEach((photo, i) => {
+          const x = (i - .5) * 46;
+          photoArt(make('g', {transform: `translate(${x} 3)`}, ink), 32, photo.kind);
+          make('circle', {cx: x - 16, cy: 15, r: 8.5, fill: '#e7ddf5', stroke: VIOLET, 'stroke-width': 1.6}, ink);
+          text(ink, x - 16, 20, photo.id, 14.5, {fill: VIOLET, mark: 'suggested-id'});
+          if (e.checked) mark(marks, x + 15, -12, photo.id === '1', 21);
+        });
+      }
+      pill(g, ...plus(P(2.5 * MONITOR, 0, 66 * MONITOR), 8, 6), '컴퓨터의 제안', {align: 'left', tone: 'violet'});
+    },
+  },
+
+  // A person who checks the suggestion. Their ○ and × go onto the monitor, next to what they checked.
+  person: {
+    footprint: 3.4,
+    outlines: e => [boxOutline(e.x, e.y, PERSON.w, PERSON.w, PERSON.h + 24)],
+    draw(g, e) {
+      const {top: [x, y]} = block(g, 0, 0, {w: PERSON.w, d: PERSON.w, h: PERSON.h, color: 'green', r: 8});
+      make('circle', {cx: x, cy: y - 12, r: 11, fill: '#f3cfa8', stroke: INK, 'stroke-width': 1.6}, g);
+      make('path', {d: `M${x - 11} ${y - 14} Q${x} ${y - 30} ${x + 11} ${y - 14} Q${x + 4} ${y - 20} ${x - 11} ${y - 14}Z`, fill: '#4a3a2c'}, g);
+      pill(g, ...plus(P(PERSON.w / 2, -PERSON.w / 2), 6, e.term ? 30 : 22), '사람', {align: 'left', sub: e.term, tone: e.term ? 'teal' : 'paper', size: e.term ? 14.5 : 13.5});
+    },
+  },
+};
+
+// Places in floor units. The photos come from the lower left, the computer stands in the middle, the monitor with
+// the suggestion at the upper right, and the person who checks it stands to the monitor's right.
+const AT = {album: [0, -10.5], examples: [11, 0], teacher: [0, -19],
+  computer: [0, 0], monitor: [0, 9.5], person: [8, 9.5]};
+const JUNCTION = 5.5;
+// Into the computer along the floor axes: up from the card, across to the computer's line, then in.
+const intoComputer = (a, b) => Math.abs(b.x - a.x) < .02 ? [] : [[a.x, a.y + JUNCTION], [b.x, a.y + JUNCTION]];
+const at = (name, extra) => ({x: AT[name][0], y: AT[name][1], ...extra});
+
+function sceneOf(step) {
+  const s = step.scene;
+  const ents = {}, links = {};
+  if (s.layout === 'teach') {
+    ents.person = {type: 'person', ...at('teacher')};
+    // While teaching, the examples stand where the photos to sort will stand: on the main path into the computer.
+    ents.examples = {type: 'examples', ...at('album')};
+    ents.computer = {type: 'computer', ...at('computer'), tag: '예시 보기'};
+    links.answers = {from: 'person', to: 'examples', carry: {value: '정답', tone: 'green'}, phase: 0};
+    links.examples = {from: 'examples', to: 'computer', carry: {value: 'A ○ · B ×', tone: 'amber'}, phase: 1};
+    return {ents, links, memo: null};
   }
-  label(group, 310, 58, 'AI가 돕는 일');
-  const tasks = [['인식', '사진', '고양이 여부'], ['예측', '가는 길', '도착 시각'], ['추천', '들은 곡', '다음 곡 후보']];
-  for (const [i, [name, input, result]] of tasks.entries()) {
-    const x = 25 + i * 194;
-    card(group, x, 69, 182, 75, 'photo-input');
-    label(group, x + 91, 94, name);
-    label(group, x + 74, 124, input, 'photo-small', 'end');
-    arrow(group, x + 81, 119, x + 96, 119);
-    label(group, x + 104, 124, result, 'photo-small', 'start');
+  const voice = s.layout === 'voice', recap = s.layout === 'recap';
+  ents.input = voice ? {type: 'recorder', ...at('album')} : {type: 'album', ...at('album')};
+  ents.computer = {type: 'computer', ...at('computer'), tag: voice ? '자막 쓰기' : '고양이 찾기', hidden: Boolean(s.hidden)};
+  ents.monitor = {type: 'monitor', ...at('monitor'), caption: voice ? '배 사 와' : null, checked: Boolean(s.check), known: Boolean(s.check)};
+  links.input = {from: 'input', to: 'computer', via: intoComputer, carry: {value: voice ? '녹음' : '사진 1·2·3', tone: 'amber'}, phase: 0};
+  links.suggest = {from: 'computer', to: 'monitor', carry: {value: voice ? '배 사 와' : '1, 2', tone: 'violet'}, phase: 1};
+  if (s.check) {
+    // The person looks at the suggestion and puts their check on it: ○ where it is right, × where it is not.
+    ents.person = {type: 'person', ...at('person'), term: s.terms?.person};
+    links.check = {from: 'person', to: 'monitor', carry: {value: voice ? '빵 사 와' : '○ ×', tone: 'green'}, phase: 2};
   }
-  label(group, 310, 177, 'AI를 만드는 방법 두 가지');
-  for (const [i, [method, how]] of [['사람이 정한 규칙', '규칙을 따라 처리'], ['머신러닝', '예시에서 배우기']].entries()) {
-    const x = 63 + i * 263;
-    card(group, x, 191, 231, 66, 'photo-process');
-    label(group, x + 115.5, 216, method);
-    label(group, x + 115.5, 241, how, 'photo-small');
+  if (recap) {
+    ents.examples = {type: 'examples', ...at('examples'), revealOnArrival: false, term: s.terms.examples};
+    links.examples = {from: 'examples', to: 'computer', carry: {value: 'A ○ · B ×', tone: 'amber'}, phase: 0};
+    const spot = {at: plus(P(AT.computer[0] - 2.3, AT.computer[1] - 2.3, 30), -4, -4), align: 'right'};    // against the computer's left side
+    const [text, sub] = s.region;
+    ents.region = {type: 'region', x: 0, y: 0, ...spot, text, sub};
   }
+  return {ents, links, memo: s.memo ?? null};
 }
 
-function speech(group, trial) {
-  const lines = trial ? [['비 먹었어?', '비'], ['배 먹었어?', '배']] : [['밤 먹었어?', '밤'], ['밥 먹었어?', '밥']];
-  for (const [i, heading] of ['녹음한 음성', '프로그램의 첫 자막', '말한 사람이 확인'].entries()) {
-    const x = 25 + i * 197;
-    card(group, x, 98, 176, 93, ['photo-input', 'photo-suggestion', 'photo-match'][i]);
-    label(group, x + 88, 125, heading);
-    if (i === 0) {
-      svg('path', {d: `M${x + 34} 157h8l5 -9 6 17 6 -25 7 32 7 -24 8 9h13l5 -11 7 19 7 -24 6 23 6 -12 5 5h9`,
-        class: 'photo-loop'}, group);
-    } else {
-      const [phrase, word] = lines[i - 1];
-      const caption = svg('text', {x: x + 88, y: 165, class: 'photo-phrase', 'text-anchor': 'middle',
-        'data-caption': phrase, 'data-word': word, 'data-no-i18n': ''}, group);
-      caption.textContent = phrase;
-    }
-    if (i < 2) arrow(group, x + 178, 144, x + 194, 144);
-  }
-  if (!trial) label(group, 310, 220, '첫 자막 ≠ 실제로 한 말', 'photo-small');
-}
-
-const draw = [gallery, examples, proposals, checked, workAndMethods, speech];
-for (const [index, step] of lesson.entries()) {
-  const template = document.createElement('template');
-  template.id = step.readingDiagram.figure;
-  const canvas = svg('svg', {viewBox: '0 0 620 280'}, template.content);
-  const figure = svg('g', {}, canvas);
-  draw[index](svg('g', {class: 'photo-reading'}, figure), false);
-  const practice = svg('g', {class: 'photo-practice'}, figure);
-  const practiceEvidence = index === 0 || index === 2 || index === 3
-    ? svg('g', {transform: 'translate(0 17) scale(1 .77)'}, practice) : practice;
-  draw[index](practiceEvidence, true);
-  card(practice, 25, 220, 290, 37, 'photo-input');
-  label(practice, 170, 244, step.practice[0]);
-  arrow(practice, 321, 238.5, 349, 238.5);
-  card(practice, 357, 220, 238, 37, 'photo-pending photo-practice-result');
-  label(practice, 476, 244, '선택 대기', 'photo-label photo-answer');
-  document.body.append(template);
-}
-
-function updateCaptionHighlights() {
-  const language = window.courseI18n?.lang ?? 'ko';
-  for (const caption of scene.querySelectorAll('[data-caption]')) {
-    if (caption.dataset.language === language) continue;
-    caption.dataset.language = language;
-    const translate = word => window.courseI18n?.translate(word) ?? word;
-    const phrase = translate(caption.dataset.caption);
-    const word = translate(caption.dataset.word);
-    const offset = phrase.indexOf(word);
-    caption.replaceChildren(document.createTextNode(phrase.slice(0, offset)));
-    svg('tspan', {class: 'photo-word'}, caption).textContent = word;
-    caption.append(document.createTextNode(phrase.slice(offset + word.length)));
-  }
-}
-
-function updatePracticeFigure() {
-  updateCaptionHighlights();
-  const practice = scene.querySelector('.photo-practice');
-  if (!practice || state.index < 0) return;
-  const step = lesson[state.index];
-  const selected = state.answers.get(state.index);
-  const correct = selected === step.quiz[1];
-  const status = correct ? 'correct' : selected === undefined ? 'waiting' : 'retry';
-  if (practice.dataset.status !== status) {
-    practice.dataset.status = status;
-    practice.querySelector('.photo-answer').textContent = correct ? step.practice[1] : selected === undefined ? '선택 대기' : '다시 선택';
-    const result = practice.querySelector('.photo-practice-result');
-    result.classList.toggle('photo-match', correct);
-    result.classList.toggle('photo-error', status === 'retry');
-    result.classList.toggle('photo-pending', status === 'waiting');
-  }
-  const reading = workspace.classList.contains('course-reading');
-  const parts = reading ? [step.description] : [step.practiceDescription || step.quiz[0],
-    correct ? step.quiz[3] : status === 'retry' ? feedbackMessages[1] : ''];
-  const local = parts.filter(Boolean).map(part => window.courseI18n?.translate(part) ?? part).join(' ');
-  for (const id of ['scene-desc', 'course-diagram-desc']) {
-    const node = byId(id);
-    if (node && node.textContent !== local) node.textContent = local;
-  }
-}
-
-window.addEventListener('course:lang', updatePracticeFigure);
-const practiceChanges = new MutationObserver(updatePracticeFigure);
-practiceChanges.observe(scene, {childList: true});
-practiceChanges.observe(workspace, {attributes: true, attributeFilter: ['class']});
-practiceChanges.observe(byId('choices'), {childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed']});
+Stage.create({steps: lesson.steps, scene: sceneOf, types});
 </script>
-<script src="../shared/reading-lesson.js?v=b4d45e8ddc5bfaac"></script>
 </body>
 </html>

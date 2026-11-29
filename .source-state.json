@@ -88,7 +88,8 @@
     "programming/stack": "840cf1c6b0fbd503fc9c9289cb342e0c155c5209",
     "programming/variables": "28b4a6dead98d1c9fa45a08d51c47c35f1fd346e",
     "software-engineering/debugging": "b35116d13d94bdb0bb3cf2b5d423e26ae06235c6",
-    "software-engineering/devtools": "a99bd273f128a93c5a6bcbba297cc3a8e3f113be"
+    "software-engineering/devtools": "a99bd273f128a93c5a6bcbba297cc3a8e3f113be",
+    "software-engineering/modules": "2acbb95d51c92fc5ae36fe20ab328eeaf3bde687"
   },
-  "source_tip": "875233362a8b59d91c406e88a6fc9cddff6ecd00"
+  "source_tip": "2acbb95d51c92fc5ae36fe20ab328eeaf3bde687"
 }

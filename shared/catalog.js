@@ -3463,9 +3463,12 @@ const courseCatalog = {
           "id": "modules",
           "title": "추상화와 모듈",
           "titleEn": "Abstraction and modules",
-          "question": "복잡한 프로그램을 어떻게 나눠야 고치기 쉬울까?",
-          "format": "실습",
-          "requires": [],
+          "question": "문구점 프로그램에서 규칙이 바뀔 때 고칠 곳을 어떻게 줄일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/stack",
+            "algorithms/hash"
+          ],
           "page": "software-engineering/modules.html"
         },
         {

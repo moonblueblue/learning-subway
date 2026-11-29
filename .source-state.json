@@ -14,6 +14,7 @@
     "ai/rules-and-examples": "c9fe4b80ddeebfdc2a1b0a4f83bc5ece447f631f",
     "ai/sampling-bias": "f2494a896f6b7dd920a985a6eb1dff04a552c51b",
     "ai/two-sensor-alert": "cd43d4ffbe43dc5159f3cd321ce5e4d60b89a06a",
+    "algorithms/bst": "e5ecf99eaaee6e600ee52529added84ada1686d3",
     "algorithms/complexity": "e4eaf1cda2ecd6c41a152a31d061d5fda723583a",
     "algorithms/hash": "6bfd1fd244ae6526a9acac311329074aca6502c5",
     "algorithms/linked": "a04b1b8869e605ae8eaafe7fadc06497493f848d",
@@ -57,5 +58,5 @@
     "software-engineering/debugging": "b35116d13d94bdb0bb3cf2b5d423e26ae06235c6",
     "software-engineering/devtools": "a99bd273f128a93c5a6bcbba297cc3a8e3f113be"
   },
-  "source_tip": "f2494a896f6b7dd920a985a6eb1dff04a552c51b"
+  "source_tip": "e5ecf99eaaee6e600ee52529added84ada1686d3"
 }

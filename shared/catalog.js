@@ -3322,7 +3322,7 @@ const courseCatalog = {
           "title": "컴퓨팅의 영향",
           "titleEn": "The impact of computing",
           "question": "기술이 사람과 사회에 주는 이익과 위험은 무엇일까?",
-          "format": "실습",
+          "format": "단계 그림",
           "requires": [],
           "page": "computing-basics/impact.html"
         }

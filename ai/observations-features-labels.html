@@ -18,10 +18,10 @@
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=3be6e48cb00b5005"></script>
-<script defer blocking="render" src="./observations-features-labels.en.js?v=7ecd194b4fb400e0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=524b72385cba4a3c"></script>
+<script defer blocking="render" src="./observations-features-labels.en.js?v=e70e0fe2cd9b1ebf"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
-<script defer blocking="render" src="../shared/course.js?v=52b5df42128a17b7"></script>
+<script defer blocking="render" src="../shared/course.js?v=f528ba2454ab44ab"></script>
 </head>
 <body>
 <main class="shell">
@@ -132,7 +132,7 @@ const lesson = {
     body: '화요일 08:00 온도는 73°C입니다. 이 값은 바로 특징이 됩니다. 그런데 펌프가 멈추지 않았다는 것은 24시간이 끝나는 수요일 08:00이 되어야 확인할 수 있습니다. 그래서 화 줄의 정답은 하루 뒤에 붙습니다.',
     takeaway: '기록지의 안 멈춤은 예측 점선 아래 수 08:00에 적혔습니다. 예측한 화 08:00보다 하루 뒤입니다.',
     chips: [['관측값', '73°C · 안 멈춤'], ['특징', '73°C'], ['정답', '안 멈춤']],
-    scene: {day: 'tue', rows: ['mon', 'tue'], feature: true, label: true},
+    scene: {day: 'tue', rows: ['mon', 'tue'], feature: true, label: true, observed: true},
     description: '기록지가 화 08:00 73°C와 수 08:00 안 멈춤으로 바뀝니다. 기록지에서 입력 판으로 73°C, 정답 판으로 안 멈춤이 가서 화 줄을 채웁니다.'
   },
   {
@@ -182,13 +182,13 @@ const ROW_NAME = {mon: '월', tue: '화'};
 
 const types = {
   // Pump C: an upright blue motor on a gray pump body, pipes going in and out of the body on both sides, and a
-  // round thermometer dial on the outlet pipe.
+  // thermometer standing on the outlet pipe.
   pump: {
     footprint: 7,
-    outlines: e => [boxOutline(e.x, e.y, 6.4, 3.8, 4), boxOutline(e.x, e.y, 3.4, 3.4, 82), boxOutline(e.x + 3.3, e.y, 1.4, 1.2, 62)],
+    outlines: e => [boxOutline(e.x, e.y, 6.4, 3.8, 4), boxOutline(e.x, e.y, 3.4, 3.4, 82), boxOutline(e.x + 2.7, e.y, 1.4, 1.2, 62)],
     draw(g) {
       block(g, 0, 0, {w: 6.4, d: 3.8, h: 4, r: 3, color: 'stand'});
-      // Inlet pipe on the left (up-left on screen), outlet on the right rising to the dial.
+      // Inlet pipe on the left (up-left on screen), outlet on the right rising to the thermometer.
       const pipe = (points, w) => {
         const d = points.map(([x, y, z], i) => `${i ? 'L' : 'M'}${P(x, y, z).map(v => v.toFixed(1)).join(' ')}`).join('');
         make('path', {d, fill: 'none', stroke: '#4f5b57', 'stroke-width': w, 'stroke-linejoin': 'round'}, g);
@@ -197,11 +197,13 @@ const types = {
       pipe([[-3.6, 0, 12], [-1.4, 0, 12]], 10);
       block(g, 0, 0, {w: 3.4, d: 3.4, h: 20, z: 4, r: 12, color: 'stand', shadow: false});
       block(g, 0, 0, {w: 2.2, d: 2.2, h: 58, z: 24, r: 9, color: 'computer', shadow: false});
-      pipe([[1.4, 0, 12], [3.3, 0, 12], [3.3, 0, 50]], 10);
-      const [dx, dy] = P(3.3, 0, 62);
-      make('circle', {cx: dx, cy: dy, r: 13, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.5}, g);
-      make('path', {d: `M${dx} ${dy}L${dx + 6} ${dy - 6}`, stroke: '#a3352b', 'stroke-width': 2.4, 'stroke-linecap': 'round'}, g);
-      make('circle', {cx: dx, cy: dy, r: 2, fill: INK}, g);
+      pipe([[1.4, 0, 12], [2.7, 0, 12], [2.7, 0, 50]], 10);
+      // A thermometer standing on the outlet pipe: a glass tube with a red column and a red bulb.
+      const [dx, dy] = P(2.7, 0, 50);
+      make('rect', {x: dx - 5.5, y: dy - 40, width: 11, height: 36, rx: 5.5, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.4}, g);
+      make('rect', {x: dx - 2, y: dy - 28, width: 4, height: 26, rx: 2, fill: '#d2402f'}, g);
+      make('circle', {cx: dx, cy: dy, r: 7.5, fill: '#d2402f', stroke: INK, 'stroke-width': 1.4}, g);
+      [-34, -27, -20].forEach(ty => make('path', {d: `M${dx + 5.5} ${dy + ty}h-3`, stroke: INK, 'stroke-width': 1.1}, g));
       pill(g, ...plus(P(-3.2, -1.9), -6, 18), '펌프 C', {align: 'right', size: 14.5});
     },
   },
@@ -222,10 +224,11 @@ const types = {
       });
       // The prediction is made between the two lines: what is above was known then, what is below came later.
       const cut = -LOG.height / 2 + 59;
-      make('path', {d: `M${-half} ${cut}H${half}`, stroke: '#a3352b', 'stroke-width': 1.8, 'stroke-dasharray': '5 4'}, s);
-      pill(s, -half - 12, cut, '예측', {tone: 'red', size: 14.5, align: 'right'});
-      pill(g, ...plus(P(LOG.w / 2, -BASE.d / 2), 4, 20), '기록지', {align: 'left', size: 14.5});
-      if (e.observed) pill(s, 0, -LOG.height / 2 - (e.names ? 30 : 20), '관측값', {tone: 'teal', size: 15.5, sub: e.names ? '적어 둔 모든 값' : undefined});
+      // The dashed line runs out of the sheet to its name, so the name says what the line is.
+      make('path', {d: `M${-half - 10} ${cut}H${half}`, stroke: '#a3352b', 'stroke-width': 1.8, 'stroke-dasharray': '5 4'}, s);
+      pill(s, -half - 12, cut, '예측한 때', {tone: 'red', size: 14.5, align: 'right'});
+      pill(g, ...plus(P(LOG.w / 2, -BASE.d / 2), 4, 30), '기록지', {align: 'left', size: 14.5});
+      if (e.observed) pill(s, 0, -LOG.height / 2 - (e.names ? 38 : 27), '관측값', {tone: 'teal', size: 15.5, sub: e.names ? '적어 둔 모든 값' : undefined});
     },
   },
 
@@ -250,7 +253,7 @@ const types = {
       });
       if (e.names) {
         const [name, sub] = input ? ['특징', '예측 때 고른 값'] : ['정답', '나중에 확인한 결과'];
-        pill(s, 0, -COL.height / 2 - 30, name, {tone: 'teal', size: 15.5, sub});
+        pill(s, input ? 0 : 14, -COL.height / 2 - 37, name, {tone: 'teal', size: 15.5, sub});
       }
     },
   },
@@ -258,7 +261,7 @@ const types = {
 
 // Places in floor units: the pump at the left, the log sheet in the middle, the two columns of the example
 // table at the right.
-const AT = {pump: [-3.2, -14.6], log: [2.1, -5], input: [5, 3.6], answer: [13.2, 4.6]};
+const AT = {pump: [-4.4, -15], log: [2.1, -5], input: [5, 3.6], answer: [12.8, 3.9]};
 
 function sceneOf(step) {
   const s = step.scene;

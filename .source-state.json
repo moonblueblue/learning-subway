@@ -5,7 +5,7 @@
     "ai/ml": "80d52e4ce8c6913d6e135f6dffc72f3f08b4f1ed",
     "ai/neural": "dfa4c6afca31fdb73b5b2df683bcdfa3ce78bb8d",
     "ai/new-photo-errors": "743a53e306069d6ae3ecbe11c07a6c1a84cfda35",
-    "ai/observations-features-labels": "eb7da3f05498226443cf685e7811459ddbd173f3",
+    "ai/observations-features-labels": "ed1107bf57f54913c5fd9775e111a5847ad1c8ea",
     "ai/photo-search": "c9dc1265e3c8749f28998afb6f0af13d75b881d6",
     "ai/rules-and-examples": "1e6e21429767c3a2733eba7983d499cba101e8fe",
     "computer-architecture/adder": "8059e41fe1b95274ba0fb1165add6218eb537ded",
@@ -40,5 +40,5 @@
     "software-engineering/debugging": "b35116d13d94bdb0bb3cf2b5d423e26ae06235c6",
     "software-engineering/devtools": "a99bd273f128a93c5a6bcbba297cc3a8e3f113be"
   },
-  "source_tip": "6af380d7b369e0837a7de3f2d817e91017829ab4"
+  "source_tip": "ed1107bf57f54913c5fd9775e111a5847ad1c8ea"
 }

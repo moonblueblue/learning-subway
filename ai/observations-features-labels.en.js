@@ -75,7 +75,7 @@ window.lessonText = {
   "화 08:00": "Tue 08:00",
   "수 08:00": "Wed 08:00",
   "입력": "Input",
-  "예측": "Predict",
+  "예측한 때": "Predicted",
   "월": "Mon",
   "화": "Tue",
   "관측값에서 고르면 특징, 나중에 확인하면 정답": "Picked: feature · checked later: label",

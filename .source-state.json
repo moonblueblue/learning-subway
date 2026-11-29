@@ -8,7 +8,7 @@
     "computing-basics/computer-tasks": "452ba9258dcd253d92b904653e81ae9cd978952b",
     "computing-basics/impact": "c2d28f7eb9989f0648f25a371be8993c657903b4",
     "computing-basics/internet": "e118aa7c19cc49651287d8ed35557d4e899b2687",
-    "computing-basics/media": "9a0af6fe09b1ba327cfc5bbfb382bc50de33e2ff",
+    "computing-basics/media": "77aad5911381d5760425088eef8d081d32ca68a2",
     "computing-basics/repeatable-instructions": "bb7d8bb5ed87301f83aa1902c9273292d78ea9ab",
     "computing-basics/search": "74101c17af99fc85910ef71ed76459e7c7509f45",
     "computing-basics/sound": "ef8d53fa72f08504e830fb31112ed856e765bbea",
@@ -27,5 +27,5 @@
     "programming/stack": "6a3a68f632c178a93a4947be5679e79d436cba8c",
     "programming/variables": "8291a9110901af3e6035bf8a33dcff9aa2b0a123"
   },
-  "source_tip": "53a68a529e51d7d81e949f4f4f722314a607b404"
+  "source_tip": "77aad5911381d5760425088eef8d081d32ca68a2"
 }

@@ -36,13 +36,18 @@
   try { if (roadmap) sessionStorage.setItem('course-roadmap', roadmap.id); } catch { /* storage unavailable */ }
   // The hub marks the last lesson opened ("현재 위치"), on the line it was opened through. It survives a reload.
   try { localStorage.setItem('learning-subway:here', JSON.stringify({ ref: pageRef, roadmap: roadmap?.id, line: aiLine?.id })); } catch { /* storage unavailable */ }
-  const resolve = (lesson) => ({
-    id: lesson.id, ref: lesson.ref, title: lesson.title ?? lessonsByRef.get(lesson.ref).title,
-    titleEn: lesson.titleEn, capstone: lesson.capstone,
-    // Every menu link names the menu it belongs to: an AI lesson that is also on another roadmap would otherwise
-    // open with its AI menu and the reader would lose the course they were following.
-    page: '../' + lesson.ref + '.html' + (aiLine ? '?roadmap=ai&line=' + aiLine.id : roadmap ? '?roadmap=' + roadmap.id : '')
-  });
+  const resolve = (lesson) => {
+    const catalogLesson = lessonsByRef.get(lesson.ref);
+    const title = lesson.title ?? catalogLesson?.title;
+    // The general text translator skips titles with no Hangul, such as ALU and TLB.
+    const titleEn = lesson.titleEn ?? (title === catalogLesson?.title && !/[가-힣]/.test(title) ? catalogLesson?.titleEn : undefined);
+    return {
+      id: lesson.id, ref: lesson.ref, title, titleEn, capstone: lesson.capstone,
+      // Every menu link names the menu it belongs to: an AI lesson that is also on another roadmap would otherwise
+      // open with its AI menu and the reader would lose the course they were following.
+      page: '../' + lesson.ref + '.html' + (aiLine ? '?roadmap=ai&line=' + aiLine.id : roadmap ? '?roadmap=' + roadmap.id : '')
+    };
+  };
   const capstone = aiLine?.projectRef && resolve({
     id: '졸업 과제', ref: aiLine.projectRef, title: aiLine.destination, titleEn: aiLine.destinationEn, capstone: true
   });

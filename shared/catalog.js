@@ -4469,10 +4469,12 @@ const courseCatalog = {
         {
           "id": "transactions",
           "title": "트랜잭션",
-          "titleEn": "Transactions",
-          "question": "계좌 이체 도중 전원이 꺼지면 돈은 어떻게 될까?",
-          "format": "실험",
-          "requires": [],
+          "titleEn": "Transaction",
+          "question": "계좌 이체 도중 전원이 꺼지면 두 계좌의 돈은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/sql"
+          ],
           "page": "database/transactions.html"
         },
         {
@@ -5187,7 +5189,7 @@ const courseCatalog = {
           "title": "임계값과 정밀도·재현율",
           "titleEn": "Threshold, precision and recall",
           "question": "경보 기준을 0.75에서 0.55로 낮추면 같은 여섯 점수에서 무엇이 바뀔까요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "ai/confusion-matrix"
           ],

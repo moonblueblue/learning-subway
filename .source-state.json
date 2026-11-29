@@ -32,6 +32,7 @@
     "ai/sensor-data-retention": "bc12fea5cfd72662a853c562ff918aa761e09dda",
     "ai/squared-error": "5e33c6f098f85ed23f20d7662f5f6f42d1d0bc6d",
     "ai/temporal-split": "64f09d5b58e7ad1eab390ec06c8bd606205786f5",
+    "ai/threshold-precision-recall": "ee41cbcec2df68c743d19dd5f8b50c44bb3fde8d",
     "ai/two-sensor-alert": "cd43d4ffbe43dc5159f3cd321ce5e4d60b89a06a",
     "algorithms/bst": "e5ecf99eaaee6e600ee52529added84ada1686d3",
     "algorithms/complexity": "e4eaf1cda2ecd6c41a152a31d061d5fda723583a",
@@ -97,5 +98,5 @@
     "software-engineering/modules": "2acbb95d51c92fc5ae36fe20ab328eeaf3bde687",
     "software-engineering/testing": "7b3e88ed03bcef77260ed9b0c9d0a167f08e1045"
   },
-  "source_tip": "3fd240a79c2ad9913ec0b993c7f5d45b006713e3"
+  "source_tip": "ee41cbcec2df68c743d19dd5f8b50c44bb3fde8d"
 }

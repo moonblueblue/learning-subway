@@ -3269,7 +3269,7 @@ const courseCatalog = {
           "title": "글자의 번호표",
           "titleEn": "Number tables for characters",
           "question": "받은 바이트를 어떤 글자로 읽을지는 무엇이 정할까?",
-          "format": "조작 포함",
+          "format": "단계 그림",
           "requires": [
             "computing-basics/bits"
           ],

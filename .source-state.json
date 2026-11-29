@@ -90,6 +90,7 @@
     "os/what-os-does": "31321ad4a532fbfa4f1fc3f21ab12dd2434e2ec1",
     "platforms/mobile": "1c2db688125fd2e15bea6a6252b70d09d15e47d0",
     "platforms/webapp": "05b73dbee08a04e4204f8d4fec5692929878ec1b",
+    "programming-languages/compiler": "4f92326fab9f553bb6d652a369400b24bffacbbc",
     "programming-languages/interpreter": "047c6afc1ff827eb1b7eb452922b044b06e481f1",
     "programming-languages/toolchain": "7199d901a06715534786f1a988daa3c9927e3cc9",
     "programming/backtracking": "ae0cd5d1f86a149b4232e29b636a739b37aae08e",
@@ -114,5 +115,5 @@
     "system-design/replication": "f39401f5d81e10e1580e0e538f4b87e359b1b888",
     "system-design/sharding": "66a1f45ad5f11020bd073f5afeb97dd8d08b3ae5"
   },
-  "source_tip": "61040b77e0746b6c82d6a8a99967a233c3a5906a"
+  "source_tip": "4f92326fab9f553bb6d652a369400b24bffacbbc"
 }

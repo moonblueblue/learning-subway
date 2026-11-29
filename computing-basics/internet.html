@@ -8,7 +8,7 @@
 <title>인터넷의 큰 그림</title>
 <meta name="lesson-frame" content="2">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
-<script src="../shared/stage/stage.js?v=db8bade8127cd6f4"></script>
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
 <script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
@@ -18,7 +18,7 @@
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=3d0b7881d3f81f59"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=0ad276e968b8b036"></script>
 <script defer blocking="render" src="./internet.en.js?v=fd82790ece7e5246"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
 <script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
@@ -309,7 +309,8 @@ function trayBody(g, e) {
     ordered.forEach((n, i) => packet(face, xAt(i), 35, n, null, !e.sorted));
   } else {
     print(face, 0, -49, '패킷 · 받는 IP 주소', 23);
-    ordered.forEach((n, i) => packet(face, xAt(i), -28, n, e.addressed ? serverAddress : '?'));
+    const packets = e.addressed ? face : result(face);
+    ordered.forEach((n, i) => packet(packets, xAt(i), -28, n, e.addressed ? serverAddress : '?'));
   }
 }
 
@@ -350,9 +351,9 @@ function sceneOf(step) {
         home: equipment('router', [11, 16], {name: '집 공유기', labelAt: [16, 58]}),
       },
       links: {
-        divide: {from: 'laptop', to: 'tray', via: turnX},
-        firstHop: {from: 'tray', to: 'home', via: turnX, waiting: !addressed,
-          carry: addressed ? {value: '1', tone: 'teal'} : undefined},
+        divide: {from: 'laptop', to: 'tray', via: turnX, carry: {value: message, tone: 'teal'}},
+        firstHop: {from: 'tray', to: 'home', via: turnX,
+          ...(addressed ? {carry: {value: '1', tone: 'teal'}, phase: 1} : {waiting: true})},
       },
     };
   }

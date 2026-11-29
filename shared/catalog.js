@@ -4411,9 +4411,12 @@ const courseCatalog = {
           "id": "dns",
           "title": "DNS",
           "titleEn": "DNS",
-          "question": "주소창의 이름은 어떻게 IP 주소가 될까?",
-          "format": "실험",
-          "requires": [],
+          "question": "DNS는 주소를 어디서 찾고, 기억해 둔 답을 언제 다시 확인할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/routing",
+            "computer-architecture/hierarchy"
+          ],
           "page": "network/dns.html"
         },
         {

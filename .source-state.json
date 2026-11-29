@@ -65,6 +65,7 @@
     "database/indexing": "3fd240a79c2ad9913ec0b993c7f5d45b006713e3",
     "database/sql": "ce4dbcfed9a019bc9117636822552b1d4288cfe4",
     "database/transactions": "ee41cbcec2df68c743d19dd5f8b50c44bb3fde8d",
+    "graphics/graphics": "b505dfe8eae3eeb6e54b2141315e6a86cae46df9",
     "math/counting": "8e866aa830d1efbca8def765d66794232902b33e",
     "math/graph": "15753323d52449950f65a0902204b150cb48e7c8",
     "math/logic": "8d9268b7377a40634d8d9c505cb90332ebb48d9a",
@@ -99,5 +100,5 @@
     "software-engineering/modules": "2acbb95d51c92fc5ae36fe20ab328eeaf3bde687",
     "software-engineering/testing": "7b3e88ed03bcef77260ed9b0c9d0a167f08e1045"
   },
-  "source_tip": "8f6f18eb2a1abf2953a4f4b1b98dd319aebc59b8"
+  "source_tip": "b505dfe8eae3eeb6e54b2141315e6a86cae46df9"
 }

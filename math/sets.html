@@ -8,41 +8,44 @@
 <title>집합과 함수</title>
 <meta name="lesson-frame" content="2">
 <meta name="lesson-prereq-items" content="logic.items.js?v=2b1f32212b453df5">
-<style>
-
-.venn-set { fill: none; stroke: #557e72; stroke-width: 1.5; }
-.venn-element { fill: white; stroke: #557e72; stroke-width: 1.5; }
-.venn-label { fill: var(--ink); font: 700 15px system-ui, sans-serif; }
-
-</style>
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
+<script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=b27fe2f7eadd5950">
-<link rel="stylesheet" href="../shared/lesson-frame.css?v=54094544905ce975">
+<link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=1ed2d9c780e6ce85">
 <link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
-<script defer blocking="render" src="../shared/figures.js?v=bc23e4ccbab765b1"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="./sets.items.js?v=25ca09b45c7234b9"></script>
-<script defer blocking="render" src="../shared/lesson-frame.js?v=9a3590e2c4cb37b6"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=7f6891ee1e8cd700"></script>
-<script defer blocking="render" src="./sets.en.js?v=15607594c82ee892"></script>
-<script defer blocking="render" src="../shared/i18n.js?v=2465e7fc02b94d15"></script>
-<script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=096d92d9b0784868"></script>
+<script defer blocking="render" src="./sets.en.js?v=29f59a1d0d51f635"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
+<script defer blocking="render" src="../shared/course.js?v=52b5df42128a17b7"></script>
 </head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 완성본: dist/computing-basics/computer-tasks.html).
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, types, sceneOf.
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
 <body>
 <main class="shell">
   <header>
-    <p class="eyebrow">2장 CS를 위한 수학</p>
-    <h1>집합과 함수</h1>
-    <p>입력과 출력을 선으로 이을 때, 어떤 모양이어야 함수일까요?</p>
+    <p class="eyebrow">2장 CS를 위한 수학</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>집합과 함수</h1>                                            <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>입력과 출력을 선으로 이을 때, 어떤 모양이어야 함수일까요?</p>                           <!-- 레슨: 질문 (lesson.question 과 같게) -->
   </header>
   <div class="workspace">
     <div>
       <section class="panel" aria-labelledby="stage-heading">
-        <div class="stage-top"><h2 id="stage-heading">집합의 원소와 입력·출력</h2></div>
+        <div class="stage-top"><h2 id="stage-heading">모은 원소와 나가는 선</h2></div>   <!-- 레슨: 그림 제목 -->
         <div class="stage">
           <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
-            <title id="scene-title">집합의 원소와 함수의 입출력 대응</title>
+            <title id="scene-title">모은 원소와 나가는 선</title>                        <!-- 레슨: 그림 제목 -->
             <desc id="scene-desc"></desc>
             <g id="figure" aria-hidden="true"></g>
           </svg>
@@ -71,657 +74,453 @@
   </div>
   <div id="announcement" class="sr-only" role="status"></div>
 </main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
 const lesson = {
+  "motion": true,
+  "guide": true,
+  "replay": true,
   "question": "입력과 출력을 선으로 이을 때, 어떤 모양이어야 함수일까요?",
   "terms": [
     {
       "term": "집합",
-      "meaning": "서로 다른 것들을 모은 묶음. 순서가 없고, 같은 것은 하나로 친다",
+      "meaning": "서로 다른 원소를 한 번씩 모은 묶음입니다. 순서는 중요하지 않습니다.",
       "step": 1
     },
     {
       "term": "원소",
-      "meaning": "집합 안에 든 것 하나. \"2는 A의 원소다\"를 2 ∈ A로 쓴다",
+      "meaning": "집합에 들어 있는 것 하나입니다. 2가 A에 들어 있으면 2 ∈ A로 씁니다.",
       "step": 1
     },
     {
       "term": "{ } (집합 표기)",
-      "meaning": "원소를 중괄호 안에 쉼표로 나열해 쓴 집합. 딕셔너리처럼 '키: 값' 쌍이 아니다",
+      "meaning": "원소를 중괄호 안에 쉼표로 나열합니다.",
       "step": 1
     },
     {
-      "term": "교집합 A ∩ B",
-      "meaning": "A와 B 둘 다에 있는 원소의 모음",
+      "term": "교집합",
+      "meaning": "A와 B 둘 다에 있는 원소의 모음입니다.",
       "step": 3
     },
     {
-      "term": "합집합 A ∪ B",
-      "meaning": "A나 B 어느 한쪽에라도 있는 원소의 모음",
+      "term": "합집합",
+      "meaning": "A나 B 어느 한쪽에라도 있는 원소의 모음입니다.",
       "step": 4
     },
     {
-      "term": "차집합 A − B",
-      "meaning": "A에는 있고 B에는 없는 원소의 모음",
+      "term": "차집합",
+      "meaning": "A에는 있고 B에는 없는 원소의 모음입니다.",
       "step": 5
     },
     {
       "term": "함수",
-      "meaning": "입력 집합의 원소마다 출력 집합의 원소를 정확히 하나씩 짝짓는 규칙",
+      "meaning": "입력마다 출력을 정확히 하나씩 짝짓는 규칙입니다.",
       "step": 6
     }
   ],
   "steps": [
     {
       "label": "집합",
+      "role": "문제",
       "title": "같은 것은 한 번만 담습니다",
+      "body": "1, 2, 2를 넣으면 집합의 원소로 1과 2가 남고, 중괄호 안에 {1, 2}라고 적습니다. 집합은 순서와 중복을 따지지 않으므로 {2, 1}도 같은 집합입니다. 딕셔너리에서는 키와 값을 쌍으로 넣습니다.",
+      "takeaway": "왼쪽의 두 2에서 나온 값이 오른쪽의 어느 칸에 모이는지 보세요.",
+      "description": "왼쪽 카드 세 장에는 1, 2, 2가 적혀 있습니다. 2가 적힌 두 카드에서 오른쪽 집합 A의 원소 2 한 칸으로 선이 두 개 갑니다.",
       "figure": {
-        "part": "map",
-        "columns": [
-          {
-            "title": "넣은 카드",
-            "cells": [
-              {
-                "id": "k1",
-                "label": "1"
-              },
-              {
-                "id": "k2",
-                "label": "2"
-              },
-              {
-                "id": "k3",
-                "label": "2",
-                "sub": "두 번째 2"
-              }
-            ]
-          },
-          {
-            "title": "집합 A",
-            "cells": [
-              {
-                "id": "e1",
-                "label": "1"
-              },
-              {
-                "id": "e2",
-                "label": "2"
-              }
-            ]
-          }
-        ],
-        "links": [
-          {
-            "from": "k1",
-            "to": "e1",
-            "kind": "solid"
-          },
-          {
-            "from": "k2",
-            "to": "e2",
-            "kind": "solid"
-          },
-          {
-            "from": "k3",
-            "to": "e2",
-            "kind": "solid"
-          }
-        ],
-        "changed": [
-          "k3→e2"
-        ]
+        "custom": true
       },
-      "body": "집합은 원소를 중괄호 { } 안에 쉼표로 나열해 씁니다. 딕셔너리처럼 '키: 값' 쌍이 아닙니다. 집합은 순서를 따지지 않습니다. {3, 1, 2}와 {1, 2, 3}은 같은 집합입니다. 리스트와 딕셔너리에서 본 리스트와 달리, 집합은 순서도 중복도 없습니다. 같은 원소를 두 번 적어도 하나로 셉니다.",
-      "description": "2가 적힌 카드 두 장이 원소 2 한 칸에 모입니다. 집합 A에는 원소가 둘 있습니다.",
-      "takeaway": "2가 적힌 카드 두 장이 원소 2 한 칸에 모입니다. 집합 A에는 원소가 둘 있습니다.",
-      "links": [
-        {
-          "label": "리스트와 딕셔너리",
-          "href": "../programming/collections.html"
-        }
-      ]
+      "chips": [
+        [
+          "입력",
+          "1·2·2"
+        ],
+        [
+          "규칙",
+          "같은 값 모음"
+        ],
+        [
+          "결과",
+          "1·2"
+        ]
+      ],
+      "scene": {
+        "mode": "collect"
+      }
     },
     {
       "label": "두 집합",
+      "role": "해 보기",
       "title": "두 집합이 같은 원소를 함께 가질 수 있습니다",
+      "body": "A에는 1과 2가 있고 B에는 2와 3이 있습니다. 집합에 들어 있는 것 하나를 원소라고 하며, 2는 둘 다에 속해서 겹친 곳에 놓입니다.",
+      "takeaway": "원소 2가 두 경계 안에 있으면서 한 번만 보이는지 보세요.",
+      "description": "두 원의 겹친 곳에 2가 한 번 놓입니다. 1은 A 안에만 있고 3은 B 안에만 있습니다.",
       "figure": {
-        "custom": true,
-        "changed": []
+        "custom": true
       },
-      "body": "집합 A가 1과 2를 갖고, 집합 B가 2와 3을 갖습니다. 원이 겹치는 곳에는 두 집합이 함께 갖는 원소를 놓습니다.",
-      "description": "2는 겹친 곳에 하나만 놓입니다. 1은 A에만, 3은 B에만 있습니다.",
-      "takeaway": "2는 겹친 곳에 하나만 놓입니다. 1은 A에만, 3은 B에만 있습니다."
+      "chips": [
+        [
+          "입력",
+          "A와 B"
+        ],
+        [
+          "규칙",
+          "함께 속함"
+        ],
+        [
+          "결과",
+          "2"
+        ]
+      ],
+      "scene": {
+        "mode": "both"
+      }
     },
     {
       "label": "교집합",
+      "role": "해 보기",
       "title": "둘 다에 있는 것이 교집합입니다",
+      "body": "x가 A ∩ B에 있다는 것은 “x가 A에 있다 그리고 x가 B에 있다”와 같습니다. 겹친 곳에 2만 있으므로 교집합은 {2}입니다.",
+      "takeaway": "칠한 겹침에 들어 있는 숫자와 결과판을 맞춰 보세요.",
+      "description": "A와 B가 겹친 부분만 칠합니다. 그 안의 유일한 원소 2가 아래 판의 A ∩ B = {2}에 있습니다.",
       "figure": {
-        "custom": true,
-        "changed": [
-          "칠",
-          "결과 글"
-        ]
+        "custom": true
       },
-      "body": "x가 A ∩ B에 있다는 것은 'x가 A에 있다 그리고 x가 B에 있다'와 같습니다. 명제와 논리에서 두 문장을 그리고로 이었던 방법과 이어집니다.",
-      "description": "칠한 겹친 곳에 원소 2만 있습니다.",
-      "takeaway": "칠한 겹친 곳에 원소 2만 있습니다.",
-      "links": [
-        {
-          "label": "명제와 논리",
-          "href": "./logic.html"
-        }
-      ]
+      "chips": [
+        [
+          "입력",
+          "A와 B"
+        ],
+        [
+          "규칙",
+          "둘 다"
+        ],
+        [
+          "결과",
+          "{2}"
+        ]
+      ],
+      "scene": {
+        "mode": "intersection"
+      }
     },
     {
       "label": "합집합",
+      "role": "해 보기",
       "title": "어느 한쪽에라도 있는 것이 합집합입니다",
+      "body": "x가 A ∪ B에 있다는 것은 “x가 A에 있다 또는 x가 B에 있다”와 같습니다. 두 원을 모두 고르면 1, 2, 3이 나오며 겹친 곳의 2도 한 번만 셉니다.",
+      "takeaway": "양쪽과 가운데를 보며 1, 2, 3이 한 번씩만 나타나는지 확인하세요.",
+      "description": "A와 B 안의 세 구역 모두 칠해집니다. 원소 1, 2, 3은 결과판 A ∪ B = {1, 2, 3}에 한 번씩 나옵니다.",
       "figure": {
-        "custom": true,
-        "changed": [
-          "칠",
-          "결과 글"
-        ]
+        "custom": true
       },
-      "body": "x가 A ∪ B에 있다는 것은 'x가 A에 있다 또는 x가 B에 있다'와 같습니다. 명제와 논리에서 논리의 또는은 둘 다에 해당해도 참이었습니다. 두 집합에 있는 2도 한 번만 셉니다.",
-      "description": "칠한 영역 안에 1, 2, 3이 있습니다. 2는 한 번만 있습니다.",
-      "takeaway": "칠한 영역 안에 1, 2, 3이 있습니다. 2는 한 번만 있습니다.",
-      "links": [
-        {
-          "label": "명제와 논리",
-          "href": "./logic.html"
-        }
-      ],
-      "predict": {
-        "prompt": "A = {1, 2}, B = {2, 3}에서 어느 한쪽에라도 있는 원소를 모으면(합집합) 원소가 몇 개일까요?",
-        "options": [
-          {
-            "text": "3개",
-            "why": "1, 2, 3이고, 두 집합에 함께 있는 2는 한 번만 셉니다.",
-            "correct": true
-          },
-          {
-            "text": "4개",
-            "why": "A의 2개와 B의 2개를 더한 것인데, 집합은 같은 원소를 두 번 담지 않습니다."
-          },
-          {
-            "text": "1개",
-            "why": "합집합을 겹친 곳으로 본 것인데, 겹친 곳은 3단계의 교집합입니다."
-          }
+      "chips": [
+        [
+          "입력",
+          "A와 B"
         ],
-        "before": {
-          "custom": true,
-          "hide": [
-            "칠",
-            "결과 글"
-          ],
-          "description": "두 원에 1, 2, 3이 있습니다. 칠한 부분과 결과 글은 가려져 있습니다."
-        }
+        [
+          "규칙",
+          "어느 쪽이라도"
+        ],
+        [
+          "결과",
+          "{1, 2, 3}"
+        ]
+      ],
+      "scene": {
+        "mode": "union"
       }
     },
     {
       "label": "차집합",
+      "role": "해 보기",
       "title": "A에만 있는 것이 차집합입니다",
+      "body": "A에서 B에 있는 원소를 빼면 A − B가 됩니다. 2는 B에도 속해서 빠지고, A에만 놓인 1이 남습니다.",
+      "takeaway": "2가 보이지만 칠한 부분에는 들어 있지 않은지 확인하세요.",
+      "description": "A에서 겹친 곳을 뺀 영역만 칠합니다. 그곳에 원소 1이 있고 결과판은 A − B = {1}입니다.",
       "figure": {
-        "custom": true,
-        "changed": [
-          "칠",
-          "결과 글"
-        ]
+        "custom": true
       },
-      "body": "A − B는 A에는 있고 B에는 없는 것만 모읍니다. 빼는 순서가 중요합니다. 이 그림에서는 A만의 영역에 남는 1을 모읍니다.",
-      "description": "칠한 영역에는 1만 있습니다. 2는 겹친 곳이라 빠집니다.",
-      "takeaway": "칠한 영역에는 1만 있습니다. 2는 겹친 곳이라 빠집니다."
+      "chips": [
+        [
+          "입력",
+          "A와 B"
+        ],
+        [
+          "규칙",
+          "A에만"
+        ],
+        [
+          "결과",
+          "{1}"
+        ]
+      ],
+      "scene": {
+        "mode": "difference"
+      }
     },
     {
       "label": "함수",
-      "title": "학생마다 나이가 하나씩 정해져 있습니다",
+      "role": "답",
+      "title": "학생 한 명마다 나이가 하나씩 정해집니다",
+      "body": "함수는 입력마다 출력이 정확히 하나로 정해지는 규칙입니다. 민수와 도윤이 같은 15로 가도 되며, 16처럼 비어 있는 출력이 있어도 됩니다. 이 레슨은 수학의 함수를 다루고, 프로그램에서는 바깥 값에 따라 결과가 바뀌는 코드에도 함수라는 말을 씁니다.",
+      "takeaway": "15에 몇 선이 도착하는지와 학생 카드마다 몇 선이 나오는지 각각 확인하세요.",
+      "description": "지아는 14, 민수와 도윤은 각각 15로 이어집니다. 학생마다 선은 하나이며 16에 닿는 선은 없습니다.",
       "figure": {
-        "part": "map",
-        "columns": [
-          {
-            "title": "학생 (입력)",
-            "cells": [
-              {
-                "id": "m",
-                "label": "민수"
-              },
-              {
-                "id": "j",
-                "label": "지아"
-              },
-              {
-                "id": "d",
-                "label": "도윤"
-              }
-            ]
-          },
-          {
-            "title": "나이 (출력)",
-            "cells": [
-              {
-                "id": "a14",
-                "label": "14"
-              },
-              {
-                "id": "a15",
-                "label": "15"
-              },
-              {
-                "id": "a16",
-                "label": "16"
-              }
-            ]
-          }
-        ],
-        "links": [
-          {
-            "from": "m",
-            "to": "a15",
-            "kind": "solid"
-          },
-          {
-            "from": "j",
-            "to": "a14",
-            "kind": "solid"
-          },
-          {
-            "from": "d",
-            "to": "a15",
-            "kind": "solid"
-          }
-        ],
-        "changed": []
+        "custom": true
       },
-      "body": "함수는 입력 하나마다 출력을 정확히 하나 정합니다. 서로 다른 입력이 같은 출력을 가져도 괜찮습니다(민수와 도윤이 모두 15). 16처럼 선이 오지 않는 출력이 있어도 됩니다. 프로그래밍에서도 '함수'라는 말을 쓰지만, 같은 값을 주어도 바깥 값에 따라 다른 결과를 낼 수 있어 수학의 함수보다 넓습니다. 이 레슨의 '함수'는 수학의 함수입니다.",
-      "description": "학생 칸마다 나가는 선이 하나입니다. 15에는 선 둘이 모이고 16에는 선이 없습니다.",
-      "takeaway": "학생 칸마다 나가는 선이 하나입니다. 15에는 선 둘이 모이고 16에는 선이 없습니다."
+      "chips": [
+        [
+          "입력",
+          "학생 셋"
+        ],
+        [
+          "규칙",
+          "하나씩"
+        ],
+        [
+          "결과",
+          "함수"
+        ]
+      ],
+      "scene": {
+        "mode": "function"
+      }
     },
     {
       "label": "선 하나 더",
+      "role": "사례",
       "title": "한 입력에 선이 둘이면 함수가 아닙니다",
+      "body": "민수의 카드에서 16으로 가는 선을 하나 더 잇습니다. 민수 한 명에 대해 15와 16이 모두 나오므로 이 대응은 함수가 아닙니다.",
+      "takeaway": "민수의 선만 갈라지고 다른 두 학생의 연결은 그대로인지 보세요.",
+      "description": "민수의 카드에서 15와 16으로 선이 두 개 나갑니다. 지아와 도윤의 선은 각 하나씩 그대로입니다.",
       "figure": {
-        "part": "map",
-        "columns": [
-          {
-            "title": "학생 (입력)",
-            "cells": [
-              {
-                "id": "m",
-                "label": "민수",
-                "sub": "나가는 선 2개"
-              },
-              {
-                "id": "j",
-                "label": "지아"
-              },
-              {
-                "id": "d",
-                "label": "도윤"
-              }
-            ]
-          },
-          {
-            "title": "나이 (출력)",
-            "cells": [
-              {
-                "id": "a14",
-                "label": "14"
-              },
-              {
-                "id": "a15",
-                "label": "15"
-              },
-              {
-                "id": "a16",
-                "label": "16"
-              }
-            ]
-          }
-        ],
-        "links": [
-          {
-            "from": "m",
-            "to": "a15",
-            "kind": "solid"
-          },
-          {
-            "from": "j",
-            "to": "a14",
-            "kind": "solid"
-          },
-          {
-            "from": "d",
-            "to": "a15",
-            "kind": "solid"
-          },
-          {
-            "from": "m",
-            "to": "a16",
-            "kind": "new"
-          }
-        ],
-        "changed": [
-          "m→a16"
-        ]
+        "custom": true
       },
-      "body": "민수에서 16으로 선을 더 그으면 민수의 출력이 15와 16 둘이 됩니다. 입력 하나에서 나가는 결과를 하나로 정할 수 없어서 함수가 아닙니다.",
-      "description": "민수 칸에서만 선이 두 갈래로 나갑니다.",
-      "takeaway": "민수 칸에서만 선이 두 갈래로 나갑니다.",
-      "predict": {
-        "prompt": "민수에서 16으로 가는 선을 하나 더 그으면 이 대응은 함수일까요?",
-        "options": [
-          {
-            "text": "함수가 아니다",
-            "why": "민수라는 입력 하나에 출력이 15와 16 둘이라 하나로 정해지지 않습니다.",
-            "correct": true
-          },
-          {
-            "text": "함수다",
-            "why": "입력마다 출력이 있기만 하면 된다고 본 것인데, 함수는 출력이 정확히 하나여야 합니다."
-          },
-          {
-            "text": "함수다, 이제 16에도 선이 와서 모든 나이가 쓰인다",
-            "why": "출력마다 선이 와야 함수라고 본 것인데, 함수는 입력에서 나가는 선이 하나인지만 봅니다. 6단계에서 16에 선이 없어도 함수였습니다."
-          }
+      "chips": [
+        [
+          "입력",
+          "민수"
         ],
-        "before": {
-          "part": "map",
-          "columns": [
-            {
-              "title": "학생 (입력)",
-              "cells": [
-                {
-                  "id": "m",
-                  "label": "민수"
-                },
-                {
-                  "id": "j",
-                  "label": "지아"
-                },
-                {
-                  "id": "d",
-                  "label": "도윤"
-                }
-              ]
-            },
-            {
-              "title": "나이 (출력)",
-              "cells": [
-                {
-                  "id": "a14",
-                  "label": "14"
-                },
-                {
-                  "id": "a15",
-                  "label": "15"
-                },
-                {
-                  "id": "a16",
-                  "label": "16"
-                }
-              ]
-            }
-          ],
-          "links": [
-            {
-              "from": "m",
-              "to": "a15",
-              "kind": "solid"
-            },
-            {
-              "from": "j",
-              "to": "a14",
-              "kind": "solid"
-            },
-            {
-              "from": "d",
-              "to": "a15",
-              "kind": "solid"
-            }
-          ],
-          "changed": [],
-          "description": "민수와 도윤은 15에, 지아는 14에 이어집니다. 16에 이은 선은 없습니다."
-        }
+        [
+          "규칙",
+          "선 두 개"
+        ],
+        [
+          "결과",
+          "함수 아님"
+        ]
+      ],
+      "scene": {
+        "mode": "extra"
       }
     },
     {
       "label": "딕셔너리",
+      "role": "정리",
       "title": "딕셔너리는 키마다 값을 하나만 둡니다",
+      "body": "나이[\"민수\"] = 16을 실행하면 민수의 옛 값 15가 16으로 바뀝니다. 같은 키에 새 값을 넣어도 남는 값은 하나이므로, 입력마다 출력이 하나라는 함수의 규칙을 지킵니다.",
+      "takeaway": "민수의 예전 15는 회색 연결로 남고 새 값은 16으로만 흐르는 것을 보세요.",
+      "description": "민수에서 15로 가던 연결은 옛 값이라 회색이고, 현재 연결은 16으로만 갑니다. 지아와 도윤은 그대로입니다.",
       "figure": {
-        "part": "map",
-        "columns": [
-          {
-            "title": "키 (학생)",
-            "cells": [
-              {
-                "id": "m",
-                "label": "민수",
-                "sub": "나이[\"민수\"] = 16"
-              },
-              {
-                "id": "j",
-                "label": "지아"
-              },
-              {
-                "id": "d",
-                "label": "도윤"
-              }
-            ]
-          },
-          {
-            "title": "값 (나이)",
-            "cells": [
-              {
-                "id": "a14",
-                "label": "14"
-              },
-              {
-                "id": "a15",
-                "label": "15"
-              },
-              {
-                "id": "a16",
-                "label": "16"
-              }
-            ]
-          }
+        "custom": true
+      },
+      "chips": [
+        [
+          "입력",
+          "민수"
         ],
-        "links": [
-          {
-            "from": "m",
-            "to": "a15",
-            "kind": "broken"
-          },
-          {
-            "from": "j",
-            "to": "a14",
-            "kind": "solid"
-          },
-          {
-            "from": "d",
-            "to": "a15",
-            "kind": "solid"
-          },
-          {
-            "from": "m",
-            "to": "a16",
-            "kind": "new"
-          }
+        [
+          "규칙",
+          "값 바꾸기"
         ],
-        "changed": [
-          "m→a15"
+        [
+          "결과",
+          "함수"
         ]
-      },
-      "body": "딕셔너리에서 같은 키에 새 값을 넣으면 옛 값을 지웁니다. 이렇게 하면 키마다 값이 하나라는 함수의 규칙을 지킵니다.",
-      "description": "각 키에서 나가는 진한 선이 하나씩입니다. 민수의 15 선은 끊긴 선으로 남습니다.",
-      "takeaway": "각 키에서 나가는 진한 선이 하나씩입니다. 민수의 15 선은 끊긴 선으로 남습니다.",
-      "code": {
-        "lines": [
-          "나이 = {\"민수\": 15, \"지아\": 14, \"도윤\": 15}",
-          "나이[\"민수\"] = 16"
-        ],
-        "current": 2
-      },
-      "predict": {
-        "prompt": "딕셔너리 나이 에 나이[\"민수\"] = 16 을 실행하면 민수에서 나가는 선은 어떻게 될까요?",
-        "options": [
-          {
-            "text": "16 하나만 남는다",
-            "why": "딕셔너리는 같은 키에 값을 하나만 두므로 새 값이 옛 값을 대신합니다.",
-            "correct": true
-          },
-          {
-            "text": "15와 16 둘이 된다",
-            "why": "리스트에 덧붙이듯 값이 쌓인다고 본 것인데, 그러면 키 하나에 값이 둘이 되어 찾을 수 없습니다."
-          },
-          {
-            "text": "15 하나가 그대로다",
-            "why": "이미 있는 키는 바꿀 수 없다고 본 것인데, 같은 키에 넣으면 값이 바뀝니다."
-          }
-        ],
-        "before": {
-          "part": "map",
-          "columns": [
-            {
-              "title": "키 (학생)",
-              "cells": [
-                {
-                  "id": "m",
-                  "label": "민수",
-                  "sub": "나이[\"민수\"] = 16"
-                },
-                {
-                  "id": "j",
-                  "label": "지아"
-                },
-                {
-                  "id": "d",
-                  "label": "도윤"
-                }
-              ]
-            },
-            {
-              "title": "값 (나이)",
-              "cells": [
-                {
-                  "id": "a14",
-                  "label": "14"
-                },
-                {
-                  "id": "a15",
-                  "label": "15"
-                },
-                {
-                  "id": "a16",
-                  "label": "16"
-                }
-              ]
-            }
-          ],
-          "links": [
-            {
-              "from": "m",
-              "to": "a15",
-              "kind": "solid"
-            },
-            {
-              "from": "j",
-              "to": "a14",
-              "kind": "solid"
-            },
-            {
-              "from": "d",
-              "to": "a15",
-              "kind": "solid"
-            }
-          ],
-          "changed": [],
-          "description": "실행하기 전에는 민수 키에서 15로 가는 선이 하나 있습니다."
-        }
+      ],
+      "scene": {
+        "mode": "dictionary",
+        "memo": "민수의 회색 선 · 옛 값 15"
       }
     }
-  ],
-  "review": {
-    "own": [
-      "sets-1",
-      "sets-2"
-    ],
-    "prereq": {
-      "ref": "math/logic",
-      "id": "logic-3"
-    },
-    "fallback": "sets-3"
-  }
+  ]
 };
-const byId = id => document.getElementById(id);
-const viewport = byId('scene');
-const viewWidth = 620;
-const viewHeight = 280;
-const center = {x: viewWidth / 2, y: viewHeight / 2};
-const camera = {x: 0, y: 0, zoom: 1};
-const maxZoom = 2.2;
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-document.getElementById('zoom-in').onclick = () => zoomBy(.25);
-document.getElementById('zoom-out').onclick = () => zoomBy(-.25);
-enableCameraDrag();
-viewport.addEventListener('keydown', event => {
-  if (event.altKey || event.ctrlKey || event.metaKey) return;
-  const pan = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[event.key];
-  if (pan && camera.zoom > 1) {
-    event.preventDefault();
-    setCamera(camera.x + pan[0] * 18, camera.y + pan[1] * 18, camera.zoom);
-  } else if (event.key === '+' || event.key === '-' || event.key === '0') {
-    event.preventDefault();
-    if (event.key === '0') resetView();
-    else zoomBy(event.key === '+' ? .25 : -.25);
-  }
-});
-setCamera(0, 0, 1);
 
-const setOverlapY = Math.sqrt(110 ** 2 - 60 ** 2);
-const setTop = 150 - setOverlapY;
-const setBottom = 150 + setOverlapY;
-const overlapStart = `M 300 ${setTop}`;
-const vennRegions = [
-  '',
-  `${overlapStart} A 110 110 0 0 1 300 ${setBottom} A 110 110 0 0 1 300 ${setTop} Z`,
-  `${overlapStart} A 110 110 0 1 1 300 ${setBottom} A 110 110 0 1 1 300 ${setTop} Z`,
-  `${overlapStart} A 110 110 0 0 0 300 ${setBottom} A 110 110 0 1 1 300 ${setTop} Z`,
-];
-const vennResults = ['2는 A에도 B에도 있다','A ∩ B = {2} · 둘 다에 있는 것',
-  'A ∪ B = {1, 2, 3} · 어느 한쪽에라도 있는 것','A − B = {1} · A에는 있고 B에는 없는 것'];
-const vennText = value => window.courseI18n?.translate(value) ?? value;
+const {P, block, boxOutline, faceMatrix, make, result, textWidth, INK} = Stage;
 
-function drawFigure(index, {hide, changed}) {
-  const root = svg('svg', {x:30, y:0, width:560, height:280, viewBox:'0 0 600 300'}, byId('figure'));
-  const step = index - 1;
-  const region = !hide.includes('칠') && vennRegions[step];
-  if (region) {
-    const defs = svg('defs', {}, root);
-    const clip = svg('clipPath', {id:'set-region-clip'}, defs);
-    svg('path', {d:region}, clip);
-    const hatch = svg('pattern', {id:'venn-kind-a', width:6, height:6, patternUnits:'userSpaceOnUse'}, defs);
-    svg('rect', {width:6, height:6, class:'part-segment kind-a'}, hatch);
-    svg('path', {d:'M-2 2L2 -2M0 6L6 0M4 8L8 4', class:'part-pattern-line'}, hatch);
-    svg('rect', {width:600, height:300, fill:'url(#venn-kind-a)','clip-path':'url(#set-region-clip)','data-name':'칠'}, root);
-  }
-  for (const [id,x,anchor,label] of [['A',240,'start','A = {1, 2}'],['B',360,'end','B = {2, 3}']]) {
-    svg('circle', {cx:x,cy:150,r:110,class:'venn-set','data-name':'원 '+id},root);
-    svg('text',{x:id==='A'?180:420,y:28,class:'venn-label','text-anchor':anchor},root).textContent=label;
-  }
-  if (region && changed.includes('칠')) svg('path', {d:region,fill:'none','data-changed':''},root);
-  for (const [i,x] of [175,300,425].entries()) {
-    const g=svg('g',{'data-name':'원소 '+(i+1)},root);
-    svg('circle',{cx:x,cy:150,r:18,class:'venn-element'},g);
-    svg('text',{x,y:155,class:'venn-label','text-anchor':'middle'},g).textContent=i+1;
-  }
-  if (!hide.includes('결과 글')) {
-    const attrs = {x:300,y:286,class:'venn-label','text-anchor':'middle','data-name':'결과 글'};
-    if (changed.includes('결과 글')) attrs['data-changed']='';
-    svg('text',attrs,root).textContent=vennText(vennResults[step]);
-  }
+const faces = {
+  input: {w: 6.7, h: 75, d: .65, color: 'paper'},
+  output: {w: 6.7, h: 75, d: .65, color: 'green'},
+  result: {w: 13, h: 98, d: .65, color: 'computer'},
+};
+
+function text(parent, x, y, value, size, cap, fill = INK) {
+  const tight = textWidth(value, size, 800) > cap;
+  make('text', {
+    x, y, fill, 'text-anchor': 'middle', 'font-size': size, 'font-weight': 800,
+    textLength: tight ? cap : undefined, lengthAdjust: tight ? 'spacingAndGlyphs' : undefined,
+  }, parent).textContent = value;
 }
 
+function drawCard(g, e) {
+  if (e.zone) agesRim(g, e.zone);
+  const {w, h, d, color} = faces[e.type];
+  const available = w * 14 - 14;
+  block(g, 0, 0, {w: w + .55, d: 2.05, h: 7, color: 'frame'});
+  block(g, 0, 0, {w, d, h, z: 7, color, r: 4, shadow: false});
+  const face = make('g', {class: 'cg-solid', transform: faceMatrix(0, -d / 2, 7 + h / 2)}, g);
+  text(face, -3, -h * .2, e.name, 22, available);
+  const value = e.reveal ? result(face) : face;
+  text(value, 3, h * .26, e.value, e.type === 'result' ? 28 : 30, available);
+}
+
+const ringRadius = 6.3;
+const ringCenter = 2.45;
+const floorMatrix = 'matrix(14 7 14 -7 0 0)';
+let lensIndex = 0;
+
+function ring(parent, center, fill, stroke) {
+  make('circle', {cx: center, cy: center, r: ringRadius, fill, stroke,
+    'stroke-width': .13}, parent);
+}
+
+function token(parent, n, x, y) {
+  const [sx, sy] = P(x, y);
+  const g = make('g', {class: 'cg-solid', transform: `translate(${sx} ${sy})`}, parent);
+  make('ellipse', {cx: 1, cy: 3, rx: 24, ry: 16, fill: '#4d635b', opacity: .17}, g);
+  make('ellipse', {cx: 0, cy: -2, rx: 24, ry: 21, fill: '#d2dcd1', stroke: INK, 'stroke-width': 1.35}, g);
+  make('ellipse', {cx: 0, cy: -9, rx: 24, ry: 21, fill: '#ffffff', stroke: INK, 'stroke-width': 1.35}, g);
+  text(g, 0, -1, n, 28, 38);
+}
+
+function drawRings(parent, e) {
+  const g = make('g', {class: 'cg-solid'}, parent);
+  const floor = make('g', {transform: floorMatrix}, g);
+  const selected = '#f3d69f';
+  ring(floor, -ringCenter, e.area === 'union' || e.area === 'left' ? selected : '#edf6ee');
+  ring(floor, ringCenter, e.area === 'union' ? selected : '#eef0f8');
+  if (e.area === 'intersection') {
+    const id = `set-overlap-${lensIndex++}`;
+    const crop = make('clipPath', {id}, make('defs', {}, floor));
+    ring(crop, ringCenter);
+    const lens = make('g', {'clip-path': `url(#${id})`}, floor);
+    ring(lens, -ringCenter, selected);
+  }
+  ring(floor, -ringCenter, 'none', '#1c6a60');
+  ring(floor, ringCenter, 'none', '#65579e');
+  [-4.7, 0, 4.7].forEach((x, i) => token(g, i + 1, x, x));
+  text(g, -94, -84, 'A = {1, 2}', 25, 145, '#1c6258');
+  text(g, 94, -84, 'B = {2, 3}', 25, 145, '#514485');
+  const notation = make('g', {transform: 'translate(0 230)'}, g);
+  drawCard(notation, {type: 'result', name: e.name, value: e.value});
+}
+
+const types = Object.fromEntries(Object.entries(faces).map(([kind, {w, h, d}]) => [kind, {
+  footprint: 0,
+  outlines: e => [boxOutline(e.x, e.y, w + .55, 2.05, 7), boxOutline(e.x, e.y, w, d, h, 7)],
+  draw: drawCard,
+}]));
+types.rings = {footprint: 0, draw: drawRings};
+types.element = {
+  footprint: 0,
+  outlines: e => {
+    const [x, y] = P(e.x, e.y);
+    return [[[x - 24, y - 30], [x + 24, y - 30], [x + 25, y + 18], [x - 25, y + 18]]];
+  },
+  draw: (g, e) => token(e.reveal ? result(g) : g, e.value, 0, 0),
+};
+types.collection = {
+  footprint: 0,
+  layer: -1000,
+  draw(g) {
+    const rim = make('g', {class: 'cg-solid'}, g);
+    ring(make('g', {transform: floorMatrix}, rim), 0, 'none', '#1c6a60');
+    text(rim, 0, -84, 'A = {1, 2}', 25, 128, '#1c6258');
+  },
+};
+
+function agesRim(g, name) {
+  const frame = make('g', {class: 'cg-solid'}, g);
+  const rim = make('g', {transform: floorMatrix}, frame);
+  make('rect', {x: -4.3, y: -3.4, width: 36, height: 6.4, rx: 1.7,
+    fill: 'none', stroke: '#488265', 'stroke-width': .12}, rim);
+  text(frame, -22, 99, name, 24, 110, '#285f42');
+}
+
+
+const card = (type, x, y, name, value, reveal = false) => ({type, x, y, name, value, reveal});
+const flow = (from, to, value, phase = 0, via) => ({from, to, phase, via, carry: {value, tone: 'teal'}});
+const edgeAtTarget = (a, b) => [[a.x, b.y]];
+const minsuToOldAge = (a, b) => [[2, a.y], [2, b.y]];
+
+function deduplicate() {
+  return {
+    ents: {
+      first: card('input', -9, -14, '카드', '1'),
+      second: card('input', -1, -14, '카드', '2'),
+      third: card('input', 10, -14, '두 번째 2', '2'),
+      set: {type: 'collection', x: -5, y: 14},
+      one: card('element', -9, 14, '', '1', true),
+      two: card('element', -1, 14, '', '2', true),
+    },
+    links: {
+      one: flow('first', 'one', '1'),
+      two: flow('second', 'two', '2'),
+      repeat: flow('third', 'two', '2', 0, edgeAtTarget),
+    },
+  };
+}
+
+const selection = {
+  both: ['공통 원소', '2', 'none'],
+  intersection: ['교집합', 'A ∩ B = {2}', 'intersection'],
+  union: ['합집합', 'A ∪ B = {1, 2, 3}', 'union'],
+  difference: ['차집합', 'A − B = {1}', 'left'],
+};
+
+function select(mode) {
+  const [name, value, area] = selection[mode];
+  return {
+    ents: {
+      groups: {type: 'rings', x: 0, y: 0, area, name, value},
+    },
+    links: {},
+  };
+}
+
+function mapAges(mode, memo) {
+  const dictionary = mode === 'dictionary';
+  const role = dictionary ? '이름 키' : '학생';
+  const output = dictionary ? '나이 값' : '나이';
+  const branched = mode === 'extra' || dictionary;
+  const firstMapping = mode === 'function';
+  const ents = {
+    jia: card('input', -16, -15, role, '지아'),
+    doyun: card('input', -6, -15, role, '도윤'),
+    minsu: card('input', 12, -15, role, '민수'),
+    age14: {...card('output', -16, 14, output, '14', firstMapping), zone: dictionary ? '나이 값의 집합' : '나이의 집합'},
+    age15: card('output', -6, 14, output, '15', firstMapping),
+    age16: card('output', 12, 14, output, '16', branched),
+  };
+  const links = {
+    jia: flow('jia', 'age14', '14'),
+    doyun: flow('doyun', 'age15', '15'),
+    oldMinsu: dictionary ? {from: 'minsu', to: 'age15', reference: true, via: minsuToOldAge}
+      : flow('minsu', 'age15', '15', 0, minsuToOldAge),
+  };
+  if (branched) links.newMinsu = flow('minsu', 'age16', '16', 1);
+  return {ents, links, memo};
+}
+
+function sceneOf(step) {
+  const {mode, memo} = step.scene;
+  if (mode === 'collect') return deduplicate();
+  if (Object.hasOwn(selection, mode)) return select(mode);
+  return mapAges(mode, memo);
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, pad: 60});
 </script>
 </body>
 </html>

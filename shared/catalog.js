@@ -4776,10 +4776,12 @@ const courseCatalog = {
         {
           "id": "breaker",
           "title": "서킷 브레이커",
-          "titleEn": "Circuit breakers",
-          "question": "장애가 난 서비스를 계속 부르면 왜 위험할까?",
-          "format": "실험",
-          "requires": [],
+          "titleEn": "Circuit breaker",
+          "question": "추천 서비스가 멈춰도 상품 페이지를 어떻게 보여 줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "system-design/loadbalancing"
+          ],
           "page": "system-design/breaker.html"
         },
         {

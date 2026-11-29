@@ -3999,9 +3999,12 @@ const courseCatalog = {
           "id": "virtual",
           "title": "가상 메모리",
           "titleEn": "Virtual memory",
-          "question": "프로그램마다 메모리를 혼자 쓰는 것처럼 보이는 이유는 무엇일까?",
-          "format": "실험",
-          "requires": [],
+          "question": "두 프로세스가 같은 페이지 번호를 읽을 때, 그 번호가 메모리의 어느 칸에 닿을지는 무엇이 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/process",
+            "computer-architecture/hierarchy"
+          ],
           "page": "os/virtual.html"
         },
         {

@@ -4750,8 +4750,10 @@ const courseCatalog = {
           "title": "머신러닝 기초",
           "titleEn": "Machine learning basics",
           "question": "컴퓨터는 어떻게 예시만 보고 규칙을 배울까?",
-          "format": "실험",
-          "requires": [],
+          "format": "단계 그림",
+          "requires": [
+            "ai/observations-features-labels"
+          ],
           "page": "ai/ml.html"
         },
         {

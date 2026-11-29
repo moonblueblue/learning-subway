@@ -9,7 +9,7 @@
 <meta name="lesson-frame" content="2">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
 <script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
-<script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
+<script src="../shared/stage/stage-objects.js?v=f41e9044a6946217"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
 <link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
@@ -21,7 +21,7 @@
 <script defer blocking="render" src="../shared/catalog.js?v=524b72385cba4a3c"></script>
 <script defer blocking="render" src="./new-photo-errors.en.js?v=4365f3410b4c59ea"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
-<script defer blocking="render" src="../shared/course.js?v=f528ba2454ab44ab"></script>
+<script defer blocking="render" src="../shared/course.js?v=8402fac536dba3d6"></script>
 </head>
 <body>
 <main class="shell">
@@ -244,13 +244,12 @@ function unopened(parent, x, y) {
   text(parent, x, y + 5, '?', 14.5, {fill: '#55625d', mark: 'mark'});
 }
 
-// A person: the common person icon (a round head over rounded shoulders) standing on a small base, facing the
-// reader. Returns the screen point at the top of the shoulders.
+// A person: the shared person (Stage.objects.person) in a colour picked at random once per page load, so it stays
+// the same in every step. The lesson places its own name pill. Returns the screen point at the top of the shoulders.
+const PERSON_COLOR = Stage.objects.randomPersonColor();
 function standingPerson(g) {
-  block(g, 0, 0, {w: 1.8, d: 1.8, h: 4, color: 'stand', r: 4});
+  Stage.objects.person.draw(g, {color: PERSON_COLOR, label: false});
   const [x, y] = P(0, 0, 4);
-  make('path', {d: `M${x - 20} ${y}V${y - 8}C${x - 20} ${y - 22} ${x - 10} ${y - 28} ${x} ${y - 28}C${x + 10} ${y - 28} ${x + 20} ${y - 22} ${x + 20} ${y - 8}V${y}Z`, fill: '#2d3033'}, g);
-  make('circle', {cx: x, cy: y - 41, r: 11, fill: '#2d3033'}, g);
   return [x, y - 28];
 }
 

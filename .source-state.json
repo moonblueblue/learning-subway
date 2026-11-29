@@ -64,6 +64,7 @@
     "computing-basics/text": "53a68a529e51d7d81e949f4f4f722314a607b404",
     "database/indexing": "3fd240a79c2ad9913ec0b993c7f5d45b006713e3",
     "database/sql": "ce4dbcfed9a019bc9117636822552b1d4288cfe4",
+    "database/transactions": "ee41cbcec2df68c743d19dd5f8b50c44bb3fde8d",
     "math/counting": "8e866aa830d1efbca8def765d66794232902b33e",
     "math/graph": "15753323d52449950f65a0902204b150cb48e7c8",
     "math/logic": "8d9268b7377a40634d8d9c505cb90332ebb48d9a",

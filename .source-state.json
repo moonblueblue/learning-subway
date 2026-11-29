@@ -98,11 +98,12 @@
     "programming/recursion": "15bc2943ac6fa18c32370b648dcdd9efd51ed40c",
     "programming/stack": "840cf1c6b0fbd503fc9c9289cb342e0c155c5209",
     "programming/variables": "28b4a6dead98d1c9fa45a08d51c47c35f1fd346e",
+    "security/auth": "4f6172bdff4cf7703b55c9dcb245a2c8c2fb736a",
     "security/crypto": "c33b765171c8c88a37e13a63162b91ee5ade9cc3",
     "software-engineering/debugging": "b35116d13d94bdb0bb3cf2b5d423e26ae06235c6",
     "software-engineering/devtools": "a99bd273f128a93c5a6bcbba297cc3a8e3f113be",
     "software-engineering/modules": "2acbb95d51c92fc5ae36fe20ab328eeaf3bde687",
     "software-engineering/testing": "7b3e88ed03bcef77260ed9b0c9d0a167f08e1045"
   },
-  "source_tip": "c33b765171c8c88a37e13a63162b91ee5ade9cc3"
+  "source_tip": "4f6172bdff4cf7703b55c9dcb245a2c8c2fb736a"
 }

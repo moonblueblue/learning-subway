@@ -4628,9 +4628,11 @@ const courseCatalog = {
           "id": "auth",
           "title": "인증과 웹 보안",
           "titleEn": "Authentication and web security",
-          "question": "서버는 요청을 보낸 사람이 누구인지 어떻게 믿을까?",
-          "format": "실험",
-          "requires": [],
+          "question": "문구점 서버는 누가 보낸 요청인지, 그 사람이 주문을 볼 수 있는지 어떻게 확인할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/crypto"
+          ],
           "page": "security/auth.html"
         },
         {

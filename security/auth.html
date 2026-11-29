@@ -4,266 +4,50 @@
 <meta charset="utf-8">
 <script src="../shared/device-access.js?v=1f73c765843f36b1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="비밀번호를 소금 친 해시로 확인하고, 추측할 수 없는 세션 쿠키로 로그인을 기억하고, 요청마다 권한을 확인하고(401과 403), SQL 인젝션을 매개변수 질의로 막는 과정을 따라가 보세요.">
-<title>인증과 웹 보안 · 레슨 6.12</title>
-<style>
-:root{color-scheme:light;--ink:#142620;--muted:#43574f;--border:#cbd9d0;--paper:#f4f7ef;--panel:#fff;--accent:#0f766e;--request:#187959;--response:#5362a0;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-button{font:inherit;color:inherit;cursor:pointer}
-button:disabled,button[aria-disabled=true]{cursor:default;opacity:.5}
-:focus-visible{outline:3px solid #a24c14;outline-offset:3px}
-.shell{max-width:1280px;margin:auto;padding:clamp(16px,2.5vw,32px)}
-header{margin-bottom:20px}
-h1,h2,p{margin:0}
-.eyebrow{color:var(--accent);font-size:.875rem;font-weight:700;margin-bottom:6px}
-h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.12;letter-spacing:-.065em}
-header p.lead{color:var(--muted);margin-top:10px}
-.workspace{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(360px,1fr);gap:20px;align-items:stretch}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;overflow:hidden}
-.stage-top,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;flex-wrap:wrap}
-.stage-top h2,.timeline h2{font-size:1rem}
-.status{color:var(--accent);font-size:.875rem;font-weight:700}
-.stage{background:#eaf3eb;border-block:1px solid var(--border)}
-svg{display:block;width:100%;height:auto;max-height:520px}
-#scene{user-select:none}
-#scene:focus-visible{outline-offset:-4px}
-#scene.is-zoomed{cursor:grab;touch-action:none}
-#scene.is-dragging{cursor:grabbing}
-.hands-on{padding:14px 18px;border-bottom:1px solid var(--border);display:grid;gap:12px}
-.try{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:#e9f5f3;border-left:3px solid var(--accent);border-radius:0 9px 9px 0;min-height:64px}
-.try strong{color:var(--accent);font-size:.875rem;margin-right:6px}
-.try-result{color:var(--accent);font-weight:700}
-.try-result:empty{display:none}
-.try.solved{background:#d2f4dd}
-.readout{font-size:1rem;color:var(--muted)}
-.readout b{color:var(--ink);font:700 1.1rem var(--mono);letter-spacing:.04em}
-.switch-actions{display:flex;gap:8px;align-items:center}
-.view-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--border)}
-.view-scale{min-width:4ch;text-align:center;color:var(--muted);font:700 .875rem var(--mono)}
-.view-hint{color:var(--muted);font-size:.875rem;margin-inline-start:auto}
-.iso-grid{fill:none;stroke:#86ad97;stroke-width:.6;stroke-opacity:.24}
-.node .face{stroke-width:.8;stroke-linejoin:round}
-.node .shadow{fill:#1f4434;opacity:.16}
-.node .highlight{fill:none;stroke:#fff;stroke-opacity:.75;stroke-width:1.1;stroke-linecap:round}
-.switch{cursor:pointer}
-.switch .face,.switch .glow,.switch .digit,.switch .tag rect,.switch .tag text{transition:fill .18s,stroke .18s,opacity .18s}
-.switch .left{fill:#d3dad6;stroke:#8c9d96}
-.switch .right{fill:#b9c4be;stroke:#8c9d96}
-.switch .top{fill:#eef1ef;stroke:#8c9d96}
-.switch.on .left{fill:#a5d6b6;stroke:#4f8f6b}
-.switch.on .right{fill:#78b592;stroke:#4f8f6b}
-.switch.on .top{fill:#d2f4dd;stroke:#4f8f6b}
-.switch .glow{fill:#4fcf87;opacity:0}
-.switch.on .glow{opacity:.55}
-.switch .digit{font:700 12px var(--mono);text-anchor:middle;dominant-baseline:central;fill:#7c8c85}
-.switch.on .digit{fill:#0f5a3c}
-.switch.on .tag rect{stroke:var(--accent)}
-.switch.on .tag text{fill:var(--accent)}
-.casing{fill:none;stroke:#eaf3eb;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
-.wire{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.wire.signal{stroke:var(--request);stroke-width:2.6}
-.chevron{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.chevron.signal{stroke:var(--request)}
-.tag rect{fill:#fff;fill-opacity:.94;stroke:#c9d6ce;stroke-width:.8}
-.tag text{font:600 12px system-ui,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
-.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.875rem}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.sample{width:22px;border-top:3px solid var(--request)}
-.dot{width:13px;height:13px;border-radius:4px;border:1px solid #8c9d96;background:#eef1ef}
-.dot.on{border-color:#4f8f6b;background:#bfecce}
-.actions,.navigation{display:flex;gap:8px;flex-wrap:wrap}
-.action{border:1px solid #9fb7a9;background:white;border-radius:9px;padding:7px 12px;min-height:44px;font-size:.875rem;font-weight:650}
-.action:hover:not(:disabled):not([aria-disabled=true]){background:#e4f3f1}
-.primary{background:var(--accent);color:white;border-color:var(--accent)}
-.primary:hover:not(:disabled){background:#115e59}
-.timeline{padding:15px 18px}
-.timeline-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.timeline-top span{font:700 .875rem var(--mono);color:var(--muted)}
-.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;margin:0;gap:8px}
-.steps button{height:100%;min-height:52px;text-align:left;width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:#f6f8f5;font-size:.875rem;line-height:1.45;display:flex;gap:7px;align-items:center}
-.steps button:hover{border-color:var(--accent)}
-.steps button[aria-current=step]{background:#d5efeb;border-color:var(--accent);font-weight:750}
-.step-number{font:700 .875rem var(--mono);color:var(--accent)}
-.explanation{padding:clamp(20px,2.4vw,32px);display:flex;flex-direction:column;gap:20px}
-.explanation h2{font-size:clamp(1.5rem,2.3vw,2.1rem);letter-spacing:-.055em;line-height:1.3}
-.explanation p{color:var(--muted);font-size:1.0625rem;line-height:1.75}
-.takeaway p{font-size:1rem}
-.takeaway{padding:12px 14px;background:#e9f5f3;border-left:3px solid var(--accent);border-radius:0 9px 9px 0}
-.takeaway strong{display:block;color:var(--accent);font-size:.875rem}
-.navigation{justify-content:space-between;margin-top:auto;padding-top:8px}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.cell .face{stroke:#8c9d96;stroke-width:.8;transition:fill .2s}
-.cell.empty .left{fill:#d3dad6}.cell.empty .right{fill:#b9c4be}.cell.empty .top{fill:#eef1ef}
-.cell.used .left{fill:#e6ebe8}.cell.used .right{fill:#cfd8d4}.cell.used .top{fill:#ffffff}
-.cell.changed .top{animation:flash 1s ease-out}
-@keyframes flash{0%{fill:#bfeccc}100%{fill:#ffffff}}
-.cell-value{font:700 12px var(--mono);text-anchor:middle;dominant-baseline:central;fill:#142620}
-.cell.empty .cell-value{fill:#9aa8a2}
-.address{font:600 9px var(--mono);fill:#6b7d76;text-anchor:start}
-.tag.name{transition:opacity .25s}
-.tag.name rect{stroke:var(--accent);stroke-width:1.1}
-.tag.name text{fill:var(--accent);font-weight:700}
-.bus{fill:none;stroke:#b9cdc2;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.bus.active{stroke:#7fa891}
-.packet-group.read .packet,.packet-group.read .packet-halo{fill:var(--response)}
-.packet-group.write .packet,.packet-group.write .packet-halo{fill:var(--request)}
-.packet-group.read .packet-label{fill:#3b4880}
-.code-area{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
-.code{list-style:none;counter-reset:line;margin:0;padding:10px 0;background:#1f2d29;border-radius:12px;color:#e8f2ec;font:600 1rem/1.5 var(--mono);flex:1 1 300px}
-.code li{counter-increment:line;padding:5px 14px 5px 46px;position:relative}
-.code li::before{content:counter(line);position:absolute;left:16px;color:#6f8a80}
-.code li.done{color:#8fa79c}
-.code li.current{background:#2f4a41;color:#ffffff}
-.code li.current::after{content:'다음';position:absolute;right:14px;color:#9fe3b6;font-size:.8125rem}
-.code-actions{display:flex;flex-direction:column;gap:8px;justify-content:flex-start}
-.try-choices{display:flex;gap:6px;flex-wrap:wrap}
-.try-choices:empty{display:none}
-.dot.read{background:var(--response);border-color:var(--response)}
-.dot.write{background:var(--request);border-color:var(--request)}
-@media(prefers-reduced-motion:reduce){.cell .face,.tag.name{transition:none}.cell.changed .top{animation:none}}
-.casing{fill:none;stroke:#eaf3eb;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
-.bus.inner{stroke:#c9d6ce;stroke-dasharray:3 3}
-.bus.main{stroke:#9fbfae;stroke-width:3}
-.cpu-area{fill:#e2ece5;stroke:#9fb7a9;stroke-width:1.2;stroke-dasharray:6 4}
-.board-tag rect{fill:#26322e;stroke:#26322e}.board-tag text{fill:#fff;font-weight:800}
-.cell .left{fill:#e6ebe8;stroke:#8c9d96}.cell .right{fill:#cfd8d4;stroke:#8c9d96}.cell .top{fill:#fff;stroke:#8c9d96}
-.cell.code .top{fill:#eef1fb;stroke:#7d88b4}.cell.code .left{fill:#dfe4f2;stroke:#7d88b4}.cell.code .right{fill:#c4cbe3;stroke:#7d88b4}
-.cell.code .cell-value{fill:#3c4a85;font-size:8.5px}
-.address{text-anchor:middle}
-.cell.active .top{fill:#fff1c9;stroke:#c9940f}
-.cell.next-pc .address{fill:var(--accent);font-weight:800}
-.part .face{stroke-width:.8;transition:fill .2s}
-.part.register .left{fill:#dbe9e2;stroke:#5f8f78}.part.register .right{fill:#c2d9cd;stroke:#5f8f78}.part.register .top{fill:#f3f8f5;stroke:#5f8f78}
-.part.control .left{fill:#eadcf0;stroke:#9a77ad}.part.control .right{fill:#d9c4e3;stroke:#9a77ad}.part.control .top{fill:#f7f0fa;stroke:#9a77ad}
-.part.alu .left{fill:#e4e1d3;stroke:#8f8763}.part.alu .right{fill:#d2cdb6;stroke:#8f8763}.part.alu .top{fill:#f7f5ec;stroke:#8f8763}
-.part.busy .top{fill:#fff1c9}
-.part-tag text{font:700 11.5px var(--mono)}
-.part.busy .part-tag rect{stroke:#c9940f;stroke-width:1.3}
-.packet-group.inner .packet,.packet-group.inner .packet-halo{fill:#9a77ad}
-.packet-group.inner .packet-label{fill:#5f3a73}
-.dot.inner{background:#9a77ad;border-color:#9a77ad}
-.memory-panel{flex:1 1 320px;display:flex;flex-direction:column;gap:8px}
-.phase-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.phases{list-style:none;display:flex;gap:4px;margin:0;padding:0}
-.phases li{padding:4px 12px;border:1px solid var(--border);border-radius:999px;font-size:.875rem;font-weight:700;color:var(--muted);background:#f6f8f5}
-.phases li.current{background:var(--accent);border-color:var(--accent);color:#fff}
-.clock{font:700 .9375rem var(--mono);color:var(--accent);margin-left:auto}
-.clock.tick{animation:bump .3s ease-out}
-@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1)}}
-.clock{display:inline-block}
-.memory-list{counter-reset:none;flex:none}
-.memory-list li{counter-increment:none;padding:3px 12px 3px 44px;display:flex;gap:10px}
-.memory-list li::before{content:none}
-.memory-list .addr{position:absolute;left:14px;color:#6f8a80}
-.memory-list li.data code{color:#bfe8cf}
-.memory-list li.ir{background:#2f4a41}
-.memory-list li.touched{box-shadow:inset 3px 0 #ffd34d}
-.memory-list .mark{margin-left:auto;color:#9fe3b6;font-size:.8125rem}
-.memory-list li.current::after{content:none}
-@media(prefers-reduced-motion:reduce){.clock.tick{animation:none}}
-.packet{stroke:white;stroke-width:1.6;fill:var(--request)}
-.packet-halo{opacity:.22;fill:var(--request)}
-.packet-label{font:700 9.5px var(--mono);fill:#0f5a3c;text-anchor:middle;paint-order:stroke;stroke:#eaf3eb;stroke-width:3px;stroke-linejoin:round}
-.casing{fill:none;stroke:#eaf3eb;stroke-width:8;stroke-linecap:round;opacity:.9}
-.bus{fill:none;stroke:#9fbfae;stroke-width:3.5;stroke-linecap:round}
-.station .face{stroke-width:.8;transition:fill .2s}
-.station.file .left{fill:#e6ebe8;stroke:#8c9d96}.station.file .right{fill:#cfd8d4;stroke:#8c9d96}.station.file .top{fill:#fff;stroke:#8c9d96}
-.sheet-line{stroke:#a9b8b0;stroke-width:1.1;stroke-linecap:round}
-.station.tool .left{fill:#eadcf0;stroke:#9a77ad}.station.tool .right{fill:#d9c4e3;stroke:#9a77ad}.station.tool .top{fill:#f7f0fa;stroke:#9a77ad}
-.station.ssd .left{fill:#dfe4f2;stroke:#7a87b5}.station.ssd .right{fill:#c4cbe3;stroke:#7a87b5}.station.ssd .top{fill:#eaeef9;stroke:#7a87b5}
-.station.ram .left{fill:#acd5b9;stroke:#5f9474}.station.ram .right{fill:#80b596;stroke:#5f9474}.station.ram .top{fill:#dcf1e2;stroke:#5f9474}
-.station.cpu .left{fill:#3f4f4a;stroke:#26322e}.station.cpu .right{fill:#2f3d39;stroke:#26322e}.station.cpu .top{fill:#5d6f69;stroke:#26322e}
-.station.active .top{fill:#fff1c9}
-.station.cpu.active .top{fill:#8a7d4a}
-.station.error.error .top{fill:#f6b893;stroke:#a24c14}
-.station-tag text{font-weight:800}
-.tag.holds rect{stroke:var(--accent);fill:#eaf7ef}.tag.holds text{fill:var(--accent);font:700 11px var(--mono)}
-.tag.holds.error rect{stroke:#a24c14;fill:#fff6ef}.tag.holds.error text{fill:#a24c14}
-.tag.empty{display:none}
-.packet{stroke:white;stroke-width:1.6;fill:var(--request)}
-.packet-halo{opacity:.22;fill:var(--request)}
-.packet-label{font:700 9.5px var(--mono);fill:#0f5a3c;text-anchor:middle;paint-order:stroke;stroke:#eaf3eb;stroke-width:3px;stroke-linejoin:round}
-.dot.file{background:#fff;border-color:#8c9d96}.dot.tool{background:#eadcf0;border-color:#9a77ad}.dot.errordot{background:#ffd9c2;border-color:#a24c14}
-.stage-list{list-style:none;display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0}
-.stage-list li{padding:3px 10px;border:1px solid var(--border);border-radius:999px;font-size:.8125rem;font-weight:700;color:var(--muted);background:#f6f8f5}
-.stage-list li.done{color:var(--accent);border-color:#9fb7a9}
-.stage-list li.current{background:var(--accent);color:#fff;border-color:var(--accent)}
-.work-title{font-weight:800;color:var(--ink)}
-.work-panel.error .work-title{color:#a24c14}
-.work-panel.error .work{box-shadow:inset 4px 0 #e0773a}
-.work li{padding-left:16px}
-.station.app .left{fill:#bfe2cb;stroke:#4f8f6b}.station.app .right{fill:#9fcfb1;stroke:#4f8f6b}.station.app .top{fill:#e2f5e8;stroke:#4f8f6b}
-.station.layer .left{fill:#dfe4f2;stroke:#5362a0}.station.layer .right{fill:#c4cbe3;stroke:#5362a0}.station.layer .top{fill:#eef1fb;stroke:#5362a0}
-.station.wire .left{fill:#d7dfdb;stroke:#8c9d96}.station.wire .right{fill:#b8c6c0;stroke:#8c9d96}.station.wire .top{fill:#eef1ef;stroke:#8c9d96}
-.station.router .left{fill:#f6dfc8;stroke:#c26a1e}.station.router .right{fill:#ecc8a4;stroke:#c26a1e}.station.router .top{fill:#fdf2e7;stroke:#c26a1e}
-.work li{white-space:pre-wrap}
-.dot.appdot{background:#e2f5e8;border-color:#4f8f6b}.dot.layerdot{background:#eef1fb;border-color:#5362a0}.dot.routerdot{background:#fdf2e7;border-color:#c26a1e}
-.course-diagram-open #example-note{visibility:hidden}
-</style>
+<meta name="description" content="문구점 서버는 누가 보낸 요청인지, 그 사람이 주문을 볼 수 있는지 어떻게 확인할까요?">
+<title>인증과 웹 보안</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
+<script src="../shared/stage/stage-objects.js?v=f41e9044a6946217"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=d9c4c7ece46ac390">
-<script src="../shared/engine.js?v=fc4c2853ab27cdf0"></script>
-<script defer blocking="render" src="../shared/catalog.js"></script>
-<script defer blocking="render" src="./auth.en.js"></script>
-<script defer blocking="render" src="../shared/i18n.js"></script>
-<script defer blocking="render" src="../shared/course.js?v=09b179d99f959295"></script>
+<link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=1ed2d9c780e6ce85">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=fba67e3b06c6a0ee"></script>
+<script defer blocking="render" src="./auth.en.js?v=8bc18fc15d6e1db5"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
+<script defer blocking="render" src="../shared/course.js?v=8402fac536dba3d6"></script>
 </head>
+
 <body>
 <main class="shell">
   <header>
-    <p class="eyebrow">6장 소프트웨어 만들기 · 레슨 6.12</p>
+    <p class="eyebrow">소프트웨어 만들기</p>
     <h1>인증과 웹 보안</h1>
-    <p class="lead">서버는 요청을 보낸 사람이 누구인지 어떻게 믿을까요? 문구점 웹 앱의 로그인, 세션, 권한 확인, 그리고 흔한 공격 하나를 브라우저와 서버와 데이터베이스 사이에서 따라가 보세요.</p>
+    <p>문구점 서버는 누가 보낸 요청인지, 그 사람이 주문을 볼 수 있는지 어떻게 확인할까요?</p>
   </header>
   <div class="workspace">
     <div>
       <section class="panel" aria-labelledby="stage-heading">
-        <div class="stage-top"><h2 id="stage-heading">로그인과 요청 확인</h2></div>
+        <div class="stage-top"><h2 id="stage-heading">누구인지 확인하고 주문 보여 주기</h2></div>
         <div class="stage">
           <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
-            <title id="scene-title">브라우저, 서버, 데이터베이스 사이로 로그인과 세션 쿠키, 권한 확인, 공격 입력이 오가는 장면</title><desc id="scene-desc"></desc>
-            <defs>
-              <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter>
-              <filter id="soft-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>
-              <radialGradient id="grid-fade"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-              <mask id="grid-mask"><rect x="-460" y="-260" width="920" height="520" fill="url(#grid-fade)"/></mask>
-            </defs>
-            <g id="world" aria-hidden="true">
-              <path id="grid" class="iso-grid" mask="url(#grid-mask)"></path>
-              <g id="casings"></g><g id="links"></g><g id="nodes"></g><g id="packets"></g>
-            </g>
+            <title id="scene-title">누구인지 확인하고 주문 보여 주기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
           </svg>
-        </div>
-        <div class="hands-on">
-          <div class="try" id="try">
-            <p><strong>해 보기</strong><span id="try-text"></span></p>
-            <p class="try-result" id="try-result" role="status"></p>
-            <div class="try-choices" id="try-choices" role="group" aria-label="예측 고르기"></div>
-          </div>
-          <p class="readout" id="readout"></p>
-          <div class="code-area">
-            <div class="memory-panel work-panel" id="work-panel">
-              <ol class="stage-list" id="stage-list" aria-label="정거장"></ol>
-              <p class="work-title" id="work-title"></p>
-              <ol class="code memory-list work" id="work" aria-label="지금 코드의 모습"></ol>
-            </div>
-            <div class="code-actions">
-              <button class="action primary" id="run-stage" type="button">다음 단계</button>
-              <button class="action" id="restart" type="button">처음부터</button>
-            </div>
-          </div>
         </div>
         <div class="view-controls" role="group" aria-label="장면 보기">
           <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
-          <output class="view-scale" id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
           <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
-          <span class="view-hint">확대 후 드래그로 이동</span>
         </div>
-        <div class="controls">
-          <div class="legend" aria-label="범례"><span><i class="dot appdot"></i>브라우저</span><span><i class="dot layerdot"></i>서버</span><span><i class="dot routerdot"></i>데이터베이스</span></div>
-        </div>
+        <div class="controls"></div>
         <nav class="timeline" aria-labelledby="timeline-heading">
           <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
           <ol class="steps" id="steps"></ol>
@@ -271,453 +55,453 @@ svg{display:block;width:100%;height:auto;max-height:520px}
       </section>
     </div>
     <section class="panel explanation" aria-labelledby="step-title">
-      <h2 id="step-title"></h2><p id="body"></p>
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
       <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
-      <nav class="navigation" aria-label="이전 및 다음 단계"><button class="action" id="prev" type="button">이전 단계</button><button class="action primary" id="next" type="button">다음 단계</button></nav>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
     </section>
   </div>
-  <div class="sr-only" id="announcement" role="status"></div>
+  <div id="announcement" class="sr-only" role="status"></div>
 </main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
-const byId = (id) => document.getElementById(id);
-const viewport = byId('scene');
-const viewWidth = 620;
-const viewHeight = 280;
-const maxZoom = 3;
-const center = { x: viewWidth / 2, y: viewHeight / 2 };
-const camera = { x: 0, y: 0, zoom: 1 };
-const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const lesson = {
+  "motion": true,
+  "guide": true,
+  "replay": true,
+  "question": "문구점 서버는 누가 보낸 요청인지, 그 사람이 주문을 볼 수 있는지 어떻게 확인할까요?",
+  "terms": [
+    {
+      "term": "인증",
+      "meaning": "요청한 사람이 누구인지 확인하는 일입니다.",
+      "step": 2
+    },
+    {
+      "term": "소금",
+      "meaning": "비밀번호용 해시와 함께 쓰는 계정별 무작위 값입니다.",
+      "step": 1
+    },
+    {
+      "term": "검증값",
+      "meaning": "비밀번호용 해시로 계산해 로그인할 때 비교하는 값입니다.",
+      "step": 1
+    },
+    {
+      "term": "세션",
+      "meaning": "서버가 로그인 상태를 기억하기 위해 유지하는 정보입니다.",
+      "step": 3
+    },
+    {
+      "term": "쿠키",
+      "meaning": "브라우저가 보관했다가 해당 사이트 요청에 실어 보내는 값입니다.",
+      "step": 3
+    },
+    {
+      "term": "인가",
+      "meaning": "확인한 사람이 이 작업을 해도 되는지 판단하는 일입니다.",
+      "step": 5
+    },
+    {
+      "term": "매개변수 질의",
+      "meaning": "질의 구조를 정해 두고 입력값을 별도로 연결하는 질의입니다.",
+      "step": 7
+    }
+  ],
+  "steps": [
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "검증값 만들기",
+      "role": "문제",
+      "title": "저장된 소금을 꺼내 입력값을 같은 방법으로 계산합니다",
+      "body": "서버는 사용자 7의 저장 항목에서 소금 S7과 검증값 V7을 찾습니다. 입력한 비밀번호에 같은 S7을 써서 비밀번호용 해시를 다시 계산합니다.",
+      "takeaway": "저장 항목의 S7이 입력한 비밀번호와 만나는 곳을 보세요.",
+      "description": "사용자 7이 입력한 비밀번호와 계정에 저장된 소금 S7이 서버의 계산으로 모입니다. 저장값 V7은 다음 단계에서 비교에 씁니다.",
+      "chips": [
+        [
+          "입력",
+          "로그인 입력"
+        ],
+        [
+          "검사",
+          "같은 소금 S7"
+        ],
+        [
+          "결과",
+          "비교할 값"
+        ]
+      ],
+      "bookmark": 5,
+      "links": [
+        {
+          "label": "암호화 기초",
+          "href": "crypto.html"
+        }
+      ]
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "같은지 확인",
+      "role": "해 보기",
+      "title": "검증값이 같을 때만 인증에 성공합니다",
+      "body": "서버는 새로 계산한 값이 저장한 V7과 같은지 비교합니다. 다른 비밀번호를 입력한 경우의 검증값은 V7과 달라 인증에 실패합니다.",
+      "takeaway": "저장한 값 V7 하나에서 같은 경우와 다른 경우가 어떻게 갈리는지 보세요.",
+      "description": "새 검증값이 V7이면 저장한 V7과 같아 인증 성공입니다. 다른 값은 일치하지 않아 인증 실패입니다.",
+      "chips": [
+        [
+          "입력",
+          "저장값 V7"
+        ],
+        [
+          "검사",
+          "검증값 비교"
+        ],
+        [
+          "결과",
+          "인증 성공 또는 실패"
+        ]
+      ],
+      "bookmark": 1
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "세션 발급",
+      "role": "해 보기",
+      "title": "인증 후 서버가 무작위 세션 표식을 나눠 줍니다",
+      "body": "인증된 사용자 7을 기억하려고 서버가 추측하기 어려운 무작위 표식을 발급합니다. 그림의 S는 그 표식을 뜻하며, 서버는 S와 7의 대응을 저장하고 브라우저에는 S만 쿠키로 줍니다.",
+      "takeaway": "같은 S가 브라우저 쿠키와 서버의 S → 7에 있는지 보세요.",
+      "description": "서버가 인증된 사용자 7에게 세션을 발급합니다. 서버의 세션 표에는 S → 7이 저장되고 브라우저에 S 쿠키가 도착합니다.",
+      "chips": [
+        [
+          "입력",
+          "사용자 7"
+        ],
+        [
+          "검사",
+          "세션 S 발급"
+        ],
+        [
+          "결과",
+          "쿠키와 대응표"
+        ]
+      ],
+      "bookmark": 6
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "사용자 찾기",
+      "role": "답",
+      "title": "쿠키의 S로 서버가 사용자 7을 찾습니다",
+      "body": "다음 주문 요청에는 브라우저가 쿠키 S를 함께 보냅니다. 서버는 세션 표에서 사용자 7을 찾고, 주문 표에서 소유자가 7인 항목만 읽어 주문 502를 보여 줍니다.",
+      "takeaway": "S → 7에서 주문의 소유자 7로 이어지는 값을 보세요.",
+      "description": "브라우저의 쿠키 S가 사용자 7에 대응합니다. 서버가 소유자 7의 주문만 조회하고 주문 502를 브라우저로 보냅니다.",
+      "chips": [
+        [
+          "입력",
+          "쿠키 S"
+        ],
+        [
+          "검사",
+          "S → 사용자 7"
+        ],
+        [
+          "결과",
+          "주문 502"
+        ]
+      ],
+      "bookmark": 2,
+      "links": [
+        {
+          "label": "웹 앱의 구조",
+          "href": "../platforms/webapp.html"
+        }
+      ]
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "권한 확인",
+      "role": "사례",
+      "title": "로그인한 사람도 자신의 주문만 읽을 수 있습니다",
+      "body": "세션의 사용자는 7인데 주문 503의 소유자는 9입니다. 서버는 두 번호가 달라 이 예에서는 403을 돌려주고 주문 내용은 보내지 않습니다.",
+      "takeaway": "인증된 사용자 7과 별도로 읽은 소유자 9가 어디서 비교되는지 보세요.",
+      "description": "서버는 유효한 세션 S에서 사용자 7을 찾습니다. 주문 503의 소유자가 9여서 7과 9를 비교해 403을 반환합니다.",
+      "chips": [
+        [
+          "입력",
+          "유효한 S"
+        ],
+        [
+          "검사",
+          "사용자 7 ≠ 주인 9"
+        ],
+        [
+          "결과",
+          "403 · 권한 없음"
+        ]
+      ],
+      "bookmark": 3
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "인증부터 확인",
+      "role": "사례",
+      "title": "유효한 세션이 없으면 로그인부터 필요합니다",
+      "body": "이번 요청에는 쿠키가 없어서 서버가 사용자를 찾지 못합니다. 이 앱은 주문의 소유자를 비교하기 전에 401과 로그인 안내를 돌려보냅니다.",
+      "takeaway": "쿠키가 없는 경로에 주문 내용이나 소유자 비교가 나오지 않는지 보세요.",
+      "description": "쿠키 없는 주문 요청이 서버에 도착합니다. 사용자를 확인하지 못하므로 주문 표를 열지 않고 401을 돌려줍니다.",
+      "chips": [
+        [
+          "입력",
+          "쿠키 없음"
+        ],
+        [
+          "검사",
+          "사용자 확인 실패"
+        ],
+        [
+          "결과",
+          "401 · 로그인 필요"
+        ]
+      ],
+      "bookmark": 7
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "검색값 따로 두기",
+      "role": "사례",
+      "title": "검색 이름과 질의 구조를 따로 보냅니다",
+      "body": "서버는 WHERE name = ?처럼 값을 넣을 칸이 하나 있는 질의를 준비합니다. O’Neil이라는 이름은 질의 구조와 별도로 보내는 값 하나입니다. 데이터베이스는 그 값을 SQL 명령으로 읽지 않습니다.",
+      "takeaway": "질의의 물음표 한 칸과 O’Neil 값 하나가 어디에서 만나는지 보세요.",
+      "description": "고정된 조건 WHERE name = ?와 검색 이름 O’Neil이 별도 경로로 값 슬롯에 들어갑니다.",
+      "chips": [
+        [
+          "입력",
+          "O’Neil"
+        ],
+        [
+          "검사",
+          "값 슬롯 하나"
+        ],
+        [
+          "결과",
+          "구조와 값 분리"
+        ]
+      ],
+      "bookmark": 8,
+      "links": [
+        {
+          "label": "관계형 데이터베이스와 SQL",
+          "href": "../database/sql.html"
+        }
+      ]
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "한 이름 비교",
+      "role": "정리",
+      "title": "따옴표도 이름의 일부로 비교합니다",
+      "body": "데이터베이스는 O’Neil 전체를 이름 하나로 비교합니다. 이 예에서는 이름이 같은 18번 행 한 개가 나오고 브라우저는 그 행을 보여 줍니다.",
+      "takeaway": "따옴표가 그대로 남고 18번 한 행만 오는지 보세요.",
+      "description": "값 슬롯의 O’Neil을 데이터베이스가 이름 전체로 비교합니다. 일치하는 18번 한 행이 브라우저에 표시됩니다.",
+      "chips": [
+        [
+          "입력",
+          "O’Neil"
+        ],
+        [
+          "검사",
+          "전체 이름 일치"
+        ],
+        [
+          "결과",
+          "18번 한 행"
+        ]
+      ],
+      "bookmark": 4
+    }
+  ]
+};
 
-
-
-// Convert from screen pixels to fixed viewport coordinates, accounting for SVG letterboxing.
-
-
-// A press that starts on a switch and ends without moving toggles that switch.
-// Track the press separately so clicking still works after a drag captures the pointer.
-let tap = null;
-viewport.addEventListener('pointerdown', (event) => {
-  const target = event.target.closest?.('[data-input]');
-  tap = target && event.button === 0 && event.isPrimary
-    ? { input: target.dataset.input, x: event.clientX, y: event.clientY, id: event.pointerId }
-    : null;
-});
-viewport.addEventListener('pointerup', (event) => {
-  if (tap && tap.id === event.pointerId && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 8) {
-    toggleInput(tap.input);
+const AuthStage=(()=>{
+  const {P,make,result,textWidth,INK}=Stage;
+  const user=7,salt='S7',savedVerifier='V7',session='S',search='O’Neil';
+  const owners={502:7,503:9};
+  const allow=(identity,owner)=>identity===undefined?401:identity===owner?200:403;
+  const colors={
+    browser:['#dfede5','#f4fbf7','#c2d9cb','#547663'],
+    server:['#e2edf8','#f1f7fe','#c4d6ec','#526f8d'],
+    database:['#f5ecd8','#fff8e9','#e7cea1','#826a42'],
+    value:['#efe6f8','#faf4fc','#d7c4e8','#735a8b'],
+    denied:['#f7e7e2','#fff3ee','#e6c2b9','#956055'],
+  };
+  function ink(g,x,y,value,size,limit,attrs={}){
+    const style={x,y,fill:INK,'font-size':size,'font-weight':750,'text-anchor':'middle',...attrs};
+    if(textWidth(String(value),size,750)>limit){
+      style.textLength=limit;
+      style.lengthAdjust='spacingAndGlyphs';
+    }
+    make('text',style,g).textContent=value;
   }
-  tap = null;
-});
-viewport.addEventListener('pointercancel', () => { tap = null; });
-
-enableCameraDrag();
-
-
-
-byId('zoom-in').onclick = () => zoomBy(.25);
-byId('zoom-out').onclick = () => zoomBy(-.25);
-viewport.addEventListener('keydown', (event) => {
-  if (event.ctrlKey || event.metaKey || event.altKey) return;
-  const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-  const direction = directions[event.key];
-  if (direction && camera.zoom > 1) {
-    event.preventDefault();
-    setCamera(camera.x + direction[0] * 28 / camera.zoom, camera.y + direction[1] * 28 / camera.zoom, camera.zoom);
-  } else if (event.key === '+' || event.key === '=' || event.key === '-') {
-    event.preventDefault();
-    zoomBy(event.key === '-' ? -.25 : .25);
-  } else if (event.key === '0') {
-    event.preventDefault();
-    resetView();
+  function panel(g,e){
+    const [fill,rim,depth,edge]=colors[e.denied?'denied':e.type],{w,h}=e,l=-w/2,r=w/2,t=-h/2;
+    const box=make('g',{class:'cg-solid'},g);
+    if(e.type==='database'){
+      const b=h/2,cap=14;
+      make('path',{d:`M${l},${t+cap} V${b-cap} A${r},${cap} 0 0 0 ${r},${b-cap} V${t+cap} Z`,
+        fill,stroke:edge,'stroke-width':1.7},box);
+      make('ellipse',{cx:0,cy:t+cap,rx:r,ry:cap,fill:rim,stroke:edge,'stroke-width':1.7},box);
+      return box;
+    }
+    make('path',{d:`M${l},${t} l9,-8 h${w} l-9,8 z`,fill:rim,stroke:edge,'stroke-width':1.6},box);
+    make('path',{d:`M${r},${t} l9,-8 v${h} l-9,8 z`,fill:depth,stroke:edge,'stroke-width':1.6},box);
+    make('rect',{x:l,y:t,width:w,height:h,rx:7,fill,stroke:edge,'stroke-width':1.6},box);
+    if(e.type==='browser'){
+      for(let i=0;i<3;i++)make('circle',{cx:l+16+i*12,cy:t+17,r:3.6,fill:edge},box);
+      make('rect',{x:l+9,y:t+44,width:w-18,height:h-53,rx:4,fill:'#fcfdfa',stroke:depth},box);
+    }
+    if(e.type==='server'){
+      make('rect',{x:l+12,y:t+13,width:13,height:h-26,rx:4,fill:depth,stroke:edge},box);
+      for(let i=0;i<3;i++)make('circle',{cx:l+18.5,cy:t+28+i*18,r:3.2,fill:edge},box);
+    }
+    return box;
   }
-});
-setCamera(0, 0, 1);
-// Code on its way to the CPU. Each step is a row of stations (files and tools) and a list of stages.
-// A stage carries the work from one station to the next (`from` → `to`, `label` on the moving dot),
-// then shows what the work looks like now (`title`, `lines`) and what each station holds (`holds`).
-// `ask` is a prediction answered before the stage runs; `error` marks a stage that stops with an error.
-const kinds = { app: '응용', layer: '계층', wire: '전선', router: '라우터' };
-// A message travels down the sender's layers, across the wire, and up the receiver's layers.
-// Each layer adds (or removes) its own header; the work panel shows the nested envelopes.
-// Login, sessions, permission checks and SQL injection in the 6.9 shop. Every request goes browser →
-// server → database and back; the work panel shows the request, the stored rows and the server's checks.
-const S = [['b', '브라우저', 'app'], ['api', '서버', 'layer'], ['db', '데이터베이스', 'router']];
-const lesson = [
-  {
-    label: '비밀번호 확인',
-    readingDiagram: {
-      title: "서버는 저장된 검증값과 새 계산값을 비교한다",
-      description: "서버가 사용자 7의 소금과 저장된 검증값을 읽는다. 입력 비밀번호를 같은 소금으로 계산해 일치할 때만 인증한다.",
-      nodes: [
-        ["a0", 107, 100, 178, 48, ["DB: 사용자 7", "소금 S7 · 저장값 V7"], "plain"],
-        ["a1", 310, 100, 187, 48, ["비밀번호용 해시", "입력 + 같은 소금 S7"], "plain"],
-        ["a2", 513, 100, 175, 48, ["V7과 같음", "인증 성공"], "active"],
-        ["b0", 107, 198, 178, 28, ["같은 사용자와 소금"], "plain"],
-        ["b1", 310, 198, 187, 28, ["다른 입력으로 계산"], "plain"],
-        ["b2", 513, 198, 175, 48, ["V7과 다름", "인증 실패"], "blocked"],
-      ],
-      edges: [
-        ["a0", "a1", "plain"],
-        ["a1", "a2", "active"],
-        ["b0", "b1", "plain"],
-        ["b1", "b2", "blocked"],
-      ],
-    },
-    readingStage: 4,
-    note: ['비밀번호 입력', ' → ', '서버가 같은 계산으로 해시', ' → ', 'DB에 저장된 해시와 같음', ' → ', '로그인됨'],
-    title: '서버는 비밀번호 대신 해시를 저장해 비교한다',
-    body: '로그인은 "당신이 정말 그 사람인가"를 확인하는 인증입니다. 비밀번호는 HTTPS(6.11)로 암호화되어 서버에 갑니다. 서버는 비밀번호를 그대로 저장하지 않고, 되돌릴 수 없는 해시 함수에 소금(사람마다 다른 임의 값)을 섞어 만든 값만 저장합니다. 로그인할 때 들어온 비밀번호로 같은 계산을 해서 저장된 값과 같은지 비교합니다.',
-    takeaway: '데이터베이스에는 "$2b$12$Qx…" 같은 해시만 있고 비밀번호는 어디에도 없습니다. 데이터베이스가 통째로 유출되어도 공격자는 비밀번호를 바로 알 수 없습니다. 4.5의 해시 함수와 비슷하지만, 일부러 느리고 거꾸로 계산할 수 없게 만든 것을 씁니다.',
-    description: '왼쪽부터 브라우저, 서버, 데이터베이스가 놓여 있습니다. 로그인 요청이 서버에서 해시로 바뀌어 저장된 값과 비교됩니다.',
-    stations: S,
-    start: { title: 'users 표 (저장된 것)', lines: ['id | email           | password_hash', '7  | jiu@example.com | $2b$12$Qx9…(소금 포함 해시)'], holds: { db: '해시만 저장' } },
-    stages: [
-      { from: 'b', to: 'api', label: 'POST /login', title: '로그인 요청', lines: ['POST /api/login (HTTPS로 암호화됨)', '{"email": "jiu@example.com", "password": "pencil-42-blue"}'], text: '브라우저가 이메일과 비밀번호를 HTTPS로 보냅니다.', holds: { api: '로그인 요청' } },
-      { from: 'api', to: 'db', label: '해시 찾기', title: '저장된 해시 꺼내기', lines: ['SELECT id, password_hash FROM users WHERE email = ?', '→ id 7, $2b$12$Qx9…'], text: '서버가 그 이메일의 해시를 꺼냅니다.', holds: { db: 'id 7 해시' } },
-      { from: 'db', to: 'api', label: '$2b$12$Qx9…', title: '같은 계산으로 비교', lines: ['해시("pencil-42-blue" + 저장된 소금) = $2b$12$Qx9…', '저장된 값과 같음 → 인증 성공'], text: '들어온 비밀번호로 같은 계산을 해 보니 저장된 값과 같습니다.', holds: { api: '인증 성공' },
-        ask: { q: '서버가 비밀번호를 그대로 저장하지 않고 해시만 저장하는 까닭은?', choices: ['데이터베이스가 유출되어도 비밀번호를 바로 알 수 없게', '저장 공간을 아끼려고'], answer: '데이터베이스가 유출되어도 비밀번호를 바로 알 수 없게', why: '해시는 거꾸로 계산할 수 없습니다. 같은 비밀번호를 다른 사이트에서도 쓰는 사람을 지켜 줍니다.' } },
-      { from: 'api', to: 'b', label: '200 로그인됨', title: '로그인 성공', lines: ['200 OK', '(다음 단계: 로그인 상태를 어떻게 기억할까?)'], text: '로그인에 성공했습니다.', holds: { b: '로그인됨' },
-        ask: { q: '두 사람이 같은 비밀번호를 써도 저장된 해시가 서로 다른 까닭은?', choices: ['사람마다 다른 소금을 섞어서', '해시 함수가 매번 무작위라서'], answer: '사람마다 다른 소금을 섞어서', why: '소금 덕분에 미리 계산해 둔 "비밀번호 → 해시" 표로 한꺼번에 풀 수 없습니다.' } },
-    ],
-  },
-  {
-    label: '세션',
-    readingDiagram: {
-      title: "세션 표식은 서버의 사용자 항목을 가리킨다",
-      description: "서버가 발급한 표식 S를 브라우저 쿠키에 넣고 서버에 S→7을 기록한다. 이후 요청에서 S를 받아 사용자 7을 찾고 소유자 7의 주문을 돌려준다.",
-      nodes: [
-        ["a0", 107, 100, 178, 28, ["로그인 성공: 사용자 7"], "plain"],
-        ["a1", 310, 100, 178, 28, ["서버가 표식 S를 발급"], "active"],
-        ["a2", 513, 100, 178, 48, ["서버 세션 표", "S → 7"], "active"],
-        ["b0", 107, 198, 178, 28, ["브라우저 쿠키 S"], "plain"],
-        ["b1", 310, 198, 178, 28, ["서버 조회: S → 7"], "active"],
-        ["b2", 513, 198, 178, 28, ["소유자 7의 주문만"], "active"],
-      ],
-      edges: [
-        ["a0", "a1", "active"],
-        ["a1", "a2", "active"],
-        ["b0", "b1", "active"],
-        ["b1", "b2", "active"],
-      ],
-    },
-    readingStage: 5,
-    note: ['세션 번호를 쿠키로 받음', ' → ', '다음 요청에 쿠키', ' → ', '세션 번호로 사용자 7을 찾음', ' → ', '내 주문 1개'],
-    title: '로그인 상태는 추측할 수 없는 세션 번호로 기억한다',
-    body: 'HTTP 요청은 하나하나가 따로입니다. 서버가 "이 요청이 방금 로그인한 그 사람"임을 알려면 표시가 필요합니다. 서버는 로그인에 성공하면 길고 무작위한 세션 번호를 만들어 "이 번호 = 사용자 7"로 기억하고, 브라우저에 쿠키로 줍니다. 브라우저는 이후 모든 요청에 쿠키를 붙여 보냅니다.',
-    takeaway: '세션 번호는 비밀번호와 같습니다. 누가 훔치면 그 사람인 척할 수 있습니다. 그래서 번호를 추측할 수 없게 길고 무작위로 만들고, HTTPS로만 보내고(Secure), 페이지의 자바스크립트가 읽지 못하게(HttpOnly) 합니다.',
-    description: '같은 장면입니다. 서버가 세션 번호를 쿠키로 주고, 이후 요청에 그 쿠키가 따라옵니다.',
-    stations: S,
-    start: { title: '로그인 직후', lines: ['서버: 사용자 7 인증 성공'], holds: { b: '로그인됨', api: '사용자 7 확인' } },
-    stages: [
-      { from: 'api', to: 'db', label: '세션 저장', title: '세션 만들기', lines: ['세션 번호 = 무작위 128비트 → "k3J9…wQ"', 'sessions 표: k3J9…wQ → 사용자 7, 2시간 뒤 만료'], text: '서버가 추측할 수 없는 세션 번호를 만들어 저장합니다.', holds: { db: '세션 1개' } },
-      { from: 'api', to: 'b', label: 'Set-Cookie', title: '쿠키로 건네기', lines: ['Set-Cookie: session=k3J9…wQ; Secure; HttpOnly'], text: '브라우저에 세션 번호를 쿠키로 줍니다.', holds: { b: '쿠키 받음' },
-        ask: { q: '세션 번호를 1, 2, 3처럼 차례대로 주면 어떤 문제가 생길까요?', choices: ['남의 번호를 쉽게 짐작해 그 사람인 척할 수 있다', '아무 문제 없다'], answer: '남의 번호를 쉽게 짐작해 그 사람인 척할 수 있다', why: '내 번호가 41이면 40, 42도 누군가의 세션일 것입니다. 그래서 길고 무작위한 번호를 씁니다.' } },
-      { from: 'b', to: 'api', label: 'GET /api/orders', title: '쿠키가 붙은 요청', lines: ['GET /api/orders', 'Cookie: session=k3J9…wQ'], text: '브라우저가 이후 요청에 쿠키를 자동으로 붙입니다.', holds: { api: '쿠키 확인' } },
-      { from: 'api', to: 'db', label: '세션 찾기', title: '누구인지 확인', lines: ['k3J9…wQ → 사용자 7 (만료 전)', '→ 사용자 7의 주문만 조회'], text: '서버가 세션 번호로 사용자 7임을 알아냅니다.', holds: { db: '사용자 7' } },
-      { from: 'api', to: 'b', label: '주문 목록', title: '내 주문', lines: ['200 OK', '[{"orderId": 502, "total": 2400}]'], text: '사용자 7의 주문만 돌려줍니다.', holds: { b: '내 주문 1개' } },
-    ],
-  },
-  {
-    label: '권한 확인',
-    readingStage: 3,
-    note: ['사용자 7이 GET /orders/503', ' → ', '주문 503의 주인은 사용자 9', ' → ', '403 거절'],
-    noteTone: 'bad',
-    title: '누구인지 확인한 뒤, 그 일을 해도 되는지 따로 확인한다',
-    body: '인증은 "누구인가", 인가(권한 확인)는 "그 사람이 이 일을 해도 되는가"입니다. 주소의 번호만 바꿔 /api/orders/503처럼 남의 주문을 요청할 수도 있습니다. 로그인했다고 끝이 아니라, 서버는 요청마다 그 주문의 주인이 지금 사용자인지 확인해야 합니다. 이 확인을 빠뜨리는 것이 아주 흔한 보안 사고입니다.',
-    takeaway: '사용자 7은 로그인되어 있지만, 주문 503의 주인은 사용자 9라서 403(금지)을 받습니다. 6.9의 "검사는 서버에서"와 같은 원리입니다.',
-    description: '같은 장면입니다. 로그인한 사용자 7이 주소의 번호를 바꿔 남의 주문을 요청합니다.',
-    stations: S,
-    start: { title: '지금 상태', lines: ['사용자 7로 로그인됨 (쿠키 있음)', '주문 502의 주인: 사용자 7 · 주문 503의 주인: 사용자 9'], holds: { b: '사용자 7' } },
-    stages: [
-      { from: 'b', to: 'api', label: 'GET /orders/503', title: '번호를 바꾼 요청', lines: ['GET /api/orders/503', 'Cookie: session=k3J9…wQ'], text: '주소의 502를 503으로 바꿔 요청합니다.', holds: { api: '요청 받음' } },
-      { from: 'api', to: 'db', label: '세션 + 주문', title: '두 가지 확인', lines: ['① 세션 → 사용자 7 (인증 통과)', '② 주문 503의 주인 → 사용자 9'], text: '서버가 누구인지, 그리고 주문의 주인이 누구인지 확인합니다.', holds: { db: '주인 9' },
-        ask: { q: '사용자 7이 주문 503을 요청하면 서버는?', choices: ['403 Forbidden으로 거절한다', '로그인했으니 보여 준다'], answer: '403 Forbidden으로 거절한다', why: '인증(누구인가)은 통과했지만, 인가(주인인가)에서 걸립니다.' } },
-      { from: 'api', to: 'b', label: '403', title: '거절', lines: ['403 Forbidden', '{"error": "이 주문을 볼 권한이 없습니다"}'], error: 'api', text: '주인이 아니므로 거절합니다.', holds: { b: '403 거절', api: '7 ≠ 9' } },
-      { from: 'b', to: 'api', label: '세션 없이', title: '쿠키 없는 요청', lines: ['GET /api/orders/502', '(쿠키 없음)'], reset: 'api', text: '이번에는 로그인하지 않은 브라우저가 요청합니다.', holds: { api: '쿠키 없음' } },
-      { from: 'api', to: 'b', label: '401', title: '로그인 필요', lines: ['401 Unauthorized', '{"error": "로그인이 필요합니다"}'], error: 'api', text: '누구인지 모르므로 401입니다.', holds: { b: '로그인 필요' },
-        ask: { q: '401과 403의 차이는?', choices: ['401은 누구인지 모름, 403은 누구인지 알지만 권한 없음', '둘은 같다'], answer: '401은 누구인지 모름, 403은 누구인지 알지만 권한 없음', why: '401은 인증 실패(로그인하세요), 403은 인가 실패(당신은 안 됩니다)입니다.' } },
-    ],
-  },
-  {
-    label: "입력값 바인딩",
-    readingDiagram: {
-      title: "질의 구조와 검색값을 별도로 전달한다",
-      description: "고정된 질의 구조의 값 슬롯에 O’Neil이라는 이름 하나를 넣는다. 따옴표는 이름의 일부다. 일치하는 이름 한 행만 반환한다.",
-      nodes: [
-        ["a0", 107, 100, 183, 48, ["고정된 조회 구조", "WHERE name = ?"], "plain"],
-        ["a1", 310, 100, 174, 48, ["값 슬롯 1개", "[\"O’Neil\"]"], "active"],
-        ["a2", 513, 100, 177, 48, ["이름 그대로 비교", "O’Neil"], "active"],
-        ["b0", 107, 198, 183, 28, ["검색 결과"], "plain"],
-        ["b1", 310, 198, 174, 28, ["id 18 · O’Neil"], "active"],
-        ["b2", 513, 198, 177, 28, ["일치하는 한 행"], "active"],
-      ],
-      edges: [
-        ["a0", "a1", "active"],
-        ["a1", "a2", "active"],
-        ["b0", "b1", "active"],
-        ["b1", "b2", "active"],
-      ],
-    },
-    readingStage: 4,
-    note: ["검색 이름 O’Neil", " → ", "고정된 질의의 값 하나로 전달", " → ", "일치하는 한 행만 반환"],
-    title: "검색 입력은 질의의 구조와 별개로 전달한다",
-    body: "서버는 매개변수 질의로 고정된 질의 구조와 검색 입력을 별도로 넘깁니다. 이름 O’Neil의 따옴표는 다른 문자와 마찬가지로 이름의 일부입니다. 데이터베이스는 이름 전체를 하나의 값으로 비교해 일치하는 행만 반환합니다.",
-    takeaway: "질의의 구조는 왼쪽에, 검색 이름은 별도의 값 슬롯에 놓입니다. 오른쪽 결과에는 일치하는 O’Neil 한 행만 남습니다.",
-    description: "검색 이름을 하나의 값으로 전달해 같은 이름 한 행을 돌려주는 브라우저, 서버, 데이터베이스의 경로입니다.",
-    stations: S,
-
-    start: { title: '이름 검색', lines: ['검색 이름: O’Neil'], holds: { b: '이름 검색' } },
-    stages: [
-      { from: 'b', to: 'api', label: 'O’Neil', title: '검색 이름 전달', lines: ['검색 이름: O’Neil'], text: '브라우저가 검색 이름을 서버에 보냅니다.', holds: { api: '값 수신' } },
-      { from: 'api', to: 'api', label: '구조 준비', title: '고정된 조건', lines: ['WHERE name = ?'], text: '서버는 검색값과 관계없이 같은 질의 구조를 준비합니다.', holds: { api: '고정된 조건' } },
-      { from: 'api', to: 'db', label: '값 하나', title: '검색값 결합', lines: ['WHERE name = ?', '값: ["O’Neil"]'], text: '검색 이름 전체를 하나의 값 슬롯에 넣습니다.', holds: { db: '값 슬롯 1개' },
-        ask: { q: 'O’Neil의 따옴표를 어떻게 처리할까요?', choices: ['이름의 일부로 보존한다', '이름에서 지운다'], answer: '이름의 일부로 보존한다', why: '이름 전체가 질의 구조와 별도로 전달된 하나의 값입니다.' } },
-      { from: 'db', to: 'api', label: '일치하는 한 행', title: '이름 일치', lines: ['id 18 · O’Neil'], text: 'DB는 전체 이름이 일치하는 한 행을 반환합니다.', holds: { db: '일치하는 한 행' } },
-      { from: 'api', to: 'b', label: '200', title: '검색 결과', lines: ['200 OK', 'id 18 · O’Neil'], text: '브라우저는 일치하는 이름을 보여 줍니다.', holds: { b: '일치하는 한 행' } },
-    ],
-  },
-];
-
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const state = { index: 0, s: 0, playing: !motion.matches, wait: 0, busy: false, wrong: '', solvedText: '' };
-const progress = lesson.map(() => 0);
-const answered = lesson.map(() => new Set());
-let packets = [];
-let frame = null;
-let lastFrame = null;
-let timers = [];
-
-const project = (x, y, z = 0) => [14 * (x + y), 7 * (x - y) - z];
-const point = (x, y, z) => project(x, y, z).map((value) => +value.toFixed(2)).join(',');
-const flat = (u, v, z = 0) => [14 * u, 7 * v - z];
-const mix = (a, b, t) => a + (b - a) * t;
-const laneHeight = 4;
-const gap = 9;   // u between stations
-
-const gridLines = [];
-for (let i = -24; i <= 40; i += 2) gridLines.push(`M${point(i, -24, 0)}L${point(i, 40, 0)}M${point(-24, i, 0)}L${point(40, i, 0)}`);
-byId('grid').setAttribute('d', gridLines.join(''));
-
-
-let plates = [];
-
-// ---------- Scene: stations in a row ----------
-const shapeOf = { app: [1.1, 14], layer: [1.1, 10], wire: [1.2, 5], router: [1.1, 12] };
-let views = {};
-const stationU = (id) => lesson[state.index].stations.findIndex(([sid]) => sid === id) * gap;
-function buildScene() {
-  for (const id of ['casings', 'links', 'nodes', 'packets']) byId(id).replaceChildren();
-  plates = [];
-  packets = [];
-  views = {};
-  const stations = lesson[state.index].stations;
-  const far = (stations.length - 1) * gap;
-  const d = 'M' + [[0, 0], [far, 0]].map(([u, v]) => flat(u, v, laneHeight).join(' ')).join('L');
-  svg('path', { class: 'casing', d }, byId('casings'));
-  svg('path', { class: 'bus', d }, byId('links'));
-  stations.forEach(([id, name, kind], k) => {
-    const [h, H] = shapeOf[kind];
-    const node = svg('g', { class: `node station ${kind}`, transform: `translate(${flat(k * gap, 0).join(' ')})` }, byId('nodes'));
-    drawShadow(node, h);
-    drawBox(node, h, H);
-    if (kind === 'file') {
-      // Lines of text on a sheet.
-      for (let r = 0; r < 3; r++) {
-        const y = -h + .45 + r * .5;
-        svg('path', { class: 'sheet-line', d: `M${point(-h + .35, y, H)}L${point(h - .35 - (r === 2 ? .5 : 0), y, H)}` }, node);
+  function outlines(e){
+    const [x,y]=P(e.x,e.y),l=x-e.w/2,r=x+e.w/2,t=y-e.h/2,b=y+e.h/2;
+    if(e.type==='database'){
+      const rim=(center,start)=>Array.from({length:9},(_,i)=>{
+        const angle=start+Math.PI*i/8;
+        return [x+e.w/2*Math.cos(angle),center+14*Math.sin(angle)];
+      });
+      return [[...rim(t+14,Math.PI),...rim(b-14,0)]];
+    }
+    return [[[l,t],[l+9,t-8],[r+9,t-8],[r+9,b-8],[r,b],[l,b]]];
+  }
+  function draw(g,e){
+    const box=panel(g,e),top=-e.h/2,w=e.w;
+    const controls=e.type==='browser'||e.type==='server',base=e.type==='database'?83:78;
+    ink(box,controls?15:0,top+(e.type==='database'?47:34),e.title,34,w-(controls?69:25));
+    const content=e.reveal?result(box):box;
+    for(const [i,value] of e.lines.entries()){
+      const y=top+base+i*39,selected=e.mark===i;
+      if(selected){
+        const x=-w/2+(e.type==='server'?37:13),pad=e.type==='server'?54:26;
+        make('rect',{x,y:y-27,width:w-pad,height:34,rx:4,fill:e.denied?'#f4d3c8':'#e8d8f3',
+          'data-highlight':i},content);
       }
+      ink(content,e.type==='server'?15:0,y,value,32,w-(e.type==='server'?59:29));
     }
-    if (kind === 'cpu') {
-      const mark = [[-.45, -.45, H], [.45, -.45, H], [.45, .45, H], [-.45, .45, H]];
-      svg('polygon', { points: mark.map((p) => point(...p)).join(' '), fill: '#c9b46b', opacity: .85 }, node);
+  }
+  const types=Object.fromEntries(['browser','server','database','value'].map(type=>[type,{draw,outlines}]));
+  function put(s,id,type,x,y,w,h,title,lines,options={}){
+    s.ents[id]={type,x:x/28+y/14,y:x/28-y/14,w,h,title,lines,...options};
+  }
+  function send(s,id,from,to,value,phase=0,tone='teal'){
+    s.links[id]={from,to,phase,carry:{value,tone}};
+  }
+  function makeVerifier(s){
+    put(s,'account','database',-425,-147,352,185,'계정 저장소 · 사용자 7',['소금 '+salt,'저장값 '+savedVerifier],{mark:0});
+    put(s,'input','browser',-425,136,330,168,'브라우저 · 로그인',['사용자 7','비밀번호 ••••••']);
+    put(s,'hash','server',-1,0,296,164,'서버 · 비밀번호용 해시',['입력 + 소금 '+salt,'비교할 값 계산'],{mark:0});
+    put(s,'computed','value',445,0,309,152,'새로 계산한 값',[savedVerifier],{mark:0,reveal:true});
+    send(s,'password','input','hash','HTTPS · 입력');
+    send(s,'salt','account','hash',salt,0,'violet');
+    send(s,'verifier','hash','computed',savedVerifier,1,'violet');
+  }
+  function comparison(s){
+    put(s,'stored','database',25,3,255,112,'계정 저장소',['저장값 '+savedVerifier],{mark:0});
+    const paths=[
+      ['match',-196,savedVerifier,'새 값 V7 = 저장값 V7','인증 성공'],
+      ['mismatch',202,'Vx','새 값 Vx ≠ 저장값 V7','인증 실패'],
+    ];
+    for(const [id,y,value,check,answer] of paths){
+      const denied=value!==savedVerifier;
+      put(s,id+'Fresh','value',-484,y,296,141,'새로 계산한 값',[value],{mark:0});
+      put(s,id+'Check','server',34,y,262,137,'서버 · 비교',[check],{mark:0,denied});
+      put(s,id,'value',451,y,282,149,answer,[denied?'로그인 상태 없음':'사용자 7 확인'],{denied,reveal:true});
+      send(s,id+'Stored','stored',id+'Check',savedVerifier,0,'violet');
+      send(s,id+'Input',id+'Fresh',id+'Check',value);
+      send(s,id+'Compared',id+'Check',id,answer,1,denied?'teal':'violet');
     }
-    addPlate(node, 'tag station-tag', 0, 14 * h + 16, name, { round: true });
-    const holds = addPlate(node, 'tag holds', 0, -H - 14 * h - 14, '', { pad: 1.2 });
-    views[id] = { node, holds };
-  });
-  const left = -60, right = 14 * far + 60, top = -78, bottom = 52;
-  const scale = Math.min(1.9, 590 / (right - left), 268 / (bottom - top));
-  const x = 310 - scale * (left + right) / 2, y = 140 - scale * (top + bottom) / 2;
-  byId('world').setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${scale.toFixed(3)})`);
-}
-
-// ---------- The moving dot ----------
-function travel(fromU, toU, label, done) {
-  if (motion.matches) { done(); return; }
-  const group = svg('g', { class: 'packet-group' }, byId('packets'));
-  svg('circle', { class: 'packet-halo', r: 8.5 }, group);
-  svg('circle', { class: 'packet', r: 4.4 }, group);
-  svg('text', { class: 'packet-label', y: -10 }, group).textContent = label;
-  packets.push({ group, fromU, toU, start: performance.now(), ms: 950, done });
-  kick();
-}
-// Callbacks run after the list is updated, so a callback that starts a new trip is not lost.
-function movePackets(now) {
-  const finished = [];
-  packets = packets.filter((packet) => {
-    const t = (now - packet.start) / packet.ms;
-    if (t >= 1) { packet.group.remove(); finished.push(packet.done); return false; }
-    const ease = t * t * (3 - 2 * t);
-    const clearance = 1.3 * Math.sign(packet.toU - packet.fromU);
-    const [x, y] = flat(mix(packet.fromU + clearance, packet.toU - clearance, ease), 0, laneHeight);
-    packet.group.setAttribute('transform', `translate(${x} ${y})`);
-    return true;
-  });
-  finished.forEach((done) => done());
-}
-
-// ---------- State after s stages ----------
-function paint() {
-  const step = lesson[state.index];
-  const preview = document.querySelector(motion.matches ? '.workspace.course-reading' : '.workspace.course-reading.course-step-preview');
-  const shown = preview ? step.readingStage : state.s;
-  const { holds, errors, view } = snapshot(shown);
-  const last = step.stages[shown - 1];
-  for (const [id] of step.stations) {
-    setPlate(views[id].holds, holds[id] ?? '');
-    views[id].holds.group.classList.toggle('error', errors.has(id));
-    views[id].node.classList.toggle('error', errors.has(id));
-    views[id].node.classList.toggle('active', last ? last.to === id : id === step.stations[0][0]);
   }
-  // The still picture names what was sent and checked, so the badges read as the result of that run.
-  byId('example-note')?.remove();
-  if (preview) exampleNote(step.note, step.noteTone);
-  byId('work-title').textContent = view.title;
-  byId('work').replaceChildren(...view.lines.map((line) => Object.assign(document.createElement('li'), { textContent: line })));
-  byId('work-panel').classList.toggle('error', Boolean(last?.error));
-  byId('readout').textContent = last ? last.text : '"다음 단계"를 누르면 패킷이 오갑니다.';
-  const finished = state.s >= step.stages.length;
-  const blocked = !state.playing && (finished || state.busy || Boolean(pendingAsk()));
-  byId('run-stage').disabled = blocked;
-  byId('run-stage').textContent = finished ? '끝까지 왔습니다' : '다음 단계';
-  [...byId('stage-list').children].forEach((li, k) => {
-    li.classList.toggle('done', k < state.s);
-    li.classList.toggle('current', k === state.s);
-  });
-}
-
-function runStage(done) {
-  const step = lesson[state.index];
-  const stage = step.stages[state.s];
-  if (!stage || state.busy) return;
-  state.busy = true;
-  views[stage.from].node.classList.add('active');
-  travel(stationU(stage.from), stationU(stage.to), stage.label, () => {
-    state.s++;
-    state.busy = false;
-    paint();
-    byId('announcement').textContent = stage.text;
-    done?.();
-  });
-  paint();
-}
-
-// ---------- Predictions ----------
-function pendingAsk() {
-  if (state.playing) return null;
-  const stage = lesson[state.index].stages[state.s];
-  return stage?.ask && !answered[state.index].has(state.s) ? stage.ask : null;
-}
-const asksCount = () => lesson[state.index].stages.filter((stage) => stage.ask).length;
-function syncTask() {
-  const choices = byId('try-choices');
-  choices.replaceChildren();
-  const ask = pendingAsk();
-  if (ask && !state.busy) {
-    byId('try').classList.remove('solved');
-    byId('try-text').textContent = ask.q;
-    byId('try-result').textContent = state.wrong || state.solvedText;
-    for (const choice of ask.choices) {
-      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'action choice-button', textContent: choice });
-      button.addEventListener('click', () => answer(choice));
-      choices.append(button);
-    }
-  } else if (state.solvedText) {
-    byId('try').classList.add('solved');
-    byId('try-text').textContent = state.solvedText;
-    byId('try-result').textContent = '';
-  } else {
-    byId('try').classList.remove('solved');
-    byId('try-result').textContent = '';
-    byId('try-text').textContent = state.s >= lesson[state.index].stages.length
-      ? (progress[state.index] >= asksCount() ? '이 단계의 예측을 모두 맞혔습니다. 처음부터 다시 볼 수도 있습니다.' : '처음부터를 눌러 다시 해 보세요.')
-      : '"다음 단계"를 눌러 요청을 하나씩 보내 보세요. 중간에 예측 문제가 나옵니다.';
+  function issue(s){
+    put(s,'verified','value',-505,32,232,156,'인증 성공',['사용자 7']);
+    put(s,'api','server',-143,32,266,172,'서버 · 발급',['세션 ID '+session,'Set-Cookie: session=S']);
+    put(s,'mailbox','database',424,-135,315,155,'서버의 세션 표',['S → 사용자 7'],{mark:0,reveal:true});
+    put(s,'browser','browser',424,132,337,191,'브라우저 · 쿠키',['쿠키 값 S','Secure · HttpOnly'],{mark:0,reveal:true});
+    send(s,'login','verified','api','사용자 7');
+    send(s,'sessionRecord','api','mailbox','S → 사용자 7',1,'violet');
+    send(s,'sessionCookie','api','browser','Set-Cookie · S',2);
   }
-}
-function answer(choice) {
-  const ask = pendingAsk();
-  if (!ask) return;
-  if (choice !== ask.answer) {
-    state.wrong = `✗ ${choice}이(가) 아닙니다. 다시 골라 보세요.`;
-    byId('announcement').textContent = state.wrong;
-    syncTask();
-    return;
+  function orderAccess(s,id){
+    const owner=owners[id],status=allow(user,owner),denied=status!==200;
+    put(s,'browserRequest','browser',-474,116,328,168,'브라우저 · 주문 요청',
+      ['쿠키 '+session,'주문 #'+id]);
+    put(s,'sessionTable','server',-32,116,306,159,'서버 · 세션 조회',['S → 사용자 7'],{mark:0});
+    put(s,'database','database',440,0,350,181,'데이터베이스 · 주문 표',
+      ['주문 #'+id,'소유자 '+owner],{mark:1});
+    put(s,'reply','server',-32,-143,306,170,'서버 · 소유자 비교',
+      [denied?'사용자 7 ≠ 소유자 9':'사용자 7 = 소유자 7',denied?'403 Forbidden':'200 OK'],{mark:0,denied});
+    put(s,'result','browser',-474,-143,328,163,'브라우저 · 결과',
+      denied?['403 · 권한 없음']:['주문 #'+id,'200 OK'],{denied,reveal:true});
+    send(s,'incoming','browserRequest','sessionTable','쿠키 S');
+    send(s,'identity','sessionTable','reply','사용자 7',1);
+    send(s,'readOwner','sessionTable','database',denied?'주문 503의 소유자':'소유자 7의 주문',1,'violet');
+    send(s,'readResult','database','reply',denied?'소유자 9':'주문 502 · 소유자 7',2,'violet');
+    send(s,'http','reply','result',String(status),3);
   }
-  state.wrong = '';
-  answered[state.index].add(state.s);
-  progress[state.index] = answered[state.index].size;
-  state.solvedText = `✓ 맞았습니다. ${ask.why}`;
-  byId('announcement').textContent = state.solvedText;
-  runStage(() => syncTask());
-  syncTask();
-}
-
-// Taking over from the demo starts the learner's own run from the beginning, so no prediction is skipped.
-byId('run-stage').onclick = () => {
-  takeOver();
-  if (state.busy || pendingAsk()) { syncTask(); return; }
-  state.solvedText = '';
-  runStage(() => syncTask());
-  syncTask();
-};
-byId('restart').onclick = () => {
-  state.playing = false;
-  resetRun();
-  syncPlayback();
-  byId('announcement').textContent = '처음부터 다시 시작합니다.';
-};
-
-// ---------- Demo ----------
-
-// ---------- Steps and routing ----------
-function goToStep(index) {
-  if (index < 0 || index >= lesson.length || index === state.index) return;
-  history.pushState(null, '', `#/auth/${index + 1}`);
-  showStep(index);
-}
-const stepButtons = lesson.map(({ label }, index) => {
-  const listItem = document.createElement('li');
-  const button = document.createElement('button');
-  button.type = 'button';
-  const number = document.createElement('span');
-  number.className = 'step-number';
-  number.textContent = index + 1;
-  button.append(number, document.createTextNode(label));
-  button.addEventListener('click', () => goToStep(index));
-  listItem.append(button);
-  byId('steps').append(listItem);
-  return button;
-});
-byId('prev').onclick = () => goToStep(state.index - 1);
-byId('next').onclick = () => goToStep(state.index + 1);
-window.addEventListener('hashchange', syncRoute);
-window.addEventListener('popstate', syncRoute);
-motion.addEventListener('change', () => {
-  if (lessonDemoEnabled()) state.playing = true;
-  syncPlayback();
-});
-window.addEventListener('keydown', (event) => {
-  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
-      event.target.closest?.('input, textarea, select, [contenteditable], [role="dialog"]')) return;
-  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-    event.preventDefault();
-    goToStep(state.index + (event.key === 'ArrowRight' ? 1 : -1));
+  function noSession(s){
+    put(s,'browserRequest','browser',-477,88,335,163,'브라우저 · 주문 요청',['쿠키 없음']);
+    put(s,'api','server',-4,1,314,170,'서버 · 세션 조회',['사용자를 찾지 못함'],{denied:true,mark:0});
+    put(s,'result','browser',475,-75,318,159,'브라우저 · 결과',['401 · 로그인 필요'],{denied:true,reveal:true});
+    send(s,'incoming','browserRequest','api','쿠키 없음');
+    send(s,'http','api','result',String(allow(undefined)),1,'violet');
   }
-});
-const initial = routeIndex();
-history.replaceState(null, '', `#/auth/${initial + 1}`);
-state.index = -1;
-showStep(initial, false);
+  function bind(s){
+    put(s,'query','server',-462,-127,354,159,'서버 · 고정된 조건',['WHERE name = ?']);
+    put(s,'input','browser',-462,127,354,158,'브라우저 · 검색 이름',[search]);
+    put(s,'statement','value',26,0,385,190,'매개변수 질의',['구조 · WHERE name = ?','값 1개 · '+search],
+      {mark:1,reveal:true});
+    put(s,'db','database',527,0,279,155,'데이터베이스',['값 슬롯 하나']);
+    send(s,'prepared','query','statement','고정된 조건');
+    send(s,'value','input','statement',search,0,'violet');
+    send(s,'bound','statement','db','값 1개 · '+search,1);
+  }
+  function matchName(s){
+    put(s,'bound','value',-522,101,324,180,'매개변수 질의',['WHERE name = ?','값 1개 · '+search],{mark:1});
+    put(s,'db','database',-52,72,336,186,'데이터베이스 · 이름 비교',['이름 전체 · '+search,'일치 1행'],{mark:0});
+    put(s,'reply','server',-5,-166,323,145,'서버 · 검색 응답',['200 OK']);
+    put(s,'browser','browser',473,-160,326,170,'브라우저 · 검색 결과',['id 18 · '+search,'일치하는 한 행'],{mark:0,reveal:true});
+    send(s,'lookup','bound','db',search);
+    send(s,'matchedRow','db','reply','id 18 · '+search,1,'violet');
+    send(s,'display','reply','browser','200 · id 18',2);
+  }
+  function sceneOf(step){
+    const s={ents:{},links:{}};
+    const scenes=[makeVerifier,comparison,issue,()=>orderAccess(s,502),()=>orderAccess(s,503),noSession,bind,matchName];
+    scenes[lesson.steps.indexOf(step)](s);
+    return s;
+  }
+  Stage.create({steps:lesson.steps,scene:sceneOf,types,pad:60});
+  return {sceneOf,owners,allow,search};
+})();
 </script>
 </body>
 </html>

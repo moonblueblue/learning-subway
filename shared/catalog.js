@@ -4744,9 +4744,11 @@ const courseCatalog = {
           "id": "sharding",
           "title": "샤딩",
           "titleEn": "Sharding",
-          "question": "데이터를 여러 DB에 나누면 요청은 어디로 갈까?",
-          "format": "실험",
-          "requires": [],
+          "question": "사용자 번호와 이메일로 찾을 때 각각 어느 데이터베이스로 가야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "system-design/replication"
+          ],
           "page": "system-design/sharding.html"
         },
         {

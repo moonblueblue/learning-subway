@@ -4,115 +4,50 @@
 <meta charset="utf-8">
 <script src="../shared/device-access.js?v=1f73c765843f36b1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="재귀 피보나치의 반복 계산, 메모이제이션, 표를 아래부터 채우기, 동적 계획법이 맞는 문제까지 문제로 익혀 보세요.">
-<title>동적 계획법 · 레슨 4.9</title>
-<style>
-:root{color-scheme:light;--ink:#142620;--muted:#43574f;--border:#cbd9d0;--paper:#f4f7ef;--panel:#fff;--accent:#0f766e;--request:#187959;--response:#5362a0;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-button{font:inherit;color:inherit;cursor:pointer}
-button:disabled,button[aria-disabled=true]{cursor:default;opacity:.5}
-:focus-visible{outline:3px solid #a24c14;outline-offset:3px}
-.shell{max-width:1280px;margin:auto;padding:clamp(16px,2.5vw,32px)}
-header{margin-bottom:20px}
-h1,h2,p{margin:0}
-.eyebrow{color:var(--accent);font-size:.875rem;font-weight:700;margin-bottom:6px}
-h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.12;letter-spacing:-.065em}
-header p.lead{color:var(--muted);margin-top:10px}
-.workspace{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(360px,1fr);gap:20px;align-items:stretch}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;overflow:hidden}
-.actions,.navigation{display:flex;gap:8px;flex-wrap:wrap}
-.action{border:1px solid #9fb7a9;background:white;border-radius:9px;padding:7px 12px;min-height:44px;font-size:.875rem;font-weight:650}
-.action:hover:not(:disabled):not([aria-disabled=true]){background:#e4f3f1}
-.primary{background:var(--accent);color:white;border-color:var(--accent)}
-.primary:hover:not(:disabled){background:#115e59}
-.timeline{padding:15px 18px}
-.timeline-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.timeline-top span{font:700 .875rem var(--mono);color:var(--muted)}
-.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;margin:0;gap:8px}
-.steps button{height:100%;min-height:52px;text-align:left;width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:#f6f8f5;font-size:.875rem;line-height:1.45;display:flex;gap:7px;align-items:center}
-.steps button:hover{border-color:var(--accent)}
-.steps button[aria-current=step]{background:#d5efeb;border-color:var(--accent);font-weight:750}
-.step-number{font:700 .875rem var(--mono);color:var(--accent)}
-.explanation{padding:clamp(20px,2.4vw,32px);display:flex;flex-direction:column;gap:20px}
-.explanation h2{font-size:clamp(1.5rem,2.3vw,2.1rem);letter-spacing:-.055em;line-height:1.3}
-.explanation p{color:var(--muted);font-size:1.0625rem;line-height:1.75}
-.takeaway p{font-size:1rem}
-.takeaway{padding:12px 14px;background:#e9f5f3;border-left:3px solid var(--accent);border-radius:0 9px 9px 0}
-.takeaway strong{display:block;color:var(--accent);font-size:.875rem}
-.navigation{justify-content:space-between;margin-top:auto;padding-top:8px}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-
-.stage-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
-.stage-top h2{font-size:1rem}
-.score{color:var(--accent);font:700 .875rem var(--mono)}
-.case{margin:18px;padding:16px 18px;border-radius:14px;background:#e9f5f3;border:1px solid var(--border);display:grid;gap:6px}
-.case strong{color:var(--accent);font-size:.875rem}
-.case p{font-size:1.125rem;line-height:1.6;color:var(--ink)}
-.items{list-style:none;margin:0;padding:0 18px 18px;display:grid;gap:10px}
-.item{border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:grid;gap:8px;background:#fff}
-.item-top{display:flex;gap:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.item-text{font-size:1rem;font-weight:600;flex:1 1 280px}
-.choices{display:flex;flex-wrap:wrap;gap:6px}
-.choice{min-width:68px}
-.choice[aria-pressed=true]{border-color:var(--accent);background:#d2f4dd;color:#0f5a3c}
-.choice.risk[aria-pressed=true]{border-color:#a24c14;background:#fff1e4;color:#8a3d0f}
-.feedback{font-size:.9375rem;color:var(--muted);line-height:1.6}
-.feedback:empty{display:none}
-.feedback b{margin-right:4px}
-.item.right{border-color:var(--accent);background:#f6fbf7}
-.item.right .feedback b{color:var(--accent)}
-.item.wrong{border-color:#a24c14;background:#fffaf5}
-.item.wrong .feedback b{color:#a24c14}
-.think{margin:0 18px 18px;padding:14px 16px;border-radius:12px;border:1px dashed #9fb7a9;display:grid;gap:10px}
-.think label{font-weight:700}
-.think textarea{font:inherit;min-height:84px;padding:10px 12px;border:1px solid #9fb7a9;border-radius:10px;resize:vertical}
-.think .sample-answer{color:var(--muted);line-height:1.7}
-.think .sample-answer[hidden]{display:none}
-.done{margin:0 18px 18px;padding:12px 14px;border-radius:10px;background:#d2f4dd;color:#0f5a3c;font-weight:700}
-.done[hidden]{display:none}
-.timeline{border-top:1px solid var(--border)}
-.truth{margin:0 18px 14px}
-.truth[hidden]{display:none}
-.truth table{border-collapse:collapse;font:700 1rem var(--mono);margin:0 auto}
-.truth th,.truth td{border:1px solid var(--border);padding:6px 18px;text-align:center}
-.truth th{background:#e9f5f3;color:var(--accent);font-family:system-ui,sans-serif}
-.truth td.blank{color:#9aa8a2}
-.truth td.filled{background:#d2f4dd;color:#0f5a3c}
-.worked-trace{width:100%;margin:0;display:grid;place-items:start center;background:#eef5f0;border:1px solid var(--border);border-radius:10px;padding:4px}
-.worked-trace svg{display:block;width:100%;max-width:480px;height:auto;overflow:visible;color:var(--ink);font-weight:650;font-size:19px;fill:currentColor}
-.worked-trace svg[hidden]{display:none}
-</style>
+<meta name="description" content="같은 작은 문제가 다시 나올 때 다시 계산하지 않으려면 무엇을 적어 두어야 할까요?">
+<title>동적 계획법</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
+<script src="../shared/stage/stage-objects.js?v=f41e9044a6946217"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=d9c4c7ece46ac390">
-<script src="../shared/engine.js?v=fc4c2853ab27cdf0"></script>
-<script defer blocking="render" src="../shared/catalog.js"></script>
-<script defer blocking="render" src="./dynamic.en.js"></script>
-<script defer blocking="render" src="../shared/i18n.js"></script>
-<script defer blocking="render" src="../shared/course.js?v=09b179d99f959295"></script>
+<link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=1ed2d9c780e6ce85">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=fe31e7769fc8c86b"></script>
+<script defer blocking="render" src="./dynamic.en.js?v=2a5e44375ccb9481"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
+<script defer blocking="render" src="../shared/course.js?v=8402fac536dba3d6"></script>
 </head>
+
 <body>
 <main class="shell">
   <header>
-    <p class="eyebrow">4장 자료구조와 알고리즘 · 레슨 4.9 · 실습</p>
+    <p class="eyebrow">4장 자료구조와 알고리즘</p>
     <h1>동적 계획법</h1>
-    <p class="lead">같은 계산을 반복하지 않으려면 무엇을 기억해 둘까요? 피보나치와 계단 오르기로 동적 계획법을 문제로 익혀 보세요.</p>
+    <p>같은 작은 문제가 다시 나올 때 다시 계산하지 않으려면 무엇을 적어 두어야 할까요?</p>
   </header>
   <div class="workspace">
     <div>
-      <section class="panel" aria-labelledby="practice-heading">
-        <div class="stage-top"><h2 id="practice-heading">문제 풀기</h2><span class="score" id="score" aria-live="polite"></span></div>
-        <div class="case"><strong>문제</strong><p id="case"></p></div>
-        <div class="truth" id="table" hidden></div>
-        <ol class="items" id="items"></ol>
-        <p class="done" id="done" role="status" hidden></p>
-        <div class="think">
-          <label for="answer">생각해 보기 · <span id="question"></span></label>
-          <textarea id="answer" placeholder="자유롭게 적어 보세요. 저장되거나 채점되지 않습니다."></textarea>
-          <div><button class="action" id="reveal" type="button" aria-expanded="false">예시 답 보기</button></div>
-          <p class="sample-answer" id="sample" hidden></p>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">호출과 답</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">호출과 답</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
         </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
         <nav class="timeline" aria-labelledby="timeline-heading">
           <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
           <ol class="steps" id="steps"></ol>
@@ -120,322 +55,436 @@ header p.lead{color:var(--muted);margin-top:10px}
       </section>
     </div>
     <section class="panel explanation" aria-labelledby="step-title">
-      <figure class="worked-trace" aria-label="입력과 결과를 비교하는 도식">
-        <svg viewBox="0 0 620 158" role="img" >
-          <title>fib(3)의 같은 덧셈이 두 번 나타난다</title>
-          <defs><marker id="dynamic1-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#0f766e" stroke-width="1.6"/></marker></defs>
-          <path d="M242.5 40.8 Q220.5 47.0 205.0 51.4" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#dynamic1-arrow)"/>
-          <path d="M340.3 41.5 Q396.5 76.5 441.5 104.5" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#dynamic1-arrow)"/>
-          <path d="M132.0 93.0 Q132.0 101.5 132.0 104.5" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#dynamic1-arrow)"/>
-          <rect x="245.5" y="5.5" width="127" height="33" rx="5" fill="var(--paper)" stroke="#8ca99e"/>
-          <text x="309" y="28" text-anchor="middle">fib(5)</text>
-          <rect x="62" y="54" width="140" height="36" rx="5" fill="var(--paper)" stroke="#8ca99e"/>
-          <text x="132" y="78" text-anchor="middle">fib(4)</text>
-          <rect x="26" y="107.5" width="212" height="47" rx="5" fill="#d3ebe1" stroke="#0f766e"/>
-          <text x="132" y="126.5" text-anchor="middle">fib(3)</text>
-          <text x="132" y="147.5" text-anchor="middle">fib(2) + fib(1) = 2</text>
-          <rect x="378" y="107.5" width="212" height="47" rx="5" fill="#d3ebe1" stroke="#0f766e"/>
-          <text x="484" y="126.5" text-anchor="middle">fib(3)</text>
-          <text x="484" y="147.5" text-anchor="middle">fib(2) + fib(1) = 2</text>
-        </svg>
-        <svg viewBox="0 0 620 158" role="img" hidden>
-          <title>두 번째 fib(3)은 계산하지 않고 읽는다</title>
-          <defs><marker id="dynamic2-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#0f766e" stroke-width="1.6"/></marker></defs>
-          <path d="M204.5 76.0 Q211.0 76.0 217.5 76.0" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#dynamic2-arrow)"/>
-          <path d="M402.5 76.0 Q409.0 76.0 415.5 76.0" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#dynamic2-arrow)"/>
-          <rect x="22.5" y="52.5" width="179" height="47" rx="5" fill="#d3ebe1" stroke="#0f766e"/>
-          <text x="112" y="71.5" text-anchor="middle">첫 호출</text>
-          <text x="112" y="92.5" text-anchor="middle">1 + 1 = 2</text>
-          <rect x="220.5" y="52.5" width="179" height="47" rx="5" fill="#d3ebe1" stroke="#0f766e"/>
-          <text x="310" y="71.5" text-anchor="middle">메모 표</text>
-          <text x="310" y="92.5" text-anchor="middle">3 ↦ 2</text>
-          <rect x="418.5" y="52.5" width="179" height="47" rx="5" fill="#d3ebe1" stroke="#0f766e"/>
-          <text x="508" y="71.5" text-anchor="middle">두 번째 호출</text>
-          <text x="508" y="92.5" text-anchor="middle">표에서 2 반환</text>
-          <text x="26" y="140">두 번째 가지는 1 + 1을 건너뛴다</text>
-        </svg>
-        <svg viewBox="0 0 620 158" role="img" hidden>
-          <title>마지막 걸음에 따라 이전 두 칸을 읽는다</title>
-          <defs><marker id="dynamic3-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#0f766e" stroke-width="1.6"/></marker></defs>
-          <path d="M295.5 70.5 Q372.0 91.0 426.1 105.5" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#dynamic3-arrow)"/>
-          <path d="M432.3 82.0 Q447.5 91.0 472.0 105.5" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#dynamic3-arrow)"/>
-          <rect x="24.5" y="29" width="117" height="50" rx="5" fill="var(--paper)" stroke="#8ca99e"/>
-          <text x="83" y="49.5" text-anchor="middle">ways(1)</text>
-          <text x="83" y="70.5" text-anchor="middle">1</text>
-          <rect x="175.5" y="29" width="117" height="50" rx="5" fill="var(--paper)" stroke="#8ca99e"/>
-          <text x="234" y="49.5" text-anchor="middle">ways(2)</text>
-          <text x="234" y="70.5" text-anchor="middle">2</text>
-          <rect x="326.5" y="29" width="117" height="50" rx="5" fill="#d3ebe1" stroke="#0f766e"/>
-          <text x="385" y="49.5" text-anchor="middle">ways(3)</text>
-          <text x="385" y="70.5" text-anchor="middle">3</text>
-          <rect x="477.5" y="29" width="117" height="50" rx="5" fill="#d3ebe1" stroke="#0f766e"/>
-          <text x="536" y="49.5" text-anchor="middle">ways(4)</text>
-          <text x="536" y="70.5" text-anchor="middle">5</text>
-          <rect x="421" y="108.5" width="178" height="39" rx="5" fill="#d3ebe1" stroke="#0f766e"/>
-          <text x="510" y="134" text-anchor="middle">ways(4) = 3 + 2</text>
-        </svg>
-        <svg viewBox="0 0 620 158" role="img" hidden>
-          <title>같은 부분 문제인지 식별값을 확인한다</title>
-          <defs><marker id="dynamic4-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#0f766e" stroke-width="1.6"/></marker></defs>
-          <path d="M211 31L418 46 M211 72L418 58" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#dynamic4-arrow)"/>
-          <rect x="24" y="13" width="182" height="35" rx="5" fill="var(--paper)" stroke="#8ca99e"/>
-          <rect x="24" y="55" width="182" height="35" rx="5" fill="var(--paper)" stroke="#8ca99e"/>
-          <rect x="424" y="30" width="169" height="45" rx="5" fill="#d3ebe1" stroke="#0f766e"/>
-          <text x="115" y="37" text-anchor="middle">fib(5) → fib(3)</text>
-          <text x="115" y="79" text-anchor="middle">fib(4) → fib(3)</text>
-          <text x="508" y="59" text-anchor="middle">키 3 재사용</text>
-          <rect x="24" y="110" width="169" height="36" rx="5" fill="var(--paper)" stroke="#8ca99e"/>
-          <rect x="216" y="110" width="169" height="36" rx="5" fill="var(--paper)" stroke="#8ca99e"/>
-          <text x="108" y="134" text-anchor="middle">정렬 구간 0–1</text>
-          <text x="300" y="134" text-anchor="middle">정렬 구간 2–3</text>
-          <text x="508" y="134" text-anchor="middle">서로 다른 키</text>
-        </svg>
-      </figure>
-      <h2 id="step-title"></h2><p id="body"></p>
-      <div class="takeaway"><strong>앞 레슨과 이어 보기</strong><p id="takeaway"></p></div>
-      <nav class="navigation" aria-label="이전 및 다음 단계"><button class="action" id="prev" type="button">이전 단계</button><button class="action primary" id="next" type="button">다음 단계</button></nav>
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
     </section>
   </div>
-  <div class="sr-only" id="announcement" role="status"></div>
+  <div id="announcement" class="sr-only" role="status"></div>
 </main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
-const BENEFIT = 'true', RISK = 'false';
-const yes = '참', no = '거짓';
-// Each step is one exercise. `choices` are the two answers; items are statements or truth-table rows.
-// A step with `table` shows its items as a truth table whose last column the learner fills in.
-const row = (p, q, answer, why) => ({ cells: [p, q], answer: answer ? 'true' : 'false', why });
-const TF = [['true', '참'], ['false', '거짓']];
-const lesson = [
-  {
-    label: '같은 계산의 반복',
-    example: ["fib(5)의 두 갈래","각각 fib(3)에서 1 + 1","같은 덧셈을 두 번"],
-    title: '재귀는 같은 계산을 몇 번이고 다시 한다',
-    body: '피보나치 수는 fib(n) = fib(n − 1) + fib(n − 2), fib(1) = fib(2) = 1입니다. 1.5의 재귀로 그대로 옮기면 fib(5)를 구하는 동안 fib(3)을 두 번, fib(2)를 세 번 다시 계산합니다. n이 커지면 같은 계산이 폭발적으로 늘어 fib(40)만 해도 호출이 2억 번을 넘습니다.',
-    link: '1.5에서 본 호출 스택이 fib(5) 한 번에 함수 9번 호출로 쌓였다 줄었다 합니다. 4.1의 말로는 O(2ⁿ)쯤으로, O(n²)보다도 훨씬 빠르게 늘어납니다.',
-    case: '재귀로 fib를 계산할 때 다음 문장이 참인지 고르세요.',
-    choices: [['true', '참'], ['false', '거짓']],
-    items: [
-      { text: 'fib(5)를 구하는 동안 fib(3)은 두 번 계산된다.', answer: 'true', why: 'fib(5) = fib(4) + fib(3)이고, fib(4) 안에서 fib(3)을 또 부릅니다.' },
-      { text: 'fib(6)의 호출 수는 fib(5)의 호출 수보다 하나 많다.', answer: 'false', why: 'fib(6)은 fib(5)와 fib(4)를 모두 부르므로 9 + 5 + 1 = 15번입니다. 거의 1.6배씩 늡니다.' },
-      { text: '같은 n으로 fib를 부르면 언제나 같은 답이 나온다.', answer: 'true', why: '그래서 한 번 구한 답을 적어 두면 다시 계산할 필요가 없습니다. 이것이 동적 계획법의 출발점입니다.' },
-      { text: '재귀 fib가 느린 까닭은 덧셈이 어려워서다.', answer: 'false', why: '덧셈은 빠릅니다. 같은 부분 문제를 셀 수 없이 다시 푸는 것이 문제입니다.' },
-    ],
-    question: 'fib(5)를 재귀로 구할 때 fib(2)는 몇 번 불릴까요? 호출 나무를 그려 세어 보세요.',
-    sample: '3번입니다. fib(5) → fib(4), fib(3) / fib(4) → fib(3), fib(2) / 두 fib(3)이 각각 fib(2)를 부르므로 1 + 2 = 3번입니다.',
-  },
-  {
-    label: '기억해 두기',
-    example: ["처음 fib(3) = 2","메모 표에 3 ↦ 2 저장","다음 fib(3)은 조회"],
-    title: '한 번 구한 답을 표에 적어 둔다',
-    body: '답을 구할 때마다 표(1.4의 딕셔너리나 리스트)에 적어 두고, 같은 질문이 오면 계산하지 않고 표에서 꺼냅니다. 이를 메모이제이션이라 합니다. fib(n)은 fib(1)부터 fib(n)까지 n개의 답만 있으므로 각각 한 번씩만 계산하면 됩니다. O(2ⁿ)이던 일이 O(n)이 됩니다.',
-    link: '4.5의 해시 테이블이 "n → fib(n)" 기억 상자 역할을 합니다. 파이썬에서는 함수 위에 @cache 한 줄로 이 일을 해 줍니다.',
-    case: '메모이제이션을 쓴 fib에 대해 다음 문장이 참인지 고르세요.',
-    choices: [['true', '참'], ['false', '거짓']],
-    items: [
-      { text: 'fib(40)을 구하려면 서로 다른 계산이 40개쯤만 필요하다.', answer: 'true', why: 'fib(1)부터 fib(40)까지 한 번씩만 구하면 나머지는 표에서 꺼냅니다.' },
-      { text: '메모이제이션은 계산을 줄이는 대신 메모리를 조금 더 쓴다.', answer: 'true', why: '답을 적어 둘 표가 필요합니다. 시간과 공간을 맞바꾸는 대표적인 예입니다.' },
-      { text: '표에 적어 둔 답은 언젠가 틀린 값이 될 수 있다.', answer: 'false', why: '같은 입력에는 언제나 같은 답이 나오는 계산이므로 한 번 적은 답은 계속 맞습니다.' },
-      { text: '3.7의 캐시도 "다시 구하지 않으려고 적어 두는" 같은 생각이다.', answer: 'true', why: 'RAM까지 가는 대신 가까운 곳에 적어 둔 값을 쓰는 것과 같은 원리입니다.' },
-    ],
-    question: '메모이제이션을 쓰면 fib(5)를 구할 때 실제로 계산하는 부분 문제는 무엇무엇일까요?',
-    sample: 'fib(1), fib(2), fib(3), fib(4), fib(5) 다섯 개를 한 번씩입니다. 두 번째로 묻는 fib(3), fib(2)는 표에서 꺼냅니다.',
-  },
-  {
-    label: '표를 아래부터 채우기',
-    example: ["계단 두 칸까지의 방법 수","앞선 두 결과를 더함","ways(4) = 3 + 2 = 5"],
-    title: '작은 문제부터 표를 채워 큰 답을 얻는다',
-    body: '계단을 한 번에 1칸 또는 2칸씩 오를 때, n칸을 오르는 방법은 몇 가지일까요? 마지막 걸음이 1칸이면 남은 n − 1칸, 2칸이면 n − 2칸을 오르는 방법과 같으므로 ways(n) = ways(n − 1) + ways(n − 2)입니다. 재귀 대신 ways(1) = 1, ways(2) = 2부터 표의 칸을 차례로 채우면 반복문 하나로 끝납니다.',
-    link: '2.3의 귀납법처럼 앞의 칸이 맞으면 다음 칸도 맞습니다. 2.4의 경우의 수를 하나하나 세지 않고, 작은 답을 더해 큰 답을 만듭니다.',
-    case: '계단 오르기 표(ways(1) = 1, ways(2) = 2)에서 답을 고르세요.',
-    choices: [['3', '3가지'], ['5', '5가지'], ['8', '8가지'], ['13', '13가지']],
-    items: [
-      { text: '계단 3칸을 오르는 방법은?', answer: '3', why: 'ways(2) + ways(1) = 2 + 1 = 3. (1,1,1), (1,2), (2,1)입니다.' },
-      { text: '계단 4칸을 오르는 방법은?', answer: '5', why: 'ways(3) + ways(2) = 3 + 2 = 5입니다.' },
-      { text: '계단 5칸을 오르는 방법은?', answer: '8', why: 'ways(4) + ways(3) = 5 + 3 = 8입니다.' },
-      { text: '계단 6칸을 오르는 방법은?', answer: '13', why: 'ways(5) + ways(4) = 8 + 5 = 13입니다. 표의 칸이 피보나치 수와 같습니다.' },
-    ],
-    question: '한 번에 1, 2, 3칸까지 오를 수 있다면 점화식은 어떻게 바뀔까요?',
-    sample: 'ways(n) = ways(n − 1) + ways(n − 2) + ways(n − 3)입니다. 마지막 걸음의 종류가 셋이 되었기 때문입니다.',
-  },
-  {
-    label: '언제 쓰나',
-    example: ["같은 fib(3) 두 개","같은 키의 값 재사용","병합의 두 구간은 서로 다른 키"],
-    title: '쪼갠 문제들이 겹칠 때 쓴다',
-    body: '동적 계획법은 두 조건이 맞을 때 빛납니다. 큰 문제의 답을 작은 문제의 답으로 만들 수 있고(최적 부분 구조), 그 작은 문제들이 여러 번 겹쳐 나타날 때(겹치는 부분 문제)입니다. 4.8의 최단 경로, 맞춤법 검사의 편집 거리, 가방에 넣을 물건 고르기(배낭 문제)가 대표적입니다.',
-    link: '4.4의 병합 정렬도 문제를 쪼개지만 두 반쪽이 겹치지 않아서, 적어 둘 필요가 없습니다(분할 정복). 겹치는지가 동적 계획법과의 차이입니다.',
-    case: '다음 문장이 참인지 고르세요.',
-    choices: [['true', '참'], ['false', '거짓']],
-    items: [
-      { text: '병합 정렬은 같은 부분 문제를 여러 번 풀기 때문에 메모이제이션이 크게 도움 된다.', answer: 'false', why: '왼쪽 반과 오른쪽 반은 서로 다른 값이라 겹치지 않습니다. 적어 둬도 다시 쓸 일이 없습니다.' },
-      { text: '100원, 400원, 500원 동전으로 800원을 거슬러 줄 때 가장 큰 동전부터 고르면 늘 동전 수가 가장 적다.', answer: 'false', why: '500 + 100 × 3은 4개지만 400 × 2는 2개입니다. 모든 금액의 최소 개수를 표로 채우는 동적 계획법이 필요합니다.' },
-      { text: '"인공지능"과 "인공지농"이 몇 글자 다른지 구하는 편집 거리는 동적 계획법으로 푼다.', answer: 'true', why: '앞부분끼리의 거리를 표에 채워 가며 전체 거리를 구합니다.' },
-      { text: '동적 계획법을 쓰면 어떤 문제든 빨라진다.', answer: 'false', why: '부분 문제가 겹치지 않거나, 부분 문제의 수가 너무 많으면 도움이 안 됩니다. 4.10에서는 이런 방법으로도 어려운 문제를 봅니다.' },
-    ],
-    question: '동전 100원, 400원, 500원으로 800원을 만드는 최소 동전 수를 표로 구한다면 어떤 칸부터 채울까요?',
-    sample: '0원(0개)부터 100원 단위로 800원까지 채웁니다. 각 금액에서 "100원 칸 + 1", "400원 뺀 칸 + 1", "500원 뺀 칸 + 1" 중 가장 작은 값을 적으면 800원 칸에 2가 나옵니다.',
-  },
-];
-
-const byId = (id) => document.getElementById(id);
-const state = { index: 0, picks: lesson.map((step) => step.items.map(() => null)) };
-
-function showStep(index, announce = true) {
-  state.index = index;
-  const step = lesson[index];
-  document.querySelectorAll('.worked-trace svg').forEach((figure, n) => {
-    figure.toggleAttribute('hidden', index !== n);
-  });
-  byId('step-title').textContent = step.title;
-  byId('body').textContent = step.body;
-  byId('takeaway').textContent = step.link;
-  byId('case').textContent = step.case;
-  byId('question').textContent = step.question;
-  byId('sample').textContent = step.sample;
-  byId('sample').hidden = true;
-  byId('reveal').setAttribute('aria-expanded', 'false');
-  byId('reveal').textContent = '예시 답 보기';
-  byId('answer').value = '';
-  byId('count').textContent = `${index + 1} / ${lesson.length}`;
-  byId('prev').disabled = index === 0;
-  byId('next').disabled = index === lesson.length - 1;
-  stepButtons.forEach((button, i) => {
-    if (i === index) button.setAttribute('aria-current', 'step');
-    else button.removeAttribute('aria-current');
-  });
-  buildItems();
-  if (announce) byId('announcement').textContent = `${index + 1}단계. ${step.title}`;
-}
-
-function buildItems() {
-  const step = lesson[state.index];
-  const list = byId('items');
-  list.replaceChildren();
-  step.items.forEach((item, i) => {
-    const li = document.createElement('li');
-    li.className = 'item';
-    const top = document.createElement('div');
-    top.className = 'item-top';
-    const text = document.createElement('span');
-    text.className = 'item-text';
-    text.id = `item-${i}`;
-    text.textContent = step.table ? `${step.table[0]} ${item.cells[0]} · ${step.table[1]} ${item.cells[1]}` : item.text;
-    const choices = document.createElement('div');
-    choices.className = 'choices';
-    choices.setAttribute('role', 'group');
-    choices.setAttribute('aria-labelledby', text.id);
-    for (const [value, label] of step.choices) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = `action choice ${value === 'false' ? 'risk' : 'benefit'}`;
-      button.textContent = label;
-      button.dataset.value = value;
-      button.addEventListener('click', () => pick(i, value));
-      choices.append(button);
+const lesson = {
+  "question": "같은 작은 문제가 다시 나올 때 다시 계산하지 않으려면 무엇을 적어 두어야 할까요?",
+  "motion": true,
+  "guide": true,
+  "replay": true,
+  "terms": [
+    {
+      "term": "호출 나무",
+      "meaning": "함수가 부른 호출을 부모 아래 자식으로 매단 그림입니다.",
+      "step": 1
+    },
+    {
+      "term": "겹치는 부분 문제",
+      "meaning": "큰 문제를 쪼개는 동안 똑같은 작은 문제가 두 번 이상 나오는 것입니다.",
+      "step": 2
+    },
+    {
+      "term": "메모 표",
+      "meaning": "한 번 구한 작은 문제의 답을 n과 짝지어 적는 표입니다.",
+      "step": 3
+    },
+    {
+      "term": "메모이제이션",
+      "meaning": "답을 메모 표에 적고 같은 문제가 오면 계산 전에 그 답을 읽는 방법입니다.",
+      "step": 4
+    },
+    {
+      "term": "작은 칸부터 표 채우기",
+      "meaning": "가장 작은 문제의 칸부터 차례로 채워 큰 답을 얻는 방법입니다.",
+      "step": 5
+    },
+    {
+      "term": "동적 계획법",
+      "meaning": "겹치는 작은 문제의 답을 표에 적어 두고 다시 쓰는 방법입니다.",
+      "step": 7
     }
-    const feedback = document.createElement('p');
-    feedback.className = 'feedback';
-    feedback.setAttribute('role', 'status');
-    top.append(text, choices);
-    li.append(top, feedback);
-    list.append(li);
-  });
-  syncItems();
-}
-
-// For table steps, a compact truth table mirrors the answers so far.
-function syncTable() {
-  const step = lesson[state.index];
-  const box = byId('table');
-  box.hidden = !step.table;
-  if (!step.table) return;
-  const picks = state.picks[state.index];
-  const label = (v) => step.choices.find(([value]) => value === v)?.[1] ?? '?';
-  box.innerHTML = '';
-  const table = document.createElement('table');
-  const head = table.createTHead().insertRow();
-  step.table.forEach((h) => { const th = document.createElement('th'); th.textContent = h; head.append(th); });
-  const body = table.createTBody();
-  step.items.forEach((item, i) => {
-    const tr = body.insertRow();
-    item.cells.forEach((c) => { tr.insertCell().textContent = c; });
-    const cell = tr.insertCell();
-    cell.textContent = picks[i] === item.answer ? label(item.answer) : '?';
-    cell.className = picks[i] === item.answer ? 'filled' : 'blank';
-  });
-  box.append(table);
-}
-
-function pick(i, value) {
-  state.picks[state.index][i] = value;
-  syncItems();
-  const item = lesson[state.index].items[i];
-  byId('announcement').textContent = value === item.answer ? '맞았습니다.' : '다시 생각해 보세요.';
-}
-
-function syncItems() {
-  const step = lesson[state.index];
-  const picks = state.picks[state.index];
-  [...byId('items').children].forEach((li, i) => {
-    const item = step.items[i];
-    const picked = picks[i];
-    li.classList.toggle('right', picked === item.answer);
-    li.classList.toggle('wrong', picked !== null && picked !== item.answer);
-    for (const button of li.querySelectorAll('.choice')) button.setAttribute('aria-pressed', String(button.dataset.value === picked));
-    const feedback = li.querySelector('.feedback');
-    feedback.replaceChildren();
-    if (picked !== null) {
-      const mark = document.createElement('b');
-      mark.textContent = picked === item.answer ? '✓ 맞았습니다.' : '✗ 다시 생각해 보세요.';
-      feedback.append(mark, picked === item.answer ? item.why : '');
+  ],
+  "steps": [
+    {
+      "label": "호출 나무",
+      "role": "문제",
+      "title": "fib(5)를 부르면 호출이 아홉 번 생깁니다",
+      "description": "끝마디는 fib(1)이나 fib(2)이고 값은 1입니다.",
+      "body": "재귀 레슨에서는 fib(2)도 fib(1) + fib(0)으로 계산했지만, 이 레슨에서는 fib(2)가 바로 1을 돌려주게 해 나무를 작게 그립니다. fib(1)과 fib(2)는 둘 다 바로 1을 돌려줍니다. 같은 규칙으로 fib(40)을 구하면 호출이 2억 번(204,668,309번)을 넘습니다.",
+      "takeaway": "fib(5)의 호출을 선으로 따라가며 아홉 마디를 세어 보세요.",
+      "chips": [
+        [
+          "작은 문제",
+          "fib(5)"
+        ],
+        [
+          "호출 횟수",
+          "아홉 번"
+        ]
+      ],
+      "bookmark": 1,
+      "figure": {
+        "custom": true
+      },
+      "links": [
+        {
+          "label": "재귀",
+          "href": "../programming/recursion.html"
+        }
+      ]
+    },
+    {
+      "label": "겹치는 계산",
+      "role": "해 보기",
+      "title": "양쪽의 fib(3)은 똑같은 덧셈을 합니다",
+      "description": "fib(3)의 두 하위 묶음이 각각 fib(2)와 fib(1)입니다.",
+      "body": "왼쪽 fib(3)도 오른쪽 fib(3)도 fib(2) + fib(1)을 계산해 2를 얻습니다. fib(2)와 fib(1)은 값을 바로 돌려주므로 덧셈을 하지 않습니다.",
+      "takeaway": "표시된 두 갈래에서 1 + 1 = 2가 되풀이됩니다.",
+      "chips": [
+        [
+          "작은 문제",
+          "fib(3)"
+        ],
+        [
+          "보기",
+          "두 번 같음"
+        ]
+      ],
+      "bookmark": 5,
+      "figure": {
+        "custom": true
+      }
+    },
+    {
+      "label": "표에 적기",
+      "role": "해 보기",
+      "title": "첫 번째 fib(3)의 답을 3번 칸에 적습니다",
+      "description": "왼쪽 fib(3)에서 3번 칸까지 값 2가 내려갑니다.",
+      "body": "fib(3)을 계산하면 3번 칸에 답 2를 적습니다. fib(4)의 답 3도 같은 방법으로 칸4에 적습니다. 5번 칸은 fib(5)의 계산이 아직 끝나지 않아 비어 있습니다.",
+      "takeaway": "왼쪽 fib(3)에서 출발한 2가 표의 3번 칸에 닿습니다.",
+      "chips": [
+        [
+          "쓰기",
+          "fib(3) → n=3"
+        ],
+        [
+          "보기",
+          "답 2"
+        ]
+      ],
+      "bookmark": 6,
+      "figure": {
+        "custom": true
+      }
+    },
+    {
+      "label": "표에서 읽기",
+      "role": "답",
+      "title": "다음 fib(3)은 3번 칸에서 2를 읽습니다",
+      "description": "9번이 7번으로 줄고 표 5번 칸은 여전히 비어 있습니다.",
+      "body": "같은 n으로 부르면 언제나 같은 답이 나오기 때문에 적어 둔 답은 틀리지 않습니다. 메모 표는 메모리를 조금 더 쓰는 대신 시간을 줄입니다. 메모 표를 쓰면 fib(40)의 호출이 2억 번 넘게에서 77번으로 줍니다.",
+      "takeaway": "2가 오른쪽 fib(3)으로 올라가면 그 아래 두 호출을 건너뜁니다.",
+      "chips": [
+        [
+          "읽기",
+          "n=3 → fib(3)"
+        ],
+        [
+          "호출 횟수",
+          "9 → 7번"
+        ]
+      ],
+      "bookmark": 2,
+      "figure": {
+        "custom": true
+      }
+    },
+    {
+      "label": "계단 두 칸",
+      "role": "사례",
+      "title": "한 칸과 두 칸을 오르는 방법부터 셉니다",
+      "description": "1칸은 1, 2칸은 1 + 1 = 2입니다.",
+      "body": "계단도 피보나치처럼 앞의 두 답을 더해 다음 답을 만드는 문제입니다. 한 칸은 한 방법이고, 두 칸은 한 칸씩 두 번 오르거나 두 칸을 한 번에 오르는 두 방법이 있습니다.",
+      "takeaway": "두 칸 줄에서 마지막 걸음 1칸과 2칸이 각각 한 조각입니다.",
+      "chips": [
+        [
+          "계단",
+          "1칸 · 2칸"
+        ],
+        [
+          "마지막 걸음",
+          "1칸 또는 2칸"
+        ]
+      ],
+      "bookmark": 3,
+      "figure": {
+        "custom": true
+      }
+    },
+    {
+      "label": "세 칸 채우기",
+      "role": "해 보기",
+      "title": "두 칸의 2와 한 칸의 1을 더합니다",
+      "description": "세 칸 줄이 2 + 1 = 3으로 채워집니다.",
+      "body": "마지막 걸음이 한 칸이면 바로 앞 두 칸까지의 두 방법이 이어집니다. 마지막 걸음이 두 칸이면 한 칸까지의 한 방법이 이어집니다. 그래서 세 칸을 오르는 방법은 2 + 1 = 3가지입니다.",
+      "takeaway": "한 칸 줄과 두 칸 줄에서 옮긴 수가 세 칸 줄의 두 조각을 채웁니다.",
+      "chips": [
+        [
+          "계단",
+          "3칸"
+        ],
+        [
+          "방법 수",
+          "2 + 1 = 3"
+        ]
+      ],
+      "bookmark": 7,
+      "figure": {
+        "custom": true
+      }
+    },
+    {
+      "label": "네 칸 채우기",
+      "role": "정리",
+      "title": "네 칸도 바로 앞 두 답으로 채웁니다",
+      "description": "3 + 2를 이어 붙이면 길이 5의 줄이 됩니다.",
+      "body": "마지막에 한 칸을 오르면 세 칸의 3가지, 두 칸을 오르면 두 칸의 2가지가 이어집니다. 메모이제이션과 작은 칸부터 표 채우기를 모두 동적 계획법이라고 합니다.",
+      "takeaway": "네 칸 줄에서 바로 앞 두 줄의 3과 2를 찾아보세요.",
+      "chips": [
+        [
+          "계단",
+          "4칸"
+        ],
+        [
+          "방법 수",
+          "3 + 2 = 5"
+        ]
+      ],
+      "bookmark": 8,
+      "figure": {
+        "custom": true
+      }
+    },
+    {
+      "label": "겹칠 때만",
+      "role": "사례",
+      "title": "같은 문제가 돌아올 때 표의 답을 다시 씁니다",
+      "description": "왼쪽은 같은 키에서 1회 읽고 오른쪽은 0회 읽습니다.",
+      "body": "피보나치의 두 번째 fib(3)은 메모 표 3번 칸에서 2를 읽습니다. 팩토리얼의 4!, 3!, 2!, 1!은 각각 한 번만 불리므로 표의 답을 다시 읽을 일이 없습니다.",
+      "takeaway": "두 그림에서 메모 표의 답이 호출로 올라가는 화살표를 세어 보세요.",
+      "chips": [
+        [
+          "메모 표 읽기",
+          "1 : 0"
+        ]
+      ],
+      "bookmark": 4,
+      "figure": {
+        "custom": true
+      },
+      "links": [
+        {
+          "label": "시간 복잡도",
+          "href": "complexity.html"
+        }
+      ]
     }
-  });
-  const right = picks.filter((p, i) => p === step.items[i].answer).length;
-  byId('score').textContent = `${right} / ${step.items.length} 맞힘`;
-  byId('done').hidden = right !== step.items.length;
-  byId('done').textContent = step.table ? '✓ 진리표를 모두 채웠습니다. 아래 질문도 생각해 보세요.' : '✓ 모두 맞게 골랐습니다. 아래 질문도 생각해 보세요.';
-  syncTable();
-}
-
-byId('reveal').onclick = () => {
-  const open = byId('sample').hidden;
-  byId('sample').hidden = !open;
-  byId('reveal').setAttribute('aria-expanded', String(open));
-  byId('reveal').textContent = open ? '예시 답 숨기기' : '예시 답 보기';
+  ]
 };
 
-function goToStep(index) {
-  if (index < 0 || index >= lesson.length || index === state.index) return;
-  history.pushState(null, '', `#/dynamic/${index + 1}`);
-  showStep(index);
+const {P,make,result,textWidth,INK}=Stage;
+const colors={
+  paper:['#e4ece6','#f4f9ef','#b9cbbf','#4f6f60'],
+  teal:['#d1ece6','#e1f6ef','#9bc9bf','#376e64'],
+  purple:['#e7dbf7','#f3ebfd','#bfabd9','#674e8c'],
+  orange:['#f8dfbc','#ffeed2','#e2ad71','#965b29'],
+  blue:['#dfebf8','#eef4ff','#b4c8de','#526b88'],
+  mist:['#eff3ed','#f8fbf4','#ccd7ce','#6e7d72'],
+  red:['#f5d4cb','#fce7de','#d89484','#964a3b'],
+};
+const pos=(x,y)=>[x/28+y/14,x/28-y/14];
+function item(type,x,y,w,h,other={}){
+  const [a,b]=pos(x,y);
+  return {type,x:a,y:b,w,h,...other};
 }
-const stepButtons = lesson.map(({ label }, index) => {
-  const listItem = document.createElement('li');
-  const button = document.createElement('button');
-  button.type = 'button';
-  const number = document.createElement('span');
-  number.className = 'step-number';
-  number.textContent = index + 1;
-  button.append(number, document.createTextNode(label));
-  button.addEventListener('click', () => goToStep(index));
-  listItem.append(button);
-  byId('steps').append(listItem);
-  return button;
-});
-byId('prev').onclick = () => goToStep(state.index - 1);
-byId('next').onclick = () => goToStep(state.index + 1);
-window.addEventListener('hashchange', syncRoute);
-window.addEventListener('popstate', syncRoute);
-window.addEventListener('keydown', (event) => {
-  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
-      event.target.closest?.('input, textarea, select, [contenteditable], [role="dialog"]')) return;
-  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-    event.preventDefault();
-    goToStep(state.index + (event.key === 'ArrowRight' ? 1 : -1));
+function text(g,x,y,word,size=32,limit=Infinity,anchor='middle'){
+  const a={x,y,fill:INK,'font-size':size,'font-weight':800,'text-anchor':anchor};
+  if(textWidth(String(word),size,800)>limit){
+    a.textLength=limit;
+    a.lengthAdjust='spacingAndGlyphs';
   }
-});
-const initial = routeIndex();
-history.replaceState(null, '', `#/dynamic/${initial + 1}`);
-showStep(initial, false);
+  make('text',a,g).textContent=word;
+}
+function box(g,x,y,w,h,tone='paper'){
+  const [front,top,right,stroke]=colors[tone];
+  const l=x-w/2,r=x+w/2,t=y-h/2;
+  const face=make('g',{class:'cg-solid'},g);
+  make('path',{d:'M'+l+','+t+' l8,-7 h'+w+' l-8,7 z',fill:top,stroke,'stroke-width':1.5},face);
+  make('path',{d:'M'+r+','+t+' l8,-7 v'+h+' l-8,7 z',fill:right,stroke,'stroke-width':1.5},face);
+  make('rect',{x:l,y:t,width:w,height:h,rx:4,fill:front,stroke,'stroke-width':1.5},face);
+  return face;
+}
+function faceOutline(x,y,w,h){
+  const l=x-w/2,r=x+w/2,t=y-h/2,b=y+h/2;
+  return [[l,t],[l+8,t-7],[r+8,t-7],[r+8,b-7],[r,b],[l,b]];
+}
+function outline(e){
+  const [x,y]=P(e.x,e.y);
+  return [faceOutline(x,y,e.w,e.h)];
+}
+function call(g,e){
+  const face=box(g,0,0,e.w,e.h,e.tone);
+  face.setAttribute('opacity',e.skipped?.47:1);
+  text(face,0,-6,e.label,34,e.w-14);
+  text(e.changed?result(face):face,0,25,e.skipped?'건너뜀':'= '+e.value,30,e.w-13);
+}
+function slot(g,e){
+  const face=box(g,0,0,e.w,e.h,e.tone);
+  text(face,0,-11,'n='+e.n,29,e.w-12);
+  if(e.value!==null)text(e.changed?result(face):face,0,24,e.value,34,e.w-12);
+}
+function plaque(g,e){
+  const face=box(g,0,0,e.w,e.h,e.tone);
+  if(e.swatch)box(face,-e.w/2+25,0,25,24,e.swatch);
+  text(e.changed?result(face):face,e.swatch?22:0,11,e.label,e.size??33,e.w-(e.swatch?62:16));
+}
+function piece(g,e){
+  const face=box(g,0,0,e.w,e.h,e.tone);
+  const values=e.changed?result(face):face;
+  text(values,0,e.caption?-5:11,e.value,36,e.w-14);
+  if(e.caption)text(values,0,25,e.caption,26,e.w-12);
+}
+function stairs(g,e){
+  const face=box(g,0,0,e.w,e.h,'mist');
+  const left=-59,bottom=19,unit=18;
+  let d='M'+left+' '+bottom;
+  for(let i=0;i<e.n;i++)d+=' h'+unit+' v-10';
+  d+=' h8 V'+bottom+' Z';
+  make('path',{d,fill:'#d2eae2',stroke:'#376e64','stroke-width':2.4},face);
+  text(face,51,11,e.n+'칸',27,66);
+}
+const types={
+  call:{draw:call,outlines:outline},slot:{draw:slot,outlines:outline},
+  plaque:{draw:plaque,outlines:outline},piece:{draw:piece,outlines:outline},stairs:{draw:stairs,outlines:outline},
+};
+const family={
+  f5:[310,30,5], f4:[190,90,4,'f5'], f3R:[470,90,3,'f5'],
+  f3L:[110,150,3,'f4'], f2L:[270,150,2,'f4'],
+  f2R:[420,150,2,'f3R'], f1R:[530,150,1,'f3R'],
+  f2LL:[60,210,2,'f3L'], f1LL:[160,210,1,'f3L'],
+};
+const fib=[null,1,1,2,3,5];
+const stairCounts=[0,1,2,3,5];
+const coords=(x,y)=>[(x-310)*1.55,(y-30)*2.40-290];
+function link(scene,name,from,to,value,phase=0,tone='teal',via=[]){
+  scene.links[name]={from,to,phase,carry:{value:String(value),tone},via:via.map(point=>pos(...point))};
+}
+function memo(scene,table,x0,spacing,y,values,changed){
+  values.forEach((value,i)=>{
+    const n=i+1;
+    scene.ents[table+n]=item('slot',x0+i*spacing,y,spacing-13,69,{
+      n,value,changed:changed.includes(n),tone:changed.includes(n)?'orange':value===null?'mist':'teal',
+    });
+  });
+}
+function showTree(scene,step){
+  const {ents,links}=scene;
+  const repeat=new Set(['f3L','f3R','f2LL','f1LL','f2R','f1R']);
+  const skipped=new Set(step===3?['f2R','f1R']:[]);
+  for(const [id,[cx,cy,n,parent]] of Object.entries(family)){
+    const [x,y]=coords(cx,cy);
+    ents[id]=item('call',x,y,138,67,{
+      label:'fib('+n+')',value:fib[n],skipped:skipped.has(id),changed:step===3&&id==='f3R',
+      tone:step===1&&repeat.has(id)?'purple':step===3&&id==='f3R'?'teal':n<=2?'mist':'blue',
+    });
+    if(!parent)continue;
+    const phase=cy/60-1.5;
+    if(skipped.has(id))links[id]={from:parent,to:id,waiting:true};
+    else if(step<2)link(scene,id,parent,id,'fib('+n+')',phase,step===1&&repeat.has(id)?'violet':'teal');
+    else links[id]={from:parent,to:id,reference:true};
+  }
+  ents.calls=item('plaque',365,-226,275,49,{
+    label:step===3?'호출 9번 → 7번':'호출 나무 · 9번',tone:'blue',changed:step===3,
+  });
+  if(step===1){
+    ents.leftRepeat=item('plaque',-478,-2,167,42,{label:'같은 문제',tone:'purple',size:26});
+    ents.rightRepeat=item('plaque',430,-147,170,42,{label:'같은 문제',tone:'purple',size:26});
+    ents.both=item('plaque',-130,229,432,56,{label:'같은 fib(3) · 1 + 1 = 2',tone:'purple'});
+  }
+  if(step<2)return;
+  memo(scene,'memo',-394,150,319,[1,1,2,3,null],step===2?[3]:[]);
+  ents.tableLabel=item('plaque',-380,252,295,46,{label:'메모 표 · n → 답',tone:'teal'});
+  if(step===2){
+    link(scene,'write','f3L','memo3',2,0,'amber',[[-123,64],[-123,210],[-92,248]]);
+  }else{
+    links.write={from:'f3L',to:'memo3',reference:true,via:[[-123,64],[-123,210],[-92,248]].map(p=>pos(...p))};
+    link(scene,'read','memo3','f3R',2,0,'teal',[[18,222],[18,137],[260,137],[260,46]]);
+  }
+}
+function showStairs(scene,step){
+  const {ents}=scene;
+  const left=-286,unit=111;
+  ents.walkOne=item('plaque',-135,-257,267,50,{label:'마지막 걸음 1칸',tone:'mist',swatch:'teal'});
+  ents.walkTwo=item('plaque',164,-257,267,50,{label:'마지막 걸음 2칸',tone:'mist',swatch:'purple'});
+  if(step===6)ents.dp=item('plaque',-6,379,560,49,{label:'동적 계획법 · 작은 답부터',tone:'blue'});
+  for(let n=1;n<=step-2;n++){
+    const y=-183+(n-1)*142;
+    const sizes=n===1?[1]:n===2?[1,1]:[stairCounts[n-1],stairCounts[n-2]];
+    const arrived=n>=3&&n===step-2;
+    ents['stairs'+n]=item('stairs',-411,y,150,67,{n});
+    let edge=left;
+    sizes.forEach((size,i)=>{
+      const w=size*unit;
+      const caption=n>=3?(n-(i+1))+'칸에서':n===2?(i?'2칸 한 번':'1칸씩 두 번'):null;
+      ents['part'+n+i]=item('piece',edge+w/2,y,w-5,67,{
+        value:size,caption,changed:arrived,tone:i?'purple':'teal',
+      });
+      edge+=w;
+    });
+    ents['sum'+n]=item('plaque',381,y,141,67,{label:stairCounts[n]+'가지',tone:'blue',changed:arrived});
+  }
+  if(step===4)return;
+  const n=step-2,y=-183+(n-1)*142;
+  link(scene,'addOne','sum'+(n-1),'part'+n+'0',stairCounts[n-1],0,'teal',[
+    [408,y-77],[left+stairCounts[n-1]*unit/2,y-77],
+  ]);
+  link(scene,'addTwo','sum'+(n-2),'part'+n+'1',stairCounts[n-2],1,'violet',[
+    [506,y-274],[506,y+77],[left+(stairCounts[n-1]+stairCounts[n-2]/2)*unit,y+77],
+  ]);
+}
+function showBoth(scene){
+  const {ents}=scene;
+  ents.walkOne=item('plaque',-295,-193,364,57,{label:'피보나치 · 1회 읽기',tone:'teal'});
+  ents.walkTwo=item('plaque',177,-149,317,57,{label:'팩토리얼 · 0회 읽기',tone:'purple'});
+  ents.fibLeft=item('call',-459,-115,138,67,{label:'fib(3)',value:2,tone:'purple'});
+  ents.fibRight=item('call',-192,-115,138,67,{label:'fib(3)',value:2,tone:'teal',changed:true});
+  ents.dp=item('plaque',-318,437,315,47,{label:'메모 표 · n → 답',tone:'teal'});
+  memo(scene,'left',-511,91,370,[1,1,2,3,5],[5]);
+  link(scene,'saveFib','fibLeft','left3',2,0,'amber',[[-401,25],[-398,241],[-346,297]]);
+  link(scene,'reuseFib','left3','fibRight',2,1,'teal',[[-303,298],[-229,203],[-206,28]]);
+  ents.stairs1=item('plaque',-493,143,125,38,{label:'쓰기',tone:'orange',size:28});
+  ents.stairs2=item('plaque',-137,143,125,38,{label:'읽기',tone:'teal',size:28});
+  const factorials=[null,1,2,6,24];
+  ents.memoFac=item('plaque',283,437,315,47,{label:'메모 표 · n → 답',tone:'purple'});
+  memo(scene,'sum',126,105,370,factorials.slice(1),[1,2,3,4]);
+  for(let n=4;n>=1;n--){
+    const x=126+(n-1)*105,y=-146+(4-n)*121;
+    const id='fact'+n;
+    ents[id]=item('call',x,y,138,67,{label:n+'!',value:factorials[n],tone:'purple'});
+    if(n<4)link(scene,'callFact'+n,'fact'+(n+1),id,n+'!',3-n,'violet');
+    link(scene,'saveFact'+n,id,'sum'+n,factorials[n],3,'amber',n===1?[]:[[x+38,y+70],[x+38,301]]);
+  }
+}
+function sceneOf(step){
+  const index=lesson.steps.indexOf(step);
+  const scene={ents:{},links:{}};
+  if(index<4)showTree(scene,index);
+  else if(index<7)showStairs(scene,index);
+  else showBoth(scene);
+  return scene;
+}
+Stage.create({steps:lesson.steps,scene:sceneOf,types,pad:28});
 </script>
 </body>
 </html>

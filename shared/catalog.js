@@ -4995,7 +4995,7 @@ const courseCatalog = {
           "title": "표본을 다시 뽑아 추정의 흔들림 보기",
           "titleEn": "Resampling to see estimate variability",
           "question": "같은 네 표본을 복원추출하면 고장률 추정이 얼마나 달라질 수 있나요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "ai/base-rate-bayes"
           ],

@@ -5130,7 +5130,7 @@ const courseCatalog = {
           "title": "미니배치와 한 에폭",
           "titleEn": "Mini-batches and an epoch",
           "question": "다섯 행을 두 개씩 학습할 때 한 에폭은 언제 끝날까요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "ai/chain-rule-backprop"
           ],

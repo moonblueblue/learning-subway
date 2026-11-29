@@ -4,334 +4,280 @@
 <meta charset="utf-8">
 <script src="../shared/device-access.js?v=1f73c765843f36b1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="다섯 행을 두 개씩 학습할 때 한 에폭은 언제 끝날까요?">
-<title>미니배치와 한 에폭 · T28</title>
-<link rel="stylesheet" href="../shared/reading-lesson.css">
+<meta name="description" content="행을 몇 개씩 묶어 학습할 때, 가중치는 몇 번 바뀌고 한 에폭은 언제 끝날까요?">
+<title>미니배치와 한 에폭</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
+<script src="../shared/stage/stage-objects.js?v=f41e9044a6946217"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=d9c4c7ece46ac390">
-<script src="../shared/engine.js?v=fc4c2853ab27cdf0"></script>
-<script defer blocking="render" src="../shared/catalog.js"></script>
-<script defer blocking="render" src="./minibatch-epoch.en.js"></script>
-<script defer blocking="render" src="../shared/i18n.js"></script>
-<script defer blocking="render" src="../shared/course.js?v=09b179d99f959295"></script>
+<link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=1ed2d9c780e6ce85">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d0564aab045d9022"></script>
+<script defer blocking="render" src="./minibatch-epoch.en.js?v=2b2615519cb19f85"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
+<script defer blocking="render" src="../shared/course.js?v=8402fac536dba3d6"></script>
 </head>
 <body>
 <main class="shell">
-  <header><p class="eyebrow">AI 공통 본선 · T28</p><h1>미니배치와 한 에폭</h1><p>다섯 행을 두 개씩 학습할 때 한 에폭은 언제 끝날까요?</p></header>
+  <header>
+    <p class="eyebrow">1장 일반화</p>
+    <h1>미니배치와 한 에폭</h1>
+    <p>행을 몇 개씩 묶어 학습할 때, 가중치는 몇 번 바뀌고 한 에폭은 언제 끝날까요?</p>
+  </header>
   <div class="workspace">
     <div>
       <section class="panel" aria-labelledby="stage-heading">
-        <div class="stage-top"><h2 id="stage-heading">계산과 판단</h2></div>
-        <div class="stage"><svg id="scene" viewBox="0 0 620 280" role="img" aria-labelledby="scene-title scene-desc"><title id="scene-title">미니배치와 한 에폭</title><desc id="scene-desc"></desc></svg></div>
+        <div class="stage-top"><h2 id="stage-heading">묶음마다 한 번씩</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">묶음마다 한 번씩</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
         <div class="controls"></div>
         <nav class="timeline" aria-labelledby="timeline-heading">
           <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
           <ol class="steps" id="steps"></ol>
         </nav>
       </section>
-      <div class="hands-on">
-        <p class="try"><strong>다른 입력으로 확인</strong></p>
-        <p id="prompt" class="try"></p>
-        <p id="feedback" class="readout" role="status"></p>
-        <div id="choices"></div>
-
-      </div>
     </div>
     <section class="panel explanation" aria-labelledby="step-title">
-      <h2 id="step-title"></h2><p id="body"></p>
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
       <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
-      <nav class="navigation" aria-label="이전 및 다음 단계"><button class="action" id="prev" type="button">이전 단계</button><button class="action primary" id="next" type="button">다음 단계</button></nav>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
     </section>
   </div>
-  <div class="sr-only" id="announcement" role="status"></div>
+  <div id="announcement" class="sr-only" role="status"></div>
 </main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
-const lesson = [
+// Training rows A–E, batch size 2, the short last batch kept: [A, B] [C, D] [E]. Each batch averages its row gradients
+// (the first: (2 + 4) / 2 = 3) and updates once: 3 updates, rows seen 2 → 4 → 5, and all five once = 1 epoch. With
+// batch size 3: [A, B, C] [D, E], 2 updates for 1 epoch.
+const ROWS = ['A', 'B', 'C', 'D', 'E'];
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  question: '행을 몇 개씩 묶어 학습할 때, 가중치는 몇 번 바뀌고 한 에폭은 언제 끝날까요?',
+  terms: [
+    {term: '미니배치', meaning: '한 번의 갱신에 함께 쓰는 학습 행 묶음. 묶음의 크기를 배치 크기라고 한다', step: 2},
+    {term: '갱신', meaning: '묶음의 행 기울기를 평균 내서 가중치를 한 번 고치는 것', step: 3},
+    {term: '에폭', meaning: '모든 학습 행을 한 번씩 다 본 학습의 한 바퀴', step: 4}
+  ],
+  steps: [
   {
-    "label": "배치 경계",
-    "title": "행을 두 개씩 묶고 마지막 한 행도 남겨둡니다",
-    "body": "보유한 다섯 행 A부터 E까지를 순서대로 A·B, C·D, E로 묶습니다. 배치는 모아서 기울기를 구할 학습 행 묶음입니다. 이번에는 마지막 짧은 배치도 쓰기로 합니다.",
-    "takeaway": "첫 두 묶음은 두 칸씩, 마지막 묶음에는 E 한 칸만 있습니다.",
-    "example": [
-      "A B C D E",
-      "배치 크기 2",
-      "[A,B] [C,D] [E]"
-    ],
-    "readingDiagram": {
-      "nodes": [
-        [
-          "m91_0",
-          80.0,
-          91,
-          108,
-          37,
-          [
-            "A"
-          ],
-          "plain"
-        ],
-        [
-          "m91_1",
-          195.0,
-          91,
-          108,
-          37,
-          [
-            "B"
-          ],
-          "plain"
-        ],
-        [
-          "m91_2",
-          310.0,
-          91,
-          108,
-          37,
-          [
-            "C"
-          ],
-          "plain"
-        ],
-        [
-          "m91_3",
-          425.0,
-          91,
-          108,
-          37,
-          [
-            "D"
-          ],
-          "plain"
-        ],
-        [
-          "m91_4",
-          540.0,
-          91,
-          108,
-          37,
-          [
-            "E"
-          ],
-          "plain"
-        ],
-        [
-          "m207_0",
-          130.0,
-          207,
-          173,
-          59,
-          [
-            "배치 1",
-            "[A,B]"
-          ],
-          "active"
-        ],
-        [
-          "m207_1",
-          310.0,
-          207,
-          173,
-          59,
-          [
-            "배치 2",
-            "[C,D]"
-          ],
-          "active"
-        ],
-        [
-          "m207_2",
-          490.0,
-          207,
-          173,
-          59,
-          [
-            "배치 3",
-            "[E]"
-          ],
-          "active"
-        ]
-      ],
-      "edges": [],
-      "labels": [],
-      "bars": [],
-      "staticOnly": true,
-      "title": "배치 경계",
-      "description": "첫 두 묶음은 두 칸씩, 마지막 묶음에는 E 한 칸만 있습니다."
-    },
-    "quiz": [
-      "배치 크기를 3으로 바꾸어도 모든 행을 쓴다면 배치는?",
-      "[A,B,C] [D,E]",
-      "[A,B,C]",
-      "마지막 두 행도 한 배치입니다."
-    ]
+    figure: {custom: true},
+    label: '다섯 행', role: '문제',
+    title: '두 개씩 학습하면 몇 번 바뀔까요?',
+    body: '학습 행이 A부터 E까지 다섯 개 있습니다. 컴퓨터는 행을 한꺼번에 다 쓰지 않고 두 개씩 묶어 학습합니다. 가중치는 몇 번 바뀌고, 다섯 행을 다 보는 한 바퀴는 언제 끝날까요?',
+    takeaway: '학습 행 카드에 A–E 다섯 칸이 있고, 학습 기록 판은 ?입니다.',
+    chips: [['갱신', '?'], ['본 행', '?'], ['에폭', '?']],
+    scene: {stage: 1},
+    description: '왼쪽 아래 학습 행 카드(A, B, C, D, E)가 가운데 컴퓨터를 기다리고, 오른쪽 위 학습 기록 판은 ?입니다.'
   },
   {
-    "label": "갱신과 에폭",
-    "title": "배치마다 한 번 갱신하고 다섯 행을 다 보면 한 에폭입니다",
-    "body": "한 배치 안에서는 같은 가중치로 예측하고 기울기를 평균냅니다. 첫 배치의 행 기울기가 2와 4면 평균 3으로 한 번만 갱신합니다. 배치 세 개를 마치면 세 번을 갱신했고 모든 행을 한 번씩 본 한 에폭이 끝납니다.",
-    "takeaway": "갱신 1·2·3과 누적 행 2·4·5가 다른 열로 늘어납니다.",
-    "example": [
-      "배치 1: (2+4)/2=3",
-      "배치별 1회 갱신",
-      "3회 갱신 · 1 에폭"
-    ],
-    "readingDiagram": {
-      "nodes": [
-        [
-          "m70_0",
-          130.0,
-          70,
-          173,
-          37,
-          [
-            "배치"
-          ],
-          "plain"
-        ],
-        [
-          "m70_1",
-          310.0,
-          70,
-          173,
-          37,
-          [
-            "갱신 누적"
-          ],
-          "plain"
-        ],
-        [
-          "m70_2",
-          490.0,
-          70,
-          173,
-          37,
-          [
-            "본 행 누적"
-          ],
-          "plain"
-        ],
-        [
-          "m121_0",
-          130.0,
-          121,
-          173,
-          37,
-          [
-            "A, B"
-          ],
-          "plain"
-        ],
-        [
-          "m121_1",
-          310.0,
-          121,
-          173,
-          37,
-          [
-            "1"
-          ],
-          "plain"
-        ],
-        [
-          "m121_2",
-          490.0,
-          121,
-          173,
-          37,
-          [
-            "2"
-          ],
-          "plain"
-        ],
-        [
-          "m172_0",
-          130.0,
-          172,
-          173,
-          37,
-          [
-            "C, D"
-          ],
-          "plain"
-        ],
-        [
-          "m172_1",
-          310.0,
-          172,
-          173,
-          37,
-          [
-            "2"
-          ],
-          "plain"
-        ],
-        [
-          "m172_2",
-          490.0,
-          172,
-          173,
-          37,
-          [
-            "4"
-          ],
-          "plain"
-        ],
-        [
-          "m223_0",
-          130.0,
-          223,
-          173,
-          37,
-          [
-            "E"
-          ],
-          "active"
-        ],
-        [
-          "m223_1",
-          310.0,
-          223,
-          173,
-          37,
-          [
-            "3"
-          ],
-          "active"
-        ],
-        [
-          "m223_2",
-          490.0,
-          223,
-          173,
-          37,
-          [
-            "5 · 1 epoch"
-          ],
-          "active"
-        ]
-      ],
-      "edges": [],
-      "labels": [],
-      "bars": [],
-      "staticOnly": true,
-      "title": "갱신과 에폭",
-      "description": "갱신 1·2·3과 누적 행 2·4·5가 다른 열로 늘어납니다."
-    },
-    "quiz": [
-      "첫 배치에서 A와 B의 기울기를 모두 얻었습니다. 가중치를 몇 번 바꾸나요?",
-      "1회",
-      "2회",
-      "두 기울기를 모아 평균내고 배치 하나당 한 번 갱신합니다."
-    ]
+    figure: {custom: true},
+    label: '묶기', role: '해 보기',
+    title: '두 개씩 묶으면 묶음이 셋입니다',
+    body: '두 개씩 묶으면 [A, B], [C, D], [E]입니다. E는 혼자 남지만 버리지 않고 짧은 묶음으로 씁니다. 한 번의 갱신에 함께 쓰는 이 묶음을 미니배치라고 하고, 묶음의 크기 2를 배치 크기라고 합니다.',
+    takeaway: '학습 행 카드에 주황 [A, B], 보라 [C, D], 초록 [E] 테두리가 생겼습니다.',
+    chips: [['배치 크기', '2'], ['묶음', '3개'], ['마지막 묶음', 'E 하나']],
+    scene: {stage: 2},
+    description: '학습 행 카드에 묶음 테두리 셋이 생깁니다: 주황 [A, B], 보라 [C, D], 초록 [E].'
+  },
+  {
+    figure: {custom: true},
+    label: '첫 묶음', role: '해 보기',
+    title: '묶음의 기울기를 평균 내 한 번 갱신합니다',
+    body: '첫 묶음 [A, B]가 컴퓨터로 갑니다. 두 행의 기울기가 2와 4이면 평균 (2 + 4) / 2 = 3으로 가중치를 한 번 고칩니다. 이것이 갱신 1번입니다. 지금까지 본 행은 2개입니다.',
+    takeaway: '[A, B]가 컴퓨터로 가고, 학습 기록 판에 갱신 1 · 본 행 2가 생깁니다.',
+    chips: [['갱신', '1'], ['본 행', '2'], ['에폭', '?']],
+    scene: {stage: 3},
+    description: '주황 묶음 [A, B]가 컴퓨터로 가서 기울기 평균 (2 + 4) / 2 = 3으로 한 번 갱신하고, 판 첫 줄에 갱신 1 · 본 행 2가 나옵니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '한 에폭', role: '답',
+    title: '세 번 갱신하면 다섯 행을 다 봅니다',
+    body: '[C, D]로 갱신 2번, [E]로 갱신 3번을 합니다. 본 행은 2 → 4 → 5로 늘어 다섯 행을 모두 한 번씩 봤습니다. 모든 학습 행을 한 번씩 다 본 이 한 바퀴를 에폭이라고 합니다. 한 에폭에 갱신은 3번입니다.',
+    takeaway: '학습 기록 판에 갱신 1 · 2 · 3, 본 행 2 · 4 · 5, 1 에폭이 있습니다.',
+    chips: [['갱신', '3'], ['본 행', '5'], ['에폭', '1']],
+    scene: {stage: 4},
+    description: '보라 [C, D]와 초록 [E]가 차례로 컴퓨터로 가고, 판에 갱신 2 · 본 행 4, 갱신 3 · 본 행 5, 1 에폭이 나옵니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '크기 3', role: '사례',
+    title: '묶음이 크면 갱신이 줄어듭니다',
+    body: '배치 크기를 3으로 높이면 [A, B, C]와 [D, E] 두 묶음입니다. 갱신은 2번, 본 행은 3 → 5로 한 에폭이 끝납니다. 묶음이 클수록 한 에폭의 갱신 횟수가 줄어듭니다.',
+    takeaway: '학습 행 카드에 [A, B, C]와 [D, E] 테두리가 있고, 판에 갱신 1 · 2, 본 행 3 · 5, 1 에폭이 있습니다.',
+    chips: [['배치 크기', '3'], ['갱신', '2'], ['에폭', '1']],
+    scene: {stage: 5},
+    description: '학습 행 카드의 테두리가 주황 [A, B, C]와 보라 [D, E]로 바뀌고, 판에 갱신 1 · 본 행 3, 갱신 2 · 본 행 5, 1 에폭이 나옵니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '이름 붙이기', role: '정리',
+    title: '미니배치, 갱신, 에폭',
+    body: '한 번의 갱신에 쓰는 행 묶음이 미니배치, 묶음마다 기울기를 평균 내서 가중치를 고치는 것이 갱신, 모든 행을 한 번씩 다 본 한 바퀴가 에폭입니다. 행 수를 배치 크기로 나눠 올림하면 한 에폭의 갱신 횟수입니다.',
+    takeaway: '학습 행 카드의 묶음, 컴퓨터 위, 판의 에폭 줄 옆 청록 이름을 봅니다.',
+    chips: [['미니배치', '2개씩'], ['갱신', '3번'], ['에폭', '1바퀴']],
+    scene: {stage: 4, names: true, memo: ['묶음마다 한 번 갱신, 다 보면 한 에폭']},
+    description: '학습 행 카드의 묶음에 미니배치, 컴퓨터 위에 갱신, 판의 에폭 줄에 에폭이라는 청록 이름이 붙습니다.'
   }
-];
-const slug = 'minibatch-epoch';
-const byId = (id) => document.getElementById(id);
-const state = {index: -1, answers: new Map()};
-const feedbackMessages = ["✓ 맞았습니다.", "✗ 다시 생각해 보세요."];
+  ]
+};
 
+// ---- The figure ----------------------------------------------------------------------------------------------
+// Drawn on the shared stage (guide: docs/stage-lesson-guide.md). The rows card and the board stand right on the floor
+// (no base); the computer is the shared one. Colours: amber, violet, green = the first, second, third batch; ink = the
+// update counts; teal = the recap names.
+const {P, pill, boxOutline, make, INK} = Stage;
+const {computer} = Stage.objects;
+const MUTED = '#55625d', TEAL = '#2b7a78';
+const BATCH = [['#8a5a00', '#fbe5bd'], ['#5b3f8c', '#e7ddf5'], ['#2f6b26', '#dcefd2']];
+function text(parent, x, y, value, size, {fill = INK, weight = 850, anchor = 'middle', mark = null} = {}) {
+  make('text', {x, y, 'text-anchor': anchor, 'font-size': size, 'font-weight': weight, fill, 'data-answer': mark}, parent).textContent = value;
+}
+function sheet(g, width, height, {board = false} = {}) {
+  const [x, y] = P(0, 0, 0);
+  const at = make('g', {transform: `translate(${x.toFixed(1)} ${(y - height / 2 - 2).toFixed(1)})`}, g);
+  make('rect', {x: -width / 2, y: -height / 2, width, height, rx: 4, fill: board ? '#f7f9fb' : '#fffdf8', stroke: INK, 'stroke-width': board ? 4 : 1.3}, at);
+  return at;
+}
+const sheetOutline = (e, w, height) => [boxOutline(e.x, e.y, w, .3, height + 4)];
+const groups = size => { const out = []; for (let i = 0; i < ROWS.length; i += size) out.push(ROWS.slice(i, i + size)); return out; };
+
+const CARD = {w: 6, width: 220, height: 84, cell: 32, gap: 6};
+const BOARD = {w: 6.2, width: 228, height: 150};
+
+const types = {
+  computer,
+  rows: {
+    footprint: CARD.w + 1,
+    outlines: e => sheetOutline(e, CARD.w, CARD.height),
+    draw(g, e) {
+      const s = sheet(g, CARD.width, CARD.height);
+      const size = e.stage === 5 ? 3 : 2, grouped = e.stage >= 2;
+      const x0 = -((CARD.cell + CARD.gap) * ROWS.length - CARD.gap) / 2;
+      ROWS.forEach((r, i) => {
+        const x = x0 + i * (CARD.cell + CARD.gap);
+        make('rect', {x, y: -14, width: CARD.cell, height: 30, rx: 4, fill: '#eef0ee', stroke: '#b9c0bc', 'stroke-width': 1.2}, s);
+        text(s, x + CARD.cell / 2, 7, r, 16, {fill: INK});
+      });
+      if (grouped) {
+        const at = e.stage === 2 || e.stage === 5 ? Stage.result(s) : s;
+        groups(size).forEach((grp, gi) => {
+          const i0 = ROWS.indexOf(grp[0]), x = x0 + i0 * (CARD.cell + CARD.gap) - 3, w = grp.length * (CARD.cell + CARD.gap) - CARD.gap + 6;
+          make('rect', {x, y: -19, width: w, height: 40, rx: 6, fill: 'none', stroke: BATCH[gi][0], 'stroke-width': 2.4, 'data-answer': 'batch'}, at);
+          text(at, x + w / 2, 36, `${gi + 1}`, 14.5, {fill: BATCH[gi][0]});
+          // The batch being used now gets a second outline.
+          if (e.stage === 3 && gi === 0) make('rect', {x: x - 2, y: -21, width: w + 4, height: 44, rx: 7, fill: 'none', stroke: BATCH[0][0], 'stroke-width': 2}, at);
+        });
+        if (e.stage === 3) {
+          // Each row's gradient over its own cell, named once to the right.
+          const at3 = Stage.result(s);
+          text(at3, x0 + CARD.cell / 2, -27, '2', 15, {fill: BATCH[0][0]});
+          text(at3, x0 + CARD.cell + CARD.gap + CARD.cell / 2, -27, '4', 15, {fill: BATCH[0][0]});
+          text(at3, x0 + 2 * (CARD.cell + CARD.gap) + 4, -27, '← 행마다 기울기', 14, {fill: BATCH[0][0], anchor: 'start'});
+        }
+      }
+      if (e.names) {
+        const mid = x0 + CARD.cell + CARD.gap / 2;
+        make('path', {d: `M${mid} ${-19}V${-CARD.height / 2 - 14}`, stroke: TEAL, 'stroke-width': 1.6}, s);
+        pill(s, mid, -CARD.height / 2 - 34, '미니배치', {tone: 'teal', size: 15, sub: '한 번에 쓰는 행 묶음'});
+      } else pill(s, 0, -CARD.height / 2 - 16, '학습 행', {size: 14.5});
+    },
+  },
+  board: {
+    footprint: BOARD.w + 1,
+    outlines: e => sheetOutline(e, BOARD.w, BOARD.height),
+    draw(g, e) {
+      const s = sheet(g, BOARD.width, BOARD.height, {board: true}), top = -BOARD.height / 2;
+      const L = -BOARD.width / 2 + 14, R = BOARD.width / 2 - 14;
+      text(s, 0, top + 19, '학습 기록', 15, {fill: MUTED});
+      if (e.stage <= 2) { text(s, 0, top + 80, '?', 24, {fill: MUTED}); return; }
+      text(s, L, top + 42, '묶음', 15, {fill: MUTED, anchor: 'start'});
+      text(s, L + 108, top + 42, '갱신', 15, {fill: MUTED});
+      text(s, R - 30, top + 42, '본 행 수', 15, {fill: MUTED});
+      const size = e.stage === 5 ? 3 : 2, all = groups(size);
+      const shown = e.stage === 3 ? all.slice(0, 1) : all;
+      let seen = 0;
+      shown.forEach((grp, gi) => {
+        seen += grp.length;
+        const y = top + 66 + gi * 24;
+        const at = e.fresh && (e.stage !== 4 || gi > 0) ? Stage.result(s) : s;
+        text(at, L, y, `[${grp.join(', ')}]`, 15, {fill: BATCH[gi][0], anchor: 'start'});
+        text(at, L + 108, y, String(gi + 1), 16, {fill: INK, mark: 'update'});
+        text(at, R - 30, y, String(seen), 16, {fill: INK, mark: 'seen'});
+      });
+      if (e.stage === 3) text(Stage.result(s), L, top + 96, '기울기 평균 (2+4)/2 = 3', 15, {fill: BATCH[0][0], anchor: 'start'});
+      if (e.stage >= 4) {
+        const y = top + 66 + all.length * 24 + 6;
+        make('path', {d: `M${L} ${y - 18}H${R}`, stroke: INK, 'stroke-width': 1.2}, s);
+        text(e.fresh ? Stage.result(s) : s, L, y, `다섯 행 다 봄 → 1 에폭`, 15.5, {fill: INK, anchor: 'start', mark: 'epoch'});
+        if (e.names) {
+          const H = BOARD.height / 2;
+          make('path', {d: `M${L} ${y + 5}H${R}`, stroke: TEAL, 'stroke-width': 2.2}, s);
+          make('path', {d: `M${R - 40} ${y + 5}V${H + 26}`, stroke: TEAL, 'stroke-width': 1.6}, s);
+          pill(s, R - 40, H + 46, '에폭', {tone: 'teal', size: 15, sub: '모든 행을 한 번씩'});
+        }
+      }
+    },
+  },
+};
+
+// Places in floor units: the rows card at the lower left, the computer in the middle, the board at the upper right.
+const AT = {rows: [1.14, -13.71], computer: [-1.0, 1.0], board: [4.86, 9.14]};
+
+function sceneOf(step) {
+  const s = step.scene;
+  const at = name => ({x: AT[name][0], y: AT[name][1]});
+  const names = !!s.names, st = s.stage;
+  const ents = {
+    rows: {type: 'rows', ...at('rows'), stage: st, names},
+    computer: {type: 'computer', ...at('computer'), tag: names ? undefined : st === 3 ? '평균 3으로 가중치 고침' : '갱신'},
+    board: {type: 'board', ...at('board'), stage: st, names, fresh: !names},
+  };
+  if (names) {
+    // The computer is what updates: the update's name goes where its tag was.
+    const [cx, cy] = P(...AT.computer);
+    ents.updName = {type: 'region', x: 0, y: 0, at: [cx, cy - 100], text: '갱신', sub: '묶음마다 한 번', align: 'center'};
+  }
+  const links = {};
+  const carry = (from, to, value, tone, phase) => ({from, to, carry: {value, tone}, phase});
+  if (st <= 2) {
+    links.in = {from: 'rows', to: 'computer', waiting: true};
+    links.out = {from: 'computer', to: 'board', waiting: true};
+  } else if (names) {
+    links.in = {from: 'rows', to: 'computer', reference: true};
+    links.out = {from: 'computer', to: 'board', reference: true};
+  } else {
+    const v = {3: ['[A, B]', '갱신 1'], 4: ['[C, D] · [E]', '갱신 2 · 3'], 5: ['[A, B, C] · [D, E]', '갱신 1 · 2']}[st];
+    links.in = carry('rows', 'computer', v[0], st === 4 ? 'violet' : 'amber', 0);
+    links.out = carry('computer', 'board', v[1], 'violet', 1);
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types: {...types, region: Stage.objects.label}});
 </script>
-<script src="../shared/reading-lesson.js?v=b4d45e8ddc5bfaac"></script>
 </body>
 </html>

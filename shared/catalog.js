@@ -3259,8 +3259,8 @@ const courseCatalog = {
           "id": "bits",
           "title": "정보에 표시를 붙이는 약속",
           "titleEn": "Agreeing on how to represent information",
-          "question": "스위치 8개로 나타낼 수 있는 수는 몇 가지이고, 가장 큰 수는 왜 255일까?",
-          "format": "조작 포함",
+          "question": "스위치 8개로 몇 가지 수를 표시할 수 있고, 가장 큰 수는 무엇일까?",
+          "format": "단계 그림",
           "requires": [],
           "page": "computing-basics/bits.html"
         },

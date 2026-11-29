@@ -4,216 +4,51 @@
 <meta charset="utf-8">
 <script src="../shared/device-access.js?v=1f73c765843f36b1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="스위치 8개로 나타낼 수 있는 수는 몇 가지이고, 가장 큰 수는 왜 255일까?">
-<meta name="lesson-frame" content="2">
+<meta name="description" content="스위치 8개로 몇 가지 수를 표시할 수 있고, 가장 큰 수는 무엇일까?">
 <title>정보에 표시를 붙이는 약속</title>
-<style>
-:root{color-scheme:light;--ink:#142620;--muted:#43574f;--border:#cbd9d0;--paper:#f4f7ef;--panel:#fff;--accent:#0f766e;--request:#187959;--response:#5362a0;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-button{font:inherit;color:inherit;cursor:pointer}
-button:disabled,button[aria-disabled=true]{cursor:default;opacity:.5}
-:focus-visible{outline:3px solid #a24c14;outline-offset:3px}
-.shell{max-width:1280px;margin:auto;padding:clamp(16px,2.5vw,32px)}
-header{margin-bottom:20px}
-h1,h2,p{margin:0}
-.eyebrow{color:var(--accent);font-size:.875rem;font-weight:700;margin-bottom:6px}
-h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.12;letter-spacing:-.065em}
-header p.lead{color:var(--muted);margin-top:10px}
-.workspace{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(360px,1fr);gap:20px;align-items:stretch}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;overflow:hidden}
-.stage-top,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;flex-wrap:wrap}
-.stage-top h2,.timeline h2{font-size:1rem}
-.status{color:var(--accent);font-size:.875rem;font-weight:700}
-.stage{background:#eaf3eb;border-block:1px solid var(--border)}
-svg{display:block;width:100%;height:auto;max-height:520px}
-#scene{user-select:none}
-#scene:focus-visible{outline-offset:-4px}
-#scene.is-zoomed{cursor:grab;touch-action:none}
-#scene.is-dragging{cursor:grabbing}
-.hands-on{padding:14px 18px;border-bottom:1px solid var(--border);display:grid;gap:12px}
-.try{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:#e9f5f3;border-left:3px solid var(--accent);border-radius:0 9px 9px 0;min-height:64px}
-.try strong{color:var(--accent);font-size:.875rem;margin-right:6px}
-.try-result{color:var(--accent);font-weight:700}
-.try-result:empty{display:none}
-.try.solved{background:#d2f4dd}
-.readout{font-size:1rem;color:var(--muted)}
-.readout b{color:var(--ink);font:700 1.1rem var(--mono);letter-spacing:.04em}
-.readout .total{color:var(--accent);font-size:1.3rem}
-.switch-area{display:flex;gap:10px 14px;align-items:stretch;flex-wrap:wrap}
-.switch-row{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));gap:6px;flex:1 1 320px;max-width:calc(var(--n,8) * 66px)}
-.bit-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;padding:4px 2px;border:1px solid #9fb7a9;border-radius:10px;background:#f6f8f5;line-height:1.2}
-.bit-button .place{font:600 .75rem var(--mono);color:var(--muted)}
-.bit-button .bit{font:700 1.15rem var(--mono);color:#7c8c85}
-.bit-button:hover{border-color:var(--accent)}
-.bit-button[aria-pressed=true]{background:#d2f4dd;border-color:var(--accent)}
-.bit-button[aria-pressed=true] .place,.bit-button[aria-pressed=true] .bit{color:#0f5a3c}
-.switch-actions{display:flex;gap:8px;align-items:center}
-.view-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--border)}
-.view-scale{min-width:4ch;text-align:center;color:var(--muted);font:700 .875rem var(--mono)}
-.view-hint{color:var(--muted);font-size:.875rem;margin-inline-start:auto}
-.iso-grid{fill:none;stroke:#86ad97;stroke-width:.6;stroke-opacity:.24}
-.node .face{stroke-width:.8;stroke-linejoin:round}
-.node .shadow{fill:#1f4434;opacity:.16}
-.node .highlight{fill:none;stroke:#fff;stroke-opacity:.75;stroke-width:1.1;stroke-linecap:round}
-.switch{cursor:pointer}
-.switch .face,.switch .glow,.switch .digit,.switch .tag rect,.switch .tag text{transition:fill .18s,stroke .18s,opacity .18s}
-.switch .left{fill:#d3dad6;stroke:#8c9d96}
-.switch .right{fill:#b9c4be;stroke:#8c9d96}
-.switch .top{fill:#eef1ef;stroke:#8c9d96}
-.switch.on .left{fill:#a5d6b6;stroke:#4f8f6b}
-.switch.on .right{fill:#78b592;stroke:#4f8f6b}
-.switch.on .top{fill:#d2f4dd;stroke:#4f8f6b}
-.switch .glow{fill:#4fcf87;opacity:0}
-.switch.on .glow{opacity:.55}
-.switch .digit{font:700 12px var(--mono);text-anchor:middle;dominant-baseline:central;fill:#7c8c85}
-.switch.on .digit{fill:#0f5a3c}
-.switch.on .tag rect{stroke:var(--accent)}
-.switch.on .tag text{fill:var(--accent)}
-.casing{fill:none;stroke:#eaf3eb;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
-.wire{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.wire.signal{stroke:var(--request);stroke-width:2.6}
-.direction-tip{fill:var(--request)}
-.tag rect{fill:#fff;fill-opacity:.94;stroke:#c9d6ce;stroke-width:.8}
-.tag text{font:600 12px system-ui,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
-.tag.place text{font:700 11.5px var(--mono)}
-.tag.kinds rect{rx:6}
-.tag.kinds .bits{font-family:var(--mono)}
-.tag.kinds .now{fill:var(--accent);font-weight:800}
-.caption{font:600 11px system-ui,sans-serif;fill:var(--muted);dominant-baseline:central}
-.total rect{fill:#fff;stroke:var(--accent);stroke-width:1.2}
-.total text{font:700 20px var(--mono);fill:var(--accent);text-anchor:middle;dominant-baseline:central}
-.total.max rect{fill:#fff6ef;stroke:#a24c14}
-.total.max text{fill:#a24c14}
-.total{transform-box:fill-box;transform-origin:center}
-.total.bump{animation:bump .32s ease-out}
-@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
-.note{animation:note 1.6s ease-out forwards}
-.note .arc{fill:none;stroke:#43574f;stroke-width:1.4;stroke-linecap:round;stroke-dasharray:3 3.5}
-.note .carry-tip{fill:#43574f}
-.note text{font:700 9.5px system-ui,sans-serif;fill:#43574f;text-anchor:middle;paint-order:stroke;stroke:#eaf3eb;stroke-width:3.5px;stroke-linejoin:round}
-@keyframes note{0%{opacity:0}10%{opacity:1}72%{opacity:1}100%{opacity:0}}
-.packet{stroke:white;stroke-width:1.6;fill:var(--request)}
-.packet-halo{opacity:.22;fill:var(--request)}
-.packet-label{font:700 9.5px var(--mono);fill:#0f5a3c;text-anchor:middle;paint-order:stroke;stroke:#eaf3eb;stroke-width:3px;stroke-linejoin:round}
-@media(prefers-reduced-motion:reduce){.switch .face,.switch .glow,.switch .digit,.switch .tag rect,.switch .tag text{transition:none}.note,.total.bump{animation:none}}
-.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.875rem}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.sample{width:22px;border-top:3px solid var(--request)}
-.dot{width:13px;height:13px;border-radius:4px;border:1px solid #8c9d96;background:#eef1ef}
-.dot.on{border-color:#4f8f6b;background:#bfecce}
-.actions,.navigation{display:flex;gap:8px;flex-wrap:wrap}
-.action{border:1px solid #9fb7a9;background:white;border-radius:9px;padding:7px 12px;min-height:44px;font-size:.875rem;font-weight:650}
-.action:hover:not(:disabled):not([aria-disabled=true]){background:#e4f3f1}
-.primary{background:var(--accent);color:white;border-color:var(--accent)}
-.primary:hover:not(:disabled){background:#115e59}
-.steps{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0;margin:0;gap:8px}
-.steps button{height:100%;min-height:52px;text-align:left;width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:#f6f8f5;font-size:.875rem;line-height:1.45;display:flex;gap:7px;align-items:center}
-.steps button:hover{border-color:var(--accent)}
-.steps button[aria-current=step]{background:#d5efeb;border-color:var(--accent);font-weight:750}
-.step-number{font:700 .875rem var(--mono);color:var(--accent)}
-.navigation{justify-content:space-between;margin-top:auto;padding-top:8px}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-
-.bits-figure { text-anchor: middle }
-.bits-figure .bits-number { font: 750 18px var(--mono) }
-.bits-figure .bits-total { font: 750 22px var(--mono) }
-.bits-figure .bits-caption { fill: var(--muted) }
-.bits-figure .bits-wire { fill: none; stroke: #187959; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round }
-.bits-figure .bits-guide { fill: none; stroke: #62796b; stroke-width: 1.6; stroke-linecap: round }
-.bits-figure .bits-carry { stroke-dasharray: 5 3 }
-.bits-figure .bits-pair { fill: #f6faf7; stroke: #bacbc0 }
-#bits-switch-off, #bits-switch-on { font: 750 17px var(--mono); text-anchor: middle; fill: var(--ink) }
-#bits-switch-off > rect, #bits-switch-on > rect {
-  stroke: var(--switch-outline, var(--switch-color));
-  stroke-width: var(--switch-outline-width, 1);
-}
-#bits-switch-off { --switch-color: #62796b; }
-#bits-switch-on { --switch-color: #277354; }
-.bits-figure .bits-column-heading { text-anchor: start; }
-#world[hidden] { display: none; }
-#world .tag text, #world .switch .digit, #row-labels .caption { font-size: 13px; }
-#figure .bits-hidden-box { fill: none; stroke: #62796b; stroke-dasharray: 4 3; }
-</style>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=db8bade8127cd6f4"></script>
+<script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=b27fe2f7eadd5950">
-<link rel="stylesheet" href="../shared/lesson-frame.css?v=43626da713e5fe4e">
-<link rel="stylesheet" href="../shared/figures.css?v=8d3ffbfa712122d6">
+<link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=1ed2d9c780e6ce85">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
-<script defer blocking="render" src="../shared/figures.js?v=664b1e5738d1a909"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="./bits.items.js?v=ab6695da50c6e198"></script>
-<script defer blocking="render" src="../shared/lesson-frame.js?v=9a3590e2c4cb37b6"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=5955c1a45768b2a4"></script>
-<script defer blocking="render" src="./bits.en.js?v=498701fc7d391242"></script>
-<script defer blocking="render" src="../shared/i18n.js?v=2465e7fc02b94d15"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d658f4a96e0fecc8"></script>
+<script defer blocking="render" src="./bits.en.js?v=dc3e0e6568d80dcb"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
 <script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
 </head>
+
 <body>
 <main class="shell">
   <header>
     <p class="eyebrow">0장 컴퓨팅 둘러보기</p>
     <h1>정보에 표시를 붙이는 약속</h1>
-    <p class="lead">스위치 8개로 나타낼 수 있는 수는 몇 가지이고, 가장 큰 수는 왜 255일까?</p>
+    <p>스위치 8개로 몇 가지 수를 표시할 수 있고, 가장 큰 수는 무엇일까?</p>
   </header>
   <div class="workspace">
     <div>
       <section class="panel" aria-labelledby="stage-heading">
-        <div class="stage-top"><h2 id="stage-heading">스위치와 합계</h2></div>
+        <div class="stage-top"><h2 id="stage-heading">스위치와 표시</h2></div>
         <div class="stage">
           <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
-            <title id="scene-title">스위치에서 합계로 값이 모이는 장면</title><desc id="scene-desc"></desc>
-            <defs>
-              <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter>
-              <filter id="soft-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>
-              <radialGradient id="grid-fade"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-              <mask id="grid-mask"><rect x="-460" y="-260" width="920" height="520" fill="url(#grid-fade)"/></mask>
-
-              <g id="bits-switch-off">
-                <rect x="-24" y="-16" width="48" height="32" rx="7" fill="#f8faf8"/>
-                <circle cx="-13" cy="0" r="6" fill="#fff" stroke="#62796b"/>
-                <text x="5" y="6">0</text>
-              </g>
-              <g id="bits-switch-on">
-                <rect x="-24" y="-16" width="48" height="32" rx="7" fill="#d2ebdc"/>
-                <circle cx="13" cy="0" r="6" fill="#277354"/>
-                <text x="-5" y="6">1</text>
-              </g>
-
-              <marker id="bits-tip" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" refX="9" refY="5" orient="auto">
-                <path d="M1 1 9 5 1 9Z" fill="#187959"/>
-              </marker>
-            </defs>
-            <g id="figure"></g>
-            <g id="world" aria-hidden="true" hidden>
-              <path id="grid" class="iso-grid" mask="url(#grid-mask)"></path>
-              <g id="casings"></g><g id="links"></g><g id="nodes"></g><g id="packets"></g><g id="notes"></g>
-            </g>
+            <title id="scene-title">스위치와 표시</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
           </svg>
-        </div>
-        <div class="hands-on">
-          <div class="try" id="try">
-            <p><span id="try-text"></span></p>
-            <p class="try-result" id="try-result" role="status"></p>
-          </div>
-          <p class="readout" id="readout"></p>
-          <div class="switch-area">
-            <div class="switch-row" id="switch-buttons" role="group" aria-label="스위치 켜고 끄기"></div>
-            <div class="switch-actions">
-              <button class="action" id="toggle-demo" type="button">재생</button>
-              <button class="action" id="clear" type="button">모두 끄기</button>
-            </div>
-          </div>
         </div>
         <div class="view-controls" role="group" aria-label="장면 보기">
           <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
-          <output class="view-scale" id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
           <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
-          <span class="view-hint">장면의 스위치를 눌러도 됩니다 · 확대 후 드래그로 이동</span>
         </div>
-        <div class="controls">
-          <div class="legend" aria-label="범례"><span><i class="sample"></i>값이 흐르는 선</span><span><i class="dot on"></i>켜짐 = 1</span><span><i class="dot"></i>꺼짐 = 0</span></div>
-        </div>
+        <div class="controls"></div>
         <nav class="timeline" aria-labelledby="timeline-heading">
           <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
           <ol class="steps" id="steps"></ol>
@@ -221,1102 +56,243 @@ svg{display:block;width:100%;height:auto;max-height:520px}
       </section>
     </div>
     <section class="panel explanation" aria-labelledby="step-title">
-      <h2 id="step-title"></h2><p id="body"></p>
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
       <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
-      <nav class="navigation" aria-label="이전 및 다음 단계"><button class="action" id="prev" type="button">이전 단계</button><button class="action primary" id="next" type="button">다음 단계</button></nav>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
     </section>
   </div>
-  <div class="sr-only" id="announcement" role="status"></div>
+  <div id="announcement" class="sr-only" role="status"></div>
 </main>
-<template id="bits-figure-switch">
-  <svg>
-    <g class="bits-figure">
-      <text x="391" y="79" class="bits-caption">1 자리</text>
-      <text x="502" y="79" class="bits-caption">합계</text>
-      <text x="241" y="116" class="bits-caption">꺼짐</text>
-      <use href="#bits-switch-off" x="391" y="110"/>
-      <text x="502" y="117" class="bits-total">0</text>
-      <path d="M391 135v44" class="bits-wire" marker-end="url(#bits-tip)"/>
-      <text x="331" y="162" class="bits-caption">누르기</text>
-      <text x="241" y="213" class="bits-caption">켜짐</text>
-      <use href="#bits-switch-on" x="391" y="207"/>
-      <path d="M420 207h56" class="bits-wire" marker-end="url(#bits-tip)"/>
-      <text x="502" y="214" class="bits-total">1</text>
-      <text x="391" y="256" class="bits-caption">1비트 · 2가지</text>
-    </g>
-  </svg>
-</template>
-<template id="bits-figure-pairs">
-  <svg>
-    <g class="bits-figure">
-      <text x="111" y="68" class="bits-number">두 스위치</text>
-      <text x="396" y="68" class="bits-number">왼쪽에 세 번째 스위치</text>
-      <text x="302" y="94" class="bits-caption">새 스위치 0</text>
-      <text x="487" y="94" class="bits-caption">새 스위치 1</text>
-      <path d="M184 170h46" class="bits-wire" marker-end="url(#bits-tip)"/>
-      <rect x="56" y="101" width="110" height="30" rx="6" class="bits-pair"/>
-      <text x="111" y="122" class="bits-number">00</text>
-      <rect x="241" y="101" width="122" height="30" rx="6" class="bits-pair"/>
-      <rect x="257" y="105" width="21" height="22" rx="4" class="diagram-node active"/>
-      <text x="267.5" y="122" class="bits-number">0</text>
-      <text x="314" y="122" class="bits-number">00</text>
-      <rect x="426" y="101" width="122" height="30" rx="6" class="bits-pair"/>
-      <rect x="442" y="105" width="21" height="22" rx="4" class="diagram-node active"/>
-      <text x="452.5" y="122" class="bits-number">1</text>
-      <text x="499" y="122" class="bits-number">00</text>
-      <rect x="56" y="138" width="110" height="30" rx="6" class="bits-pair"/>
-      <text x="111" y="159" class="bits-number">01</text>
-      <rect x="241" y="138" width="122" height="30" rx="6" class="bits-pair"/>
-      <rect x="257" y="142" width="21" height="22" rx="4" class="diagram-node active"/>
-      <text x="267.5" y="159" class="bits-number">0</text>
-      <text x="314" y="159" class="bits-number">01</text>
-      <rect x="426" y="138" width="122" height="30" rx="6" class="bits-pair"/>
-      <rect x="442" y="142" width="21" height="22" rx="4" class="diagram-node active"/>
-      <text x="452.5" y="159" class="bits-number">1</text>
-      <text x="499" y="159" class="bits-number">01</text>
-      <rect x="56" y="175" width="110" height="30" rx="6" class="bits-pair"/>
-      <text x="111" y="196" class="bits-number">10</text>
-      <rect x="241" y="175" width="122" height="30" rx="6" class="bits-pair"/>
-      <rect x="257" y="179" width="21" height="22" rx="4" class="diagram-node active"/>
-      <text x="267.5" y="196" class="bits-number">0</text>
-      <text x="314" y="196" class="bits-number">10</text>
-      <rect x="426" y="175" width="122" height="30" rx="6" class="bits-pair"/>
-      <rect x="442" y="179" width="21" height="22" rx="4" class="diagram-node active"/>
-      <text x="452.5" y="196" class="bits-number">1</text>
-      <text x="499" y="196" class="bits-number">10</text>
-      <rect x="56" y="212" width="110" height="30" rx="6" class="bits-pair"/>
-      <text x="111" y="233" class="bits-number">11</text>
-      <rect x="241" y="212" width="122" height="30" rx="6" class="bits-pair"/>
-      <rect x="257" y="216" width="21" height="22" rx="4" class="diagram-node active"/>
-      <text x="267.5" y="233" class="bits-number">0</text>
-      <text x="314" y="233" class="bits-number">11</text>
-      <rect x="426" y="212" width="122" height="30" rx="6" class="bits-pair"/>
-      <rect x="442" y="216" width="21" height="22" rx="4" class="diagram-node active"/>
-      <text x="452.5" y="233" class="bits-number">1</text>
-      <text x="499" y="233" class="bits-number">11</text>
-      <text x="111" y="264" class="bits-caption">4가지 표시</text>
-      <text x="396" y="264" class="bits-caption">4가지 + 4가지 = 8가지</text>
-    </g>
-  </svg>
-</template>
-<template id="bits-figure-pairs-before">
-  <svg>
-    <g class="bits-figure">
-      <text x="111" y="68" class="bits-number">두 스위치</text>
-      <rect x="56" y="101" width="110" height="30" rx="6" class="bits-pair"/>
-      <text x="111" y="122" class="bits-number">00</text>
-      <rect x="56" y="138" width="110" height="30" rx="6" class="bits-pair"/>
-      <text x="111" y="159" class="bits-number">01</text>
-      <rect x="56" y="175" width="110" height="30" rx="6" class="bits-pair"/>
-      <text x="111" y="196" class="bits-number">10</text>
-      <rect x="56" y="212" width="110" height="30" rx="6" class="bits-pair"/>
-      <text x="111" y="233" class="bits-number">11</text>
-      <text x="111" y="264" class="bits-caption">4가지 표시</text>
-      <rect x="185" y="88" width="397" height="154" rx="9" class="bits-hidden-box"/>
-      <text x="384" y="170" class="bits-caption">세 스위치로 몇 가지?</text>
-    </g>
-  </svg>
-</template>
-<template id="bits-figure-sum">
-  <svg>
-    <g class="bits-figure">
-      <text x="18" y="49" class="bits-caption bits-column-heading">자릿값</text>
-      <text x="104" y="78" class="bits-number">128</text>
-      <text x="165" y="78" class="bits-number">64</text>
-      <text x="226" y="78" class="bits-number">32</text>
-      <text x="287" y="78" class="bits-number">16</text>
-      <text x="348" y="78" class="bits-number">8</text>
-      <text x="409" y="78" class="bits-number">4</text>
-      <text x="470" y="78" class="bits-number">2</text>
-      <text x="531" y="78" class="bits-number">1</text>
-      <use href="#bits-switch-off" x="104" y="114"/>
-      <use href="#bits-switch-off" x="165" y="114"/>
-      <use href="#bits-switch-off" x="226" y="114"/>
-      <use href="#bits-switch-off" x="287" y="114"/>
-      <use href="#bits-switch-off" x="348" y="114"/>
-      <use href="#bits-switch-on" x="409" y="114" data-name="active-switch"/>
-      <use href="#bits-switch-off" x="470" y="114"/>
-      <use href="#bits-switch-on" x="531" y="114" data-name="active-switch"/>
-      <path d="M409 133v50h61" class="bits-wire"/>
-      <path d="M531 133v50h-61v35" class="bits-wire" marker-end="url(#bits-tip)"/>
-      <text x="389" y="164" class="bits-number">+4</text>
-      <text x="470" y="159" class="bits-number">+0</text>
-      <text x="553" y="164" class="bits-number">+1</text>
-      <rect x="384" y="222" width="172" height="40" rx="8" class="diagram-node active" data-name="sum"/>
-      <text x="470" y="249" class="bits-total">4 + 1 = 5</text>
-    </g>
-  </svg>
-</template>
-<template id="bits-figure-carry">
-  <svg>
-    <g class="bits-figure">
-      <text x="272" y="78" class="bits-caption">합계</text>
-      <text x="409" y="78" class="bits-caption">4 자리</text>
-      <text x="470" y="78" class="bits-caption">2 자리</text>
-      <text x="531" y="78" class="bits-caption">1 자리</text>
-      <text x="272" y="116" class="bits-total">5</text>
-      <text x="170" y="116" class="bits-caption">더하기 전</text>
-      <use href="#bits-switch-on" x="409" y="109"/>
-      <use href="#bits-switch-off" x="470" y="109"/>
-      <use href="#bits-switch-on" x="531" y="109"/>
-      <path d="M409 130v70" class="bits-guide"/>
-      <path d="M470 130v70" class="bits-wire" marker-end="url(#bits-tip)"/>
-      <path d="M531 130v70" class="bits-wire" marker-end="url(#bits-tip)"/>
-      <path d="M581 147h-47" class="bits-wire" marker-end="url(#bits-tip)"/>
-      <text x="580" y="139" class="bits-number">+1</text>
-      <path d="M529 170h-54" class="bits-wire bits-carry" marker-end="url(#bits-tip)"/>
-      <text x="499" y="157" class="bits-caption">올림</text>
-      <text x="272" y="230" class="bits-total" data-name="sum">6</text>
-      <text x="170" y="230" class="bits-caption">더한 뒤</text>
-      <use href="#bits-switch-on" x="409" y="223"/>
-      <use href="#bits-switch-on" x="470" y="223" data-name="changed-switch"/>
-      <use href="#bits-switch-off" x="531" y="223" data-name="changed-switch"/>
-      <text x="470" y="263" class="bits-number">4 + 2 = 6</text>
-    </g>
-  </svg>
-</template>
-<template id="bits-figure-carry-before">
-  <svg>
-    <g class="bits-figure">
-      <text x="272" y="78" class="bits-caption">합계</text>
-      <text x="409" y="78" class="bits-caption">4 자리</text>
-      <text x="470" y="78" class="bits-caption">2 자리</text>
-      <text x="531" y="78" class="bits-caption">1 자리</text>
-      <text x="272" y="116" class="bits-total">5</text>
-      <text x="170" y="116" class="bits-caption">더하기 전</text>
-      <use href="#bits-switch-on" x="409" y="109"/>
-      <use href="#bits-switch-off" x="470" y="109"/>
-      <use href="#bits-switch-on" x="531" y="109"/>
-      <path d="M409 130v70" class="bits-guide"/>
-      <path d="M470 130v70" class="bits-guide"/>
-      <path d="M531 130v70" class="bits-guide"/>
-      <path d="M581 147h-47" class="bits-wire" marker-end="url(#bits-tip)"/>
-      <text x="580" y="139" class="bits-number">+1</text>
-      <text x="272" y="230" class="bits-total">?</text>
-      <text x="170" y="230" class="bits-caption">더한 뒤</text>
-      <rect x="385" y="207" width="48" height="32" rx="7" class="bits-hidden-box"/><text x="409" y="229" class="bits-number">?</text>
-      <rect x="446" y="207" width="48" height="32" rx="7" class="bits-hidden-box"/><text x="470" y="229" class="bits-number">?</text>
-      <rect x="507" y="207" width="48" height="32" rx="7" class="bits-hidden-box"/><text x="531" y="229" class="bits-number">?</text>
-    </g>
-  </svg>
-</template>
-<template id="bits-figure-range">
-  <svg>
-    <g class="bits-figure">
-      <text x="18" y="44" class="bits-caption bits-column-heading">자릿값</text>
-      <text x="104" y="73" class="bits-number">128</text>
-      <text x="165" y="73" class="bits-number">64</text>
-      <text x="226" y="73" class="bits-number">32</text>
-      <text x="287" y="73" class="bits-number">16</text>
-      <text x="348" y="73" class="bits-number">8</text>
-      <text x="409" y="73" class="bits-number">4</text>
-      <text x="470" y="73" class="bits-number">2</text>
-      <text x="531" y="73" class="bits-number">1</text>
-      <use href="#bits-switch-off" x="104" y="110"/>
-      <use href="#bits-switch-off" x="165" y="110"/>
-      <use href="#bits-switch-off" x="226" y="110"/>
-      <use href="#bits-switch-off" x="287" y="110"/>
-      <use href="#bits-switch-off" x="348" y="110"/>
-      <use href="#bits-switch-off" x="409" y="110"/>
-      <use href="#bits-switch-off" x="470" y="110"/>
-      <use href="#bits-switch-off" x="531" y="110"/>
-      <use href="#bits-switch-on" x="104" y="173" data-name="all-on"/>
-      <use href="#bits-switch-on" x="165" y="173" data-name="all-on"/>
-      <use href="#bits-switch-on" x="226" y="173" data-name="all-on"/>
-      <use href="#bits-switch-on" x="287" y="173" data-name="all-on"/>
-      <use href="#bits-switch-on" x="348" y="173" data-name="all-on"/>
-      <use href="#bits-switch-on" x="409" y="173" data-name="all-on"/>
-      <use href="#bits-switch-on" x="470" y="173" data-name="all-on"/>
-      <use href="#bits-switch-on" x="531" y="173" data-name="all-on"/>
-      <text x="38" y="116" class="bits-caption">모두 꺼짐</text>
-      <text x="38" y="179" class="bits-caption">모두 켜짐</text>
-      <text x="582" y="73" class="bits-caption">합계</text>
-      <text x="582" y="117" class="bits-total">0</text>
-      <text x="582" y="180" class="bits-total" data-name="sum">255</text>
-      <path d="M573 124h8 M577 124v39 M573 163h8" class="bits-guide"/>
-      <text x="311" y="216" class="bits-number">128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = 255</text>
-      <rect x="48" y="227" width="315" height="39" rx="8" class="diagram-node active"/>
-      <text x="206" y="253" class="bits-number">255 − 0 + 1 = 256가지</text>
-      <text x="484" y="253" class="bits-caption">8비트 = 1바이트</text>
-    </g>
-  </svg>
-</template>
-<template id="bits-figure-range-before">
-  <svg>
-    <g class="bits-figure">
-      <text x="18" y="44" class="bits-caption bits-column-heading">자릿값</text>
-      <text x="104" y="73" class="bits-number">128</text>
-      <text x="165" y="73" class="bits-number">64</text>
-      <text x="226" y="73" class="bits-number">32</text>
-      <text x="287" y="73" class="bits-number">16</text>
-      <text x="348" y="73" class="bits-number">8</text>
-      <text x="409" y="73" class="bits-number">4</text>
-      <text x="470" y="73" class="bits-number">2</text>
-      <text x="531" y="73" class="bits-number">1</text>
-      <use href="#bits-switch-off" x="104" y="110"/>
-      <use href="#bits-switch-off" x="165" y="110"/>
-      <use href="#bits-switch-off" x="226" y="110"/>
-      <use href="#bits-switch-off" x="287" y="110"/>
-      <use href="#bits-switch-off" x="348" y="110"/>
-      <use href="#bits-switch-off" x="409" y="110"/>
-      <use href="#bits-switch-off" x="470" y="110"/>
-      <use href="#bits-switch-off" x="531" y="110"/>
-      <use href="#bits-switch-on" x="104" y="173"/>
-      <use href="#bits-switch-on" x="165" y="173"/>
-      <use href="#bits-switch-on" x="226" y="173"/>
-      <use href="#bits-switch-on" x="287" y="173"/>
-      <use href="#bits-switch-on" x="348" y="173"/>
-      <use href="#bits-switch-on" x="409" y="173"/>
-      <use href="#bits-switch-on" x="470" y="173"/>
-      <use href="#bits-switch-on" x="531" y="173"/>
-      <text x="38" y="116" class="bits-caption">모두 꺼짐</text>
-      <text x="38" y="179" class="bits-caption">모두 켜짐</text>
-      <text x="582" y="73" class="bits-caption">합계</text>
-      <text x="582" y="117" class="bits-total">0</text>
-      <text x="582" y="180" class="bits-total">255</text>
-      <path d="M573 124h8 M577 124v39 M573 163h8" class="bits-guide"/>
-      <text x="311" y="216" class="bits-number">128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = 255</text>
-      <rect x="48" y="227" width="315" height="39" rx="8" class="diagram-node active"/>
-      <text x="206" y="253" class="bits-number">? 가지</text>
-      <text x="484" y="253" class="bits-caption">8비트 = 1바이트</text>
-    </g>
-  </svg>
-</template>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
-// Place value of each switch. Index = bit number, so places[0] is the rightmost switch.
-const places = [1, 2, 4, 8, 16, 32, 64, 128];
+const question = '스위치 8개로 몇 가지 수를 표시할 수 있고, 가장 큰 수는 무엇일까?';
+const places = Array.from({length: 8}, (_, i) => 2 ** (7 - i));
+const patterns = count => Array.from({length: 2 ** count}, (_, i) => i.toString(2).padStart(count, '0'));
+const two = patterns(2);
+const states = {five: '00000101', six: '00000110', zero: '00000000', max: '11111111'};
+const splitBits = bits => bits.slice(0, 4) + ' ' + bits.slice(4);
+const total = bits => places.reduce((sum, place, i) => sum + (bits[i] === '1' ? place : 0), 0);
+const chips = (count, code, result) => [['스위치', count], ['표시', code], ['결과', result]];
 
-// Each step shows `switches` switches. While playing, the demo walks through `values`
-// (or counts up when `count` is set). `initial` is the starting value in both views.
-// A step without `demo` starts and stays at that value until the learner acts.
-// `fit` is [translateX, translateY, scale] for the scene, so few switches appear large.
-// `tasks` are the try-it problems: the learner has to make `target` with the switches.
-// `byte` adds "비트 8개 = 1바이트" to the count panel under the switches.
 const lesson = {
-  "question": "스위치 8개로 나타낼 수 있는 수는 몇 가지이고, 가장 큰 수는 왜 255일까?",
-  "terms": [
-    {
-      "term": "비트",
-      "meaning": "꺼짐(0)과 켜짐(1) 두 상태 중 하나를 담는 한 칸",
-      "step": 1
-    },
-    {
-      "term": "가짓수",
-      "meaning": "스위치들을 켜고 꺼서 만들 수 있는 서로 다른 표시의 수",
-      "step": 2
-    },
-    {
-      "term": "자릿값",
-      "meaning": "스위치 자리마다 정해진 값. 오른쪽부터 1, 2, 4, 8, …, 128이고 왼쪽으로 한 칸 갈 때마다 두 배",
-      "step": 3
-    },
-    {
-      "term": "이진수",
-      "meaning": "0과 1만으로 쓴 수. 켜진 자리의 자릿값을 모두 더하면 그 수가 된다",
-      "step": 3
-    },
-    {
-      "term": "올림",
-      "meaning": "이미 1인 자리에 1을 더하면 그 자리는 0이 되고 바로 왼쪽 자리에 1이 넘어가는 것",
-      "step": 4
-    },
-    {
-      "term": "바이트",
-      "meaning": "비트 8개 묶음",
-      "step": 5
-    }
+  motion: true,
+  guide: true,
+  replay: true,
+  question,
+  terms: [
+    {term: '비트', meaning: '0과 1 중 하나를 담는 한 칸', step: 1},
+    {term: '자릿값', meaning: '숫자가 놓인 자리에 따라 정해진 값', step: 5},
+    {term: '이진수', meaning: '각 자리에 0이나 1을 써서 표시한 수', step: 5},
+    {term: '올림', meaning: '한 자리가 가득 차면 왼쪽 자리로 1을 넘기는 것', step: 6},
+    {term: '바이트', meaning: '비트 여덟 개를 묶은 단위', step: 9},
   ],
-  "steps": [
+  steps: [
     {
-      "label": "스위치 하나",
-      "title": "스위치 하나는 두 가지를 나타냅니다",
-      "body": "스위치의 꺼짐을 0, 켜짐을 1이라고 부릅니다. 이 한 칸을 비트라고 합니다. 실제 컴퓨터에서는 손으로 누르는 스위치가 아니라 전기가 흐르는지 아닌지로 이 두 상태를 기록합니다.",
-      "takeaway": "같은 1 자리 스위치가 꺼짐(0)에서 켜짐(1)으로 바뀌고 합계도 0에서 1이 됩니다.",
-      "figure": {
-        "template": "bits-figure-switch"
-      },
-      "description": "같은 1 자리에서 스위치를 누르면 꺼진 0이 켜진 1로 바뀌고 합계도 0에서 1이 됩니다.",
-      "switches": 1,
-      "fit": [
-        211,
-        171,
-        1.8
-      ],
-      "initial": 0
+      figure: {custom: true}, label: '켜짐과 꺼짐', role: '문제',
+      title: '스위치 한 칸은 두 상태를 담습니다',
+      body: '스위치를 끄면 0, 켜면 1로 적습니다. 이렇게 둘 중 하나를 담는 한 칸을 비트라고 합니다.',
+      takeaway: '한 스위치에서 회색 0과 초록 1이 적힌 두 기록으로 갈라지는 길을 보세요.',
+      chips: chips('1개', '0 / 1', '2가지'), scene: {mode: 'one'},
+      description: '작은 판의 한 로커 스위치에서 두 기록지로 갈라집니다. 꺼짐에는 0, 켜짐에는 1이 적혀 있습니다.',
     },
     {
-      "label": "스위치 늘리기",
-      "title": "스위치가 하나 늘면 가짓수는 두 배가 됩니다",
-      "body": "처음 두 스위치로 00, 01, 10, 11 네 가지를 표시합니다. 왼쪽에 하나를 더하면 원래 네 가지에 새 표시 0이나 1을 붙일 수 있습니다. 원래 네 가지가 새 스위치가 꺼진 쪽과 켜진 쪽에 한 번씩 다시 나옵니다. 두 묶음을 합하면 여덟 가지입니다.",
-      "takeaway": "같은 행의 오른쪽 두 자리는 두 묶음에서 그대로이고, 맨 왼쪽 새 자리만 0과 1로 다릅니다.",
-      "figure": {
-        "template": "bits-figure-pairs"
-      },
-      "description": "왼쪽에 두 스위치의 00, 01, 10, 11이 있습니다. 오른쪽에서 새 스위치가 0인 묶음 000~011과 1인 묶음 100~111이 생겨 4가지 + 4가지 = 8가지입니다.",
-      "switches": 3,
-      "fit": [
-        233,
-        165,
-        1.5
-      ],
-      "initial": 0,
-      "predict": {
-        "prompt": "스위치 두 개로는 00, 01, 10, 11 네 가지를 표시합니다. 왼쪽에 스위치를 하나 더하면 모두 몇 가지가 될까요?",
-        "options": [
-          {
-            "text": "5가지",
-            "why": "스위치가 하나 늘면 표시도 하나 는다고 본 것인데, 새 스위치는 기존 네 가지 각각에 0과 1 두 경우를 붙입니다."
-          },
-          {
-            "text": "6가지",
-            "why": "스위치 하나가 두 가지씩 보탠다고 보고 2 + 2 + 2 = 6으로 더한 것인데, 새 스위치는 기존 네 가지 각각에 0과 1을 붙여 4 + 4 = 8가지가 됩니다."
-          },
-          {
-            "text": "8가지",
-            "why": "기존 네 가지에 새 스위치가 꺼진 묶음과 켜진 묶음이 한 번씩 생겨 4 + 4 = 8가지입니다.",
-            "correct": true
-          }
-        ],
-        "before": {
-          "template": "bits-figure-pairs-before",
-          "description": "왼쪽에 두 스위치의 표시 00, 01, 10, 11이 있습니다. 오른쪽에는 세 스위치로 몇 가지인지 묻는 점선 상자가 있습니다."
-        }
-      }
+      figure: {custom: true}, label: '스위치 둘', role: '해 보기',
+      title: '스위치 둘이면 네 가지가 됩니다',
+      body: '스위치를 하나 더 놓습니다. 첫 칸이 0일 때도 1일 때도 둘째 칸에는 0과 1을 각각 놓을 수 있습니다.',
+      takeaway: '기록지의 네 행 00, 01, 10, 11을 찾아보세요.',
+      chips: chips('2개', '00–11', '4가지'), scene: {mode: 'two'},
+      description: '판에 로커 스위치 두 개가 놓입니다. 두 자리 기록지의 네 행에는 00, 01, 10, 11이 적혀 있습니다.',
     },
     {
-      "label": "자릿값",
-      "title": "각 스위치는 정해진 값을 맡습니다",
-      "body": "스위치 8개를 나란히 놓으면 오른쪽부터 1, 2, 4, 8, 16, 32, 64, 128을 맡습니다. 왼쪽으로 한 칸 갈 때마다 값이 두 배가 됩니다. 어떤 수든 켜진 스위치의 값을 모두 더한 것입니다. 4와 1을 켜면 5입니다.",
-      "takeaway": "켜진 스위치에서만 값이 흘러나와 합계에 모입니다. 꺼진 스위치에는 선이 없습니다.",
-      "figure": {
-        "template": "bits-figure-sum",
-        "changed": [
-          "active-switch",
-          "sum"
-        ]
-      },
-      "description": "여덟 스위치에서 켜진 4 자리와 1 자리의 선만 합계 5에 닿습니다. 꺼진 2 자리의 기여는 0입니다.",
-      "switches": 8,
-      "fit": [
-        258,
-        126,
-        1.04
-      ],
-      "initial": 0,
-      "practice": {
-        "goal": "스위치 8개로 합계 100을 만든다",
-        "predict": {
-          "prompt": "100을 만들 때 켜야 하는 가장 큰 자리는 어디일까요?",
-          "options": [
-            {
-              "text": "64 자리",
-              "why": "100보다 크지 않은 가장 큰 자릿값이고, 남은 36은 32와 4로 채웁니다.",
-              "correct": true
-            },
-            {
-              "text": "128 자리",
-              "why": "가장 큰 자리부터 켠다고 본 것인데, 128은 그것만으로 100을 넘습니다."
-            },
-            {
-              "text": "100 자리",
-              "why": "십진수처럼 100 자리가 있다고 본 것인데, 자릿값은 1, 2, 4, …, 128뿐입니다."
-            }
-          ]
-        }
-      },
-      "demo": {
-        "values": [
-          19,
-          100,
-          200,
-          5
-        ],
-        "interval": 3400
-      }
+      figure: {custom: true}, label: '스위치 셋', role: '해 보기',
+      title: '한 자리를 더하면 네 가지가 두 벌입니다',
+      body: '같은 네 가지 표시의 왼쪽에 새 자리를 붙입니다. 새 자리가 0인 네 가지와 1인 네 가지를 합치면 여덟 가지입니다.',
+      takeaway: '두 기록지에서 오른쪽 두 칸이 그대로이고, 왼쪽 새 칸만 0이나 1인지 보세요.',
+      chips: chips('3개', '000–111', '8가지'), scene: {mode: 'three'},
+      description: '00, 01, 10, 11 네 행이 두 기록지로 갈라집니다. 첫째 기록지의 새 왼쪽 칸은 모두 0, 둘째 기록지의 새 왼쪽 칸은 모두 1입니다.',
     },
     {
-      "label": "1 더하기",
-      "title": "1 자리에서 2 자리로 올림이 갑니다",
-      "body": "5에서 1을 더합니다. 오른쪽 1 자리는 이미 켜져 있으므로 0으로 바꾸고, 바로 왼쪽 2 자리를 켭니다. 켜져 있던 4 자리는 그대로입니다.",
-      "takeaway": "결과는 4 + 2 = 6입니다. 4 자리는 그대로이고 오른쪽 두 자리만 바뀌었습니다.",
-      "figure": {
-        "template": "bits-figure-carry",
-        "changed": [
-          "changed-switch",
-          "sum"
-        ]
-      },
-      "description": "1 자리에 1을 더하면 1이 0으로 바뀌고 점선 화살표가 왼쪽 2 자리로 올림을 보냅니다. 2 자리는 0에서 1, 4 자리는 1을 유지하며 합계는 6이 됩니다.",
-      "switches": 8,
-      "fit": [
-        258,
-        126,
-        1.04
-      ],
-      "initial": 0,
-      "predict": {
-        "prompt": "0000 0101(5)에 1을 더합니다. 스위치가 어떻게 바뀔까요?",
-        "options": [
-          {
-            "text": "1 자리가 꺼지고 2 자리가 켜진다",
-            "why": "이미 1인 1 자리에는 더 담을 수 없어 0이 되고 올림이 2 자리로 가서 4 + 2 = 6이 됩니다.",
-            "correct": true
-          },
-          {
-            "text": "꺼져 있던 2 자리만 켜진다",
-            "why": "빈 자리를 하나 켜면 된다고 본 것인데, 그러면 4 + 2 + 1 = 7이 되어 2를 더한 셈입니다."
-          },
-          {
-            "text": "1 자리가 한 번 더 켜져 2가 된다",
-            "why": "한 자리에 수를 쌓을 수 있다고 본 것인데, 스위치 하나는 0과 1 두 상태뿐입니다."
-          }
-        ],
-        "before": {
-          "template": "bits-figure-carry-before",
-          "description": "더하기 전은 101이고 합계는 5입니다. 오른쪽에 +1 화살표가 있고 더한 뒤 세 자리와 합계에는 물음표가 있습니다."
-        }
-      }
+      figure: {custom: true}, label: '여덟 자리', role: '해 보기',
+      title: '여덟 자리에도 0과 1이 들어갑니다',
+      body: '같은 로커 스위치를 여덟 칸에 나란히 놓습니다. 여기서는 오른쪽 끝과 오른쪽에서 세 번째만 켰습니다.',
+      takeaway: '왼쪽부터 0000 0101로 읽히는지 스위치 줄을 따라가 보세요.',
+      chips: chips('8개', splitBits(states.five), '?'), scene: {mode: 'bank', bits: states.five},
+      description: '여덟 로커 스위치 줄에 0, 0, 0, 0, 0, 1, 0, 1이 보입니다. 초록색으로 켜진 곳은 두 칸입니다.',
     },
     {
-      "label": "모두 켜기",
-      "title": "8개를 모두 켜면 255가 됩니다",
-      "body": "같은 여덟 자리에서 모두 꺼짐은 0, 모두 켜짐은 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = 255입니다. 0부터 세기 때문에 가짓수는 가장 큰 값보다 하나 많은 256가지입니다. 비트 여덟 개를 묶어 1바이트라고 합니다.",
-      "takeaway": "255 다음 수를 표시하려면 아홉 번째 스위치가 필요합니다.",
-      "figure": {
-        "template": "bits-figure-range",
-        "changed": [
-          "all-on",
-          "sum"
-        ]
-      },
-      "description": "같은 여덟 자리에서 모두 꺼짐은 0, 모두 켜짐은 255입니다. 양 끝을 포함해 256가지입니다.",
-      "switches": 8,
-      "fit": [
-        258,
-        126,
-        1.04
-      ],
-      "initial": 0,
-      "predict": {
-        "prompt": "스위치 8개를 모두 켜면 255입니다. 모두 꺼짐 0000 0000부터 모두 켜짐 1111 1111까지, 나타낼 수 있는 값은 모두 몇 가지일까요?",
-        "options": [
-          {
-            "text": "255가지",
-            "why": "가장 큰 값을 가짓수로 본 것인데, 0도 하나의 값이라 가짓수는 하나 많습니다."
-          },
-          {
-            "text": "256가지",
-            "why": "0부터 255까지 세면 0이 하나 더 있어 255 − 0 + 1 = 256가지입니다.",
-            "correct": true
-          },
-          {
-            "text": "16가지",
-            "why": "스위치마다 두 가지씩 8 × 2로 본 것인데, 2단계처럼 스위치가 하나 늘 때마다 가짓수는 두 배가 됩니다(2, 4, 8, …, 256)."
-          }
-        ],
-        "before": {
-          "template": "bits-figure-range-before",
-          "description": "같은 여덟 자리에서 모두 꺼짐은 0, 모두 켜짐은 255입니다. 가짓수가 나올 자리에는 물음표가 있습니다."
-        }
-      },
-      "practice": {
-        "goal": "스위치 8개로 합계 127을 만든다",
-        "predict": {
-          "prompt": "128보다 1 작은 127을 만들려면 스위치를 몇 개 켜야 할까요?",
-          "options": [
-            {
-              "text": "7개",
-              "why": "64 + 32 + 16 + 8 + 4 + 2 + 1 = 127이라 128 자리만 빼고 모두 켭니다.",
-              "correct": true
-            },
-            {
-              "text": "1개",
-              "why": "128 바로 옆 자리 하나면 된다고 본 것인데, 그 자리의 값은 64입니다."
-            },
-            {
-              "text": "8개",
-              "why": "큰 수이니 모두 켠다고 본 것인데, 모두 켜면 255입니다."
-            }
-          ]
-        }
-      },
-      "demo": {
-        "count": true
-      },
-      "byte": true
-    }
+      figure: {custom: true}, label: '켠 자리 더하기', role: '답',
+      title: '켜진 자리의 값을 더해 5를 읽습니다',
+      body: '오른쪽부터 자릿값은 1, 2, 4처럼 두 배씩 커집니다. 이진수 0000 0101은 켜진 자리의 4와 1을 더해 5로 읽습니다.',
+      takeaway: '초록 스위치 두 개 아래에 적힌 4와 1이 합쳐져 화면의 5가 되는지 보세요.',
+      chips: chips('8개', splitBits(states.five), '5'), scene: {mode: 'value', bits: states.five, carry: '4 + 1'},
+      description: '여덟 스위치 아래에 128, 64, 32, 16, 8, 4, 2, 1이 붙습니다. 켜진 4와 1이 합쳐져 화면의 5가 됩니다.',
+    },
+    {
+      figure: {custom: true}, label: '1 더하기', role: '사례',
+      title: '5에 1을 더하면 6이 됩니다',
+      body: '이미 1인 맨 끝 자리에 1을 더하면 그 자리는 0으로 돌아갑니다. 왼쪽의 2 자리에 1이 넘어가는 것을 올림이라고 합니다.',
+      takeaway: '오른쪽 두 자리의 0 → 1과 1 → 0을 보고, 4 자리는 여전히 켜져 있는지 보세요.',
+      chips: chips('8개', splitBits(states.six), '6'), scene: {mode: 'value', bits: states.six, carry: '4 + 2', change: true},
+      description: '1 자리는 1에서 0으로, 2 자리는 0에서 1로 바뀝니다. 4 자리는 그대로 켜져 있고 화면의 값은 6입니다.',
+    },
+    {
+      figure: {custom: true}, label: '모두 끄기', role: '사례',
+      title: '모두 끄면 0입니다',
+      body: '여덟 스위치를 모두 끕니다. 더할 값이 없으므로 결과는 0입니다.',
+      takeaway: '모두 0인 스위치 줄에서 화면의 0까지 따라가 보세요.',
+      chips: chips('8개', splitBits(states.zero), '0'), scene: {mode: 'value', bits: states.zero},
+      description: '여덟 스위치가 모두 회색 0이고 화면은 0을 보입니다.',
+    },
+    {
+      figure: {custom: true}, label: '모두 켜기', role: '사례',
+      title: '모두 켜면 가장 큰 수 255입니다',
+      body: '여덟 스위치를 모두 켜면 128부터 1까지 모든 자릿값을 더합니다. 켤 자리가 더 없으므로 그 합인 255가 가장 큰 수입니다.',
+      takeaway: '모든 자릿값이 초록이고 화면에 255가 나타나는지 보세요.',
+      chips: chips('8개', splitBits(states.max), '255'), scene: {mode: 'value', bits: states.max},
+      description: '같은 여덟 스위치가 모두 초록 1이고 화면은 255를 보입니다.',
+    },
+    {
+      figure: {custom: true}, label: '한 바이트', role: '정리',
+      title: '여덟 비트는 한 바이트입니다',
+      body: '비트 여덟 개를 묶어 한 바이트라고 부릅니다. 0도 한 가지이므로 0부터 255까지 모두 256가지를 표시할 수 있습니다.',
+      takeaway: '1바이트 이름이 스위치 줄 전체를 가리키는지 보고, 메모에서 0과 255를 찾아보세요.',
+      chips: chips('8개', splitBits(states.max), '256가지'),
+      scene: {mode: 'recap', bits: states.max, memo: ['0부터 255까지 → 256가지']},
+      description: '모두 켜진 여덟 스위치 줄 전체에 1바이트 이름이 붙습니다. 화면에는 255가 남아 있고 메모에는 0부터 255까지 256가지라고 적혀 있습니다.',
+    },
   ],
-  "review": {
-    "own": [
-      "bits-1",
-      "bits-3",
-      "bits-4"
-    ]
-  }
 };
-const steps = lesson.steps;
 
-const byId = (id) => document.getElementById(id);
-const viewport = byId('scene');
-const workspace = viewport.closest('.workspace');
-const viewWidth = 620;
-const viewHeight = 280;
-const maxZoom = 3;
-const center = { x: viewWidth / 2, y: viewHeight / 2 };
-const camera = { x: 0, y: 0, zoom: 1 };
-const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const {P, plus, block, boxOutline, faceMatrix, pill, result, make, INK} = Stage;
+const unitHeight = 27;
+const unitWidth = 2.24;
+const railHeight = 8;
+const spacing = 2.57;
 
-
-
-// Convert from screen pixels to fixed viewport coordinates, accounting for SVG letterboxing.
-
-
-// A press that starts on a switch and ends without moving toggles that switch.
-// Track the press separately so clicking still works after a drag captures the pointer.
-let tap = null;
-viewport.addEventListener('pointerdown', (event) => {
-  const target = event.target.closest?.('[data-bit]');
-  tap = target && event.button === 0 && event.isPrimary
-    ? { bit: Number(target.dataset.bit), x: event.clientX, y: event.clientY, id: event.pointerId }
-    : null;
-});
-viewport.addEventListener('pointerup', (event) => {
-  if (tap && tap.id === event.pointerId && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 8) {
-    toggleBit(tap.bit);
-  }
-  tap = null;
-});
-viewport.addEventListener('pointercancel', () => { tap = null; });
-
-enableCameraDrag();
-
-
-
-byId('zoom-in').onclick = () => zoomBy(.25);
-byId('zoom-out').onclick = () => zoomBy(-.25);
-viewport.addEventListener('keydown', (event) => {
-  if (event.ctrlKey || event.metaKey || event.altKey) return;
-  const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-  const direction = directions[event.key];
-  if (direction && camera.zoom > 1) {
-    event.preventDefault();
-    setCamera(camera.x + direction[0] * 28 / camera.zoom, camera.y + direction[1] * 28 / camera.zoom, camera.zoom);
-  } else if (event.key === '+' || event.key === '=' || event.key === '-') {
-    event.preventDefault();
-    zoomBy(event.key === '-' ? -.25 : .25);
-  } else if (event.key === '0') {
-    event.preventDefault();
-    resetView();
-  }
-});
-setCamera(0, 0, 1);
-
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const state = { index: 0, value: 0, playing: false, demoPosition: 0, wait: 0 };
-const transitionMs = 370;
-const nodeViews = new Map();
-let transition = null;
-let packets = [];
-let frame = null;
-let lastFrame = null;
-
-
-// The same world-to-screen projection as the other labs.
-const project = (x, y, z = 0) => [14 * (x + y), 7 * (x - y) - z];
-const point = (x, y, z) => project(x, y, z).map((value) => +value.toFixed(2)).join(',');
-const mix = (a, b, t) => a + (b - a) * t;
-const laneHeight = 3;   // wires run along the floor in this lab
-const rise = 10;
-const packetStart = 17;  // path length hidden under a switch
-const packetEnd = 21;    // path length hidden under the sum display
-
-// The scene's place in the 620x280 viewport. It moves and scales with each step's `fit`.
-const worldView = { now: null, from: null, to: null };
-
-const gridLines = [];
-for (let i = -20; i <= 20; i += 2) {
-  gridLines.push(`M${point(i, -20, 0)}L${point(i, 20, 0)}M${point(-20, i, 0)}L${point(20, i, 0)}`);
-}
-byId('grid').setAttribute('d', gridLines.join(''));
-
-// Switches sit on the floor diagonal (x = y), which is a horizontal row on screen.
-// The row ends at the sum display, and the whole group stays centred on `rowCenter`.
-// 2.0 apart: a wire runs +x just in front of the switches to its right, and at 1.8 it skimmed their bases.
-const spacing = 2;
-const sumGap = 3.4;
-const rowCenter = 1.7;
-function layout(count) {
-  const span = spacing * (count - 1) + sumGap;
-  const start = rowCenter - span / 2;
-  const at = {};
-  for (let k = 0; k < count; k++) at['b' + (count - 1 - k)] = start + spacing * k;
-  at.sum = start + span;
-  return at;
+function numeral(g, x, y, text, size, color = INK, mark = 'digit') {
+  make('text', {x, y, fill: color, 'font-size': size, 'font-weight': 850, 'text-anchor': 'middle', 'data-answer': mark}, g).textContent = text;
 }
 
-
-function drawFaces(node, h, H, fills) {
-  const faces = {
-    left: [[-h, -h, 0], [h, -h, 0], [h, -h, H], [-h, -h, H]],
-    right: [[h, -h, 0], [h, h, 0], [h, h, H], [h, -h, H]],
-    top: [[-h, -h, H], [h, -h, H], [h, h, H], [-h, h, H]],
-  };
-  for (const [name, corners] of Object.entries(faces)) {
-    const attrs = { class: 'face ' + name, points: corners.map((p) => point(...p)).join(' ') };
-    if (fills) Object.assign(attrs, { fill: fills[name], stroke: fills.stroke });
-    svg('polygon', attrs, node);
-  }
-  svg('path', { class: 'highlight', d: `M${point(-h, -h, H)}L${point(h, -h, H)}L${point(h, h, H)}` }, node);
+function rocker(g, y, bit) {
+  const color = bit === '1' ? 'keyOn' : 'key';
+  const base = {w: unitWidth, d: 2.23, color, shadow: false};
+  block(g, 0, y, {...base, h: unitHeight, z: railHeight, r: 3});
+  block(g, -.1, y, {...base, w: 1.59, d: 1.62, h: 5, z: railHeight + unitHeight, r: 2});
+  const [x, v] = P(unitWidth / 2, y, railHeight + unitHeight / 2);
+  const face = make('g', {transform: `matrix(1 -.5 0 1 ${x} ${v})`}, g);
+  numeral(face, 0, 9, bit ?? '?', bit === null ? 33 : 30, bit === '1' ? '#154c39' : '#3c5047');
 }
 
-// Plates are small labels whose box is sized to the text.
-let plates = [];
-function addPlate(node, className, x, y, text, { pad = 1.5, round = true } = {}) {
-  const group = svg('g', { class: className }, node);
-  const plate = { group, rect: svg('rect', {}, group), label: svg('text', {}, group), x, y, pad, round };
-  plate.label.textContent = text;
-  plates.push(plate);
-  sizePlate(plate);
-  return plate;
-}
+const paper = {w: 6.5, d: .42, z: 8, short: 76, long: 145};
+const notesTop = e => e.single ? paper.short : paper.long;
+const pairedVia = (a, b) => {
+  const split = a.y + 8;
+  return [[a.x, split], [b.x, split]];
+};
+const readoutVia = (a, b) => [[a.x, a.y + 14.2], [b.x, a.y + 14.2]];
+const sharedScreen = Stage.objects.screen;
 
-const switchHalf = .78;
-const switchLow = 10;    // height when off
-const switchHigh = 18;   // height when on: the switch pops up
-const plateY = -switchLow - 14 * switchHalf - 13;
-
-// Redraw a switch at height H. Called every frame while it pops up or sinks.
-function shapeSwitch(view, H) {
-  const h = switchHalf;
-  const faces = {
-    left: [[-h, -h, 0], [h, -h, 0], [h, -h, H], [-h, -h, H]],
-    right: [[h, -h, 0], [h, h, 0], [h, h, H], [h, -h, H]],
-    top: [[-h, -h, H], [h, -h, H], [h, h, H], [-h, h, H]],
-  };
-  for (const [name, corners] of Object.entries(faces)) {
-    view.faces[name].setAttribute('points', corners.map((p) => point(...p)).join(' '));
-  }
-  view.highlight.setAttribute('d', `M${point(-h, -h, H)}L${point(h, -h, H)}L${point(h, h, H)}`);
-  view.digit.setAttribute('y', -H + .5);
-  view.plate.group.setAttribute('transform', `translate(0 ${switchLow - H})`);
-}
-
-function createSwitch(bit) {
-  const node = svg('g', { class: 'node switch', 'data-bit': bit }, byId('nodes'));
-  const h = switchHalf;
-  drawShadow(node, h);
-  // Light spilling onto the floor when the switch is on.
-  const spill = [[-h, -h], [h, -h], [h, h], [-h, h]].map(([x, y]) => point(x * 1.9, y * 1.9, 0)).join(' ');
-  svg('polygon', { class: 'glow', points: spill, filter: 'url(#soft-glow)' }, node);
-  const faces = {};
-  for (const name of ['left', 'right', 'top']) faces[name] = svg('polygon', { class: 'face ' + name }, node);
-  const highlight = svg('path', { class: 'highlight' }, node);
-  const digit = svg('text', { class: 'digit', x: 0 }, node);
-  const plate = addPlate(node, 'tag place', 0, plateY, String(places[bit]), { pad: 1.1 });
-  // Wire from this switch to the sum display.
-  const casing = svg('path', { class: 'casing' }, byId('casings'));
-  const group = svg('g', { class: 'lane' }, byId('links'));
-  const line = svg('path', { class: 'wire signal' }, group);
-  const tip = svg('path', { class: 'direction-tip', d: 'M-5 -5.5L2.5 0L-5 5.5Z' }, group);
-  const view = { node, bit, faces, highlight, digit, plate, height: switchLow, heightFrom: switchLow, heightTo: switchLow,
-    lane: { casing, group, line, tip, opacity: 0, from: 0, to: 0 } };
-  shapeSwitch(view, switchLow);
-  return view;
-}
-
-function createSum() {
-  const node = svg('g', { class: 'node sum' }, byId('nodes'));
-  const h = 1.5, H = 30;
-  drawShadow(node, h);
-  drawFaces(node, h, H, { top: '#f4f7f5', left: '#d7dfdb', right: '#b8c6c0', stroke: '#8c9d96' });
-  const screen = [[-h + .35, -h, 7], [h - .35, -h, 7], [h - .35, -h, H - 6], [-h + .35, -h, H - 6]];
-  svg('polygon', { points: screen.map((p) => point(...p)).join(' '), fill: '#34514a', opacity: .85 }, node);
-  const glare = [screen[2], screen[3], [-h + .35, -h, H - 10], [h - .35, -h, H - 10]];
-  svg('polygon', { points: glare.map((p) => point(...p)).join(' '), fill: '#fff', opacity: .12 }, node);
-  const [cx, cy] = project(h, -h, 0);
-  const name = addPlate(node, 'tag', cx, cy + 16, '합계');
-  const total = addPlate(node, 'total', 0, -H - 14 * h - 20, '0', { pad: 1.1, round: false });
-  return { node, total, name };
-}
-
-// Wire path: along the floor x axis to the display's column, then along the y axis into it.
-// On screen that is a V shape: down to the right, then up to the right.
-function updateGeometry(view, sumAt) {
-  const c = view.c;
-  const screen = [[c, c], [sumAt, c], [sumAt, sumAt]].map(([x, y]) => project(x, y, laneHeight));
-  const d = 'M' + screen.map((p) => p.join(' ')).join('L');
-  view.lane.casing.setAttribute('d', d);
-  view.lane.line.setAttribute('d', d);
-  const [p, q] = screen;
-  const angle = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI;
-  const transform = `translate(${mix(p[0], q[0], .56)} ${mix(p[1], q[1], .56)}) rotate(${angle})`;
-  view.lane.tip.setAttribute('transform', transform);
-}
-
-// Labels that belong to the whole row rather than one switch (rules in references/visual-language.md, 0장).
-// `자릿값` names the plates above the switches; the count panel shows the current pattern and how many exist.
-const labels = {};
-function ensureLabels() {
-  if (labels.panel) return;
-  const group = svg('g', { id: 'row-labels' }, byId('world'));
-  labels.caption = svg('text', { class: 'caption' }, group);
-  labels.caption.textContent = '자릿값';
-  labels.panel = addPlate(group, 'tag kinds', 0, 0, '', { pad: 1.6, round: false });
-}
-function showKinds() {
-  ensureLabels();
-  const binary = state.value.toString(2).padStart(8, '0').replace(/(\d{4})(?=\d)/g, '$1 ');
-  const parts = [[binary, 'bits now']];
-  labels.panel.group.classList.remove('long');
-  const label = labels.panel.label;
-  label.replaceChildren(...parts.map(([text, now]) => {
-    const span = svg('tspan', now ? { class: now } : {}, label);
-    span.textContent = text;
-    return span;
-  }));
-  sizePlate(labels.panel);
-}
-// Follow the switches while they move: caption just above the leftmost plate, panel centred above the row.
-function placeLabels() {
-  const switches = [...nodeViews.values()].filter((view) => view.lane && view.to[1] === 1);
-  if (!labels.panel || !switches.length) return;
-  const left = switches.reduce((a, b) => (a.bit > b.bit ? a : b));
-  const plateLeft = 28 * left.c + Number(left.plate.rect.getAttribute('x'));
-  const plateTop = Number(left.plate.rect.getAttribute('y'));
-  labels.caption.setAttribute('x', plateLeft);
-  const captionHalf = parseFloat(getComputedStyle(labels.caption).fontSize) / 2;
-  // Above the highest plate in the row, so a longer caption (English) never runs into a raised neighbour.
-  const highest = Math.min(...switches.map((view) => view.lift + switchLow - view.height));
-  const captionY = highest + plateTop - captionHalf - 4;
-  labels.caption.setAttribute('y', captionY);
-  labels.caption.setAttribute('opacity', left.opacity);
-  const middle = switches.reduce((sum, view) => sum + 28 * view.c, 0) / switches.length;
-  // The panel sits on top of the caption, so it rises with the switches instead of colliding with the caption.
-  const panelY = captionY - captionHalf - 4 - Number(labels.panel.rect.getAttribute('height')) / 2;
-  labels.panel.group.setAttribute('transform', `translate(${middle} ${panelY})`);
-}
-
-const isOn = (bit) => (state.value >> bit & 1) === 1;
-const maxValue = () => 2 ** steps[state.index].switches - 1;
-
-// Point every node and wire at its target for the current step and value, then animate there.
-function retarget(animate, ms = transitionMs) {
-  const targets = layout(steps[state.index].switches);
-  for (const view of nodeViews.values()) {
-    view.from = [view.c, view.opacity, view.lift];
-    view.to = [view.c, 0, rise];
-  }
-  for (const [id, c] of Object.entries(targets)) {
-    if (!nodeViews.has(id)) {
-      const view = id === 'sum' ? createSum() : createSwitch(Number(id.slice(1)));
-      Object.assign(view, { c, opacity: 0, lift: rise, from: [c, 0, rise] });
-      nodeViews.set(id, view);
-    }
-    nodeViews.get(id).to = [c, 1, 0];
-  }
-  for (const view of nodeViews.values()) {
-    if (!view.lane) continue;
-    const on = isOn(view.bit) && view.to[1] === 1;
-    view.node.classList.toggle('on', on);
-    view.digit.textContent = on ? '1' : '0';
-    view.lane.from = view.lane.opacity;
-    view.lane.to = on ? 1 : 0;
-    view.heightFrom = view.height;
-    view.heightTo = on ? switchHigh : switchLow;
-  }
-  worldView.to = steps[state.index].fit;
-  worldView.from = worldView.now ?? worldView.to;
-  const sum = nodeViews.get('sum');
-  sum.total.label.textContent = String(state.value);
-  sum.total.group.classList.toggle('max', state.value === 255);
-  setPlate(sum.name, state.value === 255 ? '합계 · 최댓값' : '합계');
-  showKinds();
-  sizePlate(sum.total);
-  // A small pulse on the total when it changes at a watchable pace.
-  sum.total.group.classList.remove('bump');
-  if (animate && ms === transitionMs && sum.shown !== state.value) {
-    sum.total.group.getBBox();
-    sum.total.group.classList.add('bump');
-  }
-  sum.shown = state.value;
-  transition = animate && !motion.matches ? { start: performance.now(), ms } : null;
-  updateScene(transition ? 0 : 1);
-  kick();
-}
-
-function updateScene(t) {
-  const ease = t * t * (3 - 2 * t);
-  worldView.now = worldView.from.map((value, index) => mix(value, worldView.to[index], ease));
-  const [worldX, worldY, worldScale] = worldView.now;
-  byId('world').setAttribute('transform', `translate(${worldX} ${worldY}) scale(${worldScale})`);
-  for (const view of nodeViews.values()) {
-    [view.c, view.opacity, view.lift] = view.from.map((value, index) => mix(value, view.to[index], ease));
-    view.node.setAttribute('transform', `translate(${28 * view.c} ${view.lift})`);
-    view.node.setAttribute('opacity', view.opacity);
-  }
-  const sumAt = nodeViews.get('sum').c;
-  for (const view of nodeViews.values()) {
-    if (!view.lane) continue;
-    view.lane.opacity = mix(view.lane.from, view.lane.to, ease);
-    view.lane.group.setAttribute('opacity', view.lane.opacity);
-    view.lane.casing.setAttribute('opacity', view.lane.opacity * .9);
-    updateGeometry(view, sumAt);
-    view.height = mix(view.heightFrom, view.heightTo, ease);
-    shapeSwitch(view, view.height);
-  }
-  placeLabels();
-  if (t !== 1) return;
-  for (const [id, view] of nodeViews) {
-    if (view.to[1] !== 0) continue;
-    view.node.remove();
-    view.lane?.group.remove();
-    view.lane?.casing.remove();
-    nodeViews.delete(id);
-  }
-  plates = plates.filter((plate) => plate.label.isConnected);
-}
-
-// A packet carries one switch's place value along its wire to the sum.
-function sendPacket(bit) {
-  const view = nodeViews.get('b' + bit);
-  if (!view || motion.matches) return;
-  const group = svg('g', {}, byId('packets'));
-  svg('circle', { class: 'packet-halo', r: 9 }, group);
-  svg('circle', { class: 'packet', r: 4.6 }, group);
-  // The value hangs under the dot: the wire runs just in front of the switches to its right, and a value
-  // above the dot sat on the next switch's base and read as that switch's value (visual-language.md 0장).
-  svg('text', { class: 'packet-label', y: 19 }, group).textContent = places[bit];
-  const length = view.lane.line.getTotalLength();
-  packets.push({ group, view, start: performance.now(), duration: Math.max(420, length / .27) });
-  kick();
-}
-
-function clearPackets() {
-  for (const packet of packets) packet.group.remove();
-  packets = [];
-  clearNote();
-}
-
-// Carry note: a dashed arrow in the air from the rightmost switch to the switch that
-// just turned on, shown when adding 1 makes the lower switches roll over.
-function clearNote() {
-  byId('notes').replaceChildren();
-}
-function showCarry(toBit) {
-  const from = nodeViews.get('b0'), to = nodeViews.get('b' + toBit);
-  if (!from || !to) return;
-  const x0 = 28 * from.to[0], y0 = plateY - 14;
-  const x1 = 28 * to.to[0], y1 = plateY + switchLow - switchHigh - 14;
-  const cx = (x0 + x1) / 2, cy = y1 - 18 - 2 * toBit;
-  const note = svg('g', { class: 'note' }, byId('notes'));
-  svg('path', { class: 'arc', d: `M${x0} ${y0}Q${cx} ${cy} ${x1} ${y1}` }, note);
-  const angle = Math.atan2(y1 - cy, x1 - cx) * 180 / Math.PI;
-  svg('path', { class: 'carry-tip', d: 'M-5 -4L0 0L-5 4Z', transform: `translate(${x1} ${y1}) rotate(${angle})` }, note);
-  svg('text', { x: cx, y: (y0 + y1) / 4 + cy / 2 - 7 }, note).textContent = '자리올림';
-  note.addEventListener('animationend', () => note.remove());
-}
-
-function movePackets(now) {
-  packets = packets.filter((packet) => {
-    const t = (now - packet.start) / packet.duration;
-    const line = packet.view.lane.line;
-    // A packet disappears on arrival, and also when its switch is turned off mid-flight.
-    if (t >= 1 || !line.isConnected || !isOn(packet.view.bit)) { packet.group.remove(); return false; }
-    // Travel only the visible part of the wire: from the edge of the switch to the edge of the display.
-    const total = line.getTotalLength();
-    const at = line.getPointAtLength(mix(Math.min(packetStart, total), Math.max(total - packetEnd, 0), Math.max(t, 0)));
-    packet.group.setAttribute('transform', `translate(${at.x} ${at.y})`);
-    return true;
-  });
-}
-
-// Change the number. `send` picks which lit switches send a packet:
-// 'new' = switches that just turned on, 'all' = every lit switch, 'none'.
-function setValue(next, { send = 'new', ms = transitionMs, carry = true } = {}) {
-  const previous = state.value;
-  state.value = next;
-  retarget(true, ms);
-  syncControls();
-  clearNote();
-  // Adding 1 to a number that ends in 1 carries into the first switch that was off.
-  if (carry && next === previous + 1 && previous & 1) showCarry(Math.log2(next & ~previous));
-  if (send === 'none') return;
-  for (let bit = steps[state.index].switches - 1; bit >= 0; bit--) {
-    const on = next >> bit & 1;
-    if (on && (send === 'all' || !(previous >> bit & 1))) sendPacket(bit);
-  }
-}
-
-// Counting speeds up as it goes: slow enough to watch the first carries, then fast.
-const countInterval = (value) => Math.max(110, 700 * .93 ** value);
-
-function demoTick() {
-  const demo = steps[state.index].demo;
-  if (demo.count) {
-    if (state.value === 255) {
-      setValue(0, { send: 'none' });
-      state.wait = 1200;
-      return;
-    }
-    const interval = countInterval(state.value);
-    setValue(state.value + 1, { send: interval >= 400 ? 'new' : 'none', ms: Math.min(transitionMs, interval * .8), carry: interval >= 400 });
-    state.wait = state.value === 255 ? 3200 : countInterval(state.value);
-    return;
-  }
-  setValue(demo.values[state.demoPosition], { send: 'all' });
-  state.demoPosition = (state.demoPosition + 1) % demo.values.length;
-  state.wait = demo.interval;
-}
-
-function tick(now) {
-  frame = null;
-  const elapsed = lastFrame === null ? 0 : Math.min(now - lastFrame, 80);
-  lastFrame = now;
-  if (transition) {
-    const progress = clamp((now - transition.start) / transition.ms, 0, 1);
-    updateScene(progress);
-    if (progress === 1) transition = null;
-  }
-  if (isPlayingDemo()) {
-    state.wait -= elapsed;
-    if (state.wait <= 0) demoTick();
-  }
-  movePackets(now);
-  // A demo tick above may already have scheduled the next frame through kick().
-  if (!(isPlayingDemo() || transition || packets.length)) lastFrame = null;
-  else if (frame === null) frame = requestAnimationFrame(tick);
-}
-
-function isSimulationView() {
-  return practiceReady;
-}
-
-function isPlayingDemo() {
-  return state.playing && !motion.matches && isSimulationView();
-}
-
-function kick() {
-  if (frame === null && !motion.matches && (isPlayingDemo() || transition || packets.length)) {
-    frame = requestAnimationFrame(tick);
-  }
-}
-
-function syncPlayback() {
-  const reduced = motion.matches;
-  if (reduced) {
-    clearPackets();
-    if (transition) { updateScene(1); transition = null; }
-  }
-  kick();
-}
-
-// The HTML switch buttons mirror the scene and are the keyboard and screen reader controls.
-let bitButtons = [];
-function buildButtons() {
-  const count = steps[state.index].switches;
-  const row = byId('switch-buttons');
-  row.style.setProperty('--n', count);
-  row.replaceChildren();
-  bitButtons = [];
-  for (let bit = count - 1; bit >= 0; bit--) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'bit-button';
-    const place = document.createElement('span');
-    place.className = 'place';
-    place.textContent = places[bit];
-    const digit = document.createElement('span');
-    digit.className = 'bit';
-    button.append(place, digit);
-    button.addEventListener('click', () => toggleBit(bit));
-    row.append(button);
-    bitButtons.push({ bit, button, digit });
-  }
-}
-
-function syncControls() {
-  const count = steps[state.index].switches;
-  for (const { bit, button, digit } of bitButtons) {
-    const on = isOn(bit);
-    button.setAttribute('aria-pressed', String(on));
-    button.setAttribute('aria-label', `값 ${places[bit]} 스위치, ${on ? '켜짐' : '꺼짐'}`);
-    digit.textContent = on ? '1' : '0';
-  }
-  byId('clear').disabled = state.value === 0;
-
-  // "이진수 0000 0101 → 4 + 1 = 5"
-  const binary = state.value.toString(2).padStart(count, '0').replace(/(?=(?:.{4})+$)(?!^)/g, ' ');
-  const terms = places.filter((_, bit) => bit < count && isOn(bit)).reverse();
-  const readout = byId('readout');
-  const strong = (text, className) => {
-    const element = document.createElement('b');
-    if (className) element.className = className;
-    element.textContent = text;
-    return element;
-  };
-  readout.replaceChildren('이진수 ', strong(binary), ' → ',
-    ...(terms.length > 1 ? [terms.join(' + ') + ' = '] : []), strong(String(state.value), 'total'));
-}
-
-let practiceReady = false;
-
-function syncTask() {
-  const value = state.value;
-  const feedback = state.index === 2
-    ? value === 100 ? '64 + 32 + 4 = 100입니다. 0110 0100, 켠 자리는 셋입니다.'
-      : value > 100 ? `지금 합계는 ${value}입니다. 100을 넘었으니 켜진 자리 가운데 하나를 꺼야 합니다.`
-      : `지금 합계는 ${value}입니다. 남은 ${100 - value}을 꺼진 자리로 채워 보세요. 채울 수 없으면 '모두 끄기'를 누르고 64부터 다시 켜 보세요.`
-    : value === 127 ? '0111 1111입니다. 여기에 1을 더하면 일곱 자리가 모두 0이 되고 128 자리가 켜집니다.'
-      : `지금 합계는 ${value}입니다. 128 자리는 끄고 나머지를 켜 보세요.`;
-  byId('try-result').textContent = feedback;
-}
-
-function setPlaying(playing) {
-  state.playing = playing;
-  byId('toggle-demo').textContent = playing ? '멈춤' : '재생';
-  syncPlayback();
-}
-function userChange(next) {
-  if (!practiceReady) return;
-  setPlaying(false);
-  setValue(next);
-  syncTask();
-}
-function toggleBit(bit) {
-  if (bit < steps[state.index].switches) userChange(state.value ^ 1 << bit);
-}
-byId('clear').onclick = () => userChange(0);
-byId('toggle-demo').onclick = () => setPlaying(!state.playing);
-motion.addEventListener('change', syncPlayback);
-
-const lessonHooks = {
-  onStep(index) {
-    state.index = index;
-    setPlaying(false);
-    clearPackets();
+const types = {
+  switches: {
+    footprint: 3.6,
+    outlines: e => [boxOutline(e.x, e.y, 3.45, e.large ? 21.1 : 5.9, railHeight + unitHeight + 5)],
+    draw(g, e) {
+      const row = e.large ? [...e.bits] : e.bits === null ? [null] : [...e.bits];
+      const slot = i => e.large ? (i - 3.5) * spacing + (i > 3 ? .32 : -.32) : (i - row.length + .5) * spacing + spacing;
+      block(g, 0, 0, {w: 3.45, d: e.large ? 21.1 : 5.9, h: railHeight, color: 'frame', r: 5});
+      for (let i = row.length - 1; i >= 0; i--) {
+        const u = slot(i);
+        const bit = row[i];
+        rocker(g, u, bit);
+        if (e.weights) {
+          const value = String(places[i]);
+          numeral(g, ...plus(P(1.66, u), 8, 24), value, value.length === 1 ? 31 : 24, bit === '1' ? '#175c43' : '#4c5f58', 'place');
+        }
+      }
+      if (e.change) {
+        const [twoX, twoY] = plus(P(1.66, slot(6)), 8, 58);
+        const [oneX, oneY] = plus(P(1.66, slot(7)), 3, 50);
+        const leader = {fill: 'none', stroke: '#966024', 'stroke-width': 1.6, 'stroke-dasharray': '3 2'};
+        make('path', {...leader, d: `M${twoX} ${twoY - 32}V${twoY - 14}`}, g);
+        make('path', {...leader, d: `M${oneX + 4} ${oneY - 26}l11 12`}, g);
+        pill(g, twoX, twoY, '올림 0 → 1', {tone: 'amber', size: 16});
+        pill(g, oneX, oneY, '1 → 0', {tone: 'amber', align: 'left', size: 16});
+      }
+      pill(g, e.large ? 67 : 0, e.large ? 92 : 61, e.large ? '스위치 줄' : '스위치 판',
+           {tone: e.byte ? 'teal' : 'paper', sub: e.byte ? '1바이트' : e.bits === null ? '1비트' : e.weights ? '이진수 · 아래에 자릿값' : undefined, size: 17});
+    },
   },
-  onPractice(open) {
-    practiceReady = open;
-    byId('world').toggleAttribute('hidden', !open);
-    byId('figure').toggleAttribute('visibility', open);
-    if (open) byId('figure').setAttribute('visibility', 'hidden');
-    if (!open) {
-      setPlaying(false);
-      clearPackets();
-      return;
-    }
-    const step = steps[state.index];
-    state.value = step.initial;
-    state.demoPosition = 0;
-    state.wait = step.demo?.count ? 1100 : step.demo?.interval ?? 0;
-    clearPackets();
-    byId('try-text').textContent = step.practice.goal;
-    byId('try-result').textContent = '';
-    buildButtons();
-    retarget(false);
-    syncControls();
+  record: {
+    footprint: 5.9,
+    outlines: e => [boxOutline(e.x, e.y, paper.w + .55, 1.85, 8), boxOutline(e.x, e.y, paper.w, paper.d, notesTop(e), paper.z)],
+    draw(g, e) {
+      const height = notesTop(e);
+      block(g, 0, 0, {w: paper.w + .55, d: 1.85, h: 8, color: 'frame', r: 3});
+      block(g, 0, 0, {w: paper.w, d: paper.d, h: height, z: paper.z, color: 'paper', r: 3, shadow: false});
+      const face = make('g', {transform: faceMatrix(0, -paper.d / 2, paper.z + height / 2)}, g);
+      if (e.single) {
+        numeral(face, 0, 1, e.rows[0], 39, e.rows[0] === '1' ? '#175c43' : '#46574e');
+      } else {
+        e.rows.forEach((row, i) => {
+          const y = -49 + 28 * i;
+          if (row.length === 3) make('rect', {x: -34, y: y - 22, width: 22, height: 23, rx: 3, fill: row[0] === '1' ? '#cce8ca' : '#e3e8e4'}, face);
+          [...row].forEach((bit, j) => {
+            const x = 20 - (row.length - 1 - j) * 22;
+            numeral(face, x, y - 1, bit, 30, row.length === 3 && j === 0 && bit === '1' ? '#175c43' : INK);
+          });
+        });
+      }
+      make('text', {x: 0, y: height / 2 - 8, fill: e.tone === 'green' ? '#175c43' : INK, 'font-size': 15.2, 'font-weight': 750, 'text-anchor': 'middle'}, face).textContent = e.name;
+    },
+  },
+  readout: {
+    ...sharedScreen,
+    draw(g, e) {
+      sharedScreen.draw(g, {...e, result: null});
+      const face = make('g', {transform: faceMatrix(0, -.225, 46)}, result(g));
+      numeral(face, 0, 9, String(e.result), e.result > 99 ? 27 : 32, '#fff');
+      pill(g, 0, 40, '화면', {size: 17});
+    },
   },
 };
+
+function sceneOf(step) {
+  const {mode, bits, carry, change, memo = null} = step.scene;
+  const ents = {};
+  const links = {};
+  if (mode === 'one' || mode === 'two') {
+    ents.panel = {type: 'switches', x: 0, y: -17, bits: mode === 'one' ? null : '01'};
+  }
+  if (mode === 'one') {
+    ents.off = {type: 'record', x: -4.4, y: 2, rows: ['0'], name: '꺼짐', single: true, tone: 'gray'};
+    ents.on = {type: 'record', x: 4.4, y: 2, rows: ['1'], name: '켜짐', single: true, tone: 'green'};
+    links.off = {from: 'panel', to: 'off', via: pairedVia};
+    links.on = {from: 'panel', to: 'on', via: pairedVia};
+  } else if (mode === 'two' || mode === 'three') {
+    ents.original = {type: 'record', x: 0, y: -4.3, rows: two, name: '두 자리 기록'};
+    if (mode === 'two') {
+      links.copy = {from: 'panel', to: 'original'};
+    } else {
+      ents.zero = {type: 'record', x: -4, y: 10.15, rows: two.map(bits => '0' + bits), name: '새 자리 0', tone: 'gray'};
+      ents.one = {type: 'record', x: 5.6, y: 10.15, rows: two.map(bits => '1' + bits), name: '새 자리 1', tone: 'green'};
+      links.zero = {from: 'original', to: 'zero', via: pairedVia};
+      links.one = {from: 'original', to: 'one', via: pairedVia};
+    }
+  } else {
+    ents.bank = {type: 'switches', x: 0, y: -7.2, large: true, bits, weights: mode !== 'bank', byte: mode === 'recap', change};
+    if (mode !== 'bank') {
+      ents.screen = {type: 'readout', x: 2.8, y: 12, result: total(bits)};
+      links.output = {from: 'bank', to: 'screen', via: readoutVia, carry: carry ? {value: carry, tone: 'amber'} : undefined};
+    }
+  }
+  return {ents, links, memo};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types});
 </script>
 </body>
 </html>

@@ -75,6 +75,7 @@
     "math/modular": "6af380d7b369e0837a7de3f2d817e91017829ab4",
     "math/proof": "80b93d515318fbec68f2261b3b252d6a21786521",
     "math/sets": "7413a15960c88e99ad78d0ab5790ff84480b35ca",
+    "math/vectors": "0b6f5b791896cac25740486a1094d11a6f86908b",
     "network/dns": "f139976259568ff3187fdebfc840e5743da95659",
     "network/layers": "f7778f96a4a01938ec1f44a732f463be2b82ce76",
     "network/routing": "8bd59ca456184b1e4c3a71f4c1338e108f9362fa",
@@ -121,5 +122,5 @@
     "system-design/replication": "f39401f5d81e10e1580e0e538f4b87e359b1b888",
     "system-design/sharding": "66a1f45ad5f11020bd073f5afeb97dd8d08b3ae5"
   },
-  "source_tip": "16d1c988c7ac48ff97017437f59fcc063478566f"
+  "source_tip": "0b6f5b791896cac25740486a1094d11a6f86908b"
 }

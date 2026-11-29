@@ -5,241 +5,51 @@
 <script src="../shared/device-access.js?v=1f73c765843f36b1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="찾는 수보다 가운데 값이 작을 때, 언제 왼쪽 상자를 보지 않아도 될까?">
+<title>같은 일을 더 적게 하고 끝내기</title>
 <meta name="lesson-frame" content="2">
 <meta name="lesson-prereq-items" content="repeatable-instructions.items.js?v=d4fedf064848f268">
-<title>같은 일을 더 적게 하고 끝내기</title>
-<style>
-:root{color-scheme:light;--ink:#142620;--muted:#43574f;--border:#cbd9d0;--paper:#f4f7ef;--panel:#fff;--accent:#0f766e;--request:#187959;--response:#5362a0;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-button{font:inherit;color:inherit;cursor:pointer}
-button:disabled,button[aria-disabled=true]{cursor:default;opacity:.5}
-:focus-visible{outline:3px solid #a24c14;outline-offset:3px}
-.shell{max-width:1280px;margin:auto;padding:clamp(16px,2.5vw,32px)}
-header{margin-bottom:20px}
-h1,h2,p{margin:0}
-.eyebrow{color:var(--accent);font-size:.875rem;font-weight:700;margin-bottom:6px}
-h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.12;letter-spacing:-.065em}
-header p.lead{color:var(--muted);margin-top:10px}
-.workspace{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(360px,1fr);gap:20px;align-items:stretch}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;overflow:hidden}
-.stage-top,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;flex-wrap:wrap}
-.stage-top h2,.timeline h2{font-size:1rem}
-.status{color:var(--accent);font-size:.875rem;font-weight:700}
-.stage{background:#eaf3eb;border-block:1px solid var(--border)}
-svg{display:block;width:100%;height:auto;max-height:520px}
-#scene{user-select:none}
-#scene:focus-visible{outline-offset:-4px}
-#scene.is-zoomed{cursor:grab;touch-action:none}
-#scene.is-dragging{cursor:grabbing}
-.hands-on{padding:14px 18px;border-bottom:1px solid var(--border);display:grid;gap:12px}
-.try{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:#e9f5f3;border-left:3px solid var(--accent);border-radius:0 9px 9px 0;min-height:64px}
-.try strong{color:var(--accent);font-size:.875rem;margin-right:6px}
-.try-result{color:var(--accent);font-weight:700}
-.try-result:empty{display:none}
-.try.solved{background:#d2f4dd}
-.readout{font-size:1rem;color:var(--muted)}
-.readout b{color:var(--ink);font:700 1.1rem var(--mono);letter-spacing:.04em}
-.readout .total{color:var(--accent);font-size:1.3rem}
-.switch-area{display:flex;gap:10px 14px;align-items:stretch;flex-wrap:wrap}
-.switch-row{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));gap:6px;flex:1 1 320px;max-width:calc(var(--n,8) * 66px)}
-.bit-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;padding:4px 2px;border:1px solid #9fb7a9;border-radius:10px;background:#f6f8f5;line-height:1.2}
-.bit-button .place{font:600 .75rem var(--mono);color:var(--muted)}
-.bit-button .bit{font:700 1.15rem var(--mono);color:#7c8c85}
-.bit-button:hover{border-color:var(--accent)}
-.bit-button[aria-pressed=true]{background:#d2f4dd;border-color:var(--accent)}
-.bit-button[aria-pressed=true] .place,.bit-button[aria-pressed=true] .bit{color:#0f5a3c}
-.switch-actions{display:flex;gap:8px;align-items:center}
-.view-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--border)}
-.view-scale{min-width:4ch;text-align:center;color:var(--muted);font:700 .875rem var(--mono)}
-.view-hint{color:var(--muted);font-size:.875rem;margin-inline-start:auto}
-.iso-grid{fill:none;stroke:#86ad97;stroke-width:.6;stroke-opacity:.24}
-.node .face{stroke-width:.8;stroke-linejoin:round}
-.node .shadow{fill:#1f4434;opacity:.16}
-.node .highlight{fill:none;stroke:#fff;stroke-opacity:.75;stroke-width:1.1;stroke-linecap:round}
-.switch{cursor:pointer}
-.switch .face,.switch .glow,.switch .digit,.switch .tag rect,.switch .tag text{transition:fill .18s,stroke .18s,opacity .18s}
-.switch .left{fill:#d3dad6;stroke:#8c9d96}
-.switch .right{fill:#b9c4be;stroke:#8c9d96}
-.switch .top{fill:#eef1ef;stroke:#8c9d96}
-.switch.on .left{fill:#a5d6b6;stroke:#4f8f6b}
-.switch.on .right{fill:#78b592;stroke:#4f8f6b}
-.switch.on .top{fill:#d2f4dd;stroke:#4f8f6b}
-.switch .glow{fill:#4fcf87;opacity:0}
-.switch.on .glow{opacity:.55}
-.switch .digit{font:700 12px var(--mono);text-anchor:middle;dominant-baseline:central;fill:#7c8c85}
-.switch.on .digit{fill:#0f5a3c}
-.switch.on .tag rect{stroke:var(--accent)}
-.switch.on .tag text{fill:var(--accent)}
-.casing{fill:none;stroke:#eaf3eb;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
-.wire{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.wire.signal{stroke:var(--request);stroke-width:2.6}
-.chevron{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.chevron.signal{stroke:var(--request)}
-.tag rect{fill:#fff;fill-opacity:.94;stroke:#c9d6ce;stroke-width:.8}
-.tag text{font:600 12px system-ui,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
-.tag.place text{font:700 11.5px var(--mono)}
-.total rect{fill:#fff;stroke:var(--accent);stroke-width:1.2}
-.total text{font:700 20px var(--mono);fill:var(--accent);text-anchor:middle;dominant-baseline:central}
-.total.max rect{fill:#fff6ef;stroke:#a24c14}
-.total.max text{fill:#a24c14}
-.total{transform-box:fill-box;transform-origin:center}
-.total.bump{animation:bump .32s ease-out}
-@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
-.note{animation:note 1.6s ease-out forwards}
-.note path{fill:none;stroke:#43574f;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.note .arc{stroke-dasharray:3 3.5}
-.note text{font:700 9.5px system-ui,sans-serif;fill:#43574f;text-anchor:middle;paint-order:stroke;stroke:#eaf3eb;stroke-width:3.5px;stroke-linejoin:round}
-@keyframes note{0%{opacity:0}10%{opacity:1}72%{opacity:1}100%{opacity:0}}
-.packet{stroke:white;stroke-width:1.6;fill:var(--request)}
-.packet-halo{opacity:.22;fill:var(--request)}
-.packet-label{font:700 9.5px var(--mono);fill:#0f5a3c;text-anchor:middle;paint-order:stroke;stroke:#eaf3eb;stroke-width:3px;stroke-linejoin:round}
-@media(prefers-reduced-motion:reduce){.switch .face,.switch .glow,.switch .digit,.switch .tag rect,.switch .tag text{transition:none}.note,.total.bump{animation:none}}
-.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.875rem}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.sample{width:22px;border-top:3px solid var(--request)}
-.dot{width:13px;height:13px;border-radius:4px;border:1px solid #8c9d96;background:#eef1ef}
-.dot.on{border-color:#4f8f6b;background:#bfecce}
-.actions,.navigation{display:flex;gap:8px;flex-wrap:wrap}
-.action{border:1px solid #9fb7a9;background:white;border-radius:9px;padding:7px 12px;min-height:44px;font-size:.875rem;font-weight:650}
-.action:hover:not(:disabled):not([aria-disabled=true]){background:#e4f3f1}
-.primary{background:var(--accent);color:white;border-color:var(--accent)}
-.primary:hover:not(:disabled){background:#115e59}
-.steps{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0;margin:0;gap:8px}
-.steps button{height:100%;min-height:52px;text-align:left;width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:#f6f8f5;font-size:.875rem;line-height:1.45;display:flex;gap:7px;align-items:center}
-.steps button:hover{border-color:var(--accent)}
-.steps button[aria-current=step]{background:#d5efeb;border-color:var(--accent);font-weight:750}
-.step-number{font:700 .875rem var(--mono);color:var(--accent)}
-.navigation{justify-content:space-between;margin-top:auto;padding-top:8px}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-
-.mode-group{transition:opacity .37s}
-.tag.hidden,.mode-group.hidden{opacity:0;pointer-events:none}
-.box{cursor:pointer}
-.box .face{stroke-width:.8;transition:fill .18s}
-.box.closed .left{fill:#d3dad6}.box.closed .right{fill:#b9c4be}.box.closed .top{fill:#eef1ef}.box.closed .face{stroke:#8c9d96}
-.box.open .left{fill:#e6ebe8}.box.open .right{fill:#cfd8d4}.box.open .top{fill:#ffffff}.box.open .face{stroke:#8c9d96}
-.box.out{opacity:.6}
-.box.out .left{fill:#d3dad6}.box.out .right{fill:#b9c4be}.box.out .top{fill:#eef1ef}.box.out .face{stroke:#8c9d96;stroke-dasharray:2 2}
-.box.found .left{fill:#a5d6b6}.box.found .right{fill:#78b592}.box.found .top{fill:#d2f4dd}.box.found .face{stroke:#4f8f6b}
-.box .digit{font:700 12px var(--mono);text-anchor:middle;dominant-baseline:central;fill:#7c8c85}
-.box.open .digit,.box.out .digit{fill:#142620}
-.box.found .digit{fill:#0f5a3c}
-.box-index{font:600 9px var(--mono);fill:#6b7d76;text-anchor:middle}
-.box-area{display:flex;gap:10px 14px;align-items:flex-start;flex-wrap:wrap}
-.box-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(24px,1fr));gap:4px;flex:1 1 520px;max-width:100%}
-.box-button{min-width:24px;min-height:34px;padding:2px 0;border:1px solid #9fb7a9;border-radius:8px;background:#eef1ef;font:700 .95rem var(--mono);color:#7c8c85}
-.box-button.open{background:#fff;color:var(--ink)}
-.box-button.out{opacity:.4;background:#fff;color:var(--ink);border-style:dashed}
-.box-button.found{background:#d2f4dd;border-color:var(--accent);color:#0f5a3c}
-.box-button:disabled{cursor:default;opacity:1}
-.box-button.out:disabled{opacity:.6}
-.choices{display:flex;gap:12px 28px;flex-wrap:wrap}
-.choice{display:flex;gap:10px;align-items:center}
-.choice > span{font-weight:650;color:var(--muted)}
-.choice > div{display:flex;gap:6px;flex-wrap:wrap}
-.choice-button[aria-pressed=true]{background:#d2f4dd;border-color:var(--accent);color:#0f5a3c}
-.dot.open{background:#fff}
-.dot.out{background:#eef1ef;border-style:dashed;opacity:.6}
-.dot.warn{background:#f2c49a;border-color:#a24c14}
-@media(prefers-reduced-motion:reduce){.mode-group,.box .face{transition:none}}
-
-.search-comparison { text-anchor: middle; fill: var(--ink); }
-.search-comparison text { font: 700 15px system-ui, sans-serif; }
-.search-comparison .comparison-caption { font-size: 17px; }
-.search-comparison .comparison-small { font-size: 13px; }
-.search-comparison rect { fill: #f7fcf9; stroke: #7a998a; stroke-width: 1.5; }
-.search-comparison .comparison-focus { fill: #d9eee4; stroke: #176b56; stroke-width: 2; }
-.search-comparison .comparison-excluded { fill: #f0f2ef; stroke-dasharray: 3 3; }
-.search-comparison .comparison-arrow { fill: none; stroke: #176b56; stroke-width: 2.4; marker-end: url(#search-intro-tip); }
-.search-comparison .comparison-rule { stroke: #a1b7ab; }
-#scene .course-diagram .diagram-edge.active { marker-end: url(#search-intro-tip); }
-#scene .course-diagram .diagram-edge.blocked { marker-end: url(#search-intro-blocked-tip); }
-#shuffle-choices .actions { margin-top: 6px; }
-#world[hidden] { display: none; }
-#world .tag text, #world .box .digit, #world .box-index { font-size: 16px; }
-#figure.search-comparison .comparison-excluded { fill: url(#search-excluded); }
-#figure.search-comparison .comparison-excluded + text { fill: #4d6158; }
-#figure.search-comparison .search-small { font-size: 13px; }
-#figure.search-comparison .search-box { fill: #f7fbf8; stroke: #91a99c; }
-#figure.search-comparison .search-box.comparison-excluded { fill: url(#search-excluded); stroke-dasharray: none; }
-#figure.search-comparison .search-box.comparison-focus { stroke: #0f766e; stroke-width: 3; }
-#figure.search-comparison .search-box.comparison-found { fill: #d5efeb; }
-#figure.search-comparison .search-start { text-anchor: start; }
-#figure.search-comparison .search-end { text-anchor: end; }
-#figure.search-comparison .search-bracket { fill: none; stroke: #6d897b; }
-</style>
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=db8bade8127cd6f4"></script>
+<script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=b27fe2f7eadd5950">
-<link rel="stylesheet" href="../shared/lesson-frame.css?v=43626da713e5fe4e">
-<link rel="stylesheet" href="../shared/figures.css?v=8d3ffbfa712122d6">
+<link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=1ed2d9c780e6ce85">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
-<script defer blocking="render" src="../shared/figures.js?v=664b1e5738d1a909"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="./search.items.js?v=2b29e4593bab933c"></script>
-<script defer blocking="render" src="../shared/lesson-frame.js?v=9a3590e2c4cb37b6"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=5955c1a45768b2a4"></script>
-<script defer blocking="render" src="./search.en.js?v=49ba3b427fdd841e"></script>
-<script defer blocking="render" src="../shared/i18n.js?v=2465e7fc02b94d15"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=6ffc7921d283aa2a"></script>
+<script defer blocking="render" src="./search.en.js?v=08126c51ceb522dd"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
 <script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
 </head>
+
 <body>
 <main class="shell">
   <header>
     <p class="eyebrow">0장 컴퓨팅 둘러보기</p>
     <h1>같은 일을 더 적게 하고 끝내기</h1>
-    <p class="lead">찾는 수보다 가운데 값이 작을 때, 언제 왼쪽 상자를 보지 않아도 될까?</p>
+    <p>찾는 수보다 가운데 값이 작을 때, 언제 왼쪽 상자를 보지 않아도 될까?</p>
   </header>
   <div class="workspace">
     <div>
       <section class="panel" aria-labelledby="stage-heading">
-        <div class="stage-top"><h2 id="stage-heading">상자와 찾는 수</h2></div>
+        <div class="stage-top"><h2 id="stage-heading">상자에서 84 찾기</h2></div>
         <div class="stage">
           <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
-            <title id="scene-title">상자를 열어 수를 찾는 장면</title><desc id="scene-desc"></desc>
-            <defs>
-              <marker id="search-intro-tip" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" refX="9" refY="5" orient="auto">
-                <path d="M 0 0 L 9 5 L 0 10 Z" fill="#176b56"/>
-              </marker>
-              <marker id="search-intro-blocked-tip" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" refX="9" refY="5" orient="auto">
-                <path d="M 0 0 L 9 5 L 0 10 Z" fill="#a14c2d"/>
-              </marker>
-              <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter>
-              <filter id="soft-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>
-              <radialGradient id="grid-fade"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-              <mask id="grid-mask"><rect x="-460" y="-260" width="920" height="520" fill="url(#grid-fade)"/></mask>
-              <pattern id="search-excluded" width="5" height="5" patternUnits="userSpaceOnUse">
-                <rect width="5" height="5" fill="#eaf0eb"/>
-                <path d="M-2 2L2 -2M0 5L5 0M3 7L7 3" stroke="#b2c2b8"/>
-              </pattern>
-            </defs>
-            <g id="world" transform="translate(310 150) scale(1.04)" aria-hidden="true" hidden>
-              <path id="grid" class="iso-grid" mask="url(#grid-mask)"></path>
-              <g id="casings"></g><g id="links"></g><g id="nodes"></g>
-            </g>
+            <title id="scene-title">상자에서 84 찾기</title>
+            <desc id="scene-desc"></desc>
             <g id="figure" aria-hidden="true"></g>
           </svg>
         </div>
-        <div class="hands-on">
-          <div class="try" id="try">
-            <p><span id="try-text"></span></p>
-            <p class="try-result" id="try-result" role="status"></p>
-          </div>
-          <p class="readout" id="readout"></p>
-          <div class="box-area" id="box-area">
-            <div class="box-row" id="box-buttons" role="group" aria-label="상자 열기"></div>
-            <button class="action" id="new-round" type="button">새 문제</button>
-          </div>
-        </div>
         <div class="view-controls" role="group" aria-label="장면 보기">
           <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
-          <output class="view-scale" id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
           <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
-          <span class="view-hint">장면의 상자를 눌러도 됩니다 · 확대 후 드래그로 이동</span>
         </div>
-        <div class="controls">
-          <div class="legend" aria-label="범례" id="legend"></div>
-        </div>
+        <div class="controls"></div>
         <nav class="timeline" aria-labelledby="timeline-heading">
           <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
           <ol class="steps" id="steps"></ol>
@@ -247,941 +57,199 @@ svg{display:block;width:100%;height:auto;max-height:520px}
       </section>
     </div>
     <section class="panel explanation" aria-labelledby="step-title">
-      <h2 id="step-title"></h2><p id="body"></p>
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
       <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
-      <nav class="navigation" aria-label="이전 및 다음 단계"><button class="action" id="prev" type="button">이전 단계</button><button class="action primary" id="next" type="button">다음 단계</button></nav>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
     </section>
   </div>
-  <div class="sr-only" id="announcement" role="status"></div>
+  <div id="announcement" class="sr-only" role="status"></div>
 </main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
-const byId = (id) => document.getElementById(id);
-const workspace = document.querySelector('.workspace');
-const viewport = byId('scene');
-const viewWidth = 620;
-const viewHeight = 280;
-const maxZoom = 3;
-const center = { x: viewWidth / 2, y: viewHeight / 2 };
-const camera = { x: 0, y: 0, zoom: 1 };
-const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const target = 84;
+const sorted = [1, 4, 9, 30, 61, 81, 84, 99];
+const endPosition = [1, 4, 99, 30, 61, 81, 9, 84];
+const shuffled = [1, 84, 9, 30, 61, 81, 4, 99];
 
-
-
-// Convert from screen pixels to fixed viewport coordinates, accounting for SVG letterboxing.
-
-
-// A press that starts on a scene object and ends without moving counts as a tap on it.
-// Track the press separately so clicking still works after a drag captures the pointer.
-let tap = null;
-viewport.addEventListener('pointerdown', (event) => {
-  const target = event.target.closest?.('[data-hit]');
-  tap = target && event.button === 0 && event.isPrimary
-    ? { hit: target.dataset.hit, x: event.clientX, y: event.clientY, id: event.pointerId }
-    : null;
-});
-viewport.addEventListener('pointerup', (event) => {
-  if (tap && tap.id === event.pointerId && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 8) {
-    sceneTap(tap.hit);
+function midpointChecks(length, compare) {
+  let first = 0;
+  let last = length - 1;
+  const opened = [];
+  while (first <= last) {
+    const index = Math.floor((first + last) / 2);
+    const difference = compare(index);
+    if (difference < 0) first = index + 1;
+    if (difference > 0) last = index - 1;
+    opened.push({index, first, last});
+    if (difference === 0) break;
   }
-  tap = null;
-});
-viewport.addEventListener('pointercancel', () => { tap = null; });
-
-enableCameraDrag();
-
-
-
-byId('zoom-in').onclick = () => zoomBy(.25);
-byId('zoom-out').onclick = () => zoomBy(-.25);
-viewport.addEventListener('keydown', (event) => {
-  if (event.ctrlKey || event.metaKey || event.altKey) return;
-  const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-  const direction = directions[event.key];
-  if (direction && camera.zoom > 1) {
-    event.preventDefault();
-    setCamera(camera.x + direction[0] * 28 / camera.zoom, camera.y + direction[1] * 28 / camera.zoom, camera.zoom);
-  } else if (event.key === '+' || event.key === '=' || event.key === '-') {
-    event.preventDefault();
-    zoomBy(event.key === '-' ? -.25 : .25);
-  } else if (event.key === '0') {
-    event.preventDefault();
-    resetView();
-  }
-});
-setCamera(0, 0, 1);
-
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const count = 16;
-
-// Sixteen distinct numbers between 1 and 99, sorted. `shuffled` keeps the same numbers in a mixed order.
-function makeNumbers(seed) {
-  let x = seed;
-  const random = () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648;
-  const set = new Set();
-  while (set.size < count) set.add(1 + Math.floor(random() * 99));
-  const sorted = [...set].sort((a, b) => a - b);
-  const shuffled = [...sorted];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  return { sorted, shuffled, random };
+  return opened;
 }
 
-const workedSorted = [1, 4, 9, 10, 16, 24, 26, 30, 35, 37, 41, 43, 61, 81, 84, 99];
-const workedShuffled = [61, 4, 99, 35, 26, 81, 16, 43, 9, 1, 30, 10, 41, 24, 37, 84];
+const checks = midpointChecks(sorted.length, index => sorted[index] - target);
+
 const lesson = {
-  "question": "찾는 수보다 가운데 값이 작을 때, 언제 왼쪽 상자를 보지 않아도 될까?",
-  "terms": [
-    {
-      "term": "확인",
-      "meaning": "상자 하나를 열어 찾는 수와 비교하는 일. 레슨에서 세는 \"일의 양\"의 단위",
-      "step": 1
-    },
-    {
-      "term": "순차 탐색",
-      "meaning": "첫 상자부터 차례로 하나씩 열어 보는 방법",
-      "step": 1
-    },
-    {
-      "term": "정렬",
-      "meaning": "수를 작은 것부터 차례로 늘어놓은 상태",
-      "step": 2
-    },
-    {
-      "term": "후보",
-      "meaning": "아직 찾는 수가 들어 있을 수 있어서 남겨 둔 상자",
-      "step": 2
-    },
-    {
-      "term": "이진 탐색",
-      "meaning": "정렬된 상자에서 남은 후보의 가운데를 열고, 찾는 수가 있을 수 없는 쪽 절반을 한꺼번에 버리는 방법",
-      "step": 2
-    },
-    {
-      "term": "최악의 경우",
-      "meaning": "찾는 수가 가장 늦게 나오는 자리에 있을 때. 확인 횟수가 가장 많아지는 경우",
-      "step": 4
-    }
+  motion: true,
+  guide: true,
+  replay: true,
+  question: '찾는 수보다 가운데 값이 작을 때, 언제 왼쪽 상자를 보지 않아도 될까?',
+  terms: [
+    {term: '이진 탐색', meaning: '정렬한 범위의 가운데를 비교해 가능한 쪽에서 되풀이해 찾는 방법', step: 6}
   ],
-  "steps": [
+  steps: [
     {
-      "label": "하나씩 찾기",
-      "title": "순서가 없으면 하나씩 열어 봐야 합니다",
-      "body": "상자 16개에 수가 하나씩 들어 있고, 순서는 뒤섞여 있습니다. 찾는 수가 어디 있는지 알 수 없으니 하나씩 열어 볼 수밖에 없습니다. 이렇게 처음부터 차례로 확인하는 방법을 순차 탐색이라고 합니다. 운이 좋으면 1번, 나쁘면 16번 열어야 합니다.",
-      "takeaway": "1번부터 16번까지 차례로 열어 마지막 16번에서 84를 찾았습니다. 확인은 16회입니다.",
-      "description": "1번부터 16번까지 모두 값이 보이고 마지막 16번에서 84가 강조됩니다. 화살표가 1번에서 16번까지 이어지고 끝에 16회가 표시됩니다.",
-      "mode": "binary",
-      "figure": {
-        "custom": true
-      }
+      figure: {custom: true}, label: '하나씩 열기', role: '문제',
+      title: '맨 끝의 84는 여덟 번째에 나옵니다',
+      body: '여덟 상자에 번호표가 하나씩 들어 있습니다. 뒤섞인 상자를 왼쪽부터 열면 맨 끝의 84를 만날 때까지 여덟 번 확인합니다.',
+      takeaway: '열린 상자를 따라가 보세요. 찾던 84는 맨 끝인 8번 상자에 있습니다.',
+      chips: [['찾는 수', '84'], ['비교', '왼쪽부터'], ['확인', '8회']],
+      scene: {mode: 'linear'},
+      description: '84가 쓰인 메모지에서 값이 모두 보이는 상자 여덟 개로 이어집니다. 8번에서만 84가 보이고 여덟 번 확인했다고 표시됩니다.'
     },
     {
-      "label": "가운데 열기",
-      "title": "정렬되어 있으면 반을 한꺼번에 버릴 수 있습니다",
-      "body": "이번에는 수가 작은 것부터 차례로 놓여 있습니다. 가운데 상자를 열었는데 찾는 수보다 작으면, 그 왼쪽 상자는 볼 필요도 없이 모두 버릴 수 있습니다. 매번 남은 상자의 가운데를 열면 16개가 8개, 4개, 2개, 1개로 줄어, 많아야 5번이면 찾습니다. 이것을 이진 탐색이라고 합니다. 작은 수부터 놓여 있으니 8번 왼쪽은 모두 30 이하입니다. 84가 그 안에 있을 수 없습니다.",
-      "takeaway": "8번의 30이 84보다 작아 1–8번이 흐리게 제외되고, 9–16번 8개가 남은 후보입니다.",
-      "description": "30 왼쪽 값이 모두 30보다 작다는 것이 흐린 값으로 보이고, 남은 8개는 오른쪽에 붙어 있습니다.",
-      "mode": "binary",
-      "figure": {
-        "custom": true,
-        "changed": [
-          "box-8"
-        ]
-      },
-      "predict": {
-        "prompt": "상자 16개가 작은 수부터 놓여 있고 찾는 수는 84입니다. 8번을 열었더니 30이었습니다. 어느 상자는 더 열어 볼 필요가 없을까요?",
-        "options": [
-          {
-            "text": "1~8번",
-            "why": "작은 수부터 놓였으니 8번까지는 모두 30 이하이고, 84는 그 안에 있을 수 없습니다.",
-            "correct": true
-          },
-          {
-            "text": "9~16번",
-            "why": "큰 값이 버릴 쪽이라고 거꾸로 본 것인데, 84는 30보다 크므로 오른쪽에 있습니다."
-          },
-          {
-            "text": "하나도 뺄 수 없다",
-            "why": "하나씩 찾기에서처럼 모두 열어야 한다고 본 것인데, 정렬되어 있으면 한 번의 비교로 왼쪽 전체를 판단할 수 있습니다."
-          }
-        ],
-        "before": {
-          "custom": true,
-          "hide": [
-            "excluded",
-            "ranges"
-          ],
-          "description": "정렬한 상자 16개 중 8번만 열려 있고 값은 30입니다. 나머지 15개는 물음표입니다."
-        }
-      }
+      figure: {custom: true}, label: '작은 수부터', role: '해 보기',
+      title: '같은 상자를 작은 수부터 늘어놓습니다',
+      body: '아까와 같은 번호표를 작은 수부터 차례로 놓습니다. 여기서는 찾기 전에 이미 정렬해 둔 상자에서 시작합니다.',
+      takeaway: '왼쪽의 1부터 오른쪽의 99까지 값이 커지는 순서입니다.',
+      chips: [['찾는 수', '84'], ['비교', '정렬'], ['확인', '0회']],
+      scene: {mode: 'arrange'},
+      description: '같은 여덟 수가 1, 4, 9, 30, 61, 81, 84, 99 순서로 놓입니다. 첫 확인을 하기 전에 순서만 달라졌습니다.'
     },
     {
-      "label": "판단 반복",
-      "title": "남은 후보만 다시 반으로 줄입니다",
-      "body": "남은 9~16번에서 가운데인 12번을 엽니다. 43은 84보다 작으므로 13~16번만 남깁니다. 14번의 81도 작아서 15~16번만 남고, 15번에서 84를 찾습니다.",
-      "takeaway": "남은 후보 칸이 8, 4, 2개로 줄어드는 것을 보세요",
-      "description": "남은 후보 칸이 8개, 4개, 2개로 줄고, 4행에서 15번 상자에 발견 표시가 나타납니다. 연 상자는 8번, 12번, 14번, 15번 네 개뿐입니다.",
-      "mode": "binary",
-      "figure": {
-        "custom": true,
-        "changed": [
-          "box-8",
-          "box-12",
-          "box-14",
-          "box-15"
-        ]
-      },
-      "practice": {
-        "goal": "정렬된 상자 16개에서 찾는 수를 5번 이내의 확인으로 찾는다",
-        "predict": {
-          "prompt": "새 문제에서 8번이 찾는 수보다 컸습니다. 다음에는 몇 번 상자를 열까요?",
-          "options": [
-            {
-              "text": "4번",
-              "why": "남은 1~7번의 가운데입니다.",
-              "correct": true
-            },
-            {
-              "text": "12번",
-              "why": "앞 예처럼 늘 오른쪽으로 간다고 본 것인데, 8번이 더 크면 찾는 수는 왼쪽에 있습니다."
-            },
-            {
-              "text": "7번",
-              "why": "방금 연 8번 바로 옆부터 본다고 본 것인데, 7번이 찾는 수보다 크면 7번 하나만 버립니다. 4번을 열면 어느 쪽으로 판단해도 남은 일곱 개 가운데 4번을 포함한 네 개가 한 번에 빠집니다."
-            }
-          ]
-        }
-      }
+      figure: {custom: true}, label: '가운데 열기', role: '해 보기',
+      title: '30과 비교하면 왼쪽 네 곳을 뺄 수 있습니다',
+      body: '가운데의 4번 상자를 열면 30입니다. 4번까지는 모두 30 이하라서 84는 오른쪽 네 곳에만 있을 수 있습니다.',
+      takeaway: '①의 30과 그 옆 회색 상자를 보고, 아직 확인할 오른쪽 네 곳을 찾아보세요.',
+      chips: [['찾는 수', '84'], ['비교', '30 < 84'], ['확인', '1회']],
+      scene: {mode: 'first'},
+      description: '가운데 4번을 첫 번째로 확인해 30이 나옵니다. 왼쪽 네 개는 회색으로 바뀌고, 5번부터 8번이 후보로 남습니다.'
     },
     {
-      "label": "크기가 커지면",
-      "title": "100만 개여도 20번이면 찾습니다",
-      "body": "정렬된 상자가 100만 개이고 목표는 맨 끝에 있습니다. 19번 확인하면 한 개가 남고, 그 상자를 확인하는 20번째에 찾습니다. 같은 20번을 확인했을 때 하나씩 찾기는 아직 999,980개가 남아 있습니다. 끝까지 가면 1,000,000번입니다.",
-      "takeaway": "반씩 막대의 남은 후보가 확인마다 절반이 되어 19회 뒤 1개, 20회에 발견됩니다. 하나씩 막대는 20회 뒤에도 999,980개가 남습니다.",
-      "description": "반씩 막대의 \"남은 후보\" 길이가 매번 절반이 되고, 19회 뒤에 1개가 남아 20회에 발견됩니다. 맨 아래 하나씩 막대는 20회 뒤에도 999,980개가 남아 있습니다.",
-      "mode": "binary",
-      "figure": {
-        "part": "bars",
-        "labelWidth": 175,
-        "unit": "개",
-        "bars": [
-          {
-            "id": "bar-1",
-            "label": "처음 · 찾는 수는 맨 끝",
-            "total": 1000000,
-            "segments": [
-              {
-                "id": "c0",
-                "label": "남은 후보 1,000,000",
-                "value": 1000000,
-                "kind": "a"
-              }
-            ]
-          },
-          {
-            "id": "bar-2",
-            "label": "반씩 · 1회 뒤",
-            "total": 1000000,
-            "segments": [
-              {
-                "id": "x1",
-                "label": "제외 500,000",
-                "value": 500000,
-                "kind": "b"
-              },
-              {
-                "id": "c1",
-                "label": "남은 후보 500,000",
-                "value": 500000,
-                "kind": "a"
-              }
-            ]
-          },
-          {
-            "id": "bar-3",
-            "label": "반씩 · 2회 뒤",
-            "total": 1000000,
-            "segments": [
-              {
-                "id": "x2",
-                "label": "제외 750,000",
-                "value": 750000,
-                "kind": "b"
-              },
-              {
-                "id": "c2",
-                "label": "남은 후보 250,000",
-                "value": 250000,
-                "kind": "a"
-              }
-            ]
-          },
-          {
-            "id": "bar-4",
-            "label": "반씩 · 3회 뒤",
-            "total": 1000000,
-            "segments": [
-              {
-                "id": "x3",
-                "label": "제외 875,000",
-                "value": 875000,
-                "kind": "b"
-              },
-              {
-                "id": "c3",
-                "label": "남은 후보 125,000",
-                "value": 125000,
-                "kind": "a"
-              }
-            ]
-          },
-          {
-            "id": "bar-5",
-            "label": "반씩 · 19회 뒤",
-            "total": 1000000,
-            "segments": [
-              {
-                "id": "x19",
-                "label": "제외 999,999",
-                "value": 999999,
-                "kind": "b"
-              },
-              {
-                "id": "c19",
-                "label": "남은 후보 1",
-                "value": 1,
-                "kind": "a"
-              }
-            ]
-          },
-          {
-            "id": "bar-6",
-            "label": "반씩 · 20회",
-            "total": 1000000,
-            "segments": [
-              {
-                "id": "x20",
-                "label": "제외 999,999",
-                "value": 999999,
-                "kind": "b"
-              },
-              {
-                "id": "f20",
-                "label": "발견",
-                "value": 1,
-                "kind": "c"
-              }
-            ]
-          },
-          {
-            "id": "bar-7",
-            "label": "하나씩 · 20회 뒤",
-            "total": 1000000,
-            "segments": [
-              {
-                "id": "s20",
-                "label": "확인함 20",
-                "value": 20,
-                "kind": "d"
-              },
-              {
-                "id": "r20",
-                "label": "남은 후보 999,980",
-                "value": 999980,
-                "kind": "a"
-              }
-            ]
-          }
-        ],
-        "legend": [
-          {
-            "kind": "a",
-            "label": "남은 후보"
-          },
-          {
-            "kind": "b",
-            "label": "제외"
-          },
-          {
-            "kind": "c",
-            "label": "발견"
-          },
-          {
-            "kind": "d",
-            "label": "확인함"
-          }
-        ],
-        "changed": [
-          "f20",
-          "r20"
-        ]
-      },
-      "predict": {
-        "prompt": "정렬된 상자 100만 개의 맨 끝에 찾는 수가 있습니다. 반씩 줄이며 찾으면 몇 번 확인할까요?",
-        "options": [
-          {
-            "text": "20번",
-            "why": "한 번 확인할 때마다 후보가 절반이 되어 19회 뒤 1개가 남고, 그 1개를 확인하는 20번째에 찾습니다.",
-            "correct": true
-          },
-          {
-            "text": "50만 번",
-            "why": "\"반씩\"을 일의 양이 절반이라는 뜻으로 읽은 것인데, 절반이 되는 것은 남은 후보이고 확인은 한 번씩만 늘어납니다."
-          },
-          {
-            "text": "약 31만 번",
-            "why": "16개에서 5번이었으니 상자 수에 비례해 늘 것이라고 본 것인데, 상자가 두 배가 되어도 확인은 한 번만 늘어납니다."
-          }
-        ],
-        "before": {
-          "part": "bars",
-          "labelWidth": 175,
-          "unit": "개",
-          "bars": [
-            {
-              "id": "bar-1",
-              "label": "처음 · 찾는 수는 맨 끝",
-              "total": 1000000,
-              "segments": [
-                {
-                  "id": "c0",
-                  "label": "남은 후보 1,000,000",
-                  "value": 1000000,
-                  "kind": "a"
-                }
-              ]
-            },
-            {
-              "id": "bar-2",
-              "label": "반씩 · 1회 뒤",
-              "total": 1000000,
-              "segments": [
-                {
-                  "id": "x1",
-                  "label": "제외 500,000",
-                  "value": 500000,
-                  "kind": "b"
-                },
-                {
-                  "id": "c1",
-                  "label": "남은 후보 500,000",
-                  "value": 500000,
-                  "kind": "a"
-                }
-              ]
-            },
-            {
-              "id": "bar-3",
-              "label": "반씩 · 2회 뒤",
-              "total": 1000000,
-              "segments": [
-                {
-                  "id": "x2",
-                  "label": "제외 750,000",
-                  "value": 750000,
-                  "kind": "b"
-                },
-                {
-                  "id": "c2",
-                  "label": "남은 후보 250,000",
-                  "value": 250000,
-                  "kind": "a"
-                }
-              ]
-            },
-            {
-              "id": "bar-4",
-              "label": "반씩 · 3회 뒤",
-              "total": 1000000,
-              "segments": [
-                {
-                  "id": "x3",
-                  "label": "제외 875,000",
-                  "value": 875000,
-                  "kind": "b"
-                },
-                {
-                  "id": "c3",
-                  "label": "남은 후보 125,000",
-                  "value": 125000,
-                  "kind": "a"
-                }
-              ]
-            },
-            {
-              "id": "bar-5",
-              "label": "반씩 · 19회 뒤",
-              "total": 1000000,
-              "segments": [
-                {
-                  "id": "x19",
-                  "label": "제외 999,999",
-                  "value": 999999,
-                  "kind": "b"
-                },
-                {
-                  "id": "c19",
-                  "label": "남은 후보 1",
-                  "value": 1,
-                  "kind": "a"
-                }
-              ]
-            },
-            {
-              "id": "bar-6",
-              "label": "반씩 · 20회",
-              "total": 1000000,
-              "segments": [
-                {
-                  "id": "x20",
-                  "label": "제외 999,999",
-                  "value": 999999,
-                  "kind": "b"
-                },
-                {
-                  "id": "f20",
-                  "label": "발견",
-                  "value": 1,
-                  "kind": "c"
-                }
-              ]
-            },
-            {
-              "id": "bar-7",
-              "label": "하나씩 · 20회 뒤",
-              "total": 1000000,
-              "segments": [
-                {
-                  "id": "s20",
-                  "label": "확인함 20",
-                  "value": 20,
-                  "kind": "d"
-                },
-                {
-                  "id": "r20",
-                  "label": "남은 후보 999,980",
-                  "value": 999980,
-                  "kind": "a"
-                }
-              ]
-            }
-          ],
-          "legend": [
-            {
-              "kind": "a",
-              "label": "남은 후보"
-            },
-            {
-              "kind": "b",
-              "label": "제외"
-            },
-            {
-              "kind": "c",
-              "label": "발견"
-            },
-            {
-              "kind": "d",
-              "label": "확인함"
-            }
-          ],
-          "changed": [],
-          "hide": [
-            "bar-5",
-            "bar-6",
-            "bar-7"
-          ],
-          "description": "100만 개에서 시작해 처음과 1회, 2회, 3회 뒤에 남은 후보를 보여 줍니다."
-        }
-      }
+      figure: {custom: true}, label: '비교 반복', role: '답',
+      title: '같은 비교를 반복하면 세 번에 찾습니다',
+      body: '남은 5번부터 8번까지의 가운데인 6번을 열면 81입니다. 같은 방법으로 오른쪽 두 곳만 남겨 7번의 84를 찾습니다. 4번, 6번, 7번을 세 번 확인했습니다.',
+      takeaway: '①②③이 붙은 세 상자를 따라가 보세요. 오른쪽 8번은 열지 않았습니다.',
+      chips: [['찾는 수', '84'], ['비교', '84 = 84'], ['확인', '3회']],
+      scene: {mode: 'repeat'},
+      description: '정렬한 선반의 4번에는 확인 순서 ①과 30, 6번에는 ②와 81, 7번에는 ③과 초록 84가 있습니다. 맨 끝 8번은 닫힌 채입니다.'
     },
     {
-      "label": "섞인 상자에서",
-      "title": "섞여 있으면 가운데 값만으로 왼쪽을 버릴 수 없습니다",
-      "body": "두 줄 모두 네 번째 상자의 값은 30이고 찾는 수는 84입니다. 정렬한 윗줄에서는 왼쪽이 모두 30 이하입니다. 아래처럼 상자 순서를 섞으면 30보다 큰 84가 왼쪽에도 올 수 있습니다.",
-      "takeaway": "두 줄에서 확인한 위치와 값은 같습니다. 84가 윗줄의 오른쪽에서 아랫줄의 왼쪽으로 옮겨 간 것을 찾아보세요.",
-      "description": "위는 오름차순으로 정렬되어 있습니다. 네 번째 값 30보다 84가 커서 왼쪽 네 개를 제외합니다. 아래는 같은 수를 섞었습니다. 네 번째는 여전히 30이지만 두 번째가 84여서 왼쪽을 제외하면 목표를 놓칩니다.",
-      "mode": "binary",
-      "figure": {
-        "custom": true
-      },
-      "predict": {
-        "prompt": "아랫줄은 같은 여덟 개를 섞은 것이고 4번째는 똑같이 30입니다. 찾는 수 84보다 30이 작을 때, 아랫줄에서도 왼쪽 네 개를 빼도 될까요?",
-        "options": [
-          {
-            "text": "된다",
-            "why": "윗줄과 같은 판단을 옮긴 것인데, 섞인 줄에서는 30 왼쪽에 큰 수가 올 수 있습니다."
-          },
-          {
-            "text": "안 된다, 왼쪽에도 84가 있을 수 있다",
-            "why": "왼쪽 값이 모두 작다는 보장은 정렬에서만 나오므로, 섞인 줄은 왼쪽도 확인해야 합니다.",
-            "correct": true
-          },
-          {
-            "text": "오른쪽 네 개를 빼야 한다",
-            "why": "섞이면 방향만 바뀐다고 본 것인데, 섞인 줄은 어느 쪽도 한꺼번에 뺄 근거가 없습니다."
-          }
-        ],
-        "before": {
-          "custom": true,
-          "hide": [
-            "mixed-values"
-          ],
-          "description": "윗줄은 정렬한 여덟 개를 모두 보여 줍니다. 아랫줄은 섞었으며 네 번째 30만 보입니다."
-        }
-      }
+      figure: {custom: true}, label: '순서를 섞으면', role: '사례',
+      title: '순서를 섞으면 84가 왼쪽에도 옵니다',
+      body: '다시 같은 수를 섞되 4번의 30은 그대로 둡니다. 이번에는 2번에 84가 있으므로 가운데가 작다는 이유만으로 왼쪽을 뺄 수 없습니다.',
+      takeaway: '4번의 30과 2번의 84를 짝지어 보세요.',
+      chips: [['찾는 수', '84'], ['비교', '30 < 84'], ['84 위치', '가운데 왼쪽']],
+      scene: {mode: 'shuffle'},
+      description: '섞인 선반에서 가운데 4번은 여전히 30입니다. 84는 4번보다 왼쪽에 있고, 회색으로 제외된 상자는 없습니다.'
+    },
+    {
+      figure: {custom: true}, label: '이진 탐색', role: '정리',
+      title: '작은 수부터 놓아야 왼쪽을 뺄 수 있습니다',
+      body: '정렬한 범위의 가운데를 비교해 한쪽을 빼는 방법을 이진 탐색이라고 합니다. 두 줄의 가운데는 같은 30이지만, 정렬한 줄에서만 30까지가 모두 30 이하입니다.',
+      takeaway: '같은 84 메모지에서 출발해 두 선반의 30과 84가 어느 쪽에 놓이는지 보세요.',
+      chips: [['찾는 수', '84'], ['비교', '30 < 84'], ['조건', '작은 수부터']],
+      scene: {mode: 'summary', memo: ['정렬한 백만 개 맨 끝 → 20회']},
+      description: '84 메모지에서 두 선반으로 갈라집니다. 위 정렬한 선반은 30까지 회색이고 84가 오른쪽에 있습니다. 아래 섞인 선반은 같은 30의 왼쪽에 84가 있습니다.'
     }
-  ],
-  "review": {
-    "own": [
-      "search-1",
-      "search-4"
-    ],
-    "prereq": {
-      "ref": "computing-basics/repeatable-instructions",
-      "id": "repeatable-instructions-4"
-    },
-    "fallback": "search-3"
-  }
-};
-const steps = lesson.steps;
-
-const step = () => steps[state.index];
-const state = { index: 0, playing: !motion.matches, wait: 0, solved: '',
-  round: 0, numbers: [], target: 0, openedSet: new Set(), opened: 0, lo: 0, hi: count - 1, found: false, size: 16, plan: [], protectedLeft: null };
-
-const project = (x, y, z = 0) => [14 * (x + y), 7 * (x - y) - z];
-const point = (x, y, z) => project(x, y, z).map((value) => +value.toFixed(2)).join(',');
-const mix = (a, b, t) => a + (b - a) * t;
-
-const gridLines = [];
-for (let i = -22; i <= 22; i += 2) {
-  gridLines.push(`M${point(i, -22, 0)}L${point(i, 22, 0)}M${point(-22, i, 0)}L${point(22, i, 0)}`);
-}
-byId('grid').setAttribute('d', gridLines.join(''));
-
-
-function drawFaces(node, h, H, fills) {
-  const faces = {
-    left: [[-h, -h, 0], [h, -h, 0], [h, -h, H], [-h, -h, H]],
-    right: [[h, -h, 0], [h, h, 0], [h, h, H], [h, -h, H]],
-    top: [[-h, -h, H], [h, -h, H], [h, h, H], [-h, h, H]],
-  };
-  for (const [name, corners] of Object.entries(faces)) {
-    const attrs = { class: 'face ' + name, points: corners.map((p) => point(...p)).join(' ') };
-    if (fills) Object.assign(attrs, { fill: fills[name], stroke: fills.stroke });
-    svg('polygon', attrs, node);
-  }
-  svg('path', { class: 'highlight', d: `M${point(-h, -h, H)}L${point(h, -h, H)}L${point(h, h, H)}` }, node);
-}
-
-// Plates are small labels whose box is sized to the text.
-let plates = [];
-function addPlate(node, className, x, y, text, { pad = 1.5, round = true } = {}) {
-  const group = svg('g', { class: className }, node);
-  const plate = { group, rect: svg('rect', {}, group), label: svg('text', {}, group), x, y, pad, round };
-  plate.label.textContent = text;
-  plates.push(plate);
-  sizePlate(plate);
-  return plate;
-}
-
-// ---------- Boxes in a row on the floor diagonal ----------
-const spacing = 1.3;
-const half = .52;
-const low = 11, high = 20, sunk = 3;
-const boxes = [];
-let targetPlate, orderPlate;
-function buildBoxes() {
-  const boxGroup = svg('g', { class: 'mode-group', 'data-mode': 'boxes' }, byId('nodes'));
-  for (let i = 0; i < count; i++) {
-    const c = (i - (count - 1) / 2) * spacing;
-    const [bx, by] = project(c, c);
-    const node = svg('g', { class: 'node box', 'data-hit': `b${i}`, transform: `translate(${bx} ${by})` }, boxGroup);
-    drawShadow(node, half);
-    const faces = {};
-    for (const name of ['left', 'right', 'top']) faces[name] = svg('polygon', { class: 'face ' + name }, node);
-    const highlight = svg('path', { class: 'highlight' }, node);
-    const digit = svg('text', { class: 'digit', x: 0 }, node);
-    const index = svg('text', { class: 'box-index', x: 0, y: 20 }, node);
-    index.textContent = i + 1;
-    boxes.push({ node, faces, highlight, digit, height: low, target: low });
-  }
-  // The number to find floats above the middle of the row.
-  targetPlate = addPlate(boxGroup, 'total', 0, -62, '찾는 수 ?', { pad: 1.1, round: false });
-  // Halving: the opened middles in order, under the row, so the still picture shows how the range shrank.
-  orderPlate = addPlate(boxGroup, 'tag', 0, 52, '', { pad: 1.6, round: false });
-}
-function shapeBox(box, H) {
-  const h = half;
-  const faces = {
-    left: [[-h, -h, 0], [h, -h, 0], [h, -h, H], [-h, -h, H]],
-    right: [[h, -h, 0], [h, h, 0], [h, h, H], [h, -h, H]],
-    top: [[-h, -h, H], [h, -h, H], [h, h, H], [-h, h, H]],
-  };
-  for (const [name, corners] of Object.entries(faces)) box.faces[name].setAttribute('points', corners.map((p) => point(...p)).join(' '));
-  box.highlight.setAttribute('d', `M${point(-h, -h, H)}L${point(h, -h, H)}L${point(h, h, H)}`);
-  box.digit.setAttribute('y', -H + .5);
-}
-
-function comparisonText(parent, x, y, value, className = '') {
-  svg('text', {x, y, class: className}, parent).textContent = value;
-}
-function comparisonBox(parent, x, y, width, height, tone = '') {
-  svg('rect', {x: x - width / 2, y: y - height / 2, width, height, class: tone, rx: 7}, parent);
-}
-function comparisonArrow(parent, start, end, y) {
-  svg('line', {x1: start, x2: end, y1: y, y2: y, class: 'comparison-arrow'}, parent);
-}
-
-const shuffleNumbers = {
-  sorted: [1, 4, 9, 30, 61, 81, 84, 99],
-  mixed: [1, 84, 9, 30, 61, 81, 4, 99],
-  exercise: [9, 81, 1, 30, 61, 84, 4, 99]
+  ]
 };
 
-function shuffleRow(drawing, items, y, target, {discard = false, hide = false} = {}) {
-  items.forEach((value, index) => {
-    const x = 61 + 71 * index;
-    const shown = !hide || index === 3;
-    const focus = index === 3 || (shown && value === target);
-    const tone = [focus && 'comparison-focus', discard && index < 4 && 'comparison-excluded'].filter(Boolean).join(' ');
-    comparisonBox(drawing, x, y, 52, 38, tone);
-    comparisonText(drawing, x, y + 6, shown ? value : '?');
-  });
+const {P, plus, block, boxOutline, pill, make, INK} = Stage;
+Stage.palette.crateOut = [['#e5ebe5', '#d6dfd8'], ['#c8d4cb', '#b8c6bd']];
+const boxSpacing = 2.36;
+const binAt = i => (i - 3.5) * boxSpacing;
+const tray = {w: 2.75, d: 19.45, h: 7};
+const bin = {w: 2.06, d: 2.16, h: 33, z: tray.h};
+
+function print(g, x, y, value, size, color = INK, mark) {
+  make('text', {x, y, fill: color, 'font-size': size, 'font-weight': 850, 'text-anchor': 'middle', 'data-answer': mark}, g).textContent = value;
 }
 
-function drawShuffle(drawing, hide) {
-  comparisonText(drawing, 310, 39, '두 줄 모두 목표 84 · 가운데 비교 30 < 84', 'comparison-caption');
-  comparisonText(drawing, 194, 81, '작은 수부터 · 왼쪽 네 개 제외');
-  shuffleRow(drawing, shuffleNumbers.sorted, 115, 84, {discard: true});
-  svg('line', {x1: 28, x2: 592, y1: 150, y2: 150, class: 'comparison-rule'}, drawing);
-  comparisonText(drawing, 194, 190, hide ? '섞은 순서' : '섞은 순서 · 왼쪽에도 84');
-  shuffleRow(drawing, shuffleNumbers.mixed, 224, 84, {hide});
-}
-function searchBox(drawing, x, y, width, height, value, {excluded, open, found} = {}) {
-  const className = ['search-box', excluded && 'comparison-excluded',
-    (open || found) && 'comparison-focus', found && 'comparison-found'].filter(Boolean).join(' ');
-  comparisonBox(drawing, x, y, width, height, className);
-  comparisonText(drawing, x, y + 5, value);
+function drawBin(g, i, value, color) {
+  const y = binAt(i);
+  block(g, 0, y, {...bin, color, r: 3, shadow: false});
+  const printGroup = make('g', {class: 'cg-solid'}, g);
+  const [cx, cy] = P(bin.w / 2, y, bin.z + bin.h / 2);
+  const face = make('g', {transform: `matrix(1 -.5 0 1 ${cx} ${cy})`}, printGroup);
+  const twoDigits = Number.isInteger(value) && value >= 10;
+  print(face, 0, twoDigits ? 6.5 : 10, value, twoDigits ? 22 : 34, color === 'crateOut' ? '#4b6259' : INK, 'value');
 }
 
-function drawFigure(index, {hide}) {
-  const g = byId('figure');
-  g.setAttribute('class', 'search-comparison');
-  if (index === 4) { drawShuffle(g, hide.includes('mixed-values')); return; }
-  if (index === 2) {
-    comparisonText(g, 24, 24, '정렬한 16개 · 찾는 수 84', 'search-start');
-    const opened = [7, 11, 13, 14];
-    opened.forEach((at, row) => {
-      const y = 64 + row * 56;
-      comparisonText(g, 28, y + 4, (row + 1) + '회', 'search-small');
-      workedSorted.forEach((value, i) => {
-        const x = 66 + i * 34;
-        const earlier = opened.slice(0, row).includes(i);
-        const excluded = i < at;
-        const open = i === at;
-        const found = open && row === opened.length - 1;
-        searchBox(g, x, y, 30, 34, excluded || open ? value : '?', {excluded, open: earlier || open, found});
-        if (open) comparisonText(g, x, y - 22, found ? '= 84 · 발견' : '< 84', 'search-small');
-        if (row === opened.length - 1) comparisonText(g, x, 266, i + 1, 'search-small');
+const types = {
+  note: {
+    footprint: 4.2,
+    outlines: e => [boxOutline(e.x, e.y, 3.2, 2.65, 5)],
+    draw(g) {
+      const {top} = block(g, 0, 0, {w: 3.2, d: 2.65, h: 5, color: 'yellow', r: 4});
+      print(g, ...plus(top, 0, 6), target, 26, INK, 'target');
+      pill(g, -7, 34, '찾을 번호', {size: 15});
+    },
+  },
+  shelf: {
+    footprint: 5.5,
+    outlines: e => [boxOutline(e.x, e.y, tray.w, tray.d, tray.h + bin.h)],
+    draw(g, e) {
+      block(g, 0, 0, {...tray, color: 'frame', r: 5});
+      for (let i = e.values.length - 1; i >= 0; i--) {
+        const value = e.values[i];
+        const order = e.opened.indexOf(i);
+        const visible = e.showAll || order >= 0;
+        const out = i < e.first;
+        const found = e.green && visible && value === target;
+        const color = found ? 'green' : out ? 'crateOut' : order >= 0 ? 'orange' : 'paper';
+        const shown = visible ? value : out ? '×' : '?';
+        if (e.animate && out) drawBin(g, i, '?', 'paper');
+        const face = e.animate && out ? Stage.result(g) : g;
+        drawBin(face, i, shown, color);
+        print(g, ...plus(P(1.38, binAt(i)), 8, 22), '#' + (i + 1), 17.5, '#435750', 'box');
+        if (order >= 0 && e.ranks) {
+          print(face, ...plus(P(0, binAt(i)), 0, -68), '①②③'[order], 20.5, found ? '#215637' : '#744b15', 'order');
+        }
+      }
+      pill(g, e.summary ? -154 : 68, e.tagY, e.name, {
+        sub: e.tagSub, tone: e.summary ? 'teal' : 'paper', align: e.summary ? 'right' : 'center', size: 16,
       });
-    });
-    return;
-  }
-  const boxes = index === 0 ? workedShuffled : workedSorted;
-  const hidden = hide.includes('excluded');
-  comparisonText(g, 24, 24, index === 0 ? '섞인 16개 · 찾는 수 84' : '정렬한 16개 · 찾는 수 84', 'search-start');
-  boxes.forEach((value, i) => {
-    const x = 32 + 37 * i;
-    const excluded = index === 1 && !hidden && i < 7;
-    const open = index === 1 && i === 7;
-    const found = index === 0 && i === 15;
-    comparisonText(g, x, 122, i + 1, 'search-small');
-    searchBox(g, x, 150, 32, 38, index === 0 || open || excluded ? value : '?', {excluded, open, found});
-  });
-  if (index === 0) {
-    comparisonArrow(g, 32, 587, 190);
-    comparisonText(g, 587, 106, '발견', 'search-small');
-    comparisonText(g, 603, 214, '16회 확인', 'search-end');
-    return;
-  }
-  comparisonText(g, 291, 108, '30 < 84', 'search-small');
-  comparisonText(g, 603, 24, '1회 확인', 'search-end');
-  if (!hidden) {
-    [[16, 307, '1–8번 제외 · 모두 30 이하'], [312, 603, '남은 후보 8개']].forEach(([a, b, label]) => {
-      svg('path', {d: `M${a} 187v5h${b - a}v-5`, class: 'search-bracket'}, g);
-      comparisonText(g, (a + b) / 2, 212, label);
-    });
-  }
-}
-
-// ---------- Drawing ----------
-function boxState(i) {
-  if (state.found && state.numbers[i] === state.target) return 'found';
-  // A box opened on the way stays open after its side is thrown away, so the picked middles stand out from the rest.
-  if (state.openedSet.has(i)) return 'open';
-  if (step().mode === 'binary' && (i < state.lo || i > state.hi)) return 'out';
-  return 'closed';
-}
-function shownBoxValue(index, kind) {
-  if (kind === 'out') return '×';
-  if (kind === 'closed') return '?';
-  return String(state.numbers[index]);
-}
-
-function paint() {
-  targetPlate.label.textContent = state.opened ? `찾는 수 ${state.target} · 연 상자 ${state.opened}개` : `찾는 수 ${state.target}`;
-  sizePlate(targetPlate);
-  const order = [...state.openedSet].map(i => `${i + 1}번 ${state.numbers[i]}`);
-  orderPlate.group.classList.toggle('hidden', !order.length);
-  orderPlate.label.textContent = order.length ? `정렬됨 · 열어 본 가운데 ${order.join(' → ')}` : '';
-  sizePlate(orderPlate);
-  boxes.forEach((box, i) => {
-    const kind = boxState(i);
-    box.node.setAttribute('class', `node box ${kind}`);
-    box.digit.textContent = shownBoxValue(i, kind);
-    box.target = kind === 'found' ? high : kind === 'out' ? sunk : low;
-  });
-  animate();
-  syncControls();
-}
-
-let shapeFrame = null;
-function animate() {
-  if (shapeFrame !== null) return;
-  const frameStep = () => {
-    shapeFrame = null;
-    let moving = false;
-    for (const item of boxes) {
-      const next = motion.matches ? item.target : mix(item.height, item.target, .22);
-      item.height = Math.abs(next - item.target) < .3 ? item.target : next;
-      if (item.height !== item.target) moving = true;
-      shapeBox(item, item.height);
-    }
-    if (moving) shapeFrame = requestAnimationFrame(frameStep);
-  };
-  frameStep();
-}
-
-// ---------- HTML controls ----------
-const boxButtons = [];
-function buildControls() {
-  const row = byId('box-buttons');
-  for (let i = 0; i < count; i++) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'box-button';
-    button.addEventListener('click', () => openBox(i));
-    row.append(button);
-    boxButtons.push(button);
-  }
-  byId('new-round').onclick = () => {
-    state.playing = false;
-    state.solved = '';
-    state.round++;
-    newRound();
-    paint();
-    syncTask();
-    byId('announcement').textContent = `새 문제. 찾는 수 ${state.target}`;
-  };
-}
-function syncControls() {
-  boxButtons.forEach((button, i) => {
-    const kind = boxState(i);
-    button.className = `box-button ${kind}`;
-    button.textContent = shownBoxValue(i, kind);
-    button.disabled = !practiceReady || state.found || kind === 'out' || kind === 'open';
-    const status = kind === 'closed' ? '닫힘' : kind === 'out' ? '미개봉 제외' : String(state.numbers[i]);
-    button.setAttribute('aria-label', `${i + 1}번 상자, ${status}`);
-  });
-  const i = [...state.openedSet].at(-1);
-  const value = state.numbers[i];
-  const symbol = value === state.target ? '=' : value < state.target ? '<' : '>';
-  const comparison = i === undefined ? '' : ` · ${value} ${symbol} ${state.target}`;
-  const remaining = state.found ? 0 : state.hi - state.lo + 1;
-  byId('readout').replaceChildren(
-    document.createTextNode(`찾는 수 ${state.target}`), ' · ',
-    document.createTextNode(`${state.opened}회 확인`), comparison, ' · ',
-    document.createTextNode(`남은 후보 ${remaining}개`)
-  );
-}
-// ---------- Searching ----------
-function newRound() {
-  const { sorted, shuffled, random } = makeNumbers(state.round * 7919 + 17);
-  const binary = step().mode === 'binary';
-  state.numbers = state.round === 0 ? (binary ? workedSorted : workedShuffled) : (binary ? sorted : shuffled);
-  state.target = state.round === 0 ? 84 : sorted[Math.floor(random() * count)];
-  state.openedSet = new Set();
-  state.opened = 0;
-  state.lo = 0;
-  state.hi = count - 1;
-  state.found = false;
-  state.hint = '';
-  // The demo's order of boxes to open.
-  if (step().mode === 'binary') {
-    state.plan = [];
-    let lo = 0, hi = count - 1;
-    while (lo <= hi) {
-      const mid = (lo + hi) >> 1;
-      state.plan.push(mid);
-      if (state.numbers[mid] === state.target) break;
-      if (state.numbers[mid] < state.target) lo = mid + 1; else hi = mid - 1;
-    }
-  } else state.plan = [...Array(count).keys()];
-}
-function revealBox(i) {
-  if (state.found || state.openedSet.has(i) || i < state.lo || i > state.hi) return false;
-  state.openedSet.add(i);
-  state.opened++;
-  const value = state.numbers[i];
-  if (value === state.target) {
-    state.found = true;
-    state.hint = `${i + 1}번 상자에서 찾았습니다`;
-  } else if (step().mode === 'binary') {
-    if (value < state.target) { state.lo = i + 1; state.hint = `${value}은(는) 찾는 수보다 작습니다 → 왼쪽을 버립니다`; }
-    else { state.hi = i - 1; state.hint = `${value}은(는) 찾는 수보다 큽니다 → 오른쪽을 버립니다`; }
-  } else state.hint = `${value}, 아닙니다`;
-  return true;
-}
-function openBox(i) {
-  if (!practiceReady) return;
-  userChange(() => { revealBox(i); }, '');
-  byId('announcement').replaceChildren(...[...byId('readout').childNodes].map(node => node.cloneNode(true)));
-}
-function sceneTap(hit) {
-  if (hit?.startsWith('b')) openBox(Number(hit.slice(1)));
-}
-function userChange(change) {
-  change();
-  paint();
-  syncTask();
-}
-
-let practiceReady = false;
-function syncTask() {
-  byId('try-result').textContent = !state.found ? ''
-    : state.opened <= 5 ? `${state.opened}번 만에 찾았습니다. 남은 상자의 가운데를 열면 16개는 많아야 5번입니다.`
-      : `${state.opened}번 걸렸습니다. 가운데가 아닌 상자를 열면 한 번에 버리는 상자가 줄어듭니다. 새 문제로 다시 해 보세요.`;
-}
-
-const lessonHooks = {
-  onStep(index) { state.index = index; },
-  onPractice(open) {
-    practiceReady = open;
-    byId('world').toggleAttribute('hidden', !open);
-    if (open) byId('figure').setAttribute('visibility', 'hidden');
-    else byId('figure').removeAttribute('visibility');
-    if (!open) return;
-    state.round = 0;
-    newRound();
-    byId('try-text').textContent = step().practice.goal;
-    byId('try-result').textContent = '';
-    paint();
+    },
   },
 };
-buildBoxes();
-buildControls();
+
+const elbow = (a, b) => a.x === b.x ? [] : [[a.x, (a.y + b.y) / 2], [b.x, (a.y + b.y) / 2]];
+const positions = [-5.9, 5.9];
+
+function sceneOf(step) {
+  const {mode, memo = null} = step.scene;
+  const compare = mode === 'summary';
+  const ents = {note: {type: 'note', x: 0, y: compare ? -23.15 : -21}};
+  const links = {};
+  const lines = compare ? [sorted, shuffled] : [mode === 'linear' ? endPosition : mode === 'shuffle' ? shuffled : sorted];
+
+  lines.forEach((values, i) => {
+    const name = i === 0 ? 'shelf' : 'other';
+    const ordered = values === sorted;
+    const opening = mode === 'first';
+    const repeating = mode === 'repeat';
+    const summary = compare && ordered;
+    const showChecks = repeating || summary;
+    const first = repeating ? checks.at(-1).first : opening || summary ? checks[0].first : 0;
+    ents[name] = {
+      type: 'shelf', values, x: compare ? positions[i] : 0, y: compare ? 2.85 : 1,
+      name: ordered ? '정렬한 상자' : '섞인 상자',
+      tagY: summary ? 26 : opening || repeating ? 77 : 56,
+      tagSub: summary ? '이진 탐색' : opening || repeating ? '× 제외 · ? 미확인' : undefined,
+      opened: showChecks ? checks.map(({index}) => index) : opening || mode === 'shuffle' || compare ? [checks[0].index] : [],
+      first, showAll: !opening && !repeating, ranks: opening || showChecks,
+      green: mode !== 'arrange', animate: opening, summary,
+    };
+    links[name] = {from: 'note', to: name, via: elbow, carry: opening ? {value: String(target), tone: 'amber'} : undefined};
+  });
+  return {ents, links, memo};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types});
 </script>
 </body>
 </html>

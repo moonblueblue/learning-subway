@@ -3249,7 +3249,7 @@ const courseCatalog = {
           "title": "같은 일을 더 적게 하고 끝내기",
           "titleEn": "Find the answer with less work",
           "question": "찾는 수보다 가운데 값이 작을 때, 언제 왼쪽 상자를 보지 않아도 될까?",
-          "format": "조작 포함",
+          "format": "단계 그림",
           "requires": [
             "computing-basics/repeatable-instructions"
           ],

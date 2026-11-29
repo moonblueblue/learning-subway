@@ -4590,9 +4590,11 @@ const courseCatalog = {
           "id": "webapp",
           "title": "웹 앱의 구조",
           "titleEn": "How a web app is built",
-          "question": "브라우저, 서버, API는 일을 어떻게 나눠 맡을까?",
-          "format": "실험",
-          "requires": [],
+          "question": "문구점 웹 앱에서 상품 목록을 그리고 결제를 마치기까지 누가 무엇을 맡을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/web"
+          ],
           "page": "platforms/webapp.html"
         },
         {

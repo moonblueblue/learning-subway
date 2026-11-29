@@ -4,261 +4,50 @@
 <meta charset="utf-8">
 <script src="../shared/device-access.js?v=1f73c765843f36b1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="센서 값을 숫자로 바꿔 판단하고 펌프를 움직이는 임베디드 고리, 잠자며 배터리를 아끼는 설계, 네트워크가 끊겨도 기기에 저장했다가 맞추는 앱, 폴링 대신 푸시로 알림 받기를 따라가 보세요.">
-<title>모바일과 임베디드 · 레슨 6.10</title>
-<style>
-:root{color-scheme:light;--ink:#142620;--muted:#43574f;--border:#cbd9d0;--paper:#f4f7ef;--panel:#fff;--accent:#0f766e;--request:#187959;--response:#5362a0;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-button{font:inherit;color:inherit;cursor:pointer}
-button:disabled,button[aria-disabled=true]{cursor:default;opacity:.5}
-:focus-visible{outline:3px solid #a24c14;outline-offset:3px}
-.shell{max-width:1280px;margin:auto;padding:clamp(16px,2.5vw,32px)}
-header{margin-bottom:20px}
-h1,h2,p{margin:0}
-.eyebrow{color:var(--accent);font-size:.875rem;font-weight:700;margin-bottom:6px}
-h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.12;letter-spacing:-.065em}
-header p.lead{color:var(--muted);margin-top:10px}
-.workspace{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(360px,1fr);gap:20px;align-items:stretch}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;overflow:hidden}
-.stage-top,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;flex-wrap:wrap}
-.stage-top h2,.timeline h2{font-size:1rem}
-.status{color:var(--accent);font-size:.875rem;font-weight:700}
-.stage{background:#eaf3eb;border-block:1px solid var(--border)}
-svg{display:block;width:100%;height:auto;max-height:520px}
-#scene{user-select:none}
-#scene:focus-visible{outline-offset:-4px}
-#scene.is-zoomed{cursor:grab;touch-action:none}
-#scene.is-dragging{cursor:grabbing}
-.hands-on{padding:14px 18px;border-bottom:1px solid var(--border);display:grid;gap:12px}
-.try{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:#e9f5f3;border-left:3px solid var(--accent);border-radius:0 9px 9px 0;min-height:64px}
-.try strong{color:var(--accent);font-size:.875rem;margin-right:6px}
-.try-result{color:var(--accent);font-weight:700}
-.try-result:empty{display:none}
-.try.solved{background:#d2f4dd}
-.readout{font-size:1rem;color:var(--muted)}
-.readout b{color:var(--ink);font:700 1.1rem var(--mono);letter-spacing:.04em}
-.switch-actions{display:flex;gap:8px;align-items:center}
-.view-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--border)}
-.view-scale{min-width:4ch;text-align:center;color:var(--muted);font:700 .875rem var(--mono)}
-.view-hint{color:var(--muted);font-size:.875rem;margin-inline-start:auto}
-.iso-grid{fill:none;stroke:#86ad97;stroke-width:.6;stroke-opacity:.24}
-.node .face{stroke-width:.8;stroke-linejoin:round}
-.node .shadow{fill:#1f4434;opacity:.16}
-.node .highlight{fill:none;stroke:#fff;stroke-opacity:.75;stroke-width:1.1;stroke-linecap:round}
-.switch{cursor:pointer}
-.switch .face,.switch .glow,.switch .digit,.switch .tag rect,.switch .tag text{transition:fill .18s,stroke .18s,opacity .18s}
-.switch .left{fill:#d3dad6;stroke:#8c9d96}
-.switch .right{fill:#b9c4be;stroke:#8c9d96}
-.switch .top{fill:#eef1ef;stroke:#8c9d96}
-.switch.on .left{fill:#a5d6b6;stroke:#4f8f6b}
-.switch.on .right{fill:#78b592;stroke:#4f8f6b}
-.switch.on .top{fill:#d2f4dd;stroke:#4f8f6b}
-.switch .glow{fill:#4fcf87;opacity:0}
-.switch.on .glow{opacity:.55}
-.switch .digit{font:700 12px var(--mono);text-anchor:middle;dominant-baseline:central;fill:#7c8c85}
-.switch.on .digit{fill:#0f5a3c}
-.switch.on .tag rect{stroke:var(--accent)}
-.switch.on .tag text{fill:var(--accent)}
-.casing{fill:none;stroke:#eaf3eb;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
-.wire{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.wire.signal{stroke:var(--request);stroke-width:2.6}
-.chevron{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.chevron.signal{stroke:var(--request)}
-.tag rect{fill:#fff;fill-opacity:.94;stroke:#c9d6ce;stroke-width:.8}
-.tag text{font:600 12px system-ui,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
-.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.875rem}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.sample{width:22px;border-top:3px solid var(--request)}
-.dot{width:13px;height:13px;border-radius:4px;border:1px solid #8c9d96;background:#eef1ef}
-.dot.on{border-color:#4f8f6b;background:#bfecce}
-.actions,.navigation{display:flex;gap:8px;flex-wrap:wrap}
-.action{border:1px solid #9fb7a9;background:white;border-radius:9px;padding:7px 12px;min-height:44px;font-size:.875rem;font-weight:650}
-.action:hover:not(:disabled):not([aria-disabled=true]){background:#e4f3f1}
-.primary{background:var(--accent);color:white;border-color:var(--accent)}
-.primary:hover:not(:disabled){background:#115e59}
-.timeline{padding:15px 18px}
-.timeline-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.timeline-top span{font:700 .875rem var(--mono);color:var(--muted)}
-.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;margin:0;gap:8px}
-.steps button{height:100%;min-height:52px;text-align:left;width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:#f6f8f5;font-size:.875rem;line-height:1.45;display:flex;gap:7px;align-items:center}
-.steps button:hover{border-color:var(--accent)}
-.steps button[aria-current=step]{background:#d5efeb;border-color:var(--accent);font-weight:750}
-.step-number{font:700 .875rem var(--mono);color:var(--accent)}
-.explanation{padding:clamp(20px,2.4vw,32px);display:flex;flex-direction:column;gap:20px}
-.explanation h2{font-size:clamp(1.5rem,2.3vw,2.1rem);letter-spacing:-.055em;line-height:1.3}
-.explanation p{color:var(--muted);font-size:1.0625rem;line-height:1.75}
-.takeaway p{font-size:1rem}
-.takeaway{padding:12px 14px;background:#e9f5f3;border-left:3px solid var(--accent);border-radius:0 9px 9px 0}
-.takeaway strong{display:block;color:var(--accent);font-size:.875rem}
-.navigation{justify-content:space-between;margin-top:auto;padding-top:8px}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.cell .face{stroke:#8c9d96;stroke-width:.8;transition:fill .2s}
-.cell.empty .left{fill:#d3dad6}.cell.empty .right{fill:#b9c4be}.cell.empty .top{fill:#eef1ef}
-.cell.used .left{fill:#e6ebe8}.cell.used .right{fill:#cfd8d4}.cell.used .top{fill:#ffffff}
-.cell.changed .top{animation:flash 1s ease-out}
-@keyframes flash{0%{fill:#bfeccc}100%{fill:#ffffff}}
-.cell-value{font:700 12px var(--mono);text-anchor:middle;dominant-baseline:central;fill:#142620}
-.cell.empty .cell-value{fill:#9aa8a2}
-.address{font:600 9px var(--mono);fill:#6b7d76;text-anchor:start}
-.tag.name{transition:opacity .25s}
-.tag.name rect{stroke:var(--accent);stroke-width:1.1}
-.tag.name text{fill:var(--accent);font-weight:700}
-.bus{fill:none;stroke:#b9cdc2;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.bus.active{stroke:#7fa891}
-.packet-group.read .packet,.packet-group.read .packet-halo{fill:var(--response)}
-.packet-group.write .packet,.packet-group.write .packet-halo{fill:var(--request)}
-.packet-group.read .packet-label{fill:#3b4880}
-.code-area{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
-.code{list-style:none;counter-reset:line;margin:0;padding:10px 0;background:#1f2d29;border-radius:12px;color:#e8f2ec;font:600 1rem/1.5 var(--mono);flex:1 1 300px}
-.code li{counter-increment:line;padding:5px 14px 5px 46px;position:relative}
-.code li::before{content:counter(line);position:absolute;left:16px;color:#6f8a80}
-.code li.done{color:#8fa79c}
-.code li.current{background:#2f4a41;color:#ffffff}
-.code li.current::after{content:'다음';position:absolute;right:14px;color:#9fe3b6;font-size:.8125rem}
-.code-actions{display:flex;flex-direction:column;gap:8px;justify-content:flex-start}
-.try-choices{display:flex;gap:6px;flex-wrap:wrap}
-.try-choices:empty{display:none}
-.dot.read{background:var(--response);border-color:var(--response)}
-.dot.write{background:var(--request);border-color:var(--request)}
-@media(prefers-reduced-motion:reduce){.cell .face,.tag.name{transition:none}.cell.changed .top{animation:none}}
-.casing{fill:none;stroke:#eaf3eb;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
-.bus.inner{stroke:#c9d6ce;stroke-dasharray:3 3}
-.bus.main{stroke:#9fbfae;stroke-width:3}
-.cpu-area{fill:#e2ece5;stroke:#9fb7a9;stroke-width:1.2;stroke-dasharray:6 4}
-.board-tag rect{fill:#26322e;stroke:#26322e}.board-tag text{fill:#fff;font-weight:800}
-.cell .left{fill:#e6ebe8;stroke:#8c9d96}.cell .right{fill:#cfd8d4;stroke:#8c9d96}.cell .top{fill:#fff;stroke:#8c9d96}
-.cell.code .top{fill:#eef1fb;stroke:#7d88b4}.cell.code .left{fill:#dfe4f2;stroke:#7d88b4}.cell.code .right{fill:#c4cbe3;stroke:#7d88b4}
-.cell.code .cell-value{fill:#3c4a85;font-size:8.5px}
-.address{text-anchor:middle}
-.cell.active .top{fill:#fff1c9;stroke:#c9940f}
-.cell.next-pc .address{fill:var(--accent);font-weight:800}
-.part .face{stroke-width:.8;transition:fill .2s}
-.part.register .left{fill:#dbe9e2;stroke:#5f8f78}.part.register .right{fill:#c2d9cd;stroke:#5f8f78}.part.register .top{fill:#f3f8f5;stroke:#5f8f78}
-.part.control .left{fill:#eadcf0;stroke:#9a77ad}.part.control .right{fill:#d9c4e3;stroke:#9a77ad}.part.control .top{fill:#f7f0fa;stroke:#9a77ad}
-.part.alu .left{fill:#e4e1d3;stroke:#8f8763}.part.alu .right{fill:#d2cdb6;stroke:#8f8763}.part.alu .top{fill:#f7f5ec;stroke:#8f8763}
-.part.busy .top{fill:#fff1c9}
-.part-tag text{font:700 11.5px var(--mono)}
-.part.busy .part-tag rect{stroke:#c9940f;stroke-width:1.3}
-.packet-group.inner .packet,.packet-group.inner .packet-halo{fill:#9a77ad}
-.packet-group.inner .packet-label{fill:#5f3a73}
-.dot.inner{background:#9a77ad;border-color:#9a77ad}
-.memory-panel{flex:1 1 320px;display:flex;flex-direction:column;gap:8px}
-.phase-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.phases{list-style:none;display:flex;gap:4px;margin:0;padding:0}
-.phases li{padding:4px 12px;border:1px solid var(--border);border-radius:999px;font-size:.875rem;font-weight:700;color:var(--muted);background:#f6f8f5}
-.phases li.current{background:var(--accent);border-color:var(--accent);color:#fff}
-.clock{font:700 .9375rem var(--mono);color:var(--accent);margin-left:auto}
-.clock.tick{animation:bump .3s ease-out}
-@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1)}}
-.clock{display:inline-block}
-.memory-list{counter-reset:none;flex:none}
-.memory-list li{counter-increment:none;padding:3px 12px 3px 44px;display:flex;gap:10px}
-.memory-list li::before{content:none}
-.memory-list .addr{position:absolute;left:14px;color:#6f8a80}
-.memory-list li.data code{color:#bfe8cf}
-.memory-list li.ir{background:#2f4a41}
-.memory-list li.touched{box-shadow:inset 3px 0 #ffd34d}
-.memory-list .mark{margin-left:auto;color:#9fe3b6;font-size:.8125rem}
-.memory-list li.current::after{content:none}
-@media(prefers-reduced-motion:reduce){.clock.tick{animation:none}}
-.packet{stroke:white;stroke-width:1.6;fill:var(--request)}
-.packet-halo{opacity:.22;fill:var(--request)}
-.packet-label{font:700 9.5px var(--mono);fill:#0f5a3c;text-anchor:middle;paint-order:stroke;stroke:#eaf3eb;stroke-width:3px;stroke-linejoin:round}
-.casing{fill:none;stroke:#eaf3eb;stroke-width:8;stroke-linecap:round;opacity:.9}
-.bus{fill:none;stroke:#9fbfae;stroke-width:3.5;stroke-linecap:round}
-.station .face{stroke-width:.8;transition:fill .2s}
-.station.file .left{fill:#e6ebe8;stroke:#8c9d96}.station.file .right{fill:#cfd8d4;stroke:#8c9d96}.station.file .top{fill:#fff;stroke:#8c9d96}
-.sheet-line{stroke:#a9b8b0;stroke-width:1.1;stroke-linecap:round}
-.station.tool .left{fill:#eadcf0;stroke:#9a77ad}.station.tool .right{fill:#d9c4e3;stroke:#9a77ad}.station.tool .top{fill:#f7f0fa;stroke:#9a77ad}
-.station.ssd .left{fill:#dfe4f2;stroke:#7a87b5}.station.ssd .right{fill:#c4cbe3;stroke:#7a87b5}.station.ssd .top{fill:#eaeef9;stroke:#7a87b5}
-.station.ram .left{fill:#acd5b9;stroke:#5f9474}.station.ram .right{fill:#80b596;stroke:#5f9474}.station.ram .top{fill:#dcf1e2;stroke:#5f9474}
-.station.cpu .left{fill:#3f4f4a;stroke:#26322e}.station.cpu .right{fill:#2f3d39;stroke:#26322e}.station.cpu .top{fill:#5d6f69;stroke:#26322e}
-.station.active .top{fill:#fff1c9}
-.station.cpu.active .top{fill:#8a7d4a}
-.station.error.error .top{fill:#f6b893;stroke:#a24c14}
-.station-tag text{font-weight:800}
-.tag.holds rect{stroke:var(--accent);fill:#eaf7ef}.tag.holds text{fill:var(--accent);font:700 11px var(--mono)}
-.tag.holds.error rect{stroke:#a24c14;fill:#fff6ef}.tag.holds.error text{fill:#a24c14}
-.tag.empty{display:none}
-.packet{stroke:white;stroke-width:1.6;fill:var(--request)}
-.packet-halo{opacity:.22;fill:var(--request)}
-.packet-label{font:700 9.5px var(--mono);fill:#0f5a3c;text-anchor:middle;paint-order:stroke;stroke:#eaf3eb;stroke-width:3px;stroke-linejoin:round}
-.dot.file{background:#fff;border-color:#8c9d96}.dot.tool{background:#eadcf0;border-color:#9a77ad}.dot.errordot{background:#ffd9c2;border-color:#a24c14}
-.stage-list{list-style:none;display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0}
-.stage-list li{padding:3px 10px;border:1px solid var(--border);border-radius:999px;font-size:.8125rem;font-weight:700;color:var(--muted);background:#f6f8f5}
-.stage-list li.done{color:var(--accent);border-color:#9fb7a9}
-.stage-list li.current{background:var(--accent);color:#fff;border-color:var(--accent)}
-.work-title{font-weight:800;color:var(--ink)}
-.work-panel.error .work-title{color:#a24c14}
-.work-panel.error .work{box-shadow:inset 4px 0 #e0773a}
-.work li{padding-left:16px}
-.packet-tag rect{fill:#fff;stroke:var(--request);stroke-width:.9}.packet-tag .packet-label{stroke:none;dominant-baseline:central}
-.course-diagram-open #example-note{visibility:hidden}
-</style>
+<meta name="description" content="화분 기계와 휴대폰은 전기와 연결이 부족할 때 어떻게 일을 계속할까요?">
+<title>모바일과 임베디드</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
+<script src="../shared/stage/stage-objects.js?v=f41e9044a6946217"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=d9c4c7ece46ac390">
-<script src="../shared/engine.js?v=fc4c2853ab27cdf0"></script>
-<script defer blocking="render" src="../shared/catalog.js"></script>
-<script defer blocking="render" src="./mobile.en.js"></script>
-<script defer blocking="render" src="../shared/i18n.js"></script>
-<script defer blocking="render" src="../shared/course.js?v=09b179d99f959295"></script>
+<link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=1ed2d9c780e6ce85">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=b1ca75fc853800b7"></script>
+<script defer blocking="render" src="./mobile.en.js?v=3d4952bcaa510793"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
+<script defer blocking="render" src="../shared/course.js?v=8402fac536dba3d6"></script>
 </head>
+
 <body>
 <main class="shell">
   <header>
-    <p class="eyebrow">6장 소프트웨어 만들기 · 레슨 6.10</p>
+    <p class="eyebrow">소프트웨어 만들기</p>
     <h1>모바일과 임베디드</h1>
-    <p class="lead">배터리와 센서가 있는 작은 기기의 앱은 무엇이 다를까요? 화분에 물 주는 기계와 휴대폰 메모·메신저 앱을 따라가며 전기와 끊기는 네트워크를 아끼는 설계를 살펴보세요.</p>
+    <p>화분 기계와 휴대폰은 전기와 연결이 부족할 때 어떻게 일을 계속할까요?</p>
   </header>
   <div class="workspace">
     <div>
       <section class="panel" aria-labelledby="stage-heading">
-        <div class="stage-top"><h2 id="stage-heading">작은 기기 안의 정거장</h2></div>
+        <div class="stage-top"><h2 id="stage-heading">작은 기기가 일하는 방법</h2></div>
         <div class="stage">
           <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
-            <title id="scene-title">센서, 마이크로컨트롤러, 휴대폰 앱과 서버 사이로 값과 알림이 오가는 장면</title><desc id="scene-desc"></desc>
-            <defs>
-              <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter>
-              <filter id="soft-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>
-              <radialGradient id="grid-fade"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-              <mask id="grid-mask"><rect x="-460" y="-260" width="920" height="520" fill="url(#grid-fade)"/></mask>
-            </defs>
-            <g id="world" aria-hidden="true">
-              <path id="grid" class="iso-grid" mask="url(#grid-mask)"></path>
-              <g id="casings"></g><g id="links"></g><g id="nodes"></g><g id="packets"></g>
-            </g>
+            <title id="scene-title">작은 기기가 일하는 방법</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
           </svg>
-        </div>
-        <div class="hands-on">
-          <div class="try" id="try">
-            <p><strong>해 보기</strong><span id="try-text"></span></p>
-            <p class="try-result" id="try-result" role="status"></p>
-            <div class="try-choices" id="try-choices" role="group" aria-label="예측 고르기"></div>
-          </div>
-          <p class="readout" id="readout"></p>
-          <div class="code-area">
-            <div class="memory-panel work-panel" id="work-panel">
-              <ol class="stage-list" id="stage-list" aria-label="정거장"></ol>
-              <p class="work-title" id="work-title"></p>
-              <ol class="code memory-list work" id="work" aria-label="지금 코드의 모습"></ol>
-            </div>
-            <div class="code-actions">
-              <button class="action primary" id="run-stage" type="button">다음 단계</button>
-              <button class="action" id="restart" type="button">처음부터</button>
-            </div>
-          </div>
         </div>
         <div class="view-controls" role="group" aria-label="장면 보기">
           <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
-          <output class="view-scale" id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
           <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
-          <span class="view-hint">확대 후 드래그로 이동</span>
         </div>
-        <div class="controls">
-          <div class="legend" aria-label="범례"><span><i class="dot file"></i>센서, 화면, 저장소</span><span><i class="dot tool"></i>변환·판단·전달</span><span><i class="dot errordot"></i>오류</span></div>
-        </div>
+        <div class="controls"></div>
         <nav class="timeline" aria-labelledby="timeline-heading">
           <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
           <ol class="steps" id="steps"></ol>
@@ -266,455 +55,520 @@ svg{display:block;width:100%;height:auto;max-height:520px}
       </section>
     </div>
     <section class="panel explanation" aria-labelledby="step-title">
-      <h2 id="step-title"></h2><p id="body"></p>
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
       <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
-      <nav class="navigation" aria-label="이전 및 다음 단계"><button class="action" id="prev" type="button">이전 단계</button><button class="action primary" id="next" type="button">다음 단계</button></nav>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
     </section>
   </div>
-  <div class="sr-only" id="announcement" role="status"></div>
+  <div id="announcement" class="sr-only" role="status"></div>
 </main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
-const byId = (id) => document.getElementById(id);
-const viewport = byId('scene');
-const viewWidth = 620;
-const viewHeight = 280;
-const maxZoom = 3;
-const center = { x: viewWidth / 2, y: viewHeight / 2 };
-const camera = { x: 0, y: 0, zoom: 1 };
-const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-
-
-
-// Convert from screen pixels to fixed viewport coordinates, accounting for SVG letterboxing.
-
-
-// A press that starts on a switch and ends without moving toggles that switch.
-// Track the press separately so clicking still works after a drag captures the pointer.
-let tap = null;
-viewport.addEventListener('pointerdown', (event) => {
-  const target = event.target.closest?.('[data-input]');
-  tap = target && event.button === 0 && event.isPrimary
-    ? { input: target.dataset.input, x: event.clientX, y: event.clientY, id: event.pointerId }
-    : null;
-});
-viewport.addEventListener('pointerup', (event) => {
-  if (tap && tap.id === event.pointerId && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 8) {
-    toggleInput(tap.input);
-  }
-  tap = null;
-});
-viewport.addEventListener('pointercancel', () => { tap = null; });
-
-enableCameraDrag();
-
-
-
-byId('zoom-in').onclick = () => zoomBy(.25);
-byId('zoom-out').onclick = () => zoomBy(-.25);
-viewport.addEventListener('keydown', (event) => {
-  if (event.ctrlKey || event.metaKey || event.altKey) return;
-  const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-  const direction = directions[event.key];
-  if (direction && camera.zoom > 1) {
-    event.preventDefault();
-    setCamera(camera.x + direction[0] * 28 / camera.zoom, camera.y + direction[1] * 28 / camera.zoom, camera.zoom);
-  } else if (event.key === '+' || event.key === '=' || event.key === '-') {
-    event.preventDefault();
-    zoomBy(event.key === '-' ? -.25 : .25);
-  } else if (event.key === '0') {
-    event.preventDefault();
-    resetView();
-  }
-});
-setCamera(0, 0, 1);
-// Code on its way to the CPU. Each step is a row of stations (files and tools) and a list of stages.
-// A stage carries the work from one station to the next (`from` → `to`, `label` on the moving dot),
-// then shows what the work looks like now (`title`, `lines`) and what each station holds (`holds`).
-// `ask` is a prediction answered before the stage runs; `error` marks a stage that stops with an error.
-const kinds = { file: '파일', tool: '도구', ssd: '저장장치', ram: '메모리', cpu: 'CPU' };
-const PLANT = [['sen', '흙 습도 센서', 'file'], ['adc', 'ADC', 'tool'], ['mcu', '마이크로컨트롤러', 'cpu'], ['pump', '물 펌프', 'ram']];
-const lesson = [
-  {
-    label: '센서에서 행동까지',
-    readingStage: 3,
-    note: ['흙이 마름', ' → ', '센서 0.9V', ' → ', 'ADC가 숫자 279로', ' → ', '279 < 300이라 펌프 3초 켜기'],
-    title: '센서 값을 읽고, 판단하고, 무언가를 움직인다',
-    body: '화분에 물을 주는 작은 기계를 생각해 봅시다. 흙 습도 센서는 축축한 정도를 전압으로 내보냅니다. ADC(아날로그-디지털 변환기)가 이 전압을 0–1023 사이의 숫자로 바꾸고(0.3의 표본 뽑기), 마이크로컨트롤러가 "300보다 작으면 마른 것"이라는 규칙으로 판단해 펌프를 켭니다. 이렇게 기계 안에 들어가 한 가지 일을 하는 컴퓨터를 임베디드 시스템이라 합니다.',
-    takeaway: '센서 → 숫자 → 판단 → 움직임의 고리가 몇 분마다 되풀이됩니다. 마이크로컨트롤러는 CPU, RAM, 저장 공간이 한 칩에 든 작은 컴퓨터로, 운영체제 없이 이 고리 하나만 돌리기도 합니다.',
-    description: '왼쪽부터 흙 습도 센서, ADC, 마이크로컨트롤러, 물 펌프가 놓여 있습니다. 센서의 전압이 숫자가 되고, 판단이 되어 펌프를 움직입니다.',
-    stations: PLANT,
-    start: { title: '규칙', lines: ['습도 값 < 300 → 펌프 3초 켜기', '아니면 → 아무것도 안 함'], holds: { sen: '흙이 마름', mcu: '규칙 1개' } },
-    stages: [
-      { from: 'sen', to: 'adc', label: '0.9V', title: '센서 → 전압', lines: ['흙이 마를수록 전압이 낮아짐', '지금 0.9V (0–3.3V 중)'], text: '센서가 흙의 축축한 정도를 전압으로 내보냅니다.', holds: { adc: '0.9V 받음' } },
-      { from: 'adc', to: 'mcu', label: '279', title: 'ADC → 숫자', lines: ['0.9V ÷ 3.3V × 1023 ≈ 279'], text: 'ADC가 전압을 0–1023의 숫자로 바꿉니다.', holds: { mcu: '습도 279' },
-        ask: { q: '습도 값 279를 받은 마이크로컨트롤러는?', choices: ['펌프를 켠다', '아무것도 안 한다'], answer: '펌프를 켠다', why: '279 < 300이므로 규칙에 따라 마른 것으로 판단합니다.' } },
-      { from: 'mcu', to: 'pump', label: '켜기 3초', title: '펌프 켜기', lines: ['핀 7을 3초 동안 켬 → 펌프가 물을 줌'], text: '마이크로컨트롤러가 핀에 전기를 보내 펌프를 3초 켭니다.', holds: { pump: '물 주는 중' } },
-      { from: 'sen', to: 'mcu', label: '10분 뒤 712', title: '다시 읽기', lines: ['10분 뒤 습도 712 → 300 이상', '펌프를 켜지 않음'], text: '물을 준 뒤 다시 읽으면 값이 올라 있어 펌프를 켜지 않습니다.', holds: { sen: '흙이 촉촉함', mcu: '습도 712', pump: '꺼짐' } },
-    ],
-  },
-  {
-    label: '배터리 아끼기',
-    readingDiagram: {
-      title: "센서를 깨우는 시간은 1초뿐이다",
-      description: "600초 주기 중 한 번 1초 동안 깨어 20 mA로 센서 값을 읽고, 650이 300 이상이어서 펌프를 켜지 않고 599초 동안 0.01 mA 수면으로 돌아간다. 아래 시간띠는 구간 길이를 실제 비율로 표시한다.",
-      nodes: [
-        ["read", 123, 111, 180, 48, ["타이머: 1초 깸", "20 mA · ADC 650"], "active"],
-        ["compare", 310, 111, 137, 48, ["650 ≥ 300", "펌프 꺼짐"], "plain"],
-        ["sleep", 502, 111, 185, 48, ["599초 다시 잠", "0.01 mA"], "plain"],
-      ],
-      edges: [
-        ["read", "compare", "active"],
-        ["compare", "sleep", "active"],
-      ],
-      labels: [
-        [33, 191, "실제 600초 비율"],
-        [34, 250, "0 s"],
-        [532, 250, "600 s"],
-        [187, 229, "599초 · 대기 0.01 mA"],
-      ],
-      bars: [
-        [34, 204, 0.9, 12, "", "active"],
-        [34.9, 204, 539.1, 12, "", "muted"],
-      ],
+const lesson = {
+  "motion": true,
+  "guide": true,
+  "replay": true,
+  "question": "화분 기계와 휴대폰은 전기와 연결이 부족할 때 어떻게 일을 계속할까요?",
+  "terms": [
+    {
+      "term": "임베디드 컴퓨터",
+      "meaning": "기계 안에 들어가 정해진 일을 맡는 컴퓨터입니다.",
+      "step": 1
     },
-    readingStage: 3,
-    note: ['잠 (0.01mA)', ' → ', '타이머로 깨어남', ' → ', '센서를 잠깐 켜 습도 650', ' → ', '할 일 없어 다시 잠'],
-    title: '대부분의 시간을 잠자며 보낸다',
-    body: '건전지로 도는 기기에서는 전기가 가장 귀한 자원입니다. 마이크로컨트롤러는 깨어 일할 때 약 20mA를 쓰지만, 깊은 잠에서는 0.01mA만 씁니다. 그래서 10분마다 타이머로 깨어나 1초 동안 센서를 읽고 판단한 뒤 바로 다시 잡니다. 5.2의 스케줄러가 CPU를 나눠 썼다면, 여기서는 시간을 잠과 일로 나눕니다.',
-    takeaway: '2,000mAh 건전지로 계속 깨어 있으면 약 100시간(4일), 600초 중 1초만 깨어 있으면 평균 약 0.043mA로 수년을 갑니다. 같은 일을 하면서 깨어 있는 시간만 줄였습니다.',
-    description: '같은 장면에 잠과 깨어남이 더해졌습니다. 마이크로컨트롤러가 타이머로 깨어 일하고 다시 잡니다.',
-    stations: PLANT,
-    start: { title: '전기 쓰는 양', lines: ['깨어 있을 때 20mA · 잠잘 때 0.01mA', '건전지 2,000mAh'], holds: { mcu: '잠', sen: '꺼짐' } },
-    stages: [
-      { from: 'mcu', to: 'mcu', label: '타이머', title: '10분 만에 깨어남', lines: ['타이머가 10분마다 깨움', '전기: 0.01mA → 20mA'], text: '타이머가 마이크로컨트롤러를 깨웁니다.', holds: { mcu: '깨어남' } },
-      { from: 'sen', to: 'mcu', label: '습도 650', title: '1초 동안 일하기', lines: ['센서 켜고 읽기 → 650', '300 이상 → 펌프 안 켬'], text: '센서를 잠깐 켜서 읽고 판단합니다.', holds: { sen: '잠깐 켬', mcu: '습도 650' } },
-      { from: 'mcu', to: 'mcu', label: '다시 잠', title: '다시 잠', lines: ['센서 끄고 깊은 잠', '전기: 20mA → 0.01mA', '평균 ≈ 20 × 1/600 + 0.01 ≈ 0.043mA'], text: '할 일이 끝나면 곧바로 다시 잡니다.', holds: { mcu: '잠', sen: '꺼짐' },
-        ask: { q: '2,000mAh 건전지로 계속 깨어 있으면(20mA) 얼마나 갈까요?', choices: ['약 100시간', '약 5년'], answer: '약 100시간', why: '2,000 ÷ 20 = 100시간, 4일 남짓입니다. 평균 0.043mA면 2,000 ÷ 0.043 ≈ 46,000시간, 약 5년입니다.' } },
-      { from: 'mcu', to: 'mcu', label: '1분마다?', title: '더 자주 깨우면', lines: ['1분마다 깨우면 평균 ≈ 20 × 1/60 + 0.01 ≈ 0.34mA', '약 5,800시간 ≈ 8개월'], text: '깨어나는 간격을 짧게 하면 건전지가 훨씬 빨리 닳습니다.', holds: { mcu: '자주 깨어남' },
-        ask: { q: '화분 기계를 1분마다 깨우는 것이 좋은 설계일까요?', choices: ['아니다, 흙은 천천히 마르므로 전기만 낭비한다', '그렇다, 자주 볼수록 좋다'], answer: '아니다, 흙은 천천히 마르므로 전기만 낭비한다', why: '재는 대상이 바뀌는 속도에 맞춰 깨우는 간격을 정합니다. 흙은 분 단위로 바뀌지 않습니다.' } },
-    ],
-  },
-  {
-    label: '끊겨도 쓰기',
-    readingDiagram: {
-      title: "오프라인에서는 먼저 기기에 남겨 둔다",
-      description: "연결이 끊겨도 메모를 기기에 저장해 화면에 표시한다. 보낼 목록에 한 건을 두고 연결이 돌아오면 서버에 전송한다. 서버 확인을 받은 뒤에만 대기열을 비운다.",
-      nodes: [
-        ["a0", 107, 100, 179, 48, ["연결 끊김", "우유 사기"], "plain"],
-        ["a1", 310, 100, 179, 48, ["기기 저장·표시", "우유 사기"], "active"],
-        ["a2", 513, 100, 182, 48, ["전송 대기 1건", "서버 메모 3개"], "blocked"],
-        ["b0", 107, 198, 179, 48, ["연결 회복", "같은 메모 전송"], "plain"],
-        ["b1", 310, 198, 179, 48, ["서버 저장 확인", "서버 메모 4개"], "active"],
-        ["b2", 513, 198, 182, 48, ["확인 뒤 대기열 비움", "전송 대기 0건"], "active"],
-      ],
-      edges: [
-        ["a0", "a1", "active"],
-        ["a1", "a2", "blocked"],
-        ["b0", "b1", "active"],
-        ["b1", "b2", "active"],
-      ],
+    {
+      "term": "ADC",
+      "meaning": "전압처럼 이어져 변하는 값을 숫자로 바꾸는 부품입니다.",
+      "step": 1
     },
-    readingStage: 3,
-    note: ['지하철: "우유 사기"를 기기에 먼저 저장', ' → ', '보내기 실패', ' → ', '연결이 돌아오자 동기화: 서버 메모 3개 + 1 = 4개'],
-    title: '휴대폰 앱은 네트워크가 끊겨도 동작해야 한다',
-    body: '휴대폰은 지하철, 엘리베이터, 비행기에서 수시로 네트워크가 끊깁니다. 6.9처럼 모든 일을 서버에 물어보는 앱은 그때마다 멈춥니다. 그래서 모바일 앱은 할 일을 먼저 기기 저장소에 저장해 화면에 바로 보여 주고, 보낼 것은 줄(4.3의 큐)에 쌓아 두었다가 연결이 돌아오면 서버와 맞춥니다(동기화).',
-    takeaway: '지하철에서 쓴 메모가 바로 화면에 보이고, 연결이 돌아오자 서버로 올라갔습니다. 같은 메모를 다른 기기에서도 고쳤다면 어느 쪽을 남길지 정하는 규칙이 필요합니다.',
-    description: '왼쪽부터 앱 화면, 기기 저장소, 네트워크, 서버 API가 놓여 있습니다. 네트워크가 끊긴 동안 앱은 기기 저장소에 쓰고, 나중에 서버로 보냅니다.',
-    stations: [['app', '앱 화면', 'file'], ['local', '기기 저장소', 'ssd'], ['net', '네트워크', 'tool'], ['srv', '서버 API', 'cpu']],
-    start: { title: '지하철 안', lines: ['네트워크: 끊김', '할 일: "우유 사기" 메모 추가'], holds: { net: '끊김', srv: '메모 3개' } },
-    stages: [
-      { from: 'app', to: 'local', label: '메모 저장', title: '기기에 먼저 저장', lines: ['기기 저장소: 메모 4개 (새 메모: 보낼 줄에 있음)', '화면에 바로 보임'], text: '앱이 메모를 기기 저장소에 저장하고 바로 화면에 보여 줍니다.', holds: { local: '메모 4개 · 보낼 것 1' } },
-      { from: 'local', to: 'net', label: '보내기 시도', title: '연결 없음', lines: ['서버로 보내기 실패 → 보낼 줄에 그대로 둠', '사용자에게는 "나중에 보냄" 작은 표시'], error: 'net', text: '네트워크가 없어 보내지 못하고 줄에 남겨 둡니다.', holds: { net: '끊김' },
-        ask: { q: '연결이 없을 때 앱이 할 일로 알맞은 것은?', choices: ['기기에 저장하고 나중에 보낸다', '"연결 오류"를 띄우고 메모를 버린다'], answer: '기기에 저장하고 나중에 보낸다', why: '사용자의 입력을 잃지 않고, 연결이 돌아오면 자동으로 보내는 편이 낫습니다.' } },
-      { from: 'local', to: 'srv', label: '동기화', title: '연결이 돌아옴', lines: ['역에서 나오자 연결됨', 'POST /api/notes {"text": "우유 사기"}', '보낼 줄 비움'], reset: 'net', text: '연결이 돌아오자 줄에 있던 메모를 서버로 보냅니다.', holds: { net: '연결됨', srv: '메모 4개', local: '보낼 것 0' } },
-      { from: 'srv', to: 'local', label: '다른 기기 변경', title: '서버의 변경도 받아 오기', lines: ['노트북에서 고친 메모 1개를 받아 옴', '같은 메모를 두 곳에서 고쳤다면 → 규칙 필요 (예: 나중에 고친 쪽)'], text: '서버에 있던 다른 기기의 변경도 받아 와 맞춥니다.', holds: { local: '서버와 같음' },
-        ask: { q: '같은 메모를 휴대폰(끊긴 동안)과 노트북에서 각각 고쳤다면?', choices: ['어느 쪽을 남길지 정한 규칙으로 정리해야 한다', '저절로 둘 다 맞게 합쳐진다'], answer: '어느 쪽을 남길지 정한 규칙으로 정리해야 한다', why: '두 변경이 충돌합니다. "나중에 고친 쪽", "둘 다 보여 주고 고르게 하기" 같은 규칙이 필요합니다.' } },
-    ],
-  },
-  {
-    label: '알림 받기',
-    readingStage: 3,
-    note: ['앱은 잠', ' · ', '서버 → 푸시 서비스 → OS가 알림 표시', ' → ', '누르면 앱이 깨어나 새 메시지 1개'],
-    title: '계속 묻지 말고 알려 줄 때까지 기다린다',
-    body: '새 메시지가 왔는지 앱이 1분마다 서버에 묻는 방식(폴링)은 간단하지만, 앱마다 그러면 휴대폰이 쉬지 못해 배터리가 빨리 닳습니다. 그래서 운영체제가 휴대폰 회사의 푸시 서비스와 연결 하나만 유지하고, 서버는 새 소식이 있을 때만 푸시 서비스에 보냅니다. 앱은 잠들어 있다가 알림이 올 때만 깨어납니다.',
-    takeaway: '연결 하나를 모든 앱이 함께 쓰고, 일은 소식이 있을 때만 합니다. 2단계의 화분 기계가 타이머로만 깨어났듯, 휴대폰도 할 일이 있을 때만 깨어나도록 설계합니다.',
-    description: '왼쪽부터 우리 서버, 푸시 서비스, 휴대폰 운영체제, 앱이 놓여 있습니다. 새 메시지가 오면 서버에서 앱까지 한 번에 전달됩니다.',
-    stations: [['srv', '우리 서버', 'cpu'], ['push', '푸시 서비스', 'tool'], ['os', '휴대폰 OS', 'ssd'], ['app', '메신저 앱', 'file']],
-    start: { title: '비교', lines: ['폴링: 앱이 1분마다 "새 메시지 있어요?" → 대부분 "없어요"', '푸시: OS가 푸시 서비스와 연결 하나만 유지'], holds: { app: '잠', os: '연결 1개 유지' } },
-    stages: [
-      { from: 'srv', to: 'push', label: '새 메시지', title: '서버가 푸시 서비스에 보냄', lines: ['"민지에게 새 메시지 1개"', '받는 기기 토큰과 함께'], text: '새 메시지가 생기자 서버가 푸시 서비스에 알립니다.', holds: { push: '알림 1개' } },
-      { from: 'push', to: 'os', label: '알림', title: 'OS가 받음', lines: ['이미 열려 있던 연결로 전달', '화면에 알림 표시'], text: '푸시 서비스가 유지하던 연결로 휴대폰에 전달합니다.', holds: { os: '알림' },
-        ask: { q: '앱 30개가 각자 1분마다 폴링하는 것과 비교해 푸시의 좋은 점은?', choices: ['휴대폰이 소식이 없을 때는 쉴 수 있다', '메시지가 더 길어진다'], answer: '휴대폰이 소식이 없을 때는 쉴 수 있다', why: '폴링은 소식이 없어도 매번 깨어나 통신합니다. 푸시는 연결 하나로 소식이 있을 때만 일합니다.' } },
-      { from: 'os', to: 'app', label: '깨우기', title: '앱이 깨어남', lines: ['사용자가 알림을 누르면 앱이 깨어나', 'GET /api/messages?after=… 로 새 메시지만 받아 옴'], text: '알림을 누르면 앱이 깨어나 새 메시지를 받아 옵니다.', holds: { app: '새 메시지 1개' } },
-    ],
-  },
-];
+    {
+      "term": "마이크로컨트롤러",
+      "meaning": "센서를 읽고 기계를 제어하는 작은 컴퓨터 칩입니다.",
+      "step": 2
+    },
+    {
+      "term": "동기화",
+      "meaning": "기기에 있는 내용과 서버에 있는 내용을 맞추는 일입니다.",
+      "step": 6
+    },
+    {
+      "term": "폴링",
+      "meaning": "새 소식이 있는지 간격을 두고 반복해 묻는 방식입니다.",
+      "step": 8
+    },
+    {
+      "term": "푸시 알림",
+      "meaning": "서버에서 소식이 생기면 기기로 보내는 알림입니다.",
+      "step": 8
+    }
+  ],
+  "steps": [
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "마른 흙 읽기",
+      "role": "문제",
+      "title": "센서 값을 숫자로 바꿔 물을 줍니다",
+      "body": "화분 속 컴퓨터는 습도 센서의 전압을 읽습니다. 이 예에서 ADC는 0.9V를 약 279로 바꾸고, 마이크로컨트롤러는 279가 300보다 작아 펌프를 3초 켭니다.",
+      "takeaway": "0.9V가 279가 되고 펌프에 3초 켜기 신호가 도착하는 것을 보세요.",
+      "description": "화분의 습도 센서에서 0.9V가 ADC에 닿습니다. 279를 받은 마이크로컨트롤러가 펌프를 3초 켭니다.",
+      "chips": [
+        [
+          "입력",
+          "마른 흙"
+        ],
+        [
+          "처리",
+          "279 < 300"
+        ],
+        [
+          "결과",
+          "펌프 3초"
+        ]
+      ],
+      "bookmark": 1
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "경계 확인",
+      "role": "해 보기",
+      "title": "값이 정확히 300이면 펌프를 켜지 않습니다",
+      "body": "이 기계는 300보다 작을 때만 펌프를 켭니다. 따라서 정확히 300이거나, 물을 준 10분 뒤처럼 712가 나오면 모두 펌프를 끈 채 둡니다.",
+      "takeaway": "같은 기준 300을 넣어 300과 712가 모두 꺼짐으로 이어지는지 보세요.",
+      "description": "같은 비교 규칙의 별도 시험입니다. ADC 값 300과 10분 뒤 712가 각각 300 이상이므로 펌프를 켜지 않습니다.",
+      "chips": [
+        [
+          "입력",
+          "300 또는 712"
+        ],
+        [
+          "처리",
+          "300 미만이면 켬"
+        ],
+        [
+          "결과",
+          "두 경우 꺼짐"
+        ]
+      ],
+      "bookmark": 5
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "잠과 깸",
+      "role": "해 보기",
+      "title": "10분 중 센서를 읽는 1초만 깨어 있습니다",
+      "body": "타이머가 깨우면 20mA로 1초 동안 센서를 읽습니다. 이번 값 650은 펌프를 켤 조건이 아니어서, 나머지 599초는 0.01mA로 잠듭니다.",
+      "takeaway": "실제 비율 막대에서 깨어 있는 1초와 잠든 599초가 얼마나 다른지 보세요.",
+      "description": "600초 눈금 위의 처음 1초는 20mA입니다. 650을 읽고 펌프를 켜지 않아 나머지 599초는 0.01mA로 수면합니다.",
+      "chips": [
+        [
+          "입력",
+          "600초"
+        ],
+        [
+          "처리",
+          "1초 깸 · 599초 잠"
+        ],
+        [
+          "결과",
+          "0.01mA 수면"
+        ]
+      ],
+      "bookmark": 2
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "전지 수명 비교",
+      "role": "답",
+      "title": "깨어 있는 시간이 짧을수록 전지를 아낍니다",
+      "body": "2,000mAh 전지에서 20mA를 계속 쓰면 계산상 100시간입니다. 같은 전지로 10분마다 1초씩 깨면 평균 약 0.043mA여서 약 5년이고, 1분마다 깨면 약 8개월입니다.",
+      "takeaway": "똑같은 전지에서 100시간, 약 8개월, 약 5년으로 나뉘는지 보세요.",
+      "description": "같은 2,000mAh의 전지에서 항상 깸은 100시간, 60초마다 1초 깸은 약 8개월, 600초마다 1초 깸은 약 5년입니다.",
+      "chips": [
+        [
+          "입력",
+          "2,000mAh"
+        ],
+        [
+          "처리",
+          "깨어 있는 비율"
+        ],
+        [
+          "결과",
+          "100시간~약 5년"
+        ]
+      ],
+      "bookmark": 6
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "끊겨도 저장",
+      "role": "사례",
+      "title": "연결이 끊겨도 기기에 먼저 저장합니다",
+      "body": "휴대폰으로 우유 사기 메모를 적습니다. 연결이 끊겨도 기기에 저장해 화면에 바로 보이지만, 서버는 아직 세 개이고 보낼 메모 한 건이 남습니다.",
+      "takeaway": "휴대폰의 우유 사기와 기기의 대기 1, 서버의 메모 3을 함께 보세요.",
+      "description": "우유 사기가 기기 저장소에 기록되고 휴대폰에 보입니다. 네트워크가 끊겨 기기 메모 4개, 대기 1과 서버 메모 3개가 함께 남습니다.",
+      "chips": [
+        [
+          "입력",
+          "우유 사기"
+        ],
+        [
+          "처리",
+          "기기에 저장"
+        ],
+        [
+          "결과",
+          "서버 3 · 대기 1"
+        ]
+      ],
+      "bookmark": 3,
+      "links": [
+        {
+          "label": "웹 앱의 구조",
+          "href": "webapp.html"
+        }
+      ]
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "연결 후 보내기",
+      "role": "사례",
+      "title": "다시 연결되면 대기 중인 메모를 보냅니다",
+      "body": "연결이 돌아오면 기기가 우유 사기 한 건을 서버로 보냅니다. 서버에 네 번째 메모가 생겨도, 기기는 서버의 저장 확인을 받기 전까지 대기 한 건을 유지합니다.",
+      "takeaway": "서버가 네 개가 되어도 아직 기기의 대기 수가 1인지 보세요.",
+      "description": "기기의 대기열에서 우유 사기가 연결된 네트워크를 지나 서버에 저장됩니다. 서버 메모 4개와 기기 대기 1을 표시합니다.",
+      "chips": [
+        [
+          "입력",
+          "다시 연결"
+        ],
+        [
+          "처리",
+          "대기 1건 전송"
+        ],
+        [
+          "결과",
+          "서버 4 · 대기 1"
+        ]
+      ],
+      "bookmark": 7
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "저장 확인",
+      "role": "사례",
+      "title": "서버의 저장 확인 뒤에만 대기열에서 뺍니다",
+      "body": "서버가 우유 사기를 저장했다고 알려 줍니다. 이 응답이 기기에 도착하면 대기 수를 1에서 0으로 줄이고, 메모는 기기와 서버 모두에 남깁니다.",
+      "takeaway": "저장 확인이 기기에 닿은 뒤 대기 0과 우유 사기가 함께 보이는지 보세요.",
+      "description": "서버의 저장 확인이 네트워크를 거쳐 기기에 도착합니다. 서버 메모 4개는 그대로이며 기기 대기열만 0건이 됩니다.",
+      "chips": [
+        [
+          "입력",
+          "서버의 저장 확인"
+        ],
+        [
+          "처리",
+          "대기열에서 빼기"
+        ],
+        [
+          "결과",
+          "서버 4 · 대기 0"
+        ]
+      ],
+      "bookmark": 8
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "푸시 알림",
+      "role": "사례",
+      "title": "새 소식이 오면 운영체제가 알림을 띄웁니다",
+      "body": "앱마다 새 소식이 있는지 자주 묻는 것을 폴링이라고 합니다. 이 예에서는 새 메시지가 생겼을 때 서버가 푸시 서비스에 보내고, 운영체제가 유지하던 연결로 알림 하나를 받습니다.",
+      "takeaway": "서버, 푸시 서비스, 운영체제를 따라 알림이 어디에 표시되는지 보세요.",
+      "description": "새 메시지 신호가 서버에서 푸시 서비스와 운영체제로 갑니다. 운영체제가 알림 한 개를 띄웁니다.",
+      "chips": [
+        [
+          "입력",
+          "새 메시지"
+        ],
+        [
+          "처리",
+          "푸시 서비스 경유"
+        ],
+        [
+          "결과",
+          "알림 1개"
+        ]
+      ],
+      "bookmark": 9,
+      "links": [
+        {
+          "label": "웹",
+          "href": "../network/web.html"
+        }
+      ]
+    },
+    {
+      "figure": {
+        "custom": true
+      },
+      "label": "새 메시지 열기",
+      "role": "정리",
+      "title": "알림을 눌렀을 때 앱이 새 메시지를 가져옵니다",
+      "body": "이 예에서 알림을 누르면 운영체제가 메신저를 엽니다. 앱이 서버에 새 메시지만 요청해 한 건을 받아 보여 줍니다.",
+      "takeaway": "알림, 앱의 새 메시지 요청, 화면에 도착한 한 건을 순서대로 보세요.",
+      "description": "운영체제 알림을 눌러 메신저가 열립니다. 서버에서 받은 새 메시지 한 건이 메신저 화면에 표시됩니다.",
+      "chips": [
+        [
+          "입력",
+          "알림 누르기"
+        ],
+        [
+          "처리",
+          "새 메시지 조회"
+        ],
+        [
+          "결과",
+          "메시지 1개"
+        ]
+      ],
+      "bookmark": 4
+    }
+  ]
+};
 
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const state = { index: 0, s: 0, playing: !motion.matches, wait: 0, busy: false, wrong: '', solvedText: '' };
-const progress = lesson.map(() => 0);
-const answered = lesson.map(() => new Set());
-let packets = [];
-let frame = null;
-let lastFrame = null;
-let timers = [];
-
-const project = (x, y, z = 0) => [14 * (x + y), 7 * (x - y) - z];
-const point = (x, y, z) => project(x, y, z).map((value) => +value.toFixed(2)).join(',');
-const flat = (u, v, z = 0) => [14 * u, 7 * v - z];
-const mix = (a, b, t) => a + (b - a) * t;
-const laneHeight = 4;
-const gap = 6;   // u between stations
-
-const gridLines = [];
-for (let i = -24; i <= 40; i += 2) gridLines.push(`M${point(i, -24, 0)}L${point(i, 40, 0)}M${point(-24, i, 0)}L${point(40, i, 0)}`);
-byId('grid').setAttribute('d', gridLines.join(''));
-
-
-let plates = [];
-
-// ---------- Scene: stations in a row ----------
-const shapeOf = { file: [.9, 7], tool: [1.15, 13], ssd: [1.3, 12], ram: [1.3, 10], cpu: [1.1, 8] };
-let views = {};
-const stationU = (id) => lesson[state.index].stations.findIndex(([sid]) => sid === id) * gap;
-function buildScene() {
-  for (const id of ['casings', 'links', 'nodes', 'packets']) byId(id).replaceChildren();
-  plates = [];
-  packets = [];
-  views = {};
-  const stations = lesson[state.index].stations;
-  const far = (stations.length - 1) * gap;
-  const d = 'M' + [[0, 0], [far, 0]].map(([u, v]) => flat(u, v, laneHeight).join(' ')).join('L');
-  svg('path', { class: 'casing', d }, byId('casings'));
-  // One bus piece between each pair of neighbouring stations, so every piece starts and ends at a station.
-  // A single line from the first to the last ran under every station in between (audit-motion: line under box).
-  for (let k = 0; k + 1 < stations.length; k++) {
-    const piece = 'M' + [[k * gap, 0], [(k + 1) * gap, 0]].map(([u, v]) => flat(u, v, laneHeight).join(' ')).join('L');
-    svg('path', { class: 'bus', d: piece }, byId('links'));
+const MobileStage=(()=>{
+  const {P,make,result,textWidth,INK}=Stage;
+  const sensorVoltage=.9,referenceVoltage=3.3,maximum=1023,threshold=300;
+  const dry=Math.round(sensorVoltage/referenceVoltage*maximum),wet=712,check=650;
+  const battery=2000,awakeCurrent=20,sleepCurrent=.01,cycle=600,awake=1;
+  const average=seconds=>(awakeCurrent*awake+sleepCurrent*(seconds-awake))/seconds;
+  const duration=current=>battery/current;
+  const shouldRun=value=>value<threshold;
+  const note='우유 사기';
+  const palette={
+    sensor:['#e9efdf','#f7fbef','#ccdab8','#608051'],
+    chip:['#e5edf8','#f3f7fc','#c4d5eb','#506d8d'],
+    pump:['#e5edf8','#f1f7fd','#bdcfe4','#4f6d85'],
+    timer:['#f1e7f6','#fbf3fc','#d8c6e1','#79598a'],
+    timeline:['#e8f1ed','#f4fbf8','#c5dcd0','#607e70'],
+    battery:['#f7edd7','#fdf6e6','#e7cda0','#846738'],
+    metric:['#e9f0e5','#f6fcf3','#c6dac0','#648060'],
+    phone:['#e1eaf8','#f1f6fc','#b8cce6','#597394'],
+    storage:['#f1e7f6','#fcf4fd','#d7c3e2','#76598b'],
+    network:['#e1efec','#f0faf7','#c4ddd5','#557f73'],
+    server:['#e9eedf','#f6fbef','#cbd6b9','#637e53'],
+    push:['#f4e9f7','#fbf4fc','#d9c7e2','#7a6086'],
+    offline:['#f7e7db','#fff5ed','#e8c9b5','#92664e'],
+  };
+  function ink(g,x,y,label,size,limit,attrs={}){
+    const style={x,y,fill:INK,'font-size':size,'font-weight':750,'text-anchor':'middle',...attrs};
+    if(textWidth(String(label),size,750)>limit){
+      style.textLength=limit;
+      style.lengthAdjust='spacingAndGlyphs';
+    }
+    make('text',style,g).textContent=label;
   }
-  stations.forEach(([id, name, kind], k) => {
-    const [h, H] = shapeOf[kind];
-    const node = svg('g', { class: `node station ${kind}`, transform: `translate(${flat(k * gap, 0).join(' ')})` }, byId('nodes'));
-    drawShadow(node, h);
-    drawBox(node, h, H);
-    if (kind === 'file') {
-      // Lines of text on a sheet.
-      for (let r = 0; r < 3; r++) {
-        const y = -h + .45 + r * .5;
-        svg('path', { class: 'sheet-line', d: `M${point(-h + .35, y, H)}L${point(h - .35 - (r === 2 ? .5 : 0), y, H)}` }, node);
+  function panel(g,e){
+    const [fill,top,side,edge]=palette[e.offline?'offline':e.type],w=e.w,h=e.h,l=-w/2,r=w/2,t=-h/2;
+    const box=make('g',{class:'cg-solid'},g);
+    make('path',{d:`M${l},${t} l9,-8 h${w} l-9,8 z`,fill:top,stroke:edge,'stroke-width':1.6},box);
+    make('path',{d:`M${r},${t} l9,-8 v${h} l-9,8 z`,fill:side,stroke:edge,'stroke-width':1.6},box);
+    make('rect',{x:l,y:t,width:w,height:h,rx:8,fill,stroke:edge,'stroke-width':1.6},box);
+    if(e.type==='phone'){
+      make('rect',{x:l+12,y:t+13,width:w-24,height:h-31,rx:9,fill:'#fbfdf9',stroke:edge,'stroke-width':2},box);
+      make('path',{d:`M-26,${h/2-11} h52`,stroke:edge,'stroke-width':3,'stroke-linecap':'round'},box);
+    }
+    return box;
+  }
+  function outline(e){
+    const [x,y]=P(e.x,e.y),l=x-e.w/2,r=x+e.w/2,t=y-e.h/2,b=y+e.h/2;
+    return [[[l,t],[l+9,t-8],[r+9,t-8],[r+9,b-8],[r,b],[l,b]]];
+  }
+  function symbol(g,e,y){
+    const pos=make('g',{transform:`translate(0,${y})`,fill:'none',stroke:'#475f55',
+      'stroke-linecap':'round','stroke-linejoin':'round','stroke-width':3.2},g);
+    if(e.type==='sensor'){
+      make('path',{d:'M-41 -1 L-30 37 H30 L41 -1 Z',fill:'#d89a6b',stroke:'#916247'},pos);
+      make('path',{d:'M-37 2 L-27 33 H6 L1 2 Z',fill:'#efa980',stroke:'none'},pos);
+      make('ellipse',{cx:0,cy:-1,rx:41,ry:11,fill:'#76513b',stroke:'#916247'},pos);
+      make('path',{d:'M-9 0 V-31 L12 -45 H41 M5 2 V-25 L22 -38 H45',stroke:'#5d6870','stroke-width':4},pos);
+    }else if(e.type==='chip'){
+      make('rect',{x:-34,y:-22,width:68,height:46,rx:5,fill:'#616c7b',stroke:'#394c5d'},pos);
+      for(let x=-24;x<=24;x+=12)
+        make('path',{d:`M${x},-22 v-9 M${x},24 v9`,stroke:'#5c718a'},pos);
+      make('circle',{cx:-17,cy:-7,r:4,fill:'#c6d9ec',stroke:'none'},pos);
+    }else if(e.type==='pump'){
+      make('path',{d:'M-24 13 H-48 V26 H-55 V1 H-23 M22 -7 H47 V-34 H66 V-3 H49 V7 H25',
+        fill:'#afc7da',stroke:'#4d6d85'},pos);
+      make('circle',{cx:0,cy:2,r:29,fill:'#d9eaf4',stroke:'#4d6d85'},pos);
+      make('path',{d:'M-6 3 l17 -11 v21 z',fill:'#739aac',stroke:'#4d6d85'},pos);
+    }else if(e.type==='battery'){
+      make('rect',{x:-61,y:-23,width:115,height:46,rx:7,fill:'#f1d792',stroke:'#6c623f'},pos);
+      make('path',{d:'M54,-10 h9 v20 h-9 M-19,0 h17 M-10,-9 v18 M17,0 h17',stroke:'#6c623f'},pos);
+    }else if(e.type==='timer'){
+      make('circle',{cx:0,cy:0,r:29,fill:'#fff',stroke:'#6a527f'},pos);
+      make('path',{d:'M0 -15 V0 L14 8 M-9 -34 h18',stroke:'#6a527f'},pos);
+    }else if(e.type==='network'){
+      make('path',{d:'M-32 -9 Q0 -37 32 -9 M-22 2 Q0 -17 22 2 M-11 13 Q0 3 11 13',stroke:'#467468'},pos);
+      make('circle',{cx:0,cy:22,r:4,fill:'#467468',stroke:'none'},pos);
+      if(e.offline)make('path',{d:'M-35 30 L32 -31',stroke:'#994f38','stroke-width':5},pos);
+    }else if(e.type==='push'){
+      make('path',{d:'M-35 15 A17 17 0 0 1 -36 -16 A23 23 0 0 1 6 -21 A19 19 0 0 1 36 -7 A13 13 0 0 1 30 15 Z',
+        fill:'#fcf9ff',stroke:'#7b5d88'},pos);
+    }else if(e.type==='storage'||e.type==='server'){
+      for(let i=0;i<2;i++){
+        make('rect',{x:-34,y:-21+22*i,width:68,height:19,rx:4,fill:'#f5f8ef'},pos);
+        make('circle',{cx:22,cy:-12+22*i,r:3,fill:'#709366',stroke:'none'},pos);
       }
     }
-    if (kind === 'cpu') {
-      const mark = [[-.45, -.45, H], [.45, -.45, H], [.45, .45, H], [-.45, .45, H]];
-      svg('polygon', { points: mark.map((p) => point(...p)).join(' '), fill: '#c9b46b', opacity: .85 }, node);
+  }
+  function draw(g,e){
+    const box=panel(g,e),t=-e.h/2;
+    const hasSymbol=['sensor','chip','pump','battery','timer','network','push','storage','server'].includes(e.type);
+    ink(box,0,t+38,e.title,34,e.w-26);
+    if(hasSymbol)symbol(box,e,t+(e.type==='sensor'?96:81));
+    const text=e.reveal?result(box):box;
+    for(const [i,label] of e.lines.entries()){
+      const firstLine=e.type==='sensor'?163:e.type==='metric'?75:hasSymbol?146:85;
+      const y=t+firstLine+i*38;
+      if(e.alertRow===i){
+        const x=-e.w/2+26;
+        make('rect',{x,y:y-30,width:e.w-52,height:41,rx:6,fill:'#e3edf9',stroke:'#7897ba','stroke-width':1.6},text);
+        const bell=x+24;
+        make('path',{d:`M${bell-9},${y-7} q3,-3 3,-10 a6,7 0 0 1 12,0 q0,7 3,10 Z`,
+          fill:'#54799b',stroke:'#54799b','stroke-linejoin':'round'},text);
+        make('circle',{cx:bell,cy:y-4,r:2.5,fill:'#54799b'},text);
+        ink(text,12,y,label,32,e.w-96);
+      }else ink(text,0,y,label,32,e.w-32);
     }
-    addPlate(node, 'tag station-tag', 0, 14 * h + 16, name, { round: true });
-    const holds = addPlate(node, 'tag holds', 0, -H - 14 * h - 14, '', { pad: 1.2 });
-    views[id] = { node, holds };
-  });
-  const left = -60, right = 14 * far + 60, top = -78, bottom = 52;
-  const scale = Math.min(1.9, 590 / (right - left), 268 / (bottom - top));
-  const x = 310 - scale * (left + right) / 2, y = 140 - scale * (top + bottom) / 2;
-  byId('world').setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${scale.toFixed(3)})`);
-}
-
-// ---------- The moving dot ----------
-// The dot's label rides in a small white tag above it. Bare text on a block's top face read as that block's value
-// ("16 maps" over the filter block in 8B.4), and a trip spends about half its time over the two blocks it joins.
-function addPacketTag(group, label) {
-  const tag = svg('g', { class: 'packet-tag' }, group);
-  const rect = svg('rect', {}, tag);
-  const text = svg('text', { class: 'packet-label' }, tag);
-  text.textContent = label;
-  const size = parseFloat(getComputedStyle(text).fontSize) || 9.5;
-  const width = (text.getComputedTextLength() || label.length * size * .62) + size, height = size + 5, y = -7 - height / 2;
-  text.setAttribute('y', y.toFixed(1));
-  Object.entries({ x: -width / 2, y: y - height / 2, width, height, rx: height / 2 })
-    .forEach(([key, value]) => rect.setAttribute(key, value.toFixed(1)));
-}
-function travel(fromU, toU, label, done) {
-  if (motion.matches) { done(); return; }
-  const group = svg('g', { class: 'packet-group' }, byId('packets'));
-  svg('circle', { class: 'packet-halo', r: 8.5 }, group);
-  svg('circle', { class: 'packet', r: 4.4 }, group);
-  addPacketTag(group, label);
-  packets.push({ group, fromU, toU, start: performance.now(), ms: 950, done });
-  kick();
-}
-// Callbacks run after the list is updated, so a callback that starts a new trip is not lost.
-function movePackets(now) {
-  const finished = [];
-  packets = packets.filter((packet) => {
-    const t = (now - packet.start) / packet.ms;
-    if (t >= 1) { packet.group.remove(); finished.push(packet.done); return false; }
-    const ease = t * t * (3 - 2 * t);
-    // Pulled in 1.3 from both stations toward each other, so a trip back to the left still ends on the line.
-    const dir = Math.sign(packet.toU - packet.fromU) || 1;
-    const [x, y] = flat(mix(packet.fromU + 1.3 * dir, packet.toU - 1.3 * dir, ease), 0, laneHeight);
-    packet.group.setAttribute('transform', `translate(${x} ${y})`);
-    // The tag shows once the dot is clear of the box it left and fades before the next, so it never covers a box.
-    packet.group.querySelector('.packet-tag')?.setAttribute('opacity', Math.max(0, Math.min(1, (t - .12) / .14, (.88 - t) / .14)).toFixed(2));
-    return true;
-  });
-  finished.forEach((done) => done());
-}
-
-// ---------- State after s stages ----------
-function paint() {
-  const step = lesson[state.index];
-  const preview = document.querySelector(motion.matches ? '.workspace.course-reading' : '.workspace.course-reading.course-step-preview');
-  const shown = preview ? step.readingStage : state.s;
-  const { holds, errors, view } = snapshot(shown);
-  const last = step.stages[shown - 1];
-  for (const [id] of step.stations) {
-    setPlate(views[id].holds, holds[id] ?? '');
-    views[id].holds.group.classList.toggle('error', errors.has(id));
-    views[id].node.classList.toggle('error', errors.has(id));
-    views[id].node.classList.toggle('active', last ? last.to === id : id === step.stations[0][0]);
   }
-  // A trip that changes the station it leaves shows the change as the dot sets off (2: the sensor turns on to be
-  // read). Otherwise the dot left a sensor that still said "꺼짐".
-  const going = !preview && state.busy ? step.stages[state.s] : null;
-  if (going && going.from !== going.to && going.holds?.[going.from]) setPlate(views[going.from].holds, going.holds[going.from]);
-  // The still picture names what happened in order, so the badges read as the result of that run.
-  byId('example-note')?.remove();
-  if (preview) exampleNote(step.note);
-  byId('work-title').textContent = view.title;
-  byId('work').replaceChildren(...view.lines.map((line) => Object.assign(document.createElement('li'), { textContent: line })));
-  byId('work-panel').classList.toggle('error', Boolean(last?.error));
-  byId('readout').textContent = last ? last.text : '"다음 단계"를 누르면 값이 오른쪽으로 움직입니다.';
-  const finished = state.s >= step.stages.length;
-  const blocked = !state.playing && (finished || state.busy || Boolean(pendingAsk()));
-  byId('run-stage').disabled = blocked;
-  byId('run-stage').textContent = finished ? '끝까지 왔습니다' : '다음 단계';
-  [...byId('stage-list').children].forEach((li, k) => {
-    li.classList.toggle('done', k < state.s);
-    li.classList.toggle('current', k === state.s);
-  });
-}
-
-function runStage(done) {
-  const step = lesson[state.index];
-  const stage = step.stages[state.s];
-  if (!stage || state.busy) return;
-  state.busy = true;
-  views[stage.from].node.classList.add('active');
-  travel(stationU(stage.from), stationU(stage.to), stage.label, () => {
-    state.s++;
-    state.busy = false;
-    paint();
-    byId('announcement').textContent = stage.text;
-    done?.();
-  });
-  paint();
-}
-
-// ---------- Predictions ----------
-function pendingAsk() {
-  if (state.playing) return null;
-  const stage = lesson[state.index].stages[state.s];
-  return stage?.ask && !answered[state.index].has(state.s) ? stage.ask : null;
-}
-const asksCount = () => lesson[state.index].stages.filter((stage) => stage.ask).length;
-function syncTask() {
-  const choices = byId('try-choices');
-  choices.replaceChildren();
-  const ask = pendingAsk();
-  if (ask && !state.busy) {
-    byId('try').classList.remove('solved');
-    byId('try-text').textContent = ask.q;
-    byId('try-result').textContent = state.wrong || state.solvedText;
-    for (const choice of ask.choices) {
-      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'action choice-button', textContent: choice });
-      button.addEventListener('click', () => answer(choice));
-      choices.append(button);
+  function drawTimeline(g,e){
+    const box=panel(g,e),t=-e.h/2,l=-e.w/2+36,w=e.w-72;
+    ink(box,0,t+46,'600초의 실제 비율',36,e.w-44);
+    const content=result(box);
+    const y=t+98;
+    make('rect',{x:l,y,width:w,height:28,rx:2,fill:'#c5dbed',stroke:'#516f87','stroke-width':1.8},content);
+    make('rect',{x:l,y,width:w*awake/cycle,height:28,fill:'#de8144','data-time':'awake'},content);
+    ink(content,l+2,y+60,'0',31,38);
+    ink(content,l+w-16,y+60,'600 s',31,90);
+    ink(content,0,y+60,'599초 · 0.01mA',32,e.w-179);
+    const insetX=l+15,insetY=y+83;
+    make('path',{d:`M${l},${y+8} h-18 V${insetY+28} H${insetX}`,fill:'none',
+      stroke:'#96582d','stroke-width':2.4},content);
+    make('rect',{x:insetX,y:insetY,width:w-30,height:101,rx:7,fill:'#ffeed9',stroke:'#97704d','stroke-width':1.6},content);
+    ink(content,0,insetY+37,'처음 1초 확대',33,w-57);
+    ink(content,0,insetY+80,'1초 · 20mA',32,w-57);
+  }
+  const types=Object.fromEntries(Object.keys(palette).filter(k=>k!=='offline').map(k=>[k,
+    {draw:k==='timeline'?drawTimeline:draw,outlines:outline}]));
+  function place(s,id,type,x,y,w,h,title,lines=[],options={}){
+    s.ents[id]={type,x:x/28+y/14,y:x/28-y/14,w,h,title,lines,...options};
+  }
+  function send(s,id,from,to,value,phase=0,tone='teal'){
+    s.links[id]={from,to,phase,carry:{value,tone}};
+  }
+  function plant(s,edge){
+    if(!edge){
+      place(s,'sensor','sensor',-517,92,216,213,'습도 센서',['마른 흙','0.9 V']);
+      place(s,'adc','chip',-189,39,212,194,'ADC',['0.9 V → '+dry,'3.3 V ↔ 1023']);
+    }else{
+      place(s,'adc','chip',-481,79,250,202,'ADC',['300 · 경계 시험',wet+' · 10분 뒤']);
     }
-  } else if (state.solvedText) {
-    byId('try').classList.add('solved');
-    byId('try-text').textContent = state.solvedText;
-    byId('try-result').textContent = '';
-  } else {
-    byId('try').classList.remove('solved');
-    byId('try-result').textContent = '';
-    byId('try-text').textContent = state.s >= lesson[state.index].stages.length
-      ? (progress[state.index] >= asksCount() ? '이 단계의 예측을 모두 맞혔습니다. 처음부터 다시 볼 수도 있습니다.' : '처음부터를 눌러 다시 해 보세요.')
-      : '"다음 단계"를 눌러 값을 한 정거장씩 옮겨 보세요. 중간에 예측 문제가 나옵니다.';
+    place(s,'controller','chip',edge?-5:156,14,279,242,'마이크로컨트롤러',edge?
+      ['300 이상이면 꺼짐','300 ≥ 300',wet+' ≥ 300']:[dry+' < '+threshold,'3초 켜기']);
+    const running=(edge?[threshold,wet]:[dry]).some(shouldRun);
+    place(s,'pump','pump',edge?481:518,-73,222,212,'물 펌프',running?['3초 켬']:['두 경우 꺼짐'],{reveal:true});
+    if(!edge)send(s,'voltage','sensor','adc','0.9 V');
+    send(s,'number','adc','controller',edge?'300 · '+wet:String(dry),edge?0:1,'violet');
+    send(s,'motor','controller','pump',running?'3초 켜기':'꺼짐',edge?1:2);
   }
-}
-function answer(choice) {
-  const ask = pendingAsk();
-  if (!ask) return;
-  if (choice !== ask.answer) {
-    state.wrong = `✗ ${choice}이(가) 아닙니다. 다시 골라 보세요.`;
-    byId('announcement').textContent = state.wrong;
-    syncTask();
-    return;
+  function sleepCycle(s){
+    place(s,'timer','timer',-520,95,209,203,'타이머',['10분마다','1초 깨움']);
+    place(s,'controller','chip',-174,55,279,242,'마이크로컨트롤러',['ADC '+check,check+' ≥ '+threshold,shouldRun(check)?'3초 켬':'펌프 꺼짐']);
+    place(s,'chart','timeline',357,-21,481,306,'600초',[]);
+    send(s,'wake','timer','controller','1초 깨움');
+    send(s,'sleep','controller','chart','599초 수면',1,'violet');
   }
-  state.wrong = '';
-  answered[state.index].add(state.s);
-  progress[state.index] = answered[state.index].size;
-  state.solvedText = `✓ 맞았습니다. ${ask.why}`;
-  byId('announcement').textContent = state.solvedText;
-  runStage(() => syncTask());
-  syncTask();
-}
-
-// Taking over from the demo starts the learner's own run from the beginning, so no prediction is skipped.
-byId('run-stage').onclick = () => {
-  takeOver();
-  if (state.busy || pendingAsk()) { syncTask(); return; }
-  state.solvedText = '';
-  runStage(() => syncTask());
-  syncTask();
-};
-byId('restart').onclick = () => {
-  state.playing = false;
-  resetRun();
-  syncPlayback();
-  byId('announcement').textContent = '처음부터 다시 시작합니다.';
-};
-
-// ---------- Demo ----------
-
-// ---------- Steps and routing ----------
-function goToStep(index) {
-  if (index < 0 || index >= lesson.length || index === state.index) return;
-  history.pushState(null, '', `#/mobile/${index + 1}`);
-  showStep(index);
-}
-const stepButtons = lesson.map(({ label }, index) => {
-  const listItem = document.createElement('li');
-  const button = document.createElement('button');
-  button.type = 'button';
-  const number = document.createElement('span');
-  number.className = 'step-number';
-  number.textContent = index + 1;
-  button.append(number, document.createTextNode(label));
-  button.addEventListener('click', () => goToStep(index));
-  listItem.append(button);
-  byId('steps').append(listItem);
-  return button;
-});
-byId('prev').onclick = () => goToStep(state.index - 1);
-byId('next').onclick = () => goToStep(state.index + 1);
-window.addEventListener('hashchange', syncRoute);
-window.addEventListener('popstate', syncRoute);
-motion.addEventListener('change', () => {
-  if (lessonDemoEnabled()) state.playing = true;
-  syncPlayback();
-});
-window.addEventListener('keydown', (event) => {
-  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
-      event.target.closest?.('input, textarea, select, [contenteditable], [role="dialog"]')) return;
-  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-    event.preventDefault();
-    goToStep(state.index + (event.key === 'ArrowRight' ? 1 : -1));
+  function power(s){
+    place(s,'battery','battery',-465,37,284,222,'건전지',['2,000mAh','수명 계산']);
+    const periods=[
+      ['always',-177,'항상 깸','20mA',Math.round(duration(awakeCurrent))+'시간'],
+      ['minute',0,'60초 중 1초','평균 '+average(60).toFixed(2)+'mA','약 '+Math.round(duration(average(60))/(24*30.4375))+'개월'],
+      ['ten',177,'600초 중 1초','평균 '+average(600).toFixed(3)+'mA','약 '+Math.round(duration(average(600))/(24*365))+'년'],
+    ];
+    for(const [id,y,title,current,time] of periods){
+      place(s,id,'metric',405,y,333,128,title,[current,time],{reveal:true});
+      send(s,id+'Rate','battery',id,current,0,id==='always'?'teal':'violet');
+    }
   }
-});
-const initial = routeIndex();
-history.replaceState(null, '', `#/mobile/${initial + 1}`);
-state.index = -1;
-showStep(initial, false);
+  function saveNote(s){
+    place(s,'phone','phone',-500,81,233,190,'휴대폰 · 작성',[note,'메모 저장']);
+    place(s,'local','storage',-128,51,260,219,'기기 저장소',[note,'메모 4 · 대기 1'],{reveal:true});
+    place(s,'network','network',233,-145,219,216,'네트워크',['끊김'],{offline:true});
+    place(s,'server','server',556,-145,213,177,'서버',['메모 3개']);
+    place(s,'result','phone',421,108,245,190,'휴대폰 · 표시',[note,'기기 메모 4개'],{reveal:true});
+    send(s,'writeNote','phone','local',note);
+    send(s,'showNote','local','result',note,1,'violet');
+    s.links.waitLocal={from:'local',to:'network',waiting:true};
+    s.links.waitServer={from:'network',to:'server',reference:true};
+  }
+  function sync(s,confirmed){
+    place(s,'local','storage',-459,61,300,226,'기기 저장소',[note,confirmed?'메모 4 · 대기 0':'메모 4 · 대기 1'],{reveal:confirmed});
+    place(s,'network','network',-9,0,219,216,'네트워크',['연결됨',confirmed?'저장 확인 전달':'메모 전송']);
+    place(s,'server','server',438,-64,298,218,confirmed?'서버 · 저장 확인':'서버 · 저장',[note,'메모 4개'],{reveal:!confirmed});
+    if(confirmed){
+      send(s,'confirmStored','server','network','저장 확인');
+      send(s,'removeQueued','network','local','대기 1 → 0',1,'violet');
+    }else{
+      send(s,'sendQueued','local','network',note);
+      send(s,'storeOnServer','network','server',note,1,'violet');
+    }
+  }
+  function push(s){
+    place(s,'server','server',-482,82,270,214,'메시지 서버',['새 메시지 1개']);
+    place(s,'service','push',-24,1,264,180,'푸시 서비스',['알림 1개']);
+    place(s,'alert','phone',454,-81,333,205,'휴대폰 운영체제',['푸시 연결 1개','알림 1개'],{reveal:true,alertRow:1});
+    send(s,'event','server','service','새 메시지 1개');
+    send(s,'delivery','service','alert','알림 1개',1,'violet');
+  }
+  function openMessage(s){
+    place(s,'alert','phone',-502,106,296,185,'휴대폰 운영체제',['알림 1개'],{alertRow:0});
+    place(s,'app','phone',-93,106,277,179,'메신저 앱 · 요청',['메신저 열림']);
+    place(s,'server','server',442,106,263,211,'메시지 서버',['새 메시지 1개']);
+    place(s,'inbox','phone',-93,-147,277,184,'메신저 앱 · 표시',['새 메시지 1개'],{reveal:true});
+    send(s,'tap','alert','app','알림 누르기');
+    send(s,'getMessages','app','server','새 메시지 조회',1,'violet');
+    send(s,'loadMessage','server','inbox','메시지 1개',2);
+  }
+  function sceneOf(step){
+    const s={ents:{},links:{}};
+    const scenes=[()=>plant(s,false),()=>plant(s,true),sleepCycle,power,saveNote,
+      ()=>sync(s,false),()=>sync(s,true),push,openMessage];
+    scenes[lesson.steps.indexOf(step)](s);
+    return s;
+  }
+  Stage.create({steps:lesson.steps,scene:sceneOf,types,pad:57});
+  return {sceneOf,dry,threshold,wet,check,cycle,awake,average,duration,shouldRun};
+})();
 </script>
 </body>
 </html>

@@ -4601,9 +4601,11 @@ const courseCatalog = {
           "id": "mobile",
           "title": "모바일과 임베디드",
           "titleEn": "Mobile and embedded",
-          "question": "배터리와 센서가 있는 작은 기기의 앱은 무엇이 다를까?",
-          "format": "실험",
-          "requires": [],
+          "question": "화분 기계와 휴대폰은 전기와 연결이 부족할 때 어떻게 일을 계속할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "platforms/webapp"
+          ],
           "page": "platforms/mobile.html"
         }
       ]

@@ -5236,7 +5236,7 @@ const courseCatalog = {
           "title": "확률 보정과 신뢰도 곡선",
           "titleEn": "Probability calibration and reliability",
           "question": "0.8로 예측한 고장들이 실제로 얼마나 자주 고장 나야 확률을 믿을까요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "ai/threshold-precision-recall"
           ],

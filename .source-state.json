@@ -14,6 +14,7 @@
     "ai/two-sensor-alert": "cd43d4ffbe43dc5159f3cd321ce5e4d60b89a06a",
     "algorithms/complexity": "e4eaf1cda2ecd6c41a152a31d061d5fda723583a",
     "algorithms/linked": "a04b1b8869e605ae8eaafe7fadc06497493f848d",
+    "algorithms/sorting": "3cc181a9aa7ee309dbada81fe4e9a34eb572cc68",
     "algorithms/stackqueue": "e12b01687df757431e09e391f976db7f4073cd57",
     "computer-architecture/adder": "3bdee9a7a1f4097578b48c169295be8c071b4a34",
     "computer-architecture/alu": "5e3001a2909e9710d55c18320b44534762f7e451",
@@ -53,5 +54,5 @@
     "software-engineering/debugging": "b35116d13d94bdb0bb3cf2b5d423e26ae06235c6",
     "software-engineering/devtools": "a99bd273f128a93c5a6bcbba297cc3a8e3f113be"
   },
-  "source_tip": "cd43d4ffbe43dc5159f3cd321ce5e4d60b89a06a"
+  "source_tip": "3cc181a9aa7ee309dbada81fe4e9a34eb572cc68"
 }

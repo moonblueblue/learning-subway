@@ -3757,9 +3757,13 @@ const courseCatalog = {
           "id": "hash",
           "title": "해시 테이블",
           "titleEn": "Hash tables",
-          "question": "이름 하나로 값을 어떻게 한 번에 찾을까?",
-          "format": "실험",
-          "requires": [],
+          "question": "이름 하나로, 그 이름이 든 칸을 어떻게 한 번에 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "algorithms/complexity",
+            "programming/collections",
+            "math/modular"
+          ],
           "page": "algorithms/hash.html"
         },
         {

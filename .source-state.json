@@ -24,7 +24,7 @@
     "ai/neural": "7199d901a06715534786f1a988daa3c9927e3cc9",
     "ai/new-photo-errors": "af7c17a2af6177bce6581f6ae4b77e97e5f9fdda",
     "ai/observations-features-labels": "7fc06a5a9b1966dd041b48af78de79a9270888bc",
-    "ai/photo-search": "9f9d4fe87bbf0ed3f07e7d6042073a3f10094c0f",
+    "ai/photo-search": "a25d2d9d92a9254344122735b0fca9184627fb88",
     "ai/prediction-row": "4996e059a71ec90a51480663d6381d9720e2507c",
     "ai/probability-calibration": "16d1c988c7ac48ff97017437f59fcc063478566f",
     "ai/regression-classification": "a50644ee1f4fdd726c003a504080d361153ccf7c",
@@ -125,5 +125,5 @@
     "system-design/replication": "f39401f5d81e10e1580e0e538f4b87e359b1b888",
     "system-design/sharding": "66a1f45ad5f11020bd073f5afeb97dd8d08b3ae5"
   },
-  "source_tip": "4766722189800fd013cbb096f34624abb23091e0"
+  "source_tip": "a25d2d9d92a9254344122735b0fca9184627fb88"
 }

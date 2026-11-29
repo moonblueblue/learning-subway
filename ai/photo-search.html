@@ -18,8 +18,8 @@
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=524b72385cba4a3c"></script>
-<script defer blocking="render" src="./photo-search.en.js?v=e1220a2fdb45416f"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=fddf2b7154b4efdc"></script>
+<script defer blocking="render" src="./photo-search.en.js?v=8a9bab370bb701db"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
 <script defer blocking="render" src="../shared/course.js?v=8402fac536dba3d6"></script>
 </head>
@@ -90,7 +90,7 @@ const lesson = {
     title: '컴퓨터가 고양이 사진으로 두 장을 골랐습니다',
     body: '사진 세 장을 주고 고양이를 찾게 했더니 화면에 1번과 2번이 나왔습니다. 아무도 고양이가 어떻게 생겼는지 적어 주지 않았습니다. 컴퓨터는 어떻게 골랐을까요?',
     takeaway: '왼쪽 아래 사진 세 장이 컴퓨터로 들어가고, 오른쪽 위 화면에는 1과 2만 나옵니다.',
-    chips: [['넣은 것', '사진 1·2·3'], ['컴퓨터 제안', '1, 2'], ['사람 확인', '아직']],
+    chips: [['넣은 것', '사진 1·2·3'], ['컴퓨터가 고른 것', '1, 2'], ['사람 확인', '아직']],
     scene: {layout: 'photos', hidden: true},
     description: '왼쪽 아래 새 사진 1 고양이, 2 바퀴 달린 고양이 장난감, 3 개가 가운데 컴퓨터로 들어갑니다. 컴퓨터가 맡은 일은 가려져 있고, 오른쪽 위 화면에 1과 2가 나옵니다.'
   },
@@ -99,10 +99,10 @@ const lesson = {
     label: '예시와 정답', role: '해 보기',
     title: '먼저 사람이 정답 붙인 예시를 보여 줬습니다',
     body: '사진을 고르기 전에 사람이 예시 사진 두 장에 정답을 붙였습니다. A는 고양이가 맞고, B는 개라서 아닙니다. 컴퓨터는 사진과 정답을 함께 받습니다.',
-    takeaway: '정답 ○와 ×는 사람에게서 와서 예시 판에 붙고, 그 판에서 컴퓨터로 들어갑니다.',
-    chips: [['넣은 것', '예시 A·B'], ['컴퓨터 제안', '없음'], ['사람 확인', 'A ○ · B ×']],
+    takeaway: '오른쪽 사람에게서 정답이 오른쪽 아래 예시 판으로 가 ○와 ×가 붙고, 그 판에서 컴퓨터로 들어갑니다.',
+    chips: [['넣은 것', '예시 A·B'], ['컴퓨터가 고른 것', '없음'], ['사람 확인', 'A ○ · B ×']],
     scene: {layout: 'teach'},
-    description: '왼쪽 아래 사람에게서 정답이 예시 판으로 가서 A 고양이에 ○, B 개에 ×가 붙습니다. 예시 판에서 가운데 컴퓨터로 사진과 정답이 들어갑니다.'
+    description: '1단계 장면 그대로, 오른쪽 사람에게서 정답이 오른쪽 아래 예시 판으로 가서 A 고양이에 ○, B 개에 ×가 붙습니다. 예시 판에서 가운데 컴퓨터로 사진과 정답이 들어갑니다.'
   },
   {
     figure: {custom: true},
@@ -110,7 +110,7 @@ const lesson = {
     title: '예시로 배운 기준으로 새 사진을 고릅니다',
     body: "1단계의 컴퓨터가 맡은 일은 '고양이 찾기'였습니다. 예시에서 찾은 기준을 처음 보는 사진 1, 2, 3에 적용해 1과 2를 내놓습니다. 컴퓨터가 내놓은 이 답을 제안이라고 합니다.",
     takeaway: "1단계와 같은 자리에서 '?'가 '고양이 찾기'로 바뀌었고, 화면에는 여전히 1과 2만 있습니다.",
-    chips: [['넣은 것', '사진 1·2·3'], ['컴퓨터 제안', '1, 2'], ['사람 확인', '아직']],
+    chips: [['넣은 것', '사진 1·2·3'], ['컴퓨터가 고른 것', '1, 2'], ['사람 확인', '아직']],
     scene: {layout: 'photos'},
     description: "왼쪽 아래 새 사진 1, 2, 3이 가운데 '고양이 찾기' 컴퓨터로 들어가고, 오른쪽 위 화면에 제안 1과 2가 나옵니다. 3은 화면에 없습니다."
   },
@@ -120,31 +120,31 @@ const lesson = {
     title: '컴퓨터는 제안하고, 사람이 확인합니다',
     body: '화면의 제안 1, 2를 사람이 열어 봅니다. 1은 고양이가 맞지만 2는 바퀴 달린 고양이 장난감입니다. 제안이 맞는지는 사람이 확인해야 압니다.',
     takeaway: '사람에게서 화면으로 확인이 가고, 사진 1에는 초록 ○, 사진 2에는 빨강 ×가 붙습니다.',
-    chips: [['넣은 것', '사진 1·2·3'], ['컴퓨터 제안', '1, 2'], ['사람 확인', '1 ○ · 2 ×']],
+    chips: [['넣은 것', '사진 1·2·3'], ['컴퓨터가 고른 것', '1, 2'], ['사람 확인', '1 ○ · 2 ×']],
     scene: {layout: 'photos', check: true},
-    description: "왼쪽 아래 새 사진 1, 2, 3이 '고양이 찾기' 컴퓨터를 거쳐 화면에 제안 1, 2로 나오고, 오른쪽 사람이 화면의 1 고양이에 ○, 2 장난감에 ×를 붙입니다."
+    description: "왼쪽 아래 새 사진 1, 2, 3이 '고양이 찾기' 컴퓨터를 거쳐 화면에 제안 1, 2로 나오고, 화면 오른쪽 사람이 화면의 1 고양이에 ○, 2 장난감에 ×를 붙입니다."
   },
   {
     figure: {custom: true},
     label: '음성 자막', role: '사례',
     title: '녹음에서도 컴퓨터가 제안하고 사람이 고칩니다',
     body: "이번에는 녹음을 주고 자막을 쓰게 합니다. 컴퓨터는 '배 사 와'라고 제안했지만, 말한 사람은 '빵 사 와'라고 했습니다. 사진이 녹음으로 바뀌어도 제안과 확인은 같습니다.",
-    takeaway: "컴퓨터가 쓴 '배 사 와'에는 ×, 그 아래 사람이 고친 '빵 사 와'에는 ○가 붙습니다. 첫 낱말이 다릅니다.",
-    chips: [['넣은 것', '녹음'], ['컴퓨터 제안', '배 사 와'], ['사람 확인', '빵 사 와']],
+    takeaway: "화면에서 컴퓨터가 쓴 '배 사 와'에는 ×, 그 아래 사람이 고친 '빵 사 와'에는 ○가 붙습니다.",
+    chips: [['넣은 것', '녹음'], ['컴퓨터가 고른 것', '배 사 와'], ['사람 확인', '빵 사 와']],
     scene: {layout: 'voice', check: true},
-    description: "왼쪽 아래 녹음기에서 녹음이 '자막 쓰기' 컴퓨터로 들어가고, 화면에 '배 사 와'가 나옵니다. 오른쪽 사람이 그 자막에 ×를 붙이고, 아래에 '빵 사 와'를 ○로 적습니다."
+    description: "왼쪽 아래 마이크에서 녹음이 '자막 쓰기' 컴퓨터로 들어가고, 화면에 '배 사 와'가 나옵니다. 오른쪽 사람이 그 자막에 ×를 붙이고, 아래에 '빵 사 와'를 ○로 적습니다."
   },
   {
     figure: {custom: true},
     label: '이름 붙이기', role: '정리',
     title: '예시로 배우고, 제안하고, 확인합니다',
     body: '정답 붙은 예시에서 기준을 찾는 방법이 머신러닝입니다. 그렇게 만든 프로그램처럼 사람이 하던 판단을 돕는 프로그램을 AI라고 합니다. AI는 제안하고, 맞는지는 사람이 확인합니다.',
-    takeaway: '예시, 컴퓨터, 사람에 붙은 청록 이름을 길을 따라 차례로 읽어 보세요.',
-    chips: [['넣은 것', '예시 · 사진'], ['AI 제안', '1, 2'], ['사람 확인', '1 ○ · 2 ×']],
+    takeaway: '예시, 컴퓨터, 화면, 사람에 붙은 청록 이름을 길을 따라 차례로 읽어 보세요.',
+    chips: [['넣은 것', '예시 · 사진'], ['AI의 제안', '1, 2'], ['사람 확인', '1 ○ · 2 ×']],
     scene: {layout: 'recap', check: true,
-      region: ['AI', '제안하는 프로그램'], terms: {examples: '머신러닝', person: '확인'},
+      region: ['AI', '제안하는 프로그램'], terms: {examples: '머신러닝', person: '확인', monitor: '제안'},
       memo: ['AI가 제안 + 사람이 확인']},
-    description: '왼쪽 아래 새 사진과 오른쪽 아래 정답 붙인 예시가 가운데 컴퓨터로 들어가고, 화면의 제안 1, 2를 오른쪽 사람이 1 ○, 2 ×로 확인합니다. 예시에 머신러닝, 컴퓨터에 AI, 사람에 확인이라는 이름이 붙습니다.'
+    description: '왼쪽 아래 새 사진과 오른쪽 아래 정답 붙인 예시가 가운데 컴퓨터로 들어가고, 화면의 제안 1, 2를 오른쪽 사람이 1 ○, 2 ×로 확인합니다. 예시에 머신러닝, 컴퓨터 위에 AI, 화면에 제안, 사람에 확인이라는 청록 이름이 붙습니다.'
   }
   ]
 };
@@ -208,7 +208,7 @@ function photoArt(parent, s, kind) {
 
 // A card lying on the floor with photos standing up on it, each with its number at the upper left. Photos are
 // drawn upright so the animals read at a glance. w along x, in floor units.
-const CARD = {d: 3.4, h: 5}, PHOTO = 32, SLOT = 3.3, FRONT = -.8;
+const CARD = {d: 3.4, h: 5}, PHOTO = 30, SLOT = 3.4, FRONT = -.8;
 function card(g, photos, w) {
   block(g, 0, 0, {w, d: CARD.d, h: CARD.h, color: 'paper', r: 5});
   return photos.map((photo, i) => {
@@ -274,8 +274,8 @@ const types = {
       });
       // In the recap the name carries the method's name as its second line.
       // In the recap the method's name takes the place of the card's name: learning from these examples.
-      if (e.term) pill(g, ...plus(P(0, -CARD.d / 2), -46, 34), e.term, {sub: '예시로 배우기', tone: 'teal', size: 14.5});
-      else pill(g, ...plus(P(EXAMPLES_W / 2, -CARD.d / 2), 4, 22), '정답 붙인 예시', {align: 'left'});
+      if (e.term) pill(g, ...plus(P(-EXAMPLES_W / 2, -CARD.d / 2), -4, 24), e.term, {sub: '예시로 배우기', tone: 'teal', size: 14.5, align: 'right'});
+      else pill(g, ...plus(P(-EXAMPLES_W / 2, -CARD.d / 2), -4, 22), '정답 붙인 예시', {align: 'right'});
     },
   },
 
@@ -293,7 +293,7 @@ const types = {
       [12, 19].forEach(r => [1, -1].forEach(side => make('path', {
         d: `M${x + side * r} ${y - r * .7} Q${x + side * r * 1.45} ${y} ${x + side * r} ${y + r * .7}`,
         fill: 'none', stroke: '#c07a1e', 'stroke-width': 2.2, 'stroke-linecap': 'round'}, g)));
-      pill(g, ...plus(P(-1.6, -1.6), -6, 22), '녹음', {align: 'right'});
+      pill(g, ...plus(P(-1.6, -1.6), -6, 22), '마이크', {align: 'right'});
     },
   },
 
@@ -310,6 +310,7 @@ const types = {
       Stage.objects.screen.draw(scaled, {});
       const glass = make('g', {transform: faceMatrix(0, -.225, 46)}, scaled);
       const face = e.known ? glass : Stage.result(glass);
+      if (e.blank) { pill(g, ...plus(P(2.5 * MONITOR, 0, 66 * MONITOR), 16, 6), '화면', {align: 'left'}); return; }
       const ink = make('g', {transform: `scale(${(1 / MONITOR).toFixed(4)})`}, face);
       const marks = make('g', {transform: `scale(${(1 / MONITOR).toFixed(4)})`}, Stage.result(glass));
       if (e.caption) {
@@ -327,10 +328,11 @@ const types = {
           make('circle', {cx: x - 18, cy: 15, r: 8.5, fill: '#e7ddf5', stroke: VIOLET, 'stroke-width': 1.6}, ink);
           text(ink, x - 18, 20, photo.id, 14.5, {fill: VIOLET, mark: 'suggested-id'});
           // The person's mark sits beside the photo, not on it.
-          if (e.checked) mark(marks, x + 20, 10, photo.id === '1', 15);
+          if (e.checked) mark(marks, x - 4, -19, photo.id === '1', 15);  // just above its photo, clear of the numbers and the drawing
         });
       }
-      pill(g, ...plus(P(2.5 * MONITOR, 0, 66 * MONITOR), 16, 6), '컴퓨터의 제안', {align: 'left', tone: 'violet'});
+      if (e.term) pill(g, ...plus(P(2.5 * MONITOR, 0, 66 * MONITOR), 22, 14), '화면', {align: 'left', sub: e.term, tone: 'teal', size: 14.5});
+      else pill(g, ...plus(P(2.5 * MONITOR, 0, 66 * MONITOR), 16, 6), '화면', {align: 'left'});
     },
   },
 
@@ -340,47 +342,56 @@ const types = {
     outlines: e => [boxOutline(e.x, e.y, PERSON.w, PERSON.w, PERSON.h)],
     draw(g, e) {
       standingPerson(g);
-      pill(g, ...plus(P(PERSON.w / 2, -PERSON.w / 2), 6, e.term ? 30 : 22), '사람', {align: 'left', sub: e.term, tone: e.term ? 'teal' : 'paper', size: e.term ? 14.5 : 13.5});
+      pill(g, ...plus(P(-PERSON.w / 2, -PERSON.w / 2), -10, e.term ? 38 : 22), '사람', {align: 'right', sub: e.term, tone: e.term ? 'teal' : 'paper', size: e.term ? 14.5 : 13.5});
     },
   },
 };
 
-// Places in floor units. The photos come from the lower left, the computer stands in the middle, the monitor with
-// the suggestion at the upper right, and the person who checks it stands to the monitor's right.
-const AT = {album: [0, -10.5], examples: [11, 0], teacher: [0, -19],
-  computer: [0, 0], monitor: [0, 9.5], person: [8, 9.5]};
-const JUNCTION = 5.5;
-// Into the computer along the floor axes: up from the card, across to the computer's line, then in.
-const intoComputer = (a, b) => Math.abs(b.x - a.x) < .02 ? [] : [[a.x, a.y + JUNCTION], [b.x, a.y + JUNCTION]];
+// Places in floor units, one layout for every step (guide 4.1): the photos at the lower left, the computer in the
+// middle and the monitor at the upper right on one floor line (x = 0), the labelled examples level with the computer
+// at its right (y = 0), the person level with the monitor at its right (y = 12). Every line runs along the floor axes
+// (guide 4.4): the examples go straight along y = 0 into the computer's side, the person's check straight along
+// y = 12 into the monitor's side, and the person's answers go along y = 12 to x = 14 and turn down to the examples.
+const AT = {album: [0, -10.5], examples: [14, 0], computer: [0, 0], monitor: [0, 12], person: [10, 12]};
 const at = (name, extra) => ({x: AT[name][0], y: AT[name][1], ...extra});
+const sideways = point => () => [point];
 
 function sceneOf(step) {
   const s = step.scene;
   const ents = {}, links = {};
-  if (s.layout === 'teach') {
-    ents.person = {type: 'person', ...at('teacher')};
-    // While teaching, the examples stand where the photos to sort will stand: on the main path into the computer.
-    ents.examples = {type: 'examples', ...at('album')};
-    ents.computer = {type: 'computer', ...at('computer'), tag: '예시 보기'};
-    links.answers = {from: 'person', to: 'examples', carry: {value: '정답', tone: 'green'}, phase: 0};
-    links.examples = {from: 'examples', to: 'computer', carry: {value: 'A ○ · B ×', tone: 'amber'}, phase: 1};
+  const voice = s.layout === 'voice', recap = s.layout === 'recap', teach = s.layout === 'teach';
+  ents.input = voice ? {type: 'recorder', ...at('album')} : {type: 'album', ...at('album')};
+  const tag = recap ? undefined : teach ? '예시 보기' : voice ? '자막 쓰기' : '고양이 찾기';
+  ents.computer = {type: 'computer', ...at('computer'), tag, hidden: Boolean(s.hidden)};
+  ents.monitor = {type: 'monitor', ...at('monitor'), caption: voice ? '배 사 와' : null, checked: Boolean(s.check), known: Boolean(s.check), blank: teach, term: s.terms?.monitor};
+  if (teach) {
+    // Before sorting: a person labels the examples, and the examples go into the computer. The photos wait.
+    ents.examples = {type: 'examples', ...at('examples')};
+    ents.person = {type: 'person', ...at('person')};
+    links.answers = {from: 'person', to: 'examples', via: sideways([14, 12]), carry: {value: '정답', tone: 'green'}, phase: 0};
+    links.examples = {from: 'examples', to: 'computer', via: undefined, carry: {value: 'A ○ · B ×', tone: 'amber'}, phase: 1};
+    links.input = {from: 'input', to: 'computer', waiting: true};
+    links.suggest = {from: 'computer', to: 'monitor', waiting: true};
     return {ents, links, memo: null};
   }
-  const voice = s.layout === 'voice', recap = s.layout === 'recap';
-  ents.input = voice ? {type: 'recorder', ...at('album')} : {type: 'album', ...at('album')};
-  // In the recap the computer's own pill names what it is: the AI, a program that suggests.
-  ents.computer = {type: 'computer', ...at('computer'), tag: recap ? 'AI · 제안하는 프로그램' : voice ? '자막 쓰기' : '고양이 찾기', hidden: Boolean(s.hidden)};
-  ents.monitor = {type: 'monitor', ...at('monitor'), caption: voice ? '배 사 와' : null, checked: Boolean(s.check), known: Boolean(s.check)};
-  links.input = {from: 'input', to: 'computer', via: intoComputer, carry: {value: voice ? '녹음' : '사진 1·2·3', tone: 'amber'}, phase: 0};
-  links.suggest = {from: 'computer', to: 'monitor', carry: {value: voice ? '배 사 와' : '1, 2', tone: 'violet'}, phase: 1};
+  links.input = {from: 'input', to: 'computer', carry: {value: voice ? '녹음' : '사진 1·2·3', tone: 'amber'}, phase: recap ? 1 : 0};
+  links.suggest = {from: 'computer', to: 'monitor', carry: {value: voice ? '배 사 와' : '1, 2', tone: 'violet'}, phase: recap ? 2 : 1};
+  if (!voice && !s.hidden) {
+    // The computer learned from the examples: they stay beside it, joined by a plain line.
+    ents.examples = {type: 'examples', ...at('examples'), revealOnArrival: false, term: s.terms?.examples};
+    links.examples = recap
+      ? {from: 'examples', to: 'computer', via: undefined, carry: {value: 'A ○ · B ×', tone: 'amber'}, phase: 0}
+      : {from: 'examples', to: 'computer', via: undefined, reference: true};
+  }
   if (s.check) {
     // The person looks at the suggestion and puts their check on it: ○ where it is right, × where it is not.
     ents.person = {type: 'person', ...at('person'), term: s.terms?.person};
-    links.check = {from: 'person', to: 'monitor', carry: {value: voice ? '빵 사 와' : '○ ×', tone: 'green'}, phase: 2};
+    links.check = {from: 'person', to: 'monitor', carry: {value: voice ? '빵 사 와' : '○ ×', tone: 'green'}, phase: recap ? 3 : 2};
   }
   if (recap) {
-    ents.examples = {type: 'examples', ...at('examples'), revealOnArrival: false, term: s.terms.examples};
-    links.examples = {from: 'examples', to: 'computer', carry: {value: 'A ○ · B ×', tone: 'amber'}, phase: 0};
+    // The AI's name goes where the computer's job was: over the computer.
+    const [x, y] = P(...AT.computer);
+    ents.aiName = {type: 'region', x: 0, y: 0, at: [x, y - 100], text: s.region[0], sub: s.region[1], align: 'center'};
   }
   return {ents, links, memo: s.memo ?? null};
 }

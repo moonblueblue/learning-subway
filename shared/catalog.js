@@ -4458,10 +4458,12 @@ const courseCatalog = {
         {
           "id": "indexing",
           "title": "인덱스",
-          "titleEn": "Indexes",
-          "question": "데이터가 백만 개여도 한 줄을 빨리 찾는 방법은 무엇일까?",
-          "format": "실험",
-          "requires": [],
+          "titleEn": "Index",
+          "question": "같은 이메일을 백만 행에서 빨리 찾으려면 왜 따로 적어 둔 목록이 필요할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "database/sql"
+          ],
           "page": "database/indexing.html"
         },
         {

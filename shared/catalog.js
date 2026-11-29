@@ -4556,8 +4556,8 @@ const courseCatalog = {
           "id": "interface",
           "title": "사람과 인터페이스",
           "titleEn": "People and interfaces",
-          "question": "사람이 헷갈리지 않는 화면은 무엇이 다를까?",
-          "format": "실습",
+          "question": "화면에서 어디를 누르고, 누른 뒤에는 무엇을 해야 할지 어떻게 알 수 있을까요?",
+          "format": "단계 그림",
           "requires": [],
           "page": "hci/interface.html"
         },

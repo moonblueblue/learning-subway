@@ -6,6 +6,7 @@
     "computing-basics/compress": "9904ffd44ef0c05c891dc2881f6116195c7d0051",
     "computing-basics/computer": "6b13430189c4fbb931f42ada55ccfea85a20f3ce",
     "computing-basics/computer-tasks": "452ba9258dcd253d92b904653e81ae9cd978952b",
+    "computing-basics/internet": "e118aa7c19cc49651287d8ed35557d4e899b2687",
     "computing-basics/media": "9a0af6fe09b1ba327cfc5bbfb382bc50de33e2ff",
     "computing-basics/repeatable-instructions": "75c3f9df542c5a230b27888ceca96ed819be8c3e",
     "computing-basics/search": "4191c6a79db0c82992f7dfcef915a9d381548eaf",
@@ -25,5 +26,5 @@
     "programming/stack": "6a3a68f632c178a93a4947be5679e79d436cba8c",
     "programming/variables": "8291a9110901af3e6035bf8a33dcff9aa2b0a123"
   },
-  "source_tip": "9904ffd44ef0c05c891dc2881f6116195c7d0051"
+  "source_tip": "e118aa7c19cc49651287d8ed35557d4e899b2687"
 }

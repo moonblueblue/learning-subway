@@ -3313,7 +3313,7 @@ const courseCatalog = {
           "title": "인터넷의 큰 그림",
           "titleEn": "The internet at a glance",
           "question": "메시지 하나는 어떻게 지구 반대편까지 갈까?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [],
           "page": "computing-basics/internet.html"
         },

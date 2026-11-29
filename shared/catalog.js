@@ -4187,9 +4187,12 @@ const courseCatalog = {
           "id": "kernel",
           "title": "운영체제 커널",
           "titleEn": "The operating system kernel",
-          "question": "전원을 켜면 운영체제는 어떻게 일을 시작할까?",
-          "format": "실험",
-          "requires": [],
+          "question": "전원을 켜면 운영체제는 어떻게 일을 시작할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "os/restart-and-storage",
+            "computing-basics/computer"
+          ],
           "page": "os/kernel.html"
         },
         {

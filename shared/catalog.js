@@ -4387,9 +4387,12 @@ const courseCatalog = {
           "id": "routing",
           "title": "IP와 라우팅",
           "titleEn": "IP and routing",
-          "question": "패킷은 수많은 길 중에서 어떻게 다음 길을 고를까?",
-          "format": "실험",
-          "requires": [],
+          "question": "길이 끊겼을 때 같은 목적지로 가는 다음 라우터는 어떻게 바뀔까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/layers",
+            "algorithms/shortest"
+          ],
           "page": "network/routing.html"
         },
         {

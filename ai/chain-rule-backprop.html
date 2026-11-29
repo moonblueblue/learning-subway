@@ -4,342 +4,257 @@
 <meta charset="utf-8">
 <script src="../shared/device-access.js?v=1f73c765843f36b1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="하나의 손실에서 앞 가중치와 뒤 편향까지 변화율을 어떻게 되돌려 보낼까요?">
-<title>연쇄법칙과 역전파 · T27</title>
-<link rel="stylesheet" href="../shared/reading-lesson.css">
+<meta name="description" content="여러 계산을 거친 손실에서, 앞쪽 손잡이 w와 b의 변화율은 어떻게 되돌려 구할까요?">
+<title>연쇄법칙과 역전파</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
+<script src="../shared/stage/stage-objects.js?v=f41e9044a6946217"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=d9c4c7ece46ac390">
-<script src="../shared/engine.js?v=fc4c2853ab27cdf0"></script>
-<script defer blocking="render" src="../shared/catalog.js"></script>
-<script defer blocking="render" src="./chain-rule-backprop.en.js"></script>
-<script defer blocking="render" src="../shared/i18n.js"></script>
-<script defer blocking="render" src="../shared/course.js?v=09b179d99f959295"></script>
+<link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=1ed2d9c780e6ce85">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=84426cdd7b70653b"></script>
+<script defer blocking="render" src="./chain-rule-backprop.en.js?v=56b408fc72edadf5"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
+<script defer blocking="render" src="../shared/course.js?v=8402fac536dba3d6"></script>
 </head>
 <body>
 <main class="shell">
-  <header><p class="eyebrow">AI 공통 본선 · T27</p><h1>연쇄법칙과 역전파</h1><p>하나의 손실에서 앞 가중치와 뒤 편향까지 변화율을 어떻게 되돌려 보낼까요?</p></header>
+  <header>
+    <p class="eyebrow">1장 일반화</p>
+    <h1>연쇄법칙과 역전파</h1>
+    <p>여러 계산을 거친 손실에서, 앞쪽 손잡이 w와 b의 변화율은 어떻게 되돌려 구할까요?</p>
+  </header>
   <div class="workspace">
     <div>
       <section class="panel" aria-labelledby="stage-heading">
-        <div class="stage-top"><h2 id="stage-heading">계산과 판단</h2></div>
-        <div class="stage"><svg id="scene" viewBox="0 0 620 280" role="img" aria-labelledby="scene-title scene-desc"><title id="scene-title">연쇄법칙과 역전파</title><desc id="scene-desc"></desc></svg></div>
+        <div class="stage-top"><h2 id="stage-heading">앞으로 계산하고 뒤로 되돌리기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">앞으로 계산하고 뒤로 되돌리기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
         <div class="controls"></div>
         <nav class="timeline" aria-labelledby="timeline-heading">
           <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
           <ol class="steps" id="steps"></ol>
         </nav>
       </section>
-      <div class="hands-on">
-        <p class="try"><strong>다른 입력으로 확인</strong></p>
-        <p id="prompt" class="try"></p>
-        <p id="feedback" class="readout" role="status"></p>
-        <div id="choices"></div>
-
-      </div>
     </div>
     <section class="panel explanation" aria-labelledby="step-title">
-      <h2 id="step-title"></h2><p id="body"></p>
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
       <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
-      <nav class="navigation" aria-label="이전 및 다음 단계"><button class="action" id="prev" type="button">이전 단계</button><button class="action primary" id="next" type="button">다음 단계</button></nav>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
     </section>
   </div>
-  <div class="sr-only" id="announcement" role="status"></div>
+  <div id="announcement" class="sr-only" role="status"></div>
 </main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
-const lesson = [
+// x = 3, y = 10, w = 2, b = 1. Forward: u = w·x = 6, ŷ = u + b = 7, e = ŷ − y = −3, L = e² = 9. Backward: dL/de = 2e = −6,
+// ×1 through ŷ = u + b and e = ŷ − y, so −6 reaches u and b; u = w·x gives w ×x = ×3: dL/dw = −18, dL/db = −6. One step
+// with learning rate 0.05: w = 2.9, b = 1.3, and forward again L = 0. With x = 0, w's local rate is ×0.
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  question: '여러 계산을 거친 손실에서, 앞쪽 손잡이 w와 b의 변화율은 어떻게 되돌려 구할까요?',
+  terms: [
+    {term: '순전파', meaning: '입력과 손잡이에서 출발해 계산 칸을 차례로 지나 손실까지 가는 계산', step: 1},
+    {term: '국소 변화율', meaning: '한 계산 칸에서, 들어온 값이 조금 바뀔 때 나가는 값이 바뀌는 비율. u = w·x에서 w 쪽은 x', step: 2},
+    {term: '역전파', meaning: '손실에서 출발해 칸마다 국소 변화율을 곱하며 거꾸로 돌아가 앞쪽 손잡이의 변화율을 구하는 계산', step: 2}
+  ],
+  steps: [
   {
-    "label": "순전파",
-    "title": "입력에서 예측과 손실까지 순서대로 계산합니다",
-    "body": "먼저 u=wx=6이고 예측은 u+b=7입니다. 정답 10을 빼 오차 −3을 얻고 제곱한 손실은 9입니다. 중간값은 역방향에서 기울기를 계산할 때 다시 읽습니다.",
-    "takeaway": "u=6, 예측 7, 오차 −3, 손실 9가 순서대로 이어집니다.",
-    "example": [
-      "w=2 · x=3 · b=1",
-      "6+1−10",
-      "(−3)² = 9"
-    ],
-    "readingDiagram": {
-      "nodes": [
-        [
-          "p144_0",
-          77,
-          144,
-          125,
-          59,
-          [
-            "곱 u",
-            "2×3 = 6"
-          ],
-          "plain"
-        ],
-        [
-          "p144_1",
-          232,
-          144,
-          125,
-          59,
-          [
-            "예측",
-            "6+1 = 7"
-          ],
-          "plain"
-        ],
-        [
-          "p144_2",
-          387,
-          144,
-          125,
-          59,
-          [
-            "오차 e",
-            "7−10 = −3"
-          ],
-          "plain"
-        ],
-        [
-          "p144_3",
-          542,
-          144,
-          125,
-          59,
-          [
-            "손실",
-            "(−3)² = 9"
-          ],
-          "active"
-        ]
-      ],
-      "edges": [
-        [
-          "p144_0",
-          "p144_1",
-          "active",
-          ""
-        ],
-        [
-          "p144_1",
-          "p144_2",
-          "active",
-          ""
-        ],
-        [
-          "p144_2",
-          "p144_3",
-          "active",
-          ""
-        ]
-      ],
-      "labels": [],
-      "bars": [],
-      "staticOnly": true,
-      "title": "순전파",
-      "description": "u=6, 예측 7, 오차 −3, 손실 9가 순서대로 이어집니다."
-    },
-    "quiz": [
-      "b만 2로 바꾸면 순전파의 새 손실은?",
-      "4",
-      "9",
-      "예측 8과 정답 10의 차이 −2를 제곱하면 4입니다."
-    ]
+    figure: {custom: true},
+    label: '앞으로', role: '문제',
+    title: '손실 9, w와 b는 얼마나 책임이 있을까요?',
+    body: '손잡이 w = 2, b = 1과 입력 x = 3, 정답 y = 10에서 계산 칸 넷을 차례로 지납니다. u = w·x = 6, ŷ = u + b = 7, e = ŷ − y = −3, L = e² = 9. 이렇게 앞으로 가는 계산을 순전파라고 합니다. 손실 9에 w와 b는 얼마씩 책임이 있을까요?',
+    takeaway: '왼쪽 아래 카드에서 오른쪽 위로 u 6, ŷ 7, e −3, L 9가 이어집니다.',
+    chips: [['손실', '9'], ['dL/dw', '?'], ['dL/db', '?']],
+    scene: {stage: 1},
+    description: '왼쪽 아래 손잡이와 입력 카드(w 2, x 3, b 1, y 10)에서 계산 칸 u, ŷ, e, L로 주황 값 6, 7, −3, 9가 차례로 갑니다.'
   },
   {
-    "label": "역방향 곱",
-    "title": "연쇄법칙은 경로의 국소 변화율을 곱합니다",
-    "body": "제곱에서 시작하면 dL/de=2e=−6입니다. 예측에 대한 오차의 변화율은 1, u와 b 각각에 대한 예측의 변화율도 1입니다. u에서 w로 가는 곱셈의 변화율은 x=3이므로 두 매개변수의 기울기는 −18과 −6입니다.",
-    "takeaway": "왼쪽부터 돌아온 −6이 u 쪽 ×3을 지나 −18, b 쪽 ×1에서는 −6 그대로입니다.",
-    "example": [
-      "dL/de = −6",
-      "−6×1×1×3 · −6×1×1",
-      "dw: −18 · db: −6"
-    ],
-    "readingDiagram": {
-      "nodes": [
-        [
-          "loss",
-          124,
-          147,
-          163,
-          59,
-          [
-            "dL/de = −6",
-            "e = −3"
-          ],
-          "plain"
-        ],
-        [
-          "pred",
-          312,
-          147,
-          125,
-          37,
-          [
-            "dL/dŷ = −6"
-          ],
-          "plain"
-        ],
-        [
-          "w",
-          509,
-          92,
-          144,
-          59,
-          [
-            "dL/dw = −18",
-            "u 경유"
-          ],
-          "active"
-        ],
-        [
-          "b",
-          509,
-          203,
-          144,
-          37,
-          [
-            "dL/db = −6"
-          ],
-          "active"
-        ]
-      ],
-      "edges": [
-        [
-          "loss",
-          "pred",
-          "active",
-          "×1",
-          0
-        ],
-        [
-          "pred",
-          "w",
-          "active",
-          "×1×3",
-          0
-        ],
-        [
-          "pred",
-          "b",
-          "active",
-          "×1",
-          0
-        ]
-      ],
-      "labels": [],
-      "bars": [],
-      "staticOnly": true,
-      "title": "역방향 곱",
-      "description": "왼쪽부터 돌아온 −6이 u 쪽 ×3을 지나 −18, b 쪽 ×1에서는 −6 그대로입니다."
-    },
-    "quiz": [
-      "입력 x만 0이면 u=wx에서 w로의 국소 변화율은?",
-      "0",
-      "3",
-      "곱의 국소 변화율 du/dw는 그 행의 입력 x입니다."
-    ]
+    figure: {custom: true},
+    label: '뒤로', role: '해 보기',
+    title: '손실 쪽에서 거꾸로 변화율을 보냅니다',
+    body: '이번에는 L 칸에서 거꾸로 갑니다. L = e²에서 e가 조금 바뀌면 L은 2e = −6배로 바뀝니다. e = ŷ − y와 ŷ = u + b는 들어온 값이 바뀐 만큼 그대로 바뀌니 ×1입니다. 칸마다의 이 비율을 국소 변화율이라고 합니다. −6은 ×1, ×1을 지나 u 칸까지 −6으로 돌아옵니다.',
+    takeaway: '보라 화살이 L → e → ŷ → u로 −6을 거꾸로 보내고, 칸마다 국소 변화율 ×1이 적혀 있습니다.',
+    chips: [['dL/de', '−6'], ['ŷ, e 칸', '×1'], ['u에 도착', '−6']],
+    scene: {stage: 2},
+    description: 'L 칸에서 e 칸으로 보라 −6이 가고, e와 ŷ 칸의 ×1을 지나 u 칸까지 −6이 거꾸로 돌아갑니다.'
   },
   {
-    "label": "같은 점에서 갱신",
-    "title": "두 기울기로 매개변수를 함께 바꾼 뒤 다시 예측합니다",
-    "body": "학습률 0.05를 사용해 w=2에서 2.9, b=1에서 1.3으로 갱신합니다. 두 기울기는 모두 원래 점에서 구합니다. 새 예측 2.9×3+1.3=10에서 이 관측의 손실은 0입니다.",
-    "takeaway": "두 줄의 새 w와 b가 같은 순전파로 모여 기존 손실 9를 0으로 바꿉니다.",
-    "example": [
-      "w=2 · b=1",
-      "−0.05×(−18, −6)",
-      "(w,b)=(2.9,1.3) · L=0"
-    ],
-    "readingDiagram": {
-      "nodes": [
-        [
-          "w",
-          126,
-          92,
-          182,
-          59,
-          [
-            "w: 2 → 2.9",
-            "−0.05×(−18)"
-          ],
-          "plain"
-        ],
-        [
-          "b",
-          126,
-          204,
-          182,
-          59,
-          [
-            "b: 1 → 1.3",
-            "−0.05×(−6)"
-          ],
-          "plain"
-        ],
-        [
-          "pred",
-          344,
-          147,
-          161,
-          59,
-          [
-            "새 예측",
-            "2.9×3+1.3 = 10"
-          ],
-          "plain"
-        ],
-        [
-          "out",
-          521,
-          147,
-          108,
-          37,
-          [
-            "L: 9 → 0"
-          ],
-          "active"
-        ]
-      ],
-      "edges": [
-        [
-          "w",
-          "pred",
-          "active",
-          "",
-          0
-        ],
-        [
-          "b",
-          "pred",
-          "active",
-          "",
-          0
-        ],
-        [
-          "pred",
-          "out",
-          "active",
-          "",
-          0
-        ]
-      ],
-      "labels": [],
-      "bars": [],
-      "staticOnly": true,
-      "title": "같은 점에서 갱신",
-      "description": "두 줄의 새 w와 b가 같은 순전파로 모여 기존 손실 9를 0으로 바꿉니다."
-    },
-    "quiz": [
-      "한 행의 손실이 0이면 다른 설비의 성능도 확인한 것일까요?",
-      "새 행에서 따로 평가",
-      "한 행으로 검증 완료",
-      "이 한 행에서는 정확하지만 다른 행의 손실은 관측하지 않았습니다."
-    ]
+    figure: {custom: true},
+    label: 'w와 b까지', role: '해 보기',
+    title: '갈림길에서 국소 변화율을 곱합니다',
+    body: 'u = w·x 칸에서 w 쪽 국소 변화율은 x = 3이라 −6 × 3 = −18이 w에 갑니다. ŷ = u + b 칸에서 b 쪽은 ×1이라 −6이 b에 갑니다. 손실에서 칸마다 국소 변화율을 곱하며 거꾸로 가는 이 계산을 역전파라고 합니다.',
+    takeaway: '손잡이 카드에 dL/dw = −18, dL/db = −6이 적힙니다.',
+    chips: [['손실', '9'], ['dL/dw', '−18'], ['dL/db', '−6']],
+    scene: {stage: 3},
+    description: 'u 칸에서 손잡이 카드로 −6 × 3 = −18이 보라 화살로 돌아가고, ŷ 칸에 b 쪽 ×1 → b: −6이 적히며 손잡이 카드에 dL/db −6이 나옵니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '한 번 갱신', role: '답',
+    title: '두 변화율로 고치면 손실이 0이 됩니다',
+    body: '학습률 0.05로 한 번 고칩니다. w = 2 − 0.05 × (−18) = 2.9, b = 1 − 0.05 × (−6) = 1.3. 다시 앞으로 계산하면 u = 8.7, ŷ = 10, e = 0, 손실 0입니다.',
+    takeaway: '손잡이 카드가 w 2.9, b 1.3이 되고, 칸들이 u 8.7, ŷ 10, e 0, L 0이 됩니다.',
+    chips: [['w', '2.9'], ['b', '1.3'], ['손실', '0']],
+    scene: {stage: 4},
+    description: '손잡이 카드가 w 2.9, b 1.3으로 바뀌고, 주황 값이 다시 u 8.7, ŷ 10, e 0, L 0으로 흐릅니다.'
+  },
+  {
+    figure: {custom: true},
+    label: 'x = 0', role: '사례',
+    title: '입력이 0이면 w에는 신호가 없습니다',
+    body: '입력이 x = 0이면 u = w·x 칸에서 w 쪽 국소 변화율이 0입니다. 뒤에서 얼마가 돌아와도 × 0이라 dL/dw = 0, w는 이번 갱신에서 움직이지 않습니다. b 쪽은 여전히 ×1입니다.',
+    takeaway: 'u 칸의 w 쪽이 ×0이고, 손잡이 카드의 dL/dw가 0입니다.',
+    chips: [['x', '0'], ['w 쪽', '×0'], ['dL/dw', '0']],
+    scene: {stage: 5},
+    description: '손잡이 카드의 x가 0이 되고, u 칸의 w 쪽 국소 변화율이 ×0, 손잡이 카드의 dL/dw가 0이 됩니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '이름 붙이기', role: '정리',
+    title: '순전파와 역전파',
+    body: '앞으로 계산해 손실을 구하는 것이 순전파, 손실에서 거꾸로 칸마다 국소 변화율을 곱해 앞쪽 손잡이의 변화율을 구하는 것이 역전파입니다. 이렇게 곱해 가는 규칙이 연쇄법칙입니다.',
+    takeaway: '주황 길, 칸의 ×값, 보라 길 옆 청록 이름을 봅니다.',
+    chips: [['순전파', '앞으로'], ['국소 변화율', '×3, ×1'], ['역전파', '뒤로 곱해 감']],
+    scene: {stage: 3, names: true, memo: ['뒤로 갈 때마다 그 칸의 국소 변화율을 곱한다']},
+    description: '주황 길에 순전파, u 칸의 ×3에 국소 변화율, 보라 길에 역전파라는 청록 이름이 붙습니다.'
   }
-];
-const slug = 'chain-rule-backprop';
-const byId = (id) => document.getElementById(id);
-const state = {index: -1, answers: new Map()};
-const feedbackMessages = ["✓ 맞았습니다.", "✗ 다시 생각해 보세요."];
+  ]
+};
 
+// ---- The figure ----------------------------------------------------------------------------------------------
+// Drawn on the shared stage (guide: docs/stage-lesson-guide.md). The knob card and the four step cards stand right on
+// the floor (no base). Colours: amber = values going forward, violet = rates coming back, red = the loss, teal = names.
+const {P, pill, boxOutline, make, INK} = Stage;
+const RED = '#a3352b', AMBER = '#8a5a00', MUTED = '#55625d', VIOLET = '#5b3f8c', TEAL = '#2b7a78';
+function text(parent, x, y, value, size, {fill = INK, weight = 850, anchor = 'middle', mark = null} = {}) {
+  make('text', {x, y, 'text-anchor': anchor, 'font-size': size, 'font-weight': weight, fill, 'data-answer': mark}, parent).textContent = value;
+}
+function sheet(g, width, height) {
+  const [x, y] = P(0, 0, 0);
+  const at = make('g', {transform: `translate(${x.toFixed(1)} ${(y - height / 2 - 2).toFixed(1)})`}, g);
+  make('rect', {x: -width / 2, y: -height / 2, width, height, rx: 4, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.3}, at);
+  return at;
+}
+const sheetOutline = (e, w, height) => [boxOutline(e.x, e.y, w, .3, height + 4)];
+
+const STEP = {w: 3, width: 104, height: 76};
+const KNOB = {w: 4.6, width: 166, height: 112};
+// The value each step shows: before (stages 1–3, 5) and after the update (stage 4); x = 0 only changes u's local rate.
+const VALUES = {u: ['u = w·x', '6', '8.7'], yhat: ['ŷ = u + b', '7', '10'], e: ['e = ŷ − y', '−3', '0'], L: ['L = e²', '9', '0']};
+const LOCAL = {u: '×3 (w 쪽)', yhat: '×1', e: '×1', L: '2e = −6'};
+const LOCAL_B = '×1 → b: −6';
+
+function stepType(key) {
+  return {
+    footprint: STEP.w + 1,
+    outlines: e => sheetOutline(e, STEP.w, STEP.height),
+    draw(g, e) {
+      const s = sheet(g, STEP.width, STEP.height), top = -STEP.height / 2;
+      const [formula, before, after] = VALUES[key];
+      text(s, 0, top + 22, formula, 15, {fill: MUTED});
+      const value = e.stage === 4 ? after : before;
+      text(e.stage === 4 ? Stage.result(s) : s, 0, top + 46, value, 18, {fill: key === 'L' ? RED : AMBER, mark: 'value'});
+      if (e.stage === 2 || e.stage === 3 || e.stage === 5) {
+        const local = key === 'u' && e.stage === 5 ? '×0 (w 쪽)' : key === 'yhat' && e.stage !== 2 ? LOCAL_B : LOCAL[key];
+        const at = (e.stage === 2 && key !== 'u') || (e.stage === 3 && (key === 'u' || key === 'yhat')) || (e.stage === 5 && key === 'u') ? Stage.result(s) : s;
+        if (key !== 'u' || e.stage !== 2) text(at, 0, top + 68, local, 14.5, {fill: VIOLET, mark: 'local'});
+      }
+      pill(s, 0, -STEP.height / 2 - 16, key === 'yhat' ? 'ŷ' : key, {size: 14.5});
+    },
+  };
+}
+
+const types = {
+  knobs: {
+    footprint: KNOB.w + 1,
+    outlines: e => sheetOutline(e, KNOB.w, KNOB.height),
+    draw(g, e) {
+      const s = sheet(g, KNOB.width, KNOB.height), top = -KNOB.height / 2;
+      const updated = e.stage === 4, x0 = e.stage === 5;
+      const rows = [['w', updated ? '2.9' : '2'], ['x', x0 ? '0' : '3'], ['b', updated ? '1.3' : '1'], ['y', '10']];
+      rows.forEach(([name, value], i) => {
+        const y = top + 24 + i * 22;
+        const changed = (updated && (name === 'w' || name === 'b')) || (x0 && name === 'x');
+        text(s, -KNOB.width / 2 + 12, y, name, 15, {fill: MUTED, anchor: 'start'});
+        text(changed ? Stage.result(s) : s, -KNOB.width / 2 + 62, y, value, 15.5, {fill: changed ? AMBER : INK, anchor: 'end'});
+      });
+      if (e.stage === 3 || e.stage === 5) {
+        const at = Stage.result(s);
+        text(at, KNOB.width / 2 - 10, top + 24, `dL/dw ${e.stage === 5 ? '0' : '−18'}`, 14.5, {fill: VIOLET, anchor: 'end', mark: 'grad'});
+        text(at, KNOB.width / 2 - 10, top + 68, 'dL/db −6', 14.5, {fill: VIOLET, anchor: 'end', mark: 'grad'});
+      }
+      pill(s, 0, -KNOB.height / 2 - 16, '손잡이와 입력', {size: 14.5});
+    },
+  },
+  u: stepType('u'), yhat: stepType('yhat'), e: stepType('e'), L: stepType('L'),
+};
+
+// Places in floor units: the knob card at the left and the four steps in a level row to the right, in the order the
+// forward pass runs. Level, so the arrows meet each card's foot from the side in both directions.
+const AT = {knobs: [-6.14, -14.71], u: [-0.71, -9.29], yhat: [3.79, -4.79], e: [8.29, -0.29], L: [12.79, 4.21]};
+
+function sceneOf(step) {
+  const s = step.scene;
+  const at = name => ({x: AT[name][0], y: AT[name][1]});
+  const names = !!s.names, st = s.stage;
+  const ents = {knobs: {type: 'knobs', ...at('knobs'), stage: st}};
+  for (const k of ['u', 'yhat', 'e', 'L']) ents[k] = {type: k, ...at(k), stage: st};
+  const links = {};
+  const carry = (from, to, value, tone, phase) => ({from, to, carry: {value, tone}, phase});
+  const forward = st === 4 ? ['w 2.9 · x 3', '8.7', '10', '0'] : ['w 2 · x 3', '6', '7', '−3'];
+  const chain = [['knobs', 'u'], ['u', 'yhat'], ['yhat', 'e'], ['e', 'L']];
+  if (st === 1 || st === 4) {
+    chain.forEach(([a, b], i) => { links[`f${i}`] = carry(a, b, forward[i], 'amber', i); });
+  } else {
+    // In the backward steps the forward lines step aside, so the violet arrows read on their own; the recap keeps
+    // the forward lines as references and the backward ones beside them.
+    if (names) chain.forEach(([a, b], i) => { links[`f${i}`] = {from: a, to: b, reference: true}; });
+    if (st === 2) {
+      links.b0 = carry('L', 'e', '−6', 'violet', 0);
+      links.b1 = carry('e', 'yhat', '−6', 'violet', 1);
+      links.b2 = carry('yhat', 'u', '−6', 'violet', 2);
+    } else if (names) {
+      // nothing more: the recap shows the forward chain and names the paths
+    } else {
+      // One line back to the knob card, along the chain: b's share is written on the ŷ step it comes from.
+      links.bw = carry('u', 'knobs', st === 5 ? 'w: × 0 = 0' : 'w: −6 × 3 = −18', 'violet', 0);
+    }
+  }
+  if (names) {
+    // The names float beside the paths they name, in screen units.
+    const mid = (a, b) => { const p = P(...AT[a]), q = P(...AT[b]); return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; };
+    const f = mid('u', 'yhat'), r = mid('e', 'L'), u = P(...AT.u);
+    ents.fwdName = {type: 'region', x: 0, y: 0, at: [f[0], f[1] + 26], text: '순전파', sub: '앞으로 손실까지 →', align: 'center'};
+    ents.backName = {type: 'region', x: 0, y: 0, at: [r[0], r[1] + 26], text: '역전파', sub: '← 국소 변화율을 곱해 되돌림', align: 'center'};
+    ents.localName = {type: 'region', x: 0, y: 0, at: [u[0], u[1] - 132], text: '국소 변화율', sub: '칸마다의 ×값', align: 'center'};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types: {...types, region: Stage.objects.label}});
 </script>
-<script src="../shared/reading-lesson.js?v=b4d45e8ddc5bfaac"></script>
 </body>
 </html>

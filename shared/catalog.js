@@ -5116,7 +5116,7 @@ const courseCatalog = {
           "title": "연쇄법칙과 역전파",
           "titleEn": "Chain rule and backpropagation",
           "question": "하나의 손실에서 앞 가중치와 뒤 편향까지 변화율을 어떻게 되돌려 보낼까요?",
-          "format": "실험",
+          "format": "단계 그림",
           "requires": [
             "ai/neural"
           ],

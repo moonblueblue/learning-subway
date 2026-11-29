@@ -2,6 +2,7 @@
   "lessons": {
     "ai/alert-baseline": "6499768c3f62485c4c906889ee3ab4b13f9e3416",
     "ai/base-rate-bayes": "a63b36800b807e1e595f49272b002c8664232683",
+    "ai/chain-rule-backprop": "ebe6b5bfda9e8b1330662e9ec6a57d11db0f8958",
     "ai/decision-owner": "8baca30707463c9d34cd8134f8d66ff2523ceee5",
     "ai/delayed-labels": "149f3b5e12d3c5caa99130a4e257b77d98bfb897",
     "ai/derivatives-sensitivity": "e75b3e152c3d6aa22346980365b4f8f8a90e4167",
@@ -85,5 +86,5 @@
     "software-engineering/debugging": "b35116d13d94bdb0bb3cf2b5d423e26ae06235c6",
     "software-engineering/devtools": "a99bd273f128a93c5a6bcbba297cc3a8e3f113be"
   },
-  "source_tip": "c4b3849f583add3ffd901189a78d430325aa9a67"
+  "source_tip": "ebe6b5bfda9e8b1330662e9ec6a57d11db0f8958"
 }

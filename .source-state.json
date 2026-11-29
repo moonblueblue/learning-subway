@@ -81,6 +81,7 @@
     "os/syscall": "4e54d2b2d568826525858406db59e4090d549134",
     "os/virtual": "3d75cf6348d3538b0c992e079e2de8c554a1e9f2",
     "os/what-os-does": "31321ad4a532fbfa4f1fc3f21ab12dd2434e2ec1",
+    "programming-languages/interpreter": "047c6afc1ff827eb1b7eb452922b044b06e481f1",
     "programming-languages/toolchain": "7199d901a06715534786f1a988daa3c9927e3cc9",
     "programming/backtracking": "ae0cd5d1f86a149b4232e29b636a739b37aae08e",
     "programming/collections": "6c16544e364f8a433c1902e98893a6c8d2691086",
@@ -93,5 +94,5 @@
     "software-engineering/modules": "2acbb95d51c92fc5ae36fe20ab328eeaf3bde687",
     "software-engineering/testing": "7b3e88ed03bcef77260ed9b0c9d0a167f08e1045"
   },
-  "source_tip": "09ed3c8f369a5f80e492775997b5dd6149bb94c7"
+  "source_tip": "047c6afc1ff827eb1b7eb452922b044b06e481f1"
 }

@@ -5,7 +5,7 @@
 // lesson that uses it: say so before you do, and check those lessons again.
 // What each object reads from its scene entry (besides type, x, y) is listed above it.
 Stage.objects = (() => {
-  const {P, plus, block, pill, faceMatrix, icon, boxOutline, make, INK} = Stage;
+  const {P, plus, block, pill, faceMatrix, topMatrix, icon, boxOutline, make, INK} = Stage;
   // Sizes in floor units (heights in screen units), for lessons that place labels beside these objects.
   const size = {keyboard: {w: 6.6, d: 4.2, h: 6}, photo: {half: 2.1}, computer: {half: 2.3, h: 44}, screen: {stand: 1.1}, person: {base: 1.8, h: 52}};
 
@@ -28,23 +28,48 @@ Stage.objects = (() => {
     for (let i = keys.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [keys[i], keys[j]] = [keys[j], keys[i]]; }
     return Array.from({length: n}, (_, i) => keys[i % keys.length]);
   }
-  // Paper standing on the floor (sheet, card): the face is parallel to the screen; the top and right edges show.
-  const SHEET = {title: 30, head: 28, row: 24, pad: 10};
-  const EDGE = [6, -3];
+  // Paper standing on the floor (sheet, card): a thin board along the floor's x axis, drawn like every other solid
+  // (rounded silhouette, shaded faces, ground shadow), so it sits on the grid with the rest of the scene. Its writing
+  // lies on the front face and follows the grid the way a screen's picture does in 0.1 (faceMatrix): a row of a table
+  // slants with the board, so its cells read as one line. The face group is marked .cg-face for the checks.
+  // w is the board's width on the screen; one floor unit along x is 14 screen units, so the board is w / 14 units long.
+  Stage.palette.paper = [['#fffdf8', '#f6efe2'], ['#fffcf5', '#f4ecdd']];
+  const SHEET = {title: 30, head: 28, row: 24, pad: 10, depth: .5};
   const sheetHeight = e => (e.title ? SHEET.title : 0) + (e.head ? SHEET.head : 0) + (e.rows?.length ?? 0) * SHEET.row + SHEET.pad;
   function standingSheet(g, width, height, dx) {
-    const l = dx - width / 2, r = dx + width / 2, [ex, ey] = EDGE;
-    make('path', {d: `M${l} ${-height}L${l + ex} ${-height + ey}L${r + ex} ${-height + ey}L${r + ex} ${ey}L${r} 0Z`, fill: '#e4ddd1', stroke: INK, 'stroke-width': 1.2, 'stroke-linejoin': 'round', class: 'cg-outline-edge'}, g);
-    make('rect', {x: l, y: -height, width, height, rx: 2, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.3, class: 'cg-outline'}, g);
-    return make('g', {transform: `translate(${dx} ${-height / 2})`}, g);
+    const x = dx / 14;
+    block(g, x, 0, {w: width / 14, d: SHEET.depth, h: height, color: 'paper', r: 6});
+    // The face's own plane: (0, 0) is its middle, u runs across it and v down it, in screen units.
+    const face = make('g', {class: 'cg-face', transform: faceMatrix(x, -SHEET.depth / 2, height / 2)}, g);
+    // The face's area, unpainted: what the checks measure the writing's margins against.
+    make('rect', {x: -width / 2, y: -height / 2, width, height, fill: 'none', class: 'cg-face-area'}, face);
+    return {face, words: face};
   }
+  // A name given to the board itself ('특징'): a plate level with the screen like every name plate, over the left
+  // end of the board's top edge like a tab, so a longer name (English) grows over the board, not toward its
+  // neighbours. The edge rises to the left (half a unit up per unit across), so the plate keeps 8 clear of the edge
+  // under its left end, where the edge is highest.
+  function sheetTag(g, width, height, dx, text, tone = 'teal') {
+    const [cx, cy] = P(dx / 14, SHEET.depth / 2, height), left = cx - width / 2 + 8;
+    const edge = cy + .5 * (left - cx);
+    pill(g, left, edge - 8 - 11.5, text, {tone: Stage.tones[tone] ? tone : 'teal', size: 14.5, align: 'left'});
+  }
+  // A word at (u, v) on a face (anchor: where u is on the word, its middle by default).
+  const faceText = (sheet, holder, u, v, text, size, weight, fill, anchor = 'middle') => {
+    make('text', {x: u.toFixed(1), y: v.toFixed(1), 'text-anchor': anchor, 'font-size': size, 'font-weight': weight, fill}, holder).textContent = text;
+  };
   // A card is as wide as its value needs, at least 96, with room on both sides of the number.
   const cardWidth = e => e.w ?? Math.max(96, Stage.textWidth(e.value ?? '', 24, 850) + 32);
   // A standing sheet's outline on the screen, for lines to keep clear of it.
-  const sheetOutline = (e, width, height, dx) => {
-    const [x, y] = P(e.x, e.y), l = dx - width / 2, r = dx + width / 2, [ex, ey] = EDGE;
-    return [[[l, 0], [l, -height], [r + ex, -height + ey], [r + ex, ey], [r, 0]].map(([a, b]) => [x + a, y + b])];
-  };
+  const sheetOutline = (e, width, height, dx) => [boxOutline(e.x + dx / 14, e.y, width / 14, SHEET.depth, height)];
+  // Where a sheet's name stands: under the middle of its foot, or beside its left or right foot corner. Under the
+  // middle, the level plate drops a quarter of its width more, since the foot runs down to the right under it.
+  function sheetName(g, e, width, dx) {
+    const half = width / 28, x = dx / 14;
+    if (e.nameSide === 'left') pill(g, ...plus(P(x - half, -SHEET.depth / 2), -10, -12), e.name, {align: 'right'});
+    else if (e.nameSide === 'right') pill(g, ...plus(P(x + half, SHEET.depth / 2), 10, -12), e.name, {align: 'left'});
+    else pill(g, ...plus(P(x, -SHEET.depth / 2), 0, 26 + (Stage.textWidth(e.name, 13.5, 750) + 22) / 4), e.name);
+  }
 
   const KEYBOARD = size.keyboard, BASE = size.photo.half, HALF = size.computer.half, STAND = size.screen.stand;
   const KEYS = [[1, 2, 3], [4, 5, 6]];  // back row, front row
@@ -80,7 +105,8 @@ Stage.objects = (() => {
         block(g, 0, 0, {w: B, d: B, h: 4, color: 'base', r: 4});
         const [x, y] = P(0, 0, 4);
         const body = make('g', {class: 'cg-solid', 'data-color': key}, g);
-        const shoulders = `M${x - 20} ${y}V${y - 8}C${x - 20} ${y - 22} ${x - 10} ${y - 28} ${x} ${y - 28}C${x + 10} ${y - 28} ${x + 20} ${y - 22} ${x + 20} ${y - 8}V${y}Z`;
+        // The shoulders are round, so their foot on the base is a circle seen on the grid: an ellipse half as tall as wide.
+        const shoulders = `M${x - 20} ${y}V${y - 8}C${x - 20} ${y - 22} ${x - 10} ${y - 28} ${x} ${y - 28}C${x + 10} ${y - 28} ${x + 20} ${y - 22} ${x + 20} ${y - 8}V${y}A20 10 0 0 1 ${x - 20} ${y}Z`;
         const shine = {fill: 'none', stroke: '#fff', 'stroke-opacity': .7, 'stroke-width': 1.5, 'stroke-linecap': 'round'};
         make('path', {d: shoulders, fill: `url(#cg-person-${key}-side)`, stroke: INK, 'stroke-width': 1.8, 'stroke-linejoin': 'round'}, body);
         make('path', {d: `M${x - 15} ${y - 13}C${x - 13} ${y - 20} ${x - 7} ${y - 24} ${x} ${y - 24.5}`, ...shine}, body);
@@ -91,7 +117,7 @@ Stage.objects = (() => {
       },
     },
 
-    // A number keyboard with keys 1–6. typed: the numbers typed (their keys are green, the same height as the rest).
+    // A number keyboard with keys 1–6. typed: the numbers typed (their keys are green and framed, the same height as the rest).
     keyboard: {
       footprint: 7.6,
       outlines: e => [boxOutline(e.x, e.y, KEYBOARD.w, KEYBOARD.d, KEYBOARD.h + 7)],
@@ -99,10 +125,14 @@ Stage.objects = (() => {
         block(g, 0, 0, {...KEYBOARD, color: 'base', r: 6});
         KEYS.forEach((row, r) => row.forEach((number, c) => {
           const typed = (e.typed ?? []).includes(number);
-          const {top} = block(g, (c - 1) * 2, r ? -.98 : .98, {w: 1.65, d: 1.5, h: 7, z: KEYBOARD.h, r: 5, color: typed ? 'keyOn' : 'key', shadow: false});
-          make('text', {x: top[0], y: top[1] + 6, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 850, fill: typed ? '#24521c' : '#6b7a74'}, g).textContent = number;
-          // A pressed key is green and underlined: the state reads without colour too (guide 5.3).
-          if (typed) make('rect', {x: top[0] - 6, y: top[1] + 9, width: 12, height: 2.6, rx: 1.3, fill: '#24521c', class: 'cg-mark'}, g);
+          const kx = (c - 1) * 2, ky = r ? -.98 : .98;
+          block(g, kx, ky, {w: 1.65, d: 1.5, h: 7, z: KEYBOARD.h, r: 5, color: typed ? 'keyOn' : 'key', shadow: false});
+          // The digit is printed on the key's top face, so it lies flat on the grid with the key.
+          const cap = make('g', {transform: topMatrix(kx, ky, KEYBOARD.h + 7)}, g);
+          make('text', {x: 0, y: 5, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 850, fill: typed ? '#24521c' : '#6b7a74'}, cap).textContent = number;
+          // A pressed key is green and framed (a ring on its top face around the digit): the state reads without colour
+          // too (guide 5.3). A ring, not an underline: on a top face 'under' runs aslant and a bar reads as a digit.
+          if (typed) make('rect', {x: -9, y: -9.5, width: 18, height: 18, rx: 4, fill: 'none', stroke: '#24521c', 'stroke-width': 2, class: 'cg-mark'}, cap);
         }));
         pill(g, ...plus(P(-KEYBOARD.w / 2, -KEYBOARD.d / 2), -4, 24), '키보드');
       },
@@ -127,6 +157,8 @@ Stage.objects = (() => {
       outlines: e => [boxOutline(e.x, e.y, HALF * 2, HALF * 2, size.computer.h)],
       draw(g, e) {
         const {top: [cx, cy]} = block(g, 0, 0, {w: HALF * 2, d: HALF * 2, h: size.computer.h, color: 'computer', r: 10});
+        // The chip and the name sit level on the block, like a label on it (as on the reference site); only writing on
+        // a surface (a key's digit, a board's rows) follows the grid.
         icon(g, cx, cy - 7, chip => {
           make('rect', {x: -9, y: -9, width: 18, height: 18, rx: 3, fill: '#f7fbff'}, chip);
           make('rect', {x: -4, y: -4, width: 8, height: 8, rx: 1.5, fill: '#bed4ef'}, chip);
@@ -165,37 +197,54 @@ Stage.objects = (() => {
       draw: (g, e) => pill(g, e.at[0], e.at[1], e.text, {tone: e.tone ?? 'teal', sub: e.sub, size: 14.5, align: e.align}),
     },
 
-    // A sheet of paper standing right on the floor, facing the reader so its writing reads straight, with its top and
-    // right edges showing and no base under it (guide 5.2). It holds a title, a header row and rows: plain lines or a
+    // A sheet of paper standing right on the floor as a thin board along the grid's x axis, its writing on the front
+    // face (guide 5.2). It holds a title, a header row and rows: plain lines or a
     // table (each row an array of cells, as many columns as the header). w: width in screen units (default 124);
-    // dx: where the sheet stands sideways from its floor point, so that point can be the foot corner a line leaves
-    // from (-w / 2: the right corner, w / 2: the left corner); name: its name under the foot; reveal: rows (indices)
-    // that show only when a flowing value arrives.
+    // dx: where the board stands along x from its floor point (screen units; -w / 2 puts the point at the board's right
+    // end, w / 2 at its left end, so a line can leave from an end); name: its name under the foot, or beside it with
+    // nameSide: 'left' | 'right' (when a line comes in from below); cols: relative column widths ([3, 2]: the first
+    // column takes three fifths), equal when left out; edge: the first column flush left and the last flush right, this
+    // many screen units in from the board's sides (centred when left out); reveal: what shows only when a flowing value arrives — a row
+    // index for the whole row, or [row, column] for one cell; tab: a name given to the board itself, on a plate over the
+    // left end of its top edge (tabTone: a pill tone, teal by default).
     sheet: {
       footprint: 5,
       outlines: e => sheetOutline(e, e.w ?? 124, sheetHeight(e), e.dx ?? 0),
       draw(g, e) {
         const w = e.w ?? 124, h = sheetHeight(e), dx = e.dx ?? 0, half = w / 2;
-        const face = standingSheet(g, w, h, dx);
+        const board = standingSheet(g, w, h, dx), {face, words} = board;
         let y = -h / 2;
         if (e.title) {
-          make('text', {x: 0, y: y + 20, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 800, fill: INK}, face).textContent = e.title;
+          faceText(board, words, 0, y + 20, e.title, 14, 800, INK);
           y += SHEET.title;
         }
         const columns = e.head?.length ?? (Array.isArray(e.rows?.[0]) ? e.rows[0].length : 1);
-        const cellX = c => -half + w * (c + .5) / columns;
+        const shares = e.cols?.length === columns ? e.cols : Array(columns).fill(1);
+        const total = shares.reduce((a, b) => a + b, 0);
+        const cellX = c => -half + w * (shares.slice(0, c).reduce((a, b) => a + b, 0) + shares[c] / 2) / total;
+        // edge: the first column starts and the last column ends this far in from the board's sides (the rest stay
+        // centred), so the words keep the same margin to both sides whatever their width.
+        const edged = e.edge != null && columns > 1;
+        const anchor = c => !edged ? 'middle' : c === 0 ? 'start' : c === columns - 1 ? 'end' : 'middle';
+        const cellU = c => anchor(c) === 'start' ? -half + e.edge : anchor(c) === 'end' ? half - e.edge : cellX(c);
+        const reveal = e.reveal ?? [];
+        const hidden = (i, c) => reveal.includes(i) || reveal.some(r => Array.isArray(r) && r[0] === i && r[1] === c);
         if (e.head) {
           make('rect', {x: -half + 3, y: y + 3, width: w - 6, height: SHEET.head - 4, rx: 3, fill: '#fbe5bd'}, face);
-          e.head.forEach((cell, c) => { make('text', {x: cellX(c), y: y + 19, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 800, fill: '#6d4a0c'}, face).textContent = cell; });
+          e.head.forEach((cell, c) => faceText(board, words, cellU(c), y + 19, cell, 13.5, 800, '#6d4a0c', anchor(c)));
           y += SHEET.head;
         }
         (e.rows ?? []).forEach((row, i) => {
-          const holder = (e.reveal ?? []).includes(i) ? Stage.result(face) : face;
+          // Every other table row lies on a band across the whole face, centred on its words: a row's cells step down
+          // with the board, and the band ties them into one line.
+          if (i % 2 && Array.isArray(row)) make('rect', {x: -half, y: y + i * SHEET.row + 2, width: w, height: SHEET.row, fill: '#efe3cb', class: 'cg-band'}, face);
           [].concat(row).forEach((cell, c) => {
-            make('text', {x: Array.isArray(row) ? cellX(c) : 0, y: y + 18 + i * SHEET.row, 'text-anchor': 'middle', 'font-size': 14.5, 'font-weight': 750, fill: INK}, holder).textContent = cell;
+            const holder = hidden(i, c) ? Stage.result(words) : words;
+            faceText(board, holder, Array.isArray(row) ? cellU(c) : 0, y + 18 + i * SHEET.row, cell, 14.5, 750, INK, Array.isArray(row) ? anchor(c) : 'middle');
           });
         });
-        if (e.name) pill(g, dx, 24, e.name);
+        if (e.tab) sheetTag(g, w, h, dx, e.tab, e.tabTone);
+        if (e.name) sheetName(g, e, w, dx);
       },
     },
 
@@ -207,11 +256,11 @@ Stage.objects = (() => {
       outlines: e => sheetOutline(e, cardWidth(e), 66, e.dx ?? 0),
       draw(g, e) {
         const w = cardWidth(e), dx = e.dx ?? 0;
-        const face = standingSheet(g, w, 66, dx);
-        const holder = e.reveal ? Stage.result(face) : face;
-        make('text', {x: 0, y: e.caption ? 4 : 9, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 850, fill: INK}, holder).textContent = e.value ?? '';
-        if (e.caption) make('text', {x: 0, y: 24, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 700, fill: '#5b6f66'}, face).textContent = e.caption;
-        if (e.name) pill(g, dx, 24, e.name);
+        const board = standingSheet(g, w, 66, dx);
+        const holder = e.reveal ? Stage.result(board.words) : board.words;
+        faceText(board, holder, 0, e.caption ? 4 : 9, e.value ?? '', 24, 850, INK);
+        if (e.caption) faceText(board, board.words, 0, 24, e.caption, 12.5, 700, '#5b6f66');
+        if (e.name) sheetName(g, e, w, dx);
       },
     },
 

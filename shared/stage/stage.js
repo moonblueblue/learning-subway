@@ -119,6 +119,9 @@ const Stage = (() => {
   };
   // The frame for content on a panel's front face (the face along x): one unit across is 14 screen units.
   const faceMatrix = (x, y, z) => { const [ox, oy] = P(x, y, z); return `matrix(1 .5 0 1 ${ox.toFixed(1)} ${oy.toFixed(1)})`; };
+  // The frame for content lying on a block's top face (or on the floor) at height z: one unit across runs along the
+  // floor's x axis, one unit down along -y, so a chip or a key's digit lies flat on the grid like the face it is on.
+  const topMatrix = (x, y, z = 0) => { const [ox, oy] = P(x, y, z); return `matrix(1 .5 -1 .5 ${ox.toFixed(1)} ${oy.toFixed(1)})`; };
   // An outline icon on a block's top face: `paths` are drawn in a 26-unit box centred on (x, y).
   function icon(parent, x, y, draw, scale = .8) {
     const g = make('g', {class: 'cg-solid', transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${scale})`, fill: 'none', stroke: INK, 'stroke-width': 1.8, 'stroke-linecap': 'round'}, parent);
@@ -128,7 +131,9 @@ const Stage = (() => {
 
   // A pill: a rounded label with an ink outline and a hard offset shadow. `align` says which part of the pill sits
   // on x: its centre, or its left or right edge. A pill beside an object is edge-aligned with a fixed gap, so it
-  // keeps its distance in every language (English names are longer than Korean ones).
+  // keeps its distance in every language (English names are longer than Korean ones). A pill is a label held up to
+  // the viewer, so it stays level with the screen (as on the reference site): only writing on a surface — a board's
+  // face, a key's top — follows the grid (faceMatrix, topMatrix).
   const tones = {paper: ['#fffdf8', INK], amber: ['#fbe5bd', '#6d4a0c'], green: ['#dcefd2', '#24521c'], teal: ['#d5efeb', '#0f5a52'], gray: ['#e9ece7', '#55625d'], red: ['#f8d5cf', '#8f2a22'], violet: ['#e7ddf5', '#47306f']};
   function pill(parent, x, y, text, {tone = 'paper', size = 13.5, sub, weight = 750, align = 'center'} = {}) {
     const [bg, fg] = tones[tone];
@@ -212,17 +217,18 @@ const Stage = (() => {
     const [nx, ny] = spec.cut ? [dy / length * 20, -dx / length * 20] : [0, 0];
     let left = mx + nx;
     if (spec.label) {
-      const width = textWidth(spec.label, 12, 750) + 22;
-      pill(g, mx + nx, my + ny, spec.label, {tone: 'paper', size: 12});
+      // Same size as a name plate, so the words stay above 11.5px when the figure is scaled down (guide 5.2).
+      const width = textWidth(spec.label, 13.5, 750) + 22;
+      pill(g, mx + nx, my + ny, spec.label, {tone: 'paper'});
       left = mx + nx - width / 2;
     }
     if (order) {
       // The number sits on the line halfway, just before its words when it has some.
-      const cx = spec.label ? left - 13 : mx, cy = my + ny;
+      const cx = spec.label ? left - 14.5 : mx, cy = my + ny;
       const badge = make('g', {class: 'cg-order'}, g);
-      make('circle', {cx, cy: cy + 1.5, r: 9.5, fill: INK}, badge);
-      make('circle', {cx, cy, r: 9.5, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.2, class: 'cg-pill-box'}, badge);
-      make('text', {x: cx, y: cy + 4.3, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 800, fill: INK}, badge).textContent = order;
+      make('circle', {cx, cy: cy + 1.5, r: 10.5, fill: INK}, badge);
+      make('circle', {cx, cy, r: 10.5, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.2, class: 'cg-pill-box'}, badge);
+      make('text', {x: cx, y: cy + 4.7, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 800, fill: INK}, badge).textContent = order;
     }
     return g;
   }
@@ -397,17 +403,22 @@ const Stage = (() => {
     // One scale for the whole lesson: the same object is the same size in every step. The scale is the largest at
     // which every step's drawing fits the panel with the same margin on all four sides. Each step is centred, and
     // the camera stays where it was when the new step still fits there.
-    function measure(scene) {
+    function measure(scene, parts) {
       const probe = make('g', {opacity: 0}, stage.holder);
       for (const e of Object.values(scene.ents)) {
-        drawBody(make('g', {transform: `translate(${P(e.x, e.y).map(n => n.toFixed(2)).join(' ')})`}, probe), e);
+        const [ex, ey] = P(e.x, e.y);
+        const holder = make('g', {transform: `translate(${ex.toFixed(2)} ${ey.toFixed(2)})`}, probe);
+        drawBody(holder, e);
+        if (parts) { const b = holder.getBBox(); if (b.width || b.height) parts.push({x: b.x + ex, y: b.y + ey, width: b.width, height: b.height}); }
       }
       // Order numbers are on for lessons made to standard v2 (numbers: true); older lessons keep their figures.
       const order = numbers ? phaseOrder(scene.links) : new Map();
       for (const spec of Object.values(scene.links)) {
         const points = linePoints(spec, scene.ents);
-        route(probe, points, spec);
-        linkMarks(probe, points, spec, spec.carry ? order.get(spec.phase ?? 0) : null);
+        const line = make('g', {}, probe);
+        route(line, points, spec);
+        linkMarks(line, points, spec, spec.carry ? order.get(spec.phase ?? 0) : null);
+        if (parts) parts.push(line.getBBox());
       }
       const box = probe.getBBox();
       probe.remove();
@@ -433,6 +444,44 @@ const Stage = (() => {
         if (fits) return {...previous};
       }
       return {x, y, scale};
+    }
+    // The figure's corners belong to the page (guide 5.1 네 모서리): the chip row top left, the buttons top right, the
+    // memo bottom right. If an object, a line or a name of this step would sit under one of them, the camera slides
+    // the step the least it can within the panel's margin so nothing is covered. A step that is clear stays put.
+    function cornerBoxes(scene) {
+      const boxes = [], panel = viewport.getBoundingClientRect();
+      if (panel.width && panel.height) {
+        const kx = viewWidth / panel.width, ky = viewHeight / panel.height;
+        for (const el of [document.querySelector('.step-chips'), document.querySelector('.stage-tools')]) {
+          if (!el || el.hidden) continue;
+          const r = el.getBoundingClientRect();
+          if (!r.width || !r.height) continue;
+          boxes.push({l: (r.left - panel.left) * kx, t: (r.top - panel.top) * ky, r: (r.right - panel.left) * kx, b: (r.bottom - panel.top) * ky});
+        }
+      }
+      const memo = memoBox(scene.memo);
+      if (memo) boxes.push({l: memo.x, t: memo.y, r: memo.x + memo.width, b: memo.y + memo.height + 2});
+      return boxes;
+    }
+    function keepClear(camera, box, parts, scene) {
+      const corners = cornerBoxes(scene);
+      if (!corners.length || !parts.length) return camera;
+      const covered = (dx, dy) => parts.some(p => corners.some(c => {
+        const l = p.x * camera.scale + camera.x + dx, t = p.y * camera.scale + camera.y + dy;
+        return l < c.r - 1 && l + p.width * camera.scale > c.l + 1 && t < c.b - 1 && t + p.height * camera.scale > c.t + 1;
+      }));
+      if (!covered(0, 0)) return camera;
+      const edge = pad * .5;
+      const left = box.x * camera.scale + camera.x - edge, top = box.y * camera.scale + camera.y - edge;
+      const right = viewWidth - edge - ((box.x + box.width) * camera.scale + camera.x);
+      const bottom = viewHeight - edge - ((box.y + box.height) * camera.scale + camera.y);
+      const moves = [];
+      for (let dx = -Math.max(0, left); dx <= Math.max(0, right); dx += 3) {
+        for (let dy = -Math.max(0, top); dy <= Math.max(0, bottom); dy += 3) moves.push([dx, dy]);
+      }
+      moves.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+      const clear = moves.find(([dx, dy]) => !covered(dx, dy));
+      return clear ? {...camera, x: camera.x + clear[0], y: camera.y + clear[1]} : camera;
     }
     function setCameraTo(camera) {
       stage.camera = camera;
@@ -499,6 +548,18 @@ const Stage = (() => {
 
     // A scene's memo: one short line in the panel's bottom-right corner, outside the scene (it does not move
     // with it). The top-left corner belongs to the chip row and the top-right to the replay and motion buttons.
+    // Where the memo stands (bottom right of the panel), from its words.
+    function memoBox(lines) {
+      if (!lines) return null;
+      if (lines.title) {
+        const rows = lines.lines ?? [];
+        const width = Math.max(textWidth(say(lines.title), 12, 700), ...rows.map(row => textWidth(say(row), 13, 650))) + 28;
+        const height = 16 + 18 + rows.length * 19 + 4;
+        return {x: viewWidth - width - 14, y: viewHeight - height - 16, width, height};
+      }
+      const width = textWidth([].concat(lines).map(say).join(' '), 13, 750) + 26, height = 30;
+      return {x: viewWidth - width - 14, y: viewHeight - height - 16, width, height};
+    }
     function showMemo(lines) {
       let note = drawing.querySelector(':scope > .cg-memo');
       if (!lines) { note?.classList.remove('is-on'); return; }
@@ -507,9 +568,7 @@ const Stage = (() => {
       if (lines.title) {
         // A calculation card (guide 4.6): a title, two or three lines of working, and the answer on the last line.
         const rows = lines.lines ?? [];
-        const width = Math.max(textWidth(lines.title, 12, 700), ...rows.map(row => textWidth(row, 13, 650))) + 28;
-        const height = 16 + 18 + rows.length * 19 + 4;
-        const x = viewWidth - width - 14, y = viewHeight - height - 16;
+        const {x, y, width, height} = memoBox(lines);
         make('rect', {x, y: y + 2, width, height, rx: 9, fill: INK}, note);
         make('rect', {x, y, width, height, rx: 9, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.2}, note);
         make('text', {x: x + 14, y: y + 22, 'text-anchor': 'start', 'font-size': 12, 'font-weight': 700, fill: '#5b6f66'}, note).textContent = say(lines.title);
@@ -521,8 +580,7 @@ const Stage = (() => {
         return;
       }
       const text = [].concat(lines).join(' ');
-      const width = textWidth(text, 13, 750) + 26, height = 30;
-      const x = viewWidth - width - 14, y = viewHeight - height - 16;
+      const {x, y, width, height} = memoBox(lines);
       make('rect', {x, y: y + 2, width, height, rx: 9, fill: INK}, note);
       make('rect', {x, y, width, height, rx: 9, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.2}, note);
       make('text', {x: x + width / 2, y: y + 19.5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 750, fill: '#0f5a52'}, note).textContent = text;
@@ -539,7 +597,8 @@ const Stage = (() => {
       L.spots.replaceChildren();  // highlights belong to the step that just settled
       const scale = stepScale();
       stage.order = numbers ? phaseOrder(scene.links) : new Map();
-      const camera = cameraFor(measure(scene), scale, instant ? null : stage.camera);
+      const parts = [], box = measure(scene, parts);
+      const camera = keepClear(cameraFor(box, scale, instant ? null : stage.camera), box, parts, scene);
       const now = performance.now();
       const target = scene.ents;
       const differs = (a, b) => signature(a) !== signature(b) || Math.abs(a.x - b.x) > 1e-6 || Math.abs(a.y - b.y) > 1e-6;
@@ -556,7 +615,9 @@ const Stage = (() => {
         end = Math.max(end, TIME.exit);
       }
       // Spotlight what is new or shows something new, not what only moved aside.
-      const spot = [...entering.filter(key => !type(target[key]).overlay), ...moving.filter(key => signature(stage.ents.get(key).cur) !== signature(target[key]))];
+      // spot: false on an object keeps the floor under it dark (an object whose change is not the news of the step).
+      const spot = [...entering.filter(key => !type(target[key]).overlay), ...moving.filter(key => signature(stage.ents.get(key).cur) !== signature(target[key]))]
+        .filter(key => target[key].spot !== false);
       for (const key of Object.keys(target)) {
         if (!stage.ents.has(key)) continue;
         const entity = stage.ents.get(key);
@@ -772,6 +833,6 @@ const Stage = (() => {
     return {draw, replay, get index() { return stage.index; }};
   }
 
-  const Stage = {create, make, P, plus, block, boxOutline, faceMatrix, icon, pill, result, palette, tones, say, textWidth, INK, GAP, TIME, page: null};
+  const Stage = {create, make, P, plus, block, boxOutline, faceMatrix, topMatrix, icon, pill, result, palette, tones, say, textWidth, INK, GAP, TIME, page: null};
   return Stage;
 })();

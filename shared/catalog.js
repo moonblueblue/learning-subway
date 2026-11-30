@@ -2736,8 +2736,8 @@ const courseCatalog = {
         },
         {
           "id": "2",
-          "title": "부팅과 프로비저닝",
-          "titleEn": "Booting and provisioning",
+          "title": "부팅과 설치",
+          "titleEn": "Booting and installing",
           "lessons": [],
           "tracks": []
         },
@@ -2750,15 +2750,36 @@ const courseCatalog = {
         },
         {
           "id": "4",
+          "title": "클라우드",
+          "titleEn": "Cloud",
+          "lessons": [],
+          "tracks": []
+        },
+        {
+          "id": "5",
           "title": "데이터센터",
           "titleEn": "Data centres",
           "lessons": [],
           "tracks": []
         },
         {
-          "id": "5",
+          "id": "6",
           "title": "이중화와 장애 조치",
           "titleEn": "Redundancy and failover",
+          "lessons": [],
+          "tracks": []
+        },
+        {
+          "id": "7",
+          "title": "클라우드 계정과 망",
+          "titleEn": "Cloud accounts and networks",
+          "lessons": [],
+          "tracks": []
+        },
+        {
+          "id": "8",
+          "title": "인프라 코드",
+          "titleEn": "Infrastructure as code",
           "lessons": [],
           "tracks": []
         }

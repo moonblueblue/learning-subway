@@ -8,8 +8,8 @@
 <title>컴퓨터에 어떤 일을 맡길 수 있을까?</title>
 <meta name="lesson-frame" content="2">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
-<script src="../shared/stage/stage.js?v=ba30229efea84031"></script>
-<script src="../shared/stage/stage-objects.js?v=c4dd514e3a7172de"></script>
+<script src="../shared/stage/stage.js?v=0afb1d724653092a"></script>
+<script src="../shared/stage/stage-objects.js?v=e679938f24089a88"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
 <link rel="stylesheet" href="../shared/course.css?v=785a24ca055cfbd4">
@@ -18,7 +18,7 @@
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=4db75c864c1c53d9"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=391450bfadafcce3"></script>
 <script defer blocking="render" src="./computer-tasks.en.js?v=def8670fa80a7831"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
 <script defer blocking="render" src="../shared/course.js?v=2bbdad906eb8f28b"></script>
@@ -71,7 +71,7 @@
 const add = {tag: '더하기', result: 5};
 const pick = {tag: '큰 수 고르기', result: 3};
 const pickNew = {tag: '큰 수 고르기', result: 4};
-const smaller = {tag: '작게', result: '작은 사진', photo: {scale: .6}};
+const smaller = {tag: '작게', result: '작은 사진', photo: {scale: .5}};
 const gray = {tag: '회색으로', result: '회색 사진', photo: {scale: 1, gray: true}};
 const cards = [2, 3];
 
@@ -176,7 +176,7 @@ const KEYBOARD = Stage.objects.size.keyboard, HALF = Stage.objects.size.computer
 // screen (y).
 const layouts = {
   single: {input: [0, -10.5], lanes: [[0, 0, 10]]},
-  fan: {input: [0, -11], lanes: [[-6, 0, 9.5], [6, 0, 9.5]]},
+  fan: {input: [0, -11], lanes: [[-6.6, 0, 9.5], [6.6, 0, 9.5]]},
 };
 // In the fan-out the two paths leave the input from different sides, so they part at the input itself (guide 5.4:
 // two lines from one object do not run side by side): the upper lane leaves its far side along y and turns along x,
@@ -205,8 +205,8 @@ function sceneOf(step) {
     // the scene: the chip row covers the panel's top-left corner.
     const [cx, cy] = layout.lanes[0], [bx, , by] = layout.lanes.at(-1);
     const at = [
-      {at: plus(P(ix - KEYBOARD.w / 2, iy + KEYBOARD.d / 2, 13), -4, -26), align: 'right'},  // input: above the keyboard's far corner
-      {at: plus(P(cx - HALF, cy - HALF, 24), -12, 0), align: 'right'},                       // processing: left of the upper computer
+      {at: plus(P(ix - KEYBOARD.w / 2, iy + KEYBOARD.d / 2, 13), -18, -26), align: 'right'}, // input: above the keyboard's far corner, clear of the bend
+      {at: plus(P(cx - HALF, cy - HALF, 24), -24, 0), align: 'right'},                       // processing: left of the upper computer
       {at: plus(P(bx, by + .5, 0), -18, 62), align: 'left'},                                 // output: under the lower monitor, clear of its arrow
     ];
     scene.regions.forEach(([text, sub], i) => { ents['region' + i] = {type: 'region', x: 0, y: 0, ...at[i], text, sub}; });

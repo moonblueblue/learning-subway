@@ -45,23 +45,14 @@
     if (station.capsule) {
       return [svg('rect', {x: x - 14, y: y - 8.5, width: 28, height: 17, rx: 8.5, fill: seen ? '#d5efeb' : '#fff', stroke: INK, 'stroke-width': 2.5, ...dash})];
     }
-    if (station.endpoint) {
-      const flag = svg('g', {class: 'endpoint-flag', transform: `translate(${x} ${y})`, 'aria-hidden': 'true'});
-      flag.setAttribute('stroke-width', TRIP_RAIL_WIDTH / 2);
-      flag.append(svg('line', {x1: 0, y1: -61, x2: 0, y2: -6, stroke: color, 'stroke-linecap': 'round'}),
-        svg('rect', {x: 0, y: -59, width: 41, height: 24, rx: 1.8,
-          fill: '#fff', stroke: color}),
-        svg('text', {x: 20.5, y: -47, dy: '.35em', 'text-anchor': 'middle'}, endpointWord(station)));
-      return [flag, svg('circle', {cx: x, cy: y, r: 6.2, fill: '#fff',
-          stroke: planned ? MUTED : color, 'stroke-width': TRIP_RING_WIDTH, ...dash})];
-    }
     return [svg('circle', {cx: x, cy: y, r: trip ? 6.2 : 7, fill: trip ? '#fafcf7' : station.terminal || seen ? color : '#fff',
       stroke: planned ? MUTED : color, 'stroke-width': trip ? TRIP_RING_WIDTH : 3, ...dash})];
   }
   function label(station) {
     if (trip) {
       const above = station.side === 'above' && station !== currentStation;
-      return [svg('text', {class: 'name', x: station.x, y: station.y + (above ? -15 : 25),
+      const besidePin = above && station.y === currentStation.y;
+      return [svg('text', {class: besidePin ? 'name beside-pin' : 'name', x: station.x, y: station.y + (above ? -20 : 31),
         'text-anchor': 'middle'}, (station.number ? station.number + ' ' : '') + flat(station))];
     }
     const rows = name(station).split('\n');
@@ -99,10 +90,9 @@
     const {x, y} = station;
     if (station === currentStation) {
       const mark = pin();
-      const pinY = y - (station.endpoint ? 4 : 9);
-      const pinX = x + (station.endpoint ? 9 : 0);
-      mark.setAttribute('transform', `translate(${pinX} ${pinY}) rotate(${station.endpoint ? 22 : 0})`);
-      holder.append(mark, svg('text', {class: 'trip-here', x: pinX + 13, y: pinY - 20}, text('현재 위치', 'You are here')));
+      mark.setAttribute('transform', `translate(${x} ${y - 9})`);
+      holder.append(mark, svg('text', {class: 'trip-here', 'text-anchor': 'start',
+        x: x + 14.5, y: y - 29}, text('현재 위치', 'You are here')));
     }
   }
   function onRow(element, y) {
@@ -178,24 +168,6 @@
     fit();
   }
 
-  function placeCurrentLabel() {
-    const word = network.querySelector('.trip-here');
-    if (!word) return;
-    const {x, y, endpoint} = currentStation;
-    const preferRight = endpoint || x < Math.max(...subject.stations.map(s => s.x));
-    const boxes = [...network.querySelectorAll('.name, .endpoint-flag rect')].map(n => n.getBoundingClientRect());
-    for (const lift of [0, 12, 20]) {
-      for (const right of [preferRight, !preferRight]) {
-        word.setAttribute('text-anchor', right ? 'start' : 'end');
-        word.setAttribute('x', x + (right ? (endpoint ? 29 : 13) : -13));
-        word.setAttribute('y', y - (endpoint ? 19 : 29) - lift);
-        const r = word.getBoundingClientRect();
-        if (boxes.every(b => r.right + 2 <= b.left || r.left >= b.right + 2 ||
-                             r.bottom + 2 <= b.top || r.top >= b.bottom + 2)) return;
-      }
-    }
-  }
-
   function fit() {
     const width = scroll.clientWidth, height = scroll.clientHeight;
     if (!width || !height || !network.hasChildNodes()) return;
@@ -208,18 +180,24 @@
     // Use the drawn rails and labels, rather than the map's nominal coordinate range, to balance its margins.
     spreadRows(0);
     network.style.removeProperty('--station-name-size');
-    placeCurrentLabel();
     const natural = scaleToFit(paddedBounds());
     const nameSize = Math.max(NAME_SIZE, Math.min(trip ? 16 : MAX_NAME_SIZE, (MIN_NAME_PX + (trip ? .35 : 0)) / Math.max(MIN_SCALE, natural)));
     network.style.setProperty('--station-name-size', nameSize + 'px');
-    placeCurrentLabel();
+    const word = network.querySelector('.trip-here');
+    if (word) {
+      const pinText = word.getBBox();
+      for (const label of network.querySelectorAll('.beside-pin')) {
+        const name = label.getBBox();
+        const near = name.x < pinText.x + pinText.width + 9 && name.x + name.width > pinText.x - 9;
+        label.setAttribute('y', currentStation.y + (near ? 31 : -20));
+      }
+    }
     let box = paddedBounds();
     if (trip && rowYs.length > 1) {
       const widthScale = Math.max(MIN_SCALE, Math.min(width / box.w, MAX_SCALE));
       const spare = height / widthScale - box.h;
       if (spare > 0) {
         spreadRows(spare / (rowYs.length - 1));
-        placeCurrentLabel();
         box = paddedBounds();
       }
     }
@@ -229,6 +207,7 @@
     network.setAttribute('viewBox', `${box.x} ${box.y} ${box.w} ${box.h}`);
     network.setAttribute('width', Math.floor(box.w * scale));
     network.setAttribute('height', Math.floor(box.h * scale));
+    document.querySelector('.map-index').style.fontSize = (nameSize * network.getScreenCTM().a).toFixed(2) + 'px';
   }
 
   function drawChrome() {
@@ -257,19 +236,17 @@
       shortcut('↑', '이전 주제', 'Previous topic'), shortcut('↓', '다음 주제', 'Next topic'));
 
     if (trip) {
-      document.querySelector('.sheet').classList.add('trip-sheet');
-      const key = html('div', {className: 'trip-key'});
+      const key = document.querySelector('.trip-key');
+      key.replaceChildren();
       key.style.setProperty('--key-columns', Math.ceil(subject.lines.length / 2));
-      for (const line of subject.lines) {
+      for (const [index, line] of subject.lines.entries()) {
         const swatch = html('i', {});
         swatch.style.backgroundColor = line.color;
         const item = html('span', {}, swatch);
-        if (line.num) item.append(html('b', {textContent: line.num}));
-        item.append(line.num ? flat(line) : text('본선', 'Main line'));
+        item.append(html('b', {textContent: index + 1}));
+        item.append(flat(line));
         key.append(item);
       }
-      document.querySelector('.trip-key')?.remove();
-      scroll.before(key);
     }
 
 

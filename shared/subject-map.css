@@ -43,7 +43,7 @@ h1, h2, p, ol { margin: 0; }
 .subject-list a:focus-visible { outline-offset: -3px; }
 
 main { min-width: 0; min-height: 0; }
-.sheet { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; border: 1px solid var(--border); border-radius: 12px; background: var(--map); overflow: hidden; }
+.sheet { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); border: 1px solid var(--border); border-radius: 12px; background: var(--map); overflow: hidden; }
 .map-scroll { min-height: 0; overflow: auto; display: grid; place-items: safe center; scrollbar-width: thin; }
 .map-scroll.fits { overflow: hidden; }
 .network { display: block; font-family: system-ui, sans-serif; }
@@ -57,27 +57,29 @@ main { min-width: 0; min-height: 0; }
 .network .badge text { font-size: 11.5px; font-weight: 700; fill: #fff; }
 
 
-.map-legend { display: flex; flex-wrap: wrap; justify-self: start; gap: 6px 18px; margin: 0 12px 12px; padding: 6px 12px; background: #fcfdfb; border: 1px solid var(--border); border-radius: 8px; font-size: .82rem; font-weight: 600; }
-.map-legend span { display: flex; align-items: center; gap: 7px; }
-.map-legend svg { flex: none; }
-
-.trip-sheet { grid-template-rows: auto minmax(0, 1fr) auto; }
-.trip-key {
-  display: grid; grid-template-columns: repeat(var(--key-columns), max-content); gap: 8px 14px; width: fit-content;
-  max-width: 93.4%; margin: 12px 3.3% 0; padding: 8px 12px; border: 1px solid #c1d4c6;
-  border-radius: 9px; background: #fafcf7; font-size: 12px;
+.map-index {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px 18px;
+  margin: 10px clamp(10px, 1.2vw, 22px) 0; padding: 8px 12px;
+  border: 1px solid #c1d4c6; border-radius: 9px; background: #fafcf7; font: 600 12px/1.4 system-ui, sans-serif;
 }
+.trip-key { min-width: 0; display: grid; grid-template-columns: repeat(var(--key-columns), minmax(min-content, max-content)); gap: 6px 12px; }
 .trip-key span, .trip-key b { display: inline-flex; align-items: center; }
-.trip-key span { gap: 5px; }
+.trip-key span { gap: 5px; word-break: keep-all; }
+.map-legend {
+  flex: none; display: grid; grid-template-columns: repeat(2, max-content); gap: 6px 12px;
+  align-content: center; padding-inline-start: 12px; border-inline-start: 1px solid var(--border); color: #43574f;
+}
+.map-legend span { display: flex; align-items: center; gap: 5px; }
+.map-legend svg { flex: none; width: 18px; height: 18px; }
 .trip-key i { flex: none; width: 19px; height: 6px; border-radius: 4px; }
-.trip-key b { justify-content: center; width: 18px; height: 18px; line-height: 1; border: 1.2px solid currentColor; border-radius: 50%; }
-.endpoint-flag text { font-size: 12px; font-weight: 650; fill: #12645d; }
+.trip-key b { flex: none; justify-content: center; width: 1.32em; height: 1.32em; transform: scale(.8); margin-inline: -.132em; font: inherit; line-height: 1; border: 1px solid currentColor; border-radius: 50%; }
 .trip-here { font-size: 12.5px; font-weight: 700; fill: #ad2825; }
-.trip-sheet .map-legend { justify-self: stretch; margin: 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; gap: 14px;
-  padding: 10px 3.3%; color: #486153; background: #fafcf7; }
-.trip-sheet .map-legend svg { width: 18px; height: 18px; }
-@media (max-width: 1000px) {
-  .trip-key { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1100px) {
+  .trip-key { grid-template-columns: repeat(3, minmax(min-content, max-content)); }
+}
+@media (max-width: 850px) {
+  .map-index { flex-wrap: wrap; }
+  .map-legend { border: 0; padding: 0; }
 }
 
 /* The subject list stays on the left at every width, like the hub and the AI map. A narrow window scrolls the map. */

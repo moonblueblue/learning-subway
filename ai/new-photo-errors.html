@@ -18,8 +18,8 @@
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=524b72385cba4a3c"></script>
-<script defer blocking="render" src="./new-photo-errors.en.js?v=4365f3410b4c59ea"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=7e3fe758b9cf6739"></script>
+<script defer blocking="render" src="./new-photo-errors.en.js?v=f5553b3683963b85"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
 <script defer blocking="render" src="../shared/course.js?v=8402fac536dba3d6"></script>
 </head>
@@ -90,12 +90,12 @@ const lesson = {
   {
     figure: {custom: true},
     label: '제안만 열기', role: '문제',
-    title: '제안 셋 중 하나가 틀렸습니다. 실수는 그것뿐일까요?',
+    title: '제안 셋 중 하나가 틀렸다면, 실수는 그것뿐일까요?',
     body: '새 사진 다섯 장 가운데 컴퓨터가 1, 2, 5를 고양이로 제안했습니다. 사람이 제안된 세 장만 열어 보니 1과 5는 고양이, 2는 아니었습니다. 3과 4는 열어 보지 않았습니다.',
     takeaway: '화면에는 1, 2, 5만 있고, 사진 카드의 3과 4에는 아직 회색 ?가 붙어 있습니다.',
-    chips: [['제안', '1 · 2 · 5'], ['확인', '1 ○ · 2 × · 5 ○'], ['안 연 사진', '3 · 4']],
+    chips: [['제안', '1 · 2 · 5'], ['확인', '1 · 2 · 5만'], ['실수', '?']],
     scene: {opened: SUGGESTED},
-    description: '왼쪽 아래 사진 카드의 1–5가 고양이 찾기 컴퓨터로 들어가고, 오른쪽 위 화면에 1, 2, 5가 나옵니다. 오른쪽 아래 사람이 카드의 1과 5에 ○, 2에 ×를 붙였고, 3과 4는 ?입니다.'
+    description: '왼쪽 아래 사진 카드의 1–5가 고양이 찾기 컴퓨터로 들어가고, 오른쪽 위 화면에 1, 2, 5가 나옵니다. 왼쪽 위 사람이 카드의 1과 5에 ○, 2에 ×를 붙였고, 3과 4는 ?입니다.'
   },
   {
     figure: {custom: true},
@@ -103,17 +103,17 @@ const lesson = {
     title: '제안했는데 아닌 것은 잘못 고른 것입니다',
     body: '2는 화면에 제안으로 올라왔지만, 열어 보니 바퀴 달린 장난감이었습니다. 컴퓨터가 제안했는데 실제로는 아닌 것을 잘못 고름이라고 합니다. 제안을 열어 보면 이 실수는 찾을 수 있습니다.',
     takeaway: '화면의 2와 카드의 2에 붙은 ×를 짝지어 보세요.',
-    chips: [['제안', '1 · 2 · 5'], ['확인', '1 ○ · 2 × · 5 ○'], ['안 연 사진', '3 · 4']],
+    chips: [['제안', '1 · 2 · 5'], ['확인', '1 · 2 · 5만'], ['실수', '2 잘못 고름']],
     scene: {opened: SUGGESTED, wrong: true},
-    description: "1단계 그림에서 화면 오른쪽에 '2 잘못 고름'이라는 빨강 이름이 붙습니다. 카드의 2에는 ×가 있습니다."
+    description: "1단계 그림에서 화면 왼쪽에 '2 잘못 고름'이라는 이름이 붙고, 화면 속 2에 흰 테두리가 생깁니다. 카드의 2에는 ×가 있습니다."
   },
   {
     figure: {custom: true},
     label: '빠진 사진 열기', role: '해 보기',
     title: '제안에서 빠진 사진도 열어 봅니다',
     body: '이번에는 제안되지 않은 3과 4도 열어 봅니다. 4는 개라서 빠진 것이 맞습니다. 그런데 3에는 상자 뒤에 숨은 고양이가 있습니다.',
-    takeaway: '카드의 3과 4의 ?가 ○와 ×로 바뀌었습니다. 3은 ○인데 화면에는 없습니다.',
-    chips: [['제안', '1 · 2 · 5'], ['확인', '3 ○ · 4 ×'], ['안 연 사진', '없음']],
+    takeaway: '카드의 3과 4의 ?가 ○와 ×로 바뀌었고, 3은 ○인데 화면에는 없습니다.',
+    chips: [['제안', '1 · 2 · 5'], ['확인', '모두'], ['실수', '2 잘못 고름']],
     scene: {opened: ['1', '2', '3', '4', '5'], wrong: true, fresh: ['3', '4']},
     description: '사람이 카드의 3과 4도 열어 3에 ○, 4에 ×를 붙입니다. 3은 상자 뒤 고양이이고, 화면의 제안 1, 2, 5에는 없습니다.'
   },
@@ -123,9 +123,19 @@ const lesson = {
     title: '고양이인데 빠진 것은 놓친 것입니다',
     body: '3은 실제로 고양이인데 컴퓨터가 제안하지 않았습니다. 이런 실수를 놓침이라고 합니다. 제안만 열어 보면 잘못 고름은 찾지만, 놓침은 빠진 사진까지 열어야 보입니다.',
     takeaway: '2는 화면에 있는데 ×이고, 3은 화면에 없는데 ○입니다.',
-    chips: [['제안', '1 · 2 · 5'], ['확인', '모두 열어 봄'], ['실수', '2 잘못 · 3 놓침']],
+    chips: [['제안', '1 · 2 · 5'], ['확인', '모두'], ['실수', '2 잘못 · 3 놓침']],
     scene: {opened: ['1', '2', '3', '4', '5'], wrong: true, missed: true},
-    description: "화면 오른쪽에 '2 잘못 고름', 카드의 3 아래에 '3 놓침'이라는 빨강 이름이 붙습니다. 2는 화면에 있지만 ×, 3은 화면에 없지만 ○입니다."
+    description: "화면 왼쪽에 '2 잘못 고름', 카드의 3 아래에 '3 놓침'이라는 이름이 붙고, 카드의 3에 검은 테두리가 생깁니다. 2는 화면에 있지만 ×, 3은 화면에 없지만 ○입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '아무것도 안 고름', role: '사례',
+    title: '아무것도 제안하지 않으면 잘못 고름은 없고 놓침만 남습니다',
+    body: '같은 사진 다섯 장에서 컴퓨터가 하나도 제안하지 않았다고 해 봅시다. 화면이 비어 잘못 고른 것은 없습니다. 그러나 고양이 1, 3, 5를 모두 놓쳤습니다.',
+    takeaway: '화면은 비었고, 사진 카드의 고양이 1, 3, 5에 모두 놓침 테두리가 있습니다.',
+    chips: [['제안', '없음'], ['확인', '모두'], ['실수', '1 · 3 · 5 놓침']],
+    scene: {opened: ['1', '2', '3', '4', '5'], none: true, fresh: []},
+    description: '컴퓨터에서 화면으로 아무것도 가지 않아 화면이 비고, 사진 카드의 고양이 1, 3, 5에 놓침 테두리가 붙습니다.'
   },
   {
     figure: {custom: true},
@@ -144,7 +154,7 @@ const lesson = {
 // Drawn on the shared stage (guide: docs/stage-lesson-guide.md). The photo card, the monitor, the person and the
 // ○ × marks are the ones of ai/photo-search, copied so they look the same. Colours: amber = the computer's task and
 // what goes in, violet = its suggestion, green ○ / red × = what a person found when they opened a photo, gray ? =
-// a photo nobody opened yet, red pills = the names of the two mistakes, teal = the recap counts.
+// a photo nobody opened yet, plain pills and dark frames = the two mistakes, teal = the recap counts.
 const {P, plus, block, pill, boxOutline, faceMatrix, make, INK} = Stage;
 const {computer, label} = Stage.objects;
 const VIOLET = '#5b3f8c', GREEN = '#2f6b26', RED = '#a3352b';
@@ -225,7 +235,7 @@ const cardOutline = (e, w, size = PHOTO) => [boxOutline(e.x, e.y, w, CARD.d, CAR
 const BIG = 54, EXAMPLE = 38, EXAMPLE_SLOT = 3.6;
 
 // A yes/no mark a person gives: green ○ or red ×.
-function mark(parent, x, y, ok, size = 18) {
+function mark(parent, x, y, ok, size = 20) {
   make('circle', {cx: x, cy: y, r: size * .58, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.1}, parent);
   if (ok) make('circle', {cx: x, cy: y, r: size * .34, fill: 'none', stroke: GREEN, 'stroke-width': 3.4, 'data-answer': 'mark'}, parent);
   else {
@@ -234,7 +244,7 @@ function mark(parent, x, y, ok, size = 18) {
   }
 }
 
-const MONITOR = 1.6, ALBUM_W = 19.6, SIZE = 34, SLOT_W = 4;
+const MONITOR = 1.2, ALBUM_W = 15.5, SIZE = 28, SLOT_W = 3.1, MISTAKE = '#1f2a27';
 const monitorShape = Stage.objects.screen.outlines({x: 0, y: 0});
 const PERSON = {w: 2.2, h: 52};
 
@@ -272,16 +282,19 @@ const types = {
         if (!e.opened.includes(photo.id)) unopened(g, ...at);
         else mark((e.fresh ?? []).includes(photo.id) ? fresh : g, ...at, photo.cat, 16);
       });
-      pill(g, ...plus(P(-ALBUM_W / 2 + 1.4, -CARD.d / 2), 0, 24), '새 사진');
-      if (e.missed) {
-        // The missed photo gets a red frame, and its name sits right under it.
+      // The card's name; in the recap the teal count of the real cats takes its place.
+      if (e.count) pill(g, ...plus(P(-ALBUM_W / 2 + 1.4, -CARD.d / 2), 40, 30), '실제 고양이 1·3·5', {tone: 'teal', size: 14.5, sub: '찾음 2 · 놓침 1', align: 'right'});
+      else pill(g, ...plus(P(-ALBUM_W / 2 + 1.4, -CARD.d / 2), 0, 24), '새 사진');
+      if (e.missed.length) {
+        // Each missed photo gets a thick dark frame (a mistake), drawn under the photo so its number stays on top.
+        e.missed.forEach(id => {
+          const [x, y] = spots[NEW.findIndex(p => p.id === id)];
+          const frame = make('rect', {x: x - SIZE / 2 - 3, y: y - SIZE - 5, width: SIZE + 6, height: SIZE + 6, rx: 4, fill: 'none', stroke: MISTAKE, 'stroke-width': 3}, g);
+          g.insertBefore(frame, g.querySelector(`[data-photo="${id}"]`));
+        });
         const [x, y] = spots[2];
-        // Drawn under the photo, so the photo's number stays on top of the frame.
-        const frame = make('rect', {x: x - SIZE / 2 - 3, y: y - SIZE - 5, width: SIZE + 6, height: SIZE + 6, rx: 4, fill: 'none', stroke: RED, 'stroke-width': 2.6}, g);
-        g.insertBefore(frame, g.querySelector('[data-photo="3"]'));
-        pill(g, x - 12, y + 34, '3 놓침', {tone: 'red', size: 15});
+        pill(g, e.missed.length > 1 ? x - 34 : x - 12, y + 42, e.missed.length > 1 ? '1 · 3 · 5 놓침' : '3 놓침', {size: 15});
       }
-      if (e.count) pill(g, ...plus(P(-ALBUM_W / 2 + 1.8, -CARD.d / 2), -14, 70), '실제 고양이 1·3·5', {tone: 'teal', size: 14.5, sub: '찾음 2 · 놓침 1'});
     },
   },
 
@@ -297,17 +310,20 @@ const types = {
       Stage.objects.screen.draw(scaled, {});
       const glass = make('g', {transform: faceMatrix(0, -.225, 46)}, scaled);
       const ink = make('g', {transform: `scale(${(1 / MONITOR).toFixed(4)})`}, e.known ? glass : Stage.result(glass));
+      // The screen's name; in the recap the teal count of the suggestions takes its place.
+      if (e.count) pill(g, 34, 40, '제안 1·2·5', {tone: 'teal', size: 14.5, sub: '맞음 2 · 잘못 1'});
+      else pill(g, 14, 20, '화면', {align: 'left'});
+      if (e.none) return;
       NEW.filter(photo => SUGGESTED.includes(photo.id)).forEach((photo, i) => {
         const x = (i - 1) * 31;
         // The photo sits high on the screen and its violet number just under it.
         photoArt(make('g', {transform: `translate(${x} -6)`}, ink), 24, photo.kind);
         make('circle', {cx: x, cy: 17, r: 7.5, fill: '#e7ddf5', stroke: VIOLET, 'stroke-width': 1.5}, ink);
         text(ink, x, 21.8, photo.id, 13.5, {fill: VIOLET, mark: 'suggested-id'});
-        // The wrong pick gets a red frame on the screen, matching its red name.
-        if (e.wrong && photo.id === '2') make('rect', {x: x - 14, y: -20, width: 28, height: 28, rx: 3, fill: 'none', stroke: '#ff7a6b', 'stroke-width': 2.4}, ink);
+        // The wrong pick gets a white frame on the screen.
+        if (e.wrong && photo.id === '2') make('rect', {x: x - 14, y: -20, width: 28, height: 28, rx: 3, fill: 'none', stroke: '#ffffff', 'stroke-width': 2.6}, ink);
       });
-      if (e.wrong) pill(g, ...plus(P(2.5 * MONITOR, 0, 50 * MONITOR), 8, 0), '2 잘못 고름', {tone: 'red', size: 15, align: 'left'});
-      if (e.count) pill(g, ...plus(P(2.5 * MONITOR, 0, 50 * MONITOR), 8, 48), '제안 1·2·5', {tone: 'teal', size: 14.5, sub: '맞음 2 · 잘못 1', align: 'left'});
+      if (e.wrong) pill(g, -58, -70, '2 잘못 고름', {size: 15, align: 'right'});
     },
   },
 
@@ -323,24 +339,26 @@ const types = {
   },
 };
 
-// Places in floor units: the photo card at the lower left, the computer in the middle, the monitor at the upper
-// right; the person stands at the card's right end and opens the photos on it.
-const AT = {album: [0, -11], computer: [0, 0], monitor: [0, 9.5], person: [12.5, -4.5]};
+// Places in floor units: the photo card at the lower left, the computer in the middle and the monitor at the upper
+// right on one floor line (x = 0); the person stands at the card's left end (y = -11), so every line runs straight along
+// the floor axes (guide 4.4).
+const AT = {album: [0, -12], computer: [0, 0], monitor: [0, 12.5], person: [-15, -12]};
 
 function sceneOf(step) {
   const s = step.scene;
   const at = name => ({x: AT[name][0], y: AT[name][1]});
   const ents = {
-    album: {type: 'album', ...at('album'), opened: s.opened, fresh: s.fresh ?? (s.wrong ? [] : SUGGESTED), missed: s.missed, count: s.counts},
+    album: {type: 'album', ...at('album'), opened: s.opened, fresh: s.fresh ?? [], missed: s.none ? ['1', '3', '5'] : s.missed ? ['3'] : [], count: s.counts},
     computer: {type: 'computer', ...at('computer'), tag: '고양이 찾기'},
-    monitor: {type: 'monitor', ...at('monitor'), known: s.wrong, wrong: s.wrong, count: s.counts},
+    monitor: {type: 'monitor', ...at('monitor'), known: s.wrong, wrong: s.wrong && !s.none, count: s.counts, none: s.none},
     person: {type: 'person', ...at('person')},
   };
   const links = {
-    input: {from: 'album', to: 'computer', carry: {value: '1–5', tone: 'amber'}, phase: 0},
-    suggest: {from: 'computer', to: 'monitor', carry: {value: '1 · 2 · 5', tone: 'violet'}, phase: 1},
-    // The person takes the photos they open from the card; their ○ and × appear on the card when those arrive.
-    open: {from: 'album', to: 'person', carry: {value: s.fresh ? '3 · 4' : '1 · 2 · 5', tone: 'green'}, phase: 2},
+    input: s.fresh?.length ? {from: 'album', to: 'computer', reference: true} : {from: 'album', to: 'computer', carry: {value: '1–5', tone: 'amber'}, phase: 0},
+    suggest: s.none ? {from: 'computer', to: 'monitor', reference: true} : s.fresh?.length ? {from: 'computer', to: 'monitor', reference: true} : {from: 'computer', to: 'monitor', carry: {value: '1 · 2 · 5', tone: 'violet'}, phase: 1},
+    // The person opens photos on the card and puts their ○ and × on them: the marks go from the person to the card.
+    // Only step 3 (opening 3 and 4) sends new marks; the computer's flow is then already done.
+    check: s.fresh?.length ? {from: 'person', to: 'album', carry: {value: '3 · 4', tone: 'green'}, phase: 0} : {from: 'person', to: 'album', reference: true},
   };
   return {ents, links, memo: s.memo ?? null};
 }

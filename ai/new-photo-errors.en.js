@@ -2,6 +2,7 @@
 // Words the shared frame and stage show (단계, 다음, 새로고침, 관찰 포인트 …) are in dist/shared/i18n.js, not here.
 // The key is the Korean text exactly as written. Check: python3 scripts/check-i18n.py ai/new-photo-errors
 window.lessonText = {
+  "화면": "Screen",
   "처음 보는 사진에서 놓친 것과 잘못 고른 것은 무엇일까?": "What did the program miss or pick by mistake in new photos?",
   "1장 공통 본선": "Chapter 1 · Common line",
   "제안된 사진만 열어 보면 어떤 실수를 찾고 어떤 실수가 남을까요?": "Check only the suggestions: which mistakes stay hidden?",
@@ -18,26 +19,26 @@ window.lessonText = {
   "정리": "Summary",
 
   "제안만 열기": "Open suggestions",
-  "제안 셋 중 하나가 틀렸습니다. 실수는 그것뿐일까요?": "One of the three suggestions is wrong. Is that the only mistake?",
+  "제안 셋 중 하나가 틀렸다면, 실수는 그것뿐일까요?": "If one of the three picks is wrong, is that the only mistake?",
   "새 사진 다섯 장 가운데 컴퓨터가 1, 2, 5를 고양이로 제안했습니다. 사람이 제안된 세 장만 열어 보니 1과 5는 고양이, 2는 아니었습니다. 3과 4는 열어 보지 않았습니다.": "Out of five new photos, the computer suggested 1, 2 and 5 as cats. A person opened only those three: 1 and 5 are cats, 2 is not. Nobody opened 3 and 4.",
   "화면에는 1, 2, 5만 있고, 사진 카드의 3과 4에는 아직 회색 ?가 붙어 있습니다.": "The screen shows only 1, 2 and 5, and photos 3 and 4 on the card still have a gray ?.",
-  "왼쪽 아래 사진 카드의 1–5가 고양이 찾기 컴퓨터로 들어가고, 오른쪽 위 화면에 1, 2, 5가 나옵니다. 오른쪽 아래 사람이 카드의 1과 5에 ○, 2에 ×를 붙였고, 3과 4는 ?입니다.": "Photos 1–5 on the card at the lower left go into the 'Find cats' computer, and 1, 2 and 5 appear on the screen at the upper right. The person at the lower right put ○ on 1 and 5 and × on 2; 3 and 4 show ?.",
+  "왼쪽 아래 사진 카드의 1–5가 고양이 찾기 컴퓨터로 들어가고, 오른쪽 위 화면에 1, 2, 5가 나옵니다. 왼쪽 위 사람이 카드의 1과 5에 ○, 2에 ×를 붙였고, 3과 4는 ?입니다.": "Photos 1–5 on the card at the lower left go into the 'Find cats' computer, and 1, 2 and 5 appear on the screen at the upper right. The person at the upper left put ○ on 1 and 5 and × on 2; 3 and 4 show ?.",
 
   "제안했는데 아닌 것은 잘못 고른 것입니다": "Suggested but not a cat: a wrong pick",
   "2는 화면에 제안으로 올라왔지만, 열어 보니 바퀴 달린 장난감이었습니다. 컴퓨터가 제안했는데 실제로는 아닌 것을 잘못 고름이라고 합니다. 제안을 열어 보면 이 실수는 찾을 수 있습니다.": "Photo 2 came up as a suggestion, but opened, it is a toy on wheels. Something the computer suggested that is not really it is called a wrong pick. Opening the suggestions finds this kind of mistake.",
   "화면의 2와 카드의 2에 붙은 ×를 짝지어 보세요.": "Pair the 2 on the screen with the × on photo 2 of the card.",
-  "1단계 그림에서 화면 오른쪽에 '2 잘못 고름'이라는 빨강 이름이 붙습니다. 카드의 2에는 ×가 있습니다.": "In the step 1 picture a red name, '2 wrong pick', appears to the right of the screen. Photo 2 on the card has ×.",
+  "1단계 그림에서 화면 왼쪽에 '2 잘못 고름'이라는 이름이 붙고, 화면 속 2에 흰 테두리가 생깁니다. 카드의 2에는 ×가 있습니다.": "In the step 1 picture the name '2 wrong' appears left of the screen and photo 2 on the screen gets a white frame. Photo 2 on the card has ×.",
 
   "빠진 사진 열기": "Open the rest",
   "제안에서 빠진 사진도 열어 봅니다": "Now open the photos that were not suggested",
   "이번에는 제안되지 않은 3과 4도 열어 봅니다. 4는 개라서 빠진 것이 맞습니다. 그런데 3에는 상자 뒤에 숨은 고양이가 있습니다.": "This time we also open 3 and 4, which were not suggested. 4 is a dog, so leaving it out was right. But 3 has a cat hiding behind a box.",
-  "카드의 3과 4의 ?가 ○와 ×로 바뀌었습니다. 3은 ○인데 화면에는 없습니다.": "The ? on 3 and 4 have become ○ and ×. 3 is ○, yet it is not on the screen.",
+  "카드의 3과 4의 ?가 ○와 ×로 바뀌었고, 3은 ○인데 화면에는 없습니다.": "The ? on 3 and 4 have become ○ and ×, and 3 is ○ yet not on the screen.",
   "사람이 카드의 3과 4도 열어 3에 ○, 4에 ×를 붙입니다. 3은 상자 뒤 고양이이고, 화면의 제안 1, 2, 5에는 없습니다.": "The person also opens 3 and 4 on the card and puts ○ on 3 and × on 4. 3 is a cat behind a box, and it is not among the suggestions 1, 2 and 5 on the screen.",
 
   "고양이인데 빠진 것은 놓친 것입니다": "A cat that was left out: a miss",
   "3은 실제로 고양이인데 컴퓨터가 제안하지 않았습니다. 이런 실수를 놓침이라고 합니다. 제안만 열어 보면 잘못 고름은 찾지만, 놓침은 빠진 사진까지 열어야 보입니다.": "3 really is a cat, but the computer did not suggest it. This kind of mistake is called a miss. Opening only the suggestions finds wrong picks; a miss shows only when we also open the photos that were left out.",
   "2는 화면에 있는데 ×이고, 3은 화면에 없는데 ○입니다.": "2 is on the screen but ×; 3 is not on the screen but ○.",
-  "화면 오른쪽에 '2 잘못 고름', 카드의 3 아래에 '3 놓침'이라는 빨강 이름이 붙습니다. 2는 화면에 있지만 ×, 3은 화면에 없지만 ○입니다.": "Red names appear: '2 wrong pick' to the right of the screen and '3 miss' under photo 3 on the card. 2 is on the screen but ×; 3 is not on the screen but ○.",
+  "화면 왼쪽에 '2 잘못 고름', 카드의 3 아래에 '3 놓침'이라는 이름이 붙고, 카드의 3에 검은 테두리가 생깁니다. 2는 화면에 있지만 ×, 3은 화면에 없지만 ○입니다.": "Names appear: '2 wrong' left of the screen and '3 miss' under photo 3 on the card, and photo 3 on the card gets a dark frame. 2 is on the screen but ×; 3 is not on the screen but ○.",
 
   "따로 세기": "Count apart",
   "두 실수는 다른 묶음에서 셉니다": "The two mistakes are counted in different groups",
@@ -47,7 +48,6 @@ window.lessonText = {
 
   "제안": "Suggested",
   "확인": "Checked",
-  "안 연 사진": "Not opened",
   "실수": "Mistakes",
   "찾음": "Found",
   "맞음": "Right",
@@ -56,7 +56,6 @@ window.lessonText = {
   "3 · 4": "3 · 4",
   "3 ○ · 4 ×": "3 ○ · 4 ×",
   "없음": "None",
-  "모두 열어 봄": "All opened",
   "2 잘못 · 3 놓침": "2 wrong · 3 miss",
   "고양이 3 중 2": "2 of 3 cats",
   "제안 3 중 2": "2 of 3 picks",
@@ -75,4 +74,13 @@ window.lessonText = {
   "제안 1·2·5": "Picks 1·2·5",
   "맞음 2 · 잘못 1": "2 ok · 1 wrong",
   "놓침, 잘못 고름: 따로 센다": "Misses and wrong picks: count apart",
+  "1 · 2 · 5만": "1 · 2 · 5 only",
+  "1 · 3 · 5 놓침": "1 · 3 · 5 missed",
+  "모두": "All",
+  "사례": "Case",
+  "아무것도 안 고름": "Picks nothing",
+  "아무것도 제안하지 않으면 잘못 고름은 없고 놓침만 남습니다": "Suggest nothing: no wrong picks, only misses",
+  "같은 사진 다섯 장에서 컴퓨터가 하나도 제안하지 않았다고 해 봅시다. 화면이 비어 잘못 고른 것은 없습니다. 그러나 고양이 1, 3, 5를 모두 놓쳤습니다.": "Suppose the computer suggested none of the same five photos. The screen is empty, so nothing was picked by mistake. But cats 1, 3 and 5 were all missed.",
+  "화면은 비었고, 사진 카드의 고양이 1, 3, 5에 모두 놓침 테두리가 있습니다.": "The screen is empty, and cats 1, 3 and 5 on the photo card all have the missed frame.",
+  "컴퓨터에서 화면으로 아무것도 가지 않아 화면이 비고, 사진 카드의 고양이 1, 3, 5에 놓침 테두리가 붙습니다.": "Nothing goes from the computer to the screen, so it stays empty, and cats 1, 3 and 5 on the photo card get the missed frame."
 };

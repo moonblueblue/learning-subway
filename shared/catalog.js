@@ -5246,7 +5246,7 @@ const courseCatalog = {
           "question": "역할이 다른 작업과 시간 선택지, 주문 조건을 어떻게 구분해 적을까요?",
           "format": "실험",
           "requires": [
-            "ai/search-budget-vs-unreachable"
+            "ai/warehouse-state-identity"
           ],
           "page": "ai/order-variables-domains-constraints.html"
         },
@@ -5301,7 +5301,8 @@ const courseCatalog = {
           "question": "어떤 행동이 지금 가능하고 성공하면 상태의 어느 부분이 달라질까요?",
           "format": "실험",
           "requires": [
-            "ai/explain-order-conflict"
+            "ai/warehouse-state-identity",
+            "ai/order-variables-domains-constraints"
           ],
           "page": "ai/warehouse-action-preconditions.html"
         },
@@ -5455,7 +5456,7 @@ const courseCatalog = {
           "question": "이웃만 개선하는 규칙이 막혔을 때 새 시작점이 어떤 값을 찾게 할까요?",
           "format": "실험",
           "requires": [
-            "ai/monte-carlo-tree-iteration"
+            "ai/warehouse-cost-objectives"
           ],
           "page": "ai/local-search-random-restarts.html"
         },
@@ -5521,7 +5522,7 @@ const courseCatalog = {
           "question": "판매 수열을 며칠 밀면 주말 피크가 다시 맞물리나요?",
           "format": "실험",
           "requires": [
-            "ai/demand-data-access"
+            "ai/order-inventory-as-of"
           ],
           "page": "ai/seasonal-autocorrelation.html"
         },
@@ -5554,7 +5555,8 @@ const courseCatalog = {
           "question": "내일 판매를 예측하는 날에는 시차와 이동 창을 어디에 맞추나요?",
           "format": "실험",
           "requires": [
-            "ai/moving-average-smoothing"
+            "ai/seasonal-autocorrelation",
+            "ai/order-inventory-as-of"
           ],
           "page": "ai/lag-rolling-features.html"
         },
@@ -5598,7 +5600,7 @@ const courseCatalog = {
           "question": "어떤 가격 기준이 잎 안에서 제곱 오차를 더 많이 줄이나요?",
           "format": "실험",
           "requires": [
-            "ai/ridge-demand-regression"
+            "ai/squared-error"
           ],
           "page": "ai/demand-tree-split.html"
         },
@@ -5697,7 +5699,7 @@ const courseCatalog = {
           "question": "전체 평균이 좋아졌는데 어떤 품목의 도입을 보류해야 할까요?",
           "format": "실험",
           "requires": [
-            "ai/forecast-interval-coverage"
+            "ai/demand-tree-split"
           ],
           "page": "ai/item-residual-failures.html"
         },
@@ -5884,7 +5886,7 @@ const courseCatalog = {
           "question": "검출기의 위치와 점수를 각각 어떻게 읽을까요?",
           "format": "실험",
           "requires": [
-            "ai/pretrained-vision-transfer"
+            "ai/cnn"
           ],
           "page": "ai/detection-box-score.html"
         },
@@ -5939,7 +5941,8 @@ const courseCatalog = {
           "question": "그림과 글을 같은 거리로 비교하려면 무엇이 필요할까요?",
           "format": "실험",
           "requires": [
-            "ai/threshold-defect-misses"
+            "math/vectors",
+            "ai/cnn"
           ],
           "page": "ai/image-text-shared-space.html"
         },
@@ -6203,7 +6206,7 @@ const courseCatalog = {
           "question": "ε가 0.2일 때 가장 좋은 행동을 몇 번쯤 고를까요?",
           "format": "실험",
           "requires": [
-            "ai/policy-evaluation-improvement"
+            "ai/state-action-value"
           ],
           "page": "ai/epsilon-greedy-exploration.html"
         },
@@ -6456,7 +6459,8 @@ const courseCatalog = {
           "question": "새 문자가 들어오면 어떤 기호로 보존할 수 있을까요?",
           "format": "실험",
           "requires": [
-            "ai/corpus-provenance-deduplication"
+            "computing-basics/text",
+            "ai/llm"
           ],
           "page": "ai/utf8-byte-fallback.html"
         },
@@ -6500,7 +6504,8 @@ const courseCatalog = {
           "question": "red의 ID를 받고 어떻게 fox와 bird의 다음 위치 점수를 얻을까요?",
           "format": "실험",
           "requires": [
-            "ai/shift-next-token-targets"
+            "ai/utf8-byte-fallback",
+            "ai/dot-product"
           ],
           "page": "ai/embedding-vocabulary-projection.html"
         },
@@ -6522,7 +6527,7 @@ const courseCatalog = {
           "question": "뒤쪽 fox를 bird로 바꿔도 red의 예측이 같으려면 어떤 칸을 막을까요?",
           "format": "실험",
           "requires": [
-            "ai/position-token-order"
+            "ai/attention"
           ],
           "page": "ai/causal-mask-prefix-invariance.html"
         },
@@ -6555,7 +6560,8 @@ const courseCatalog = {
           "question": "어느 정답의 확률을 로그로 바꾸고 무엇으로 평균할까요?",
           "format": "실험",
           "requires": [
-            "ai/stable-softmax-logits"
+            "ai/causal-mask-prefix-invariance",
+            "ai/logistic-log-loss"
           ],
           "page": "ai/masked-token-cross-entropy.html"
         },
@@ -6621,7 +6627,8 @@ const courseCatalog = {
           "question": "선택한 토큰은 다음 단계에서 어디로 되돌아올까요?",
           "format": "실험",
           "requires": [
-            "ai/shared-tokenizer-held-out-loss"
+            "ai/llm",
+            "ai/causal-mask-prefix-invariance"
           ],
           "page": "ai/autoregressive-decoding-eos.html"
         },
@@ -6951,7 +6958,7 @@ const courseCatalog = {
           "question": "검색 구절이 명령처럼 보여도 실행 경로를 어떻게 분리할까요?",
           "format": "실험",
           "requires": [
-            "ai/rag-recall-rank-metrics"
+            "ai/rag-chunk-boundaries"
           ],
           "page": "ai/rag-prompt-data-boundaries.html"
         },
@@ -7006,7 +7013,7 @@ const courseCatalog = {
           "question": "도구 호출의 어떤 입력을 실행 전에 걸러내나요?",
           "format": "실험",
           "requires": [
-            "ai/rag-gold-context-diagnosis"
+            "ai/rag-prompt-data-boundaries"
           ],
           "page": "ai/rag-tool-input-schema.html"
         },
@@ -7248,7 +7255,7 @@ const courseCatalog = {
           "question": "입력이 길어질 때와 출력이 길어질 때 어느 구간을 늘리나요?",
           "format": "실험",
           "requires": [
-            "ai/serving-static-batching-delay"
+            "ai/serving-request-lifecycle"
           ],
           "page": "ai/serving-prefill-token-decode.html"
         },
@@ -7281,7 +7288,7 @@ const courseCatalog = {
           "question": "16비트 두 형식이 왜 같은 수를 다르게 표현하나요?",
           "format": "실험",
           "requires": [
-            "ai/serving-continuous-batching"
+            "computing-basics/bits"
           ],
           "page": "ai/serving-float-format-ranges.html"
         },
@@ -7347,7 +7354,7 @@ const courseCatalog = {
           "question": "도착률이 같아도 왜 최대 대기 요청 수가 달라지나요?",
           "format": "실험",
           "requires": [
-            "ai/serving-single-optimization-ablation"
+            "ai/serving-request-lifecycle"
           ],
           "page": "ai/serving-reproducible-workload-shape.html"
         },
@@ -7402,7 +7409,8 @@ const courseCatalog = {
           "question": "같은 모델 파일인데 출력 단어가 달라지는 이유는 무엇인가요?",
           "format": "실험",
           "requires": [
-            "ai/serving-cancellation-resource-reclaim"
+            "ai/utf8-byte-fallback",
+            "ai/serving-request-lifecycle"
           ],
           "page": "ai/serving-version-bundle.html"
         },
@@ -7911,6 +7919,7 @@ const courseCatalog = {
     "computing-basics/media": "computer-science",
     "computing-basics/sound": "computer-science",
     "computing-basics/compress": "computer-science",
+    "computing-basics/impact": "computer-science",
     "projects/handbuilt": "computer-science",
     "programming/variables": "computer-science",
     "programming/control": "computer-science",

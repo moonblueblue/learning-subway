@@ -1,4 +1,5 @@
 // One map per subject (dist/map.html?subject=<id>). A station is a lesson; a line is a chain of prerequisites.
+const subjectMapScript = document.currentScript?.src;
 // The generator fixes station order and bends. The browser shares the available height among rows.
 (() => {
   const LEADING = 15, PADDING = 16, MIN_SCALE = .68, MAX_SCALE = 1.5;
@@ -296,3 +297,23 @@
   new ResizeObserver(fit).observe(scroll);
   draw();
 })();
+
+// On the public site a lesson station whose page is not published yet (several workers publish one lesson at a time)
+// loses its link and reads as 준비 중, like a planned station. publish.py writes shared/public-pages.json.
+if (subjectMapScript) fetch(new URL('public-pages.json', subjectMapScript), {cache: 'no-cache'})
+  .then((response) => response.ok ? response.json() : null).then((pages) => {
+    if (!Array.isArray(pages)) return;
+    const have = new Set(pages);
+    const mark = () => {
+      for (const link of document.querySelectorAll('svg a.lesson[href]')) {
+        const key = new URL(link.getAttribute('href'), location.href).pathname.split('/').slice(-2).join('/');
+        if (have.has(key)) continue;
+        link.removeAttribute('href');
+        link.classList.replace('lesson', 'planned');
+        link.setAttribute('aria-disabled', 'true');
+        link.setAttribute('aria-label', (link.getAttribute('aria-label') ?? '') + ' · ' + (document.documentElement.lang === 'en' ? 'Coming soon' : '준비 중'));
+      }
+    };
+    mark();
+    new MutationObserver(mark).observe(document.body, {childList: true, subtree: true});
+  }).catch(() => {});

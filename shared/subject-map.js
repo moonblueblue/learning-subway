@@ -3,13 +3,16 @@
 (() => {
   const LEADING = 15, PADDING = 16, MIN_SCALE = .68, MAX_SCALE = 1.5;
   const NAME_SIZE = 12.5, MIN_NAME_PX = 10.05, MAX_NAME_SIZE = 14.5;
+  const TRIP_RAIL_WIDTH = 6, TRIP_RING_WIDTH = 3.3;
   const INK = '#142620', MUTED = '#5b6f66', PANEL = '#eaf3eb';
   const subject = subjectMaps.find(map => map.id === new URLSearchParams(location.search).get('subject')) || subjectMaps[0];
+  const trip = subject.layout === 'serpentine';
   const network = document.querySelector('.network');
   const scroll = document.querySelector('.map-scroll');
   const text = (ko, en) => courseI18n.lang === 'en' ? en : ko;
   const name = entry => text(entry.ko, entry.en);
   const flat = entry => name(entry).replace('\n', ' ');
+  const endpointWord = station => station.endpoint === 'start' ? text('출발', 'Start') : text('도착', 'Finish');
   let done = new Set();
   try { done = new Set(JSON.parse(localStorage.getItem('learning-subway:done') || '[]')); } catch { /* storage unavailable */ }
 
@@ -37,9 +40,25 @@
     if (station.capsule) {
       return [svg('rect', {x: x - 14, y: y - 8.5, width: 28, height: 17, rx: 8.5, fill: seen ? '#d5efeb' : '#fff', stroke: INK, 'stroke-width': 2.5, ...dash})];
     }
-    return [svg('circle', {cx: x, cy: y, r: 7, fill: station.terminal || seen ? color : '#fff', stroke: planned ? MUTED : color, 'stroke-width': 3, ...dash})];
+    if (station.endpoint && subject.id === 'computer-science') {
+      const flag = svg('g', {class: 'endpoint-flag', transform: `translate(${x} ${y})`, 'aria-hidden': 'true'});
+      flag.setAttribute('stroke-width', TRIP_RAIL_WIDTH / 2);
+      flag.append(svg('line', {x1: 0, y1: -61, x2: 0, y2: -6, stroke: color, 'stroke-linecap': 'round'}),
+        svg('rect', {x: 0, y: -59, width: 41, height: 24, rx: 1.8,
+          fill: '#fff', stroke: color}),
+        svg('text', {x: 20.5, y: -47, dy: '.35em', 'text-anchor': 'middle'}, endpointWord(station)));
+      return [flag, svg('circle', {cx: x, cy: y, r: 6.2, fill: '#fff',
+          stroke: color, 'stroke-width': TRIP_RING_WIDTH})];
+    }
+    return [svg('circle', {cx: x, cy: y, r: trip ? 6.2 : 7, fill: trip ? '#fafcf7' : station.terminal || seen ? color : '#fff',
+      stroke: planned ? MUTED : color, 'stroke-width': trip ? TRIP_RING_WIDTH : 3, ...dash})];
   }
   function label(station) {
+    if (trip) {
+      const above = station.side === 'above' && station !== currentStation;
+      return [svg('text', {class: 'name', x: station.x, y: station.y + (above ? -15 : 25),
+        'text-anchor': 'middle'}, (station.number ? station.number + ' ' : '') + flat(station))];
+    }
     const rows = name(station).split('\n');
     return rows.map((row, i) => svg('text', {
       class: 'name', x: station.x, 'text-anchor': 'middle',
@@ -49,12 +68,44 @@
   const waiting = () => text('준비 중', 'Coming soon');
   const leaving = station => text(station.ko.replace(/로$/, '') + ' 지도로', 'To the ' + station.en.replace(/^To /, '') + ' map');
 
+  function lastLesson() {
+    try {
+      const here = JSON.parse(localStorage.getItem('learning-subway:here'));
+      if (here?.ref) return subject.stations.find(s => s.ref === here.ref);
+    } catch { /* progress is optional */ }
+  }
+  let currentStation = trip && (lastLesson() || subject.stations[0]);
+  const pinShape = 'M0 0 C-2 -5 -9 -11 -9 -17 A9 9 0 1 1 9 -17 C9 -11 2 -5 0 0Z';
+  function pin() {
+    const group = svg('g', {'aria-hidden': 'true'});
+    group.append(svg('path', {d: pinShape, fill: '#d7352d', stroke: '#fff', 'stroke-width': 1.6}),
+      svg('circle', {cx: 0, cy: -17, r: 3.1, fill: '#fff'}));
+    return group;
+  }
+  function tripMarkers(station, holder) {
+    const {x, y} = station;
+    if (station === currentStation) {
+      const mark = pin();
+      const pinY = y - (station.endpoint ? 4 : 9);
+      const pinX = x + (station.endpoint ? 9 : 0);
+      mark.setAttribute('transform', `translate(${pinX} ${pinY}) rotate(${station.endpoint ? 22 : 0})`);
+      const toRight = x < Math.max(...subject.stations.map(s => s.x));
+      holder.append(mark, svg('text', {class: 'trip-here', x: pinX + (station.endpoint ? 20 : toRight ? 13 : -13), y: pinY - 15 - (station.endpoint ? 0 : 5),
+        'text-anchor': toRight ? 'start' : 'end'}, text('현재 위치', 'You are here')));
+    }
+  }
   function drawMap() {
     network.setAttribute('aria-label', text(subject.ko + ' 지도', subject.en + ' map'));
     const parts = [];
     for (const rail of subject.rails) {
-      parts.push(svg('path', {d: rail.d, fill: 'none', stroke: rail.color, 'stroke-width': 8, 'stroke-linecap': 'round',
+      parts.push(svg('path', {d: rail.d, fill: 'none', stroke: rail.color, 'stroke-width': trip ? TRIP_RAIL_WIDTH : 8, 'stroke-linecap': trip ? 'butt' : 'round',
         'stroke-linejoin': 'round', 'aria-hidden': 'true', ...(rail.faded ? {opacity: .4} : {})}));
+    }
+    for (const rail of subject.rails) {
+      if (!rail.arrow) continue;
+      const [x, y, angle] = rail.arrow;
+      parts.push(svg('path', {d: 'M-3.3 -2.4 L2.5 0 -3.3 2.4Z', fill: '#fff',
+        transform: `translate(${x} ${y}) rotate(${angle})`, 'aria-hidden': 'true'}));
     }
     for (const badge of subject.badges) {
       const group = svg('g', {class: 'badge', 'aria-hidden': 'true'});
@@ -78,8 +129,10 @@
         const described = station.kind === 'planned' ? flat(station) + ' · ' + lineName + ' · ' + waiting() : flat(station);
         holder = svg('g', {class: station.kind, role: 'img', 'aria-label': described});
       }
+      if (station.endpoint) holder.setAttribute('aria-label', endpointWord(station) + ' · ' + holder.getAttribute('aria-label'));
       if (station.ref) holder.dataset.ref = station.ref;
       holder.append(...mark(station), ...label(station));
+      if (trip) tripMarkers(station, holder);
       parts.push(holder);
     }
     network.replaceChildren(...parts);
@@ -98,7 +151,7 @@
     // Use the drawn rails and labels, rather than the map's nominal coordinate range, to balance its margins.
     network.style.removeProperty('--station-name-size');
     const natural = scaleToFit(paddedBounds());
-    const nameSize = Math.max(NAME_SIZE, Math.min(MAX_NAME_SIZE, MIN_NAME_PX / Math.max(MIN_SCALE, natural)));
+    const nameSize = Math.max(NAME_SIZE, Math.min(trip ? 16 : MAX_NAME_SIZE, (MIN_NAME_PX + (trip ? .35 : 0)) / Math.max(MIN_SCALE, natural)));
     network.style.setProperty('--station-name-size', nameSize + 'px');
     const box = paddedBounds();
     const fitScale = scaleToFit(box);
@@ -128,6 +181,23 @@
     }
     nav.replaceChildren(...entries);
 
+    if (trip) {
+      document.querySelector('.sheet').classList.add('trip-sheet');
+      const key = html('div', {className: 'trip-key'});
+      for (const line of subject.lines) {
+        const swatch = html('i', {});
+        swatch.style.backgroundColor = line.color;
+        const item = html('span', {}, swatch);
+        if (line.num) item.append(html('b', {textContent: line.num}));
+        item.append(line.num ? flat(line) : text('본선', 'Main line'));
+        key.append(item);
+      }
+      const heading = html('div', {className: 'trip-heading'}, html('small', {textContent: 'Learning Trip'}),
+        html('h2', {textContent: name(subject)}), key);
+      document.querySelector('.trip-heading')?.remove();
+      scroll.before(heading);
+    }
+
 
     const icon = children => { const picture = svg('svg', {width: 30, height: 18, viewBox: '0 0 30 18', 'aria-hidden': 'true'}); picture.append(...children); return picture; };
     const legend = [
@@ -140,8 +210,15 @@
     // Only the marks this map uses.
     const used = [subject.stations.some(station => station.kind === 'lesson'), subject.stations.some(station => station.kind === 'planned'), subject.stations.some(station => station.capsule),
       subject.stations.some(station => station.kind === 'transfer')];
-    document.querySelector('.map-legend').replaceChildren(
-      ...legend.filter((entry, i) => used[i]).map(([shapes, words]) => html('span', {}, icon(shapes), words)));
+    let items = legend.filter((entry, i) => used[i]).map(([shapes, words]) => html('span', {}, icon(shapes), words));
+    if (trip) {
+      const here = svg('svg', {width: 18, height: 18, viewBox: '-14 -28 28 28', 'aria-hidden': 'true'});
+      here.append(pin());
+      const labels = [text('공개 레슨','Available lessons'),text('준비 중인 레슨','Planned lessons'),text('다른 주제로 이동','Other subject maps')];
+      items.forEach((item, i) => item.lastChild.textContent = labels[i]);
+      items.unshift(html('span', {}, here, text('현재 위치', 'You are here')));
+    }
+    document.querySelector('.map-legend').replaceChildren(...items);
   }
 
   function draw() {
@@ -150,6 +227,11 @@
   }
 
   addEventListener('course:lang', draw);
+  if (trip) addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    currentStation = lastLesson() || subject.stations[0];
+    drawMap();
+  });
   new ResizeObserver(fit).observe(scroll);
   draw();
 })();

@@ -57,6 +57,28 @@ main { min-width: 0; min-height: 0; }
 .map-legend span { display: flex; align-items: center; gap: 7px; }
 .map-legend svg { flex: none; }
 
+.trip-sheet { grid-template-rows: auto minmax(0, 1fr) auto; }
+.trip-heading { padding: 16px 3.3% 2px; }
+.trip-heading small { color: #486153; font-weight: 650; }
+.trip-heading h2 { font-size: 25px; letter-spacing: -.045em; }
+.trip-key {
+  display: grid; grid-template-columns: repeat(5, max-content); gap: 8px 14px; width: fit-content;
+  max-width: 100%; margin-top: 10px; padding: 10px 12px; border: 1px solid #c1d4c6;
+  border-radius: 9px; background: #fafcf7; font-size: 12px;
+}
+.trip-key span, .trip-key b { display: inline-flex; align-items: center; }
+.trip-key span { gap: 5px; }
+.trip-key i { flex: none; width: 19px; height: 6px; border-radius: 4px; }
+.trip-key b { justify-content: center; width: 18px; height: 18px; line-height: 1; border: 1.2px solid currentColor; border-radius: 50%; }
+.endpoint-flag text { font-size: 12px; font-weight: 650; fill: #12645d; }
+.trip-here { font-size: 12.5px; font-weight: 700; fill: #ad2825; }
+.trip-sheet .map-legend { justify-self: stretch; margin: 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; gap: 14px;
+  padding: 10px 3.3%; color: #486153; background: #fafcf7; }
+.trip-sheet .map-legend svg { width: 18px; height: 18px; }
+@media (max-width: 1000px) {
+  .trip-key { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 /* The subject list stays on the left at every width, like the hub and the AI map. A narrow window scrolls the map. */
 @media (max-height: 760px) {
   .subject-list a { margin-block: 1px; padding-block: 4px; }

@@ -46,7 +46,7 @@
       return [svg('rect', {x: x - 14, y: y - 8.5, width: 28, height: 17, rx: 8.5, fill: seen ? '#d5efeb' : '#fff', stroke: INK, 'stroke-width': 2.5, ...dash})];
     }
     return [svg('circle', {cx: x, cy: y, r: trip ? 6.2 : 7, fill: trip ? '#fafcf7' : station.terminal || seen ? color : '#fff',
-      stroke: planned ? MUTED : color, 'stroke-width': trip ? TRIP_RING_WIDTH : 3, ...dash})];
+      stroke: planned && station.endpoint !== 'finish' ? MUTED : color, 'stroke-width': trip ? TRIP_RING_WIDTH : 3, ...dash})];
   }
   function label(station) {
     if (trip) {
@@ -144,7 +144,7 @@
     }
     for (const station of subject.stations) {
       const line = subject.lines[station.line];
-      const lineName = flat(line);
+      const lineName = station.subjectCapstone ? flat(subject) + text(' 졸업 과제', ' capstone') : flat(line);
       let holder;
       if (station.href) {
         const described = station.kind === 'transfer' ? leaving(station) : flat(station) + ' · ' + lineName;

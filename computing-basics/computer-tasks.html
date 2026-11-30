@@ -8,21 +8,20 @@
 <title>컴퓨터에 어떤 일을 맡길 수 있을까?</title>
 <meta name="lesson-frame" content="2">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
-<script src="../shared/stage/stage.js?v=db8bade8127cd6f4"></script>
-<script src="../shared/stage/stage-objects.js?v=7c944e4ad9316028"></script>
+<script src="../shared/stage/stage.js?v=680609ea127d3d71"></script>
+<script src="../shared/stage/stage-objects.js?v=8d58ac991f27fd1e"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
 <link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
-<link rel="stylesheet" href="../shared/lesson-frame.css?v=e2dc207013a6e93d">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=e7d668e877fedd8a">
 <link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
-<script defer blocking="render" src="./computer-tasks.items.js?v=2f7ceb00b5fdefd8"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=f7c4de8c7934f922"></script>
-<script defer blocking="render" src="./computer-tasks.en.js?v=b45943924ae6cf18"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=4db75c864c1c53d9"></script>
+<script defer blocking="render" src="./computer-tasks.en.js?v=def8670fa80a7831"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
-<script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
+<script defer blocking="render" src="../shared/course.js?v=beb4738799806d53"></script>
 </head>
 <body>
 <main class="shell">
@@ -80,6 +79,7 @@ const lesson = {
   motion: true,
   guide: true,
   replay: true,
+  hero: 'computer',
   question: "같은 것을 주어도 맡긴 일이 달라지면 어떤 결과가 나올까요?",
   terms: [
     {term: '지시', meaning: '컴퓨터에 맡기는 일을 적은 말. 예: 두 수 더하기, 큰 수 고르기', step: 2},
@@ -120,7 +120,7 @@ const lesson = {
   },
   {
     figure: {custom: true},
-    label: '지시가 갈랐다', role: '답',
+    label: '가린 지시 보기', role: '답',
     title: '결과를 가른 것은 지시입니다',
     body: '처음 그림을 다시 봅니다. 이번엔 지시가 보입니다. 같은 숫자를 받고 위 컴퓨터는 더하기, 아래 컴퓨터는 큰 수 고르기를 해서 결과가 5와 3으로 갈렸습니다.',
     takeaway: '하나의 입력, 두 지시, 두 결과를 길을 따라 짝지어 보세요.',
@@ -144,7 +144,7 @@ const lesson = {
     title: '사진도 지시대로 바뀝니다',
     body: '같은 사진을 위 컴퓨터는 작게 만들고, 아래 컴퓨터는 회색으로 바꿉니다. 맡긴 일에 따라 크기만, 또는 색만 바뀝니다.',
     takeaway: '위 화면은 입력보다 작고 색이 같습니다. 아래 화면은 크기가 같고 회색입니다.',
-    chips: [['입력', '사진'], ['지시', '작게 · 회색으로'], ['결과', '작은 · 회색 사진']],
+    chips: [['입력', '사진'], ['지시', '작게 · 회색으로'], ['결과', '작은 · 회색']],
     scene: {layout: 'fan', input: 'photo', lanes: [smaller, gray]},
     description: '왼쪽 아래 컬러 사진에서 길이 갈라져 위 작게 컴퓨터는 작은 컬러 사진을, 아래 회색으로 컴퓨터는 같은 크기의 회색 사진을 화면에 띄웁니다.'
   },
@@ -173,13 +173,15 @@ const types = {keyboard, photo, computer, screen, region: label};
 const KEYBOARD = Stage.objects.size.keyboard, HALF = Stage.objects.size.computer.half;
 
 // The places of each layout, in floor units: where the input stands, and each lane's computer (x, y) and
-// screen (y). In the fan-out the path runs JUNCTION units from the input, then splits along x.
+// screen (y).
 const layouts = {
   single: {input: [0, -10.5], lanes: [[0, 0, 10]]},
-  fan: {input: [0, -11], lanes: [[-5, 0, 9.5], [5, 0, 9.5]]},
+  fan: {input: [0, -11], lanes: [[-6, 0, 9.5], [6, 0, 9.5]]},
 };
-const JUNCTION = 5;
-const elbow = (a, b) => Math.abs(b.x - a.x) < .02 ? [] : [[a.x, a.y + JUNCTION], [b.x, a.y + JUNCTION]];
+// In the fan-out the two paths leave the input from different sides, so they part at the input itself (guide 5.4:
+// two lines from one object do not run side by side): the upper lane leaves its far side along y and turns along x,
+// the lower lane leaves its right side along x. Both then run along y to their computer.
+const elbow = (a, b) => Math.abs(b.x - a.x) < .02 ? [] : b.x < a.x ? [[a.x, a.y + 5], [b.x, a.y + 5]] : [[b.x, a.y]];
 
 // What a step's scene contains: named objects and named lines. The same name in the next step is the same
 // object, so it moves; a name that is gone leaves; a new name drops in.
@@ -193,7 +195,7 @@ function sceneOf(step) {
   layout.lanes.forEach(([cx, cy, sy], i) => {
     const name = 'AB'[i], lane = scene.lanes[i];
     ents['computer' + name] = {type: 'computer', x: cx, y: cy, tag: lane.tag, hidden: Boolean(scene.hideTags)};
-    ents['screen' + name] = {type: 'screen', x: cx, y: sy, result: lane.result, photo: lane.photo ?? null};
+    ents['screen' + name] = {type: 'screen', x: cx, y: sy, result: lane.result, photo: lane.photo ?? null, name: '화면'};
     // The value goes in first (phase 0), then the result comes out (phase 1).
     links['in' + name] = {from: 'input', to: 'computer' + name, via: elbow, carry: {value: handed, tone: 'amber'}, phase: 0};
     links['out' + name] = {from: 'computer' + name, to: 'screen' + name, carry: {value: String(lane.result), tone: 'green'}, phase: 1};

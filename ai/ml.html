@@ -18,8 +18,8 @@
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=67da25e15ebfd09e"></script>
-<script defer blocking="render" src="./ml.en.js?v=acf5e5f19cb260fa"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=7e3fe758b9cf6739"></script>
+<script defer blocking="render" src="./ml.en.js?v=c76da40676c49ac8"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
 <script defer blocking="render" src="../shared/course.js?v=8402fac536dba3d6"></script>
 </head>
@@ -71,7 +71,9 @@
 const TRAIN = [[2, 4], [3, 6], [5, 10]];        // the examples it learns from
 const TEST = [[6, 11.5], [1, 2.5]];             // days kept apart, never used to choose w
 const NEW_DAY = 4;
-const fmt = v => String(v);
+// The labels the sheets show, written out so the English dictionary check can see each one.
+const HOURS = {1: '1시간', 2: '2시간', 3: '3시간', 5: '5시간', 6: '6시간'};
+const TONS = {2.5: '2.5톤', 4: '4톤', 6: '6톤', 10: '10톤', 11.5: '11.5톤'};
 
 const lesson = {
   motion: true,
@@ -81,211 +83,228 @@ const lesson = {
   terms: [
     {term: '가중치', meaning: '규칙 안에서 예시를 보고 정하는 수. 여기서는 물 = w × 시간의 w', step: 3},
     {term: '학습', meaning: '예시에 가장 잘 맞도록 가중치를 정하는 일', step: 3},
-    {term: '시험 데이터', meaning: '학습에 쓰지 않고 따로 두었다가 규칙을 확인하는 예시', step: 5}
+    {term: '시험 데이터', meaning: '학습에 쓰지 않고 따로 두었다가 규칙을 확인하는 예시', step: 5},
+    {term: '학습 데이터', meaning: '가중치를 정하는 데 쓰는 예시', step: 6},
+    {term: '모델', meaning: '학습을 마친 규칙. 여기서는 물 = 2 × 시간', step: 6}
   ],
   steps: [
   {
     figure: {custom: true},
     label: '예시 세 줄', role: '문제',
     title: '예시 세 줄만으로 4시간의 물을 맞힐 수 있을까요?',
-    body: '펌프 C가 하루에 돌아간 시간과 퍼 올린 물을 적은 예시 세 줄이 있습니다. 2시간에 4톤, 3시간에 6톤, 5시간에 10톤입니다. 컴퓨터의 규칙은 물 = ? × 시간 모양이고, ?는 아직 모릅니다. 오늘은 4시간 돌았습니다. 몇 톤일까요?',
-    takeaway: '학습 예시에서 컴퓨터로 세 줄이 들어가고, 컴퓨터의 규칙과 새 날 카드에는 ?가 있습니다.',
-    chips: [['w', '?'], ['예측', '?'], ['맞음', '?']],
+    body: '펌프 C가 돌아간 시간과 퍼 올린 물을 적은 예시 세 줄이 있습니다. 컴퓨터의 규칙은 물 = ? × 시간이고, ?는 아직 모릅니다. 오늘 4시간 돌았다면 몇 톤일까요?',
+    takeaway: '학습 예시에서 컴퓨터로 세 줄이 들어가고, 컴퓨터의 규칙과 새 날 카드에 ?가 있습니다.',
+    chips: [['w', '?'], ['예측', '?'], ['차이', '?']],
     scene: {w: null},
-    description: '왼쪽 학습 예시 표에서 컴퓨터로 예시 세 줄이 들어갑니다. 컴퓨터의 주황 알약은 물 = ? × 시간이고, 오른쪽 아래 새 날 카드는 4시간, ?입니다.'
+    description: '왼쪽 아래 학습 예시 종이에서 컴퓨터로 예시 세 줄이 들어갑니다. 컴퓨터의 주황 알약은 물 = ? × 시간이고, 오른쪽 위 화면은 비었으며, 오른쪽 아래 새 날 카드는 4시간, 물 ?입니다.'
   },
   {
     figure: {custom: true},
     label: 'w = 1', role: '해 보기',
     title: 'w를 1로 두면 셋 다 모자랍니다',
-    body: 'w를 1로 두고 예시의 시간을 넣어 봅니다. 예측은 2톤, 3톤, 5톤인데 실제는 4톤, 6톤, 10톤입니다. 세 줄 모두 실제보다 작아서 맞지 않습니다.',
-    takeaway: '결과 판에서 예측이 실제의 절반이고, 세 줄에 모두 ×가 붙습니다.',
-    chips: [['w', '1'], ['예측', '2 · 3 · 5톤'], ['맞음', '0 / 3']],
+    body: '?에 1을 넣고 예시의 시간을 곱해 봅니다. 예측은 2, 3, 5톤인데 실제는 4, 6, 10톤입니다. 세 줄 모두 실제보다 작습니다.',
+    takeaway: '화면의 예측 2, 3, 5 아래에 모두 ×가 있고, 학습 예시의 물은 그 두 배입니다.',
+    chips: [['w', '1'], ['예측', '2 · 3 · 5톤'], ['차이', '2 · 3 · 5톤']],
     scene: {w: 1, check: 'train'},
-    description: "컴퓨터의 알약이 w = 1로 바뀌고, 오른쪽 위 결과 판에 예측 2·3·5와 실제 4·6·10이 나란히 나오며 셋 다 ×입니다."
+    description: '컴퓨터의 알약이 물 = 1 × 시간으로 바뀌고, 화면에 예측 2, 3, 5가 나오며 셋 다 ×입니다.'
   },
   {
     figure: {custom: true},
     label: 'w = 2', role: '해 보기',
     title: 'w를 2로 두면 셋 다 맞습니다',
-    body: '이번에는 w를 2로 둡니다. 예측이 4톤, 6톤, 10톤으로 실제와 모두 같습니다. 컴퓨터는 이 w를 고릅니다. 규칙 안에서 예시를 보고 정하는 수를 가중치라고 하고, 예시에 가장 잘 맞도록 가중치를 정하는 일을 학습이라고 합니다.',
-    takeaway: '같은 예시에서 w만 1에서 2로 바뀌었고, 결과 판의 ×가 모두 ○로 바뀌었습니다.',
-    chips: [['w', '2'], ['예측', '4 · 6 · 10톤'], ['맞음', '3 / 3']],
+    body: '이번에는 ?에 2를 넣습니다. 예측이 4, 6, 10톤으로 실제와 모두 같아, 컴퓨터는 이 w를 고릅니다. 예시를 보고 정하는 수 w를 가중치, 예시에 맞게 가중치를 정하는 일을 학습이라고 합니다.',
+    takeaway: '같은 예시에서 규칙의 수만 1에서 2로 바뀌고, 화면의 ×가 모두 ○로 바뀌었습니다.',
+    chips: [['w', '2'], ['예측', '4 · 6 · 10톤'], ['차이', '0 · 0 · 0']],
     scene: {w: 2, check: 'train'},
-    description: '컴퓨터의 알약이 w = 2로 바뀌고, 결과 판의 예측 4·6·10이 실제 4·6·10과 같아 셋 다 ○입니다.'
+    description: '컴퓨터의 알약이 물 = 2 × 시간으로 바뀌고, 화면의 예측 4, 6, 10이 학습 예시의 물과 같아 셋 다 ○입니다.'
   },
   {
     figure: {custom: true},
     label: '새 날 예측', role: '답',
     title: '배운 w로 새 날을 예측합니다',
-    body: '이제 새 날의 4시간을 컴퓨터에 넣습니다. 컴퓨터는 학습한 규칙 물 = 2 × 시간으로 8톤을 예측합니다. 예시는 w를 정하는 데 이미 썼으므로 화살표 없는 회색 선으로 남습니다.',
-    takeaway: '새 날 카드에서 들어간 4시간이 결과 판에서 8톤으로 나옵니다.',
-    chips: [['w', '2'], ['예측', '8톤'], ['맞음', '아직 모름']],
+    body: '새 날의 4시간을 컴퓨터에 넣습니다. 컴퓨터는 학습한 규칙 물 = 2 × 시간으로 8톤을 예측합니다. 학습 예시는 w를 정하는 데 이미 썼으므로 회색 선으로 남습니다.',
+    takeaway: '새 날 카드의 4시간이 컴퓨터를 지나 화면에 8톤으로 나옵니다.',
+    chips: [['w', '2'], ['예측', '8톤'], ['차이', '아직 모름']],
     scene: {w: 2, check: 'new', learned: true},
-    description: '오른쪽 아래 새 날 카드에서 컴퓨터로 4시간이 들어가고, 결과 판에 4시간 → 8톤이 나옵니다. 학습 예시에서 컴퓨터로 가는 선은 화살표 없는 회색 선입니다.'
+    description: '오른쪽 아래 새 날 카드에서 컴퓨터로 4시간이 들어가고, 화면에 8톤이 나옵니다. 학습 예시에서 컴퓨터로 가는 선은 화살표 없는 회색 선입니다.'
   },
   {
     figure: {custom: true},
     label: '처음 보는 예', role: '사례',
     title: '학습에 쓰지 않은 예로 시험합니다',
-    body: '따로 떼어 둔 두 날이 있습니다. 6시간에 11.5톤, 1시간에 2.5톤입니다. w를 정할 때 쓰지 않았으니 컴퓨터에게는 처음 보는 예입니다. 예측은 12톤과 2톤이라 실제와 0.5톤씩 다릅니다. 학습에 쓰지 않고 따로 두었다가 규칙을 확인하는 예시를 시험 데이터라고 합니다.',
-    takeaway: '시험 예시는 학습 예시와 다른 표이고, 결과 판의 차이가 0이 아닌 0.5톤입니다.',
+    body: '따로 떼어 둔 두 날, 6시간 11.5톤과 1시간 2.5톤을 넣습니다. 예측은 12톤과 2톤이라 실제와 0.5톤씩 다릅니다. 이렇게 학습에 쓰지 않고 남겨 둔 예시를 시험 데이터라고 합니다.',
+    takeaway: '화면의 예측 12, 2와 시험 예시의 실제 11.5, 2.5가 0.5씩 다릅니다.',
     chips: [['w', '2'], ['예측', '12 · 2톤'], ['차이', '0.5 · 0.5톤']],
     scene: {w: 2, check: 'test', learned: true},
-    description: '새 날 카드 자리에 선 시험 예시 표에서 컴퓨터로 두 줄이 들어가고, 결과 판에 예측 12와 2, 실제 11.5와 2.5, 차이 0.5가 나옵니다.'
+    description: '새 날 카드 자리에 선 시험 예시 종이에서 컴퓨터로 두 줄이 들어가고, 화면에 예측 12와 2, 그 아래 차이 0.5가 나옵니다.'
   },
   {
     figure: {custom: true},
     label: '이름 붙이기', role: '정리',
     title: '예시로 w를 정하고, 처음 보는 예로 확인합니다',
-    body: '학습 예시는 w를 정하는 데 쓰는 학습 데이터입니다. 학습이 끝난 규칙 물 = 2 × 시간이 모델입니다. 모델이 쓸 만한지는 학습에 쓰지 않은 시험 데이터에서 얼마나 맞는지로 확인합니다.',
-    takeaway: '학습 예시, 컴퓨터, 시험 예시 옆의 청록 이름이 세 역할을 짚습니다.',
-    chips: [['학습 데이터', 'w를 정함'], ['모델', '물 = 2 × 시간'], ['시험 데이터', '처음 보는 예로 확인']],
+    body: '학습 예시는 w를 정하는 학습 데이터입니다. 학습을 마친 규칙 물 = 2 × 시간이 모델입니다. 모델이 쓸 만한지는 시험 데이터에서 얼마나 맞는지로 확인합니다.',
+    takeaway: '학습 예시, 컴퓨터, 시험 예시에 붙은 청록 이름이 세 역할을 짚습니다.',
+    chips: [['학습 데이터', 'w를 정함'], ['모델', '물 = 2 × 시간'], ['시험 데이터', 'w를 확인']],
     scene: {w: 2, check: 'test', learned: true, names: true, memo: ['예시로 w를 정하고, 처음 보는 예로 확인']},
-    description: '학습 예시 자리에 학습 데이터, 컴퓨터 옆에 모델, 시험 예시 자리에 시험 데이터라는 청록 이름이 붙습니다.'
+    description: '학습 예시 이름 자리에 학습 데이터, 컴퓨터 왼쪽에 모델, 시험 예시 이름 자리에 시험 데이터라는 청록 이름이 붙습니다.'
   }
   ]
 };
 
 // ---- The figure ----------------------------------------------------------------------------------------------
-// Drawn on the shared stage (guide: docs/stage-lesson-guide.md). The tables and the new-day card are upright
-// sheets like those of ai/observations-features-labels. Colours: amber = what goes into the computer and its rule,
-// violet = its predictions, green ○ / red × = whether a prediction matches, teal = the recap names.
-const {P, plus, block, pill, boxOutline, make, INK} = Stage;
+// Drawn on the shared stage (guide: docs/stage-lesson-guide.md). The tables and the new-day card are sheets of
+// paper standing right on the floor (no base), facing the reader; the result is shown on the shared monitor. Every line runs along a floor axis. Colours: amber = what goes into the computer and its
+// rule, violet = its predictions, green ○ / red × = whether a prediction matches, teal = the recap names.
+const {P, plus, block, pill, boxOutline, faceMatrix, make, INK} = Stage;
 const {computer, label} = Stage.objects;
 const GREEN = '#2f6b26', RED = '#a3352b', AMBER = '#6d4a0c', VIOLET = '#5b3f8c', MUTED = '#55625d';
 function text(parent, x, y, value, size, {fill = INK, weight = 850, anchor = 'middle', mark = null} = {}) {
   make('text', {x, y, 'text-anchor': anchor, 'font-size': size, 'font-weight': weight, fill, 'data-answer': mark}, parent).textContent = value;
 }
 
-// A sheet of paper standing upright at the front of a flat card on the floor, facing the reader, so its writing
-// reads straight. Returns a group whose (0, 0) is the sheet's centre.
-const BASE = {d: 3.4, h: 5}, FRONT = -.8;
-function sheet(g, w, width, height, {fill = '#fffdf8', frame = 'frame', stroke = INK, border = 1.3} = {}) {
-  // No base: the paper stands right on the floor.
-  const [x, y] = P(0, 0, 0);
-  const at = make('g', {transform: `translate(${x.toFixed(1)} ${(y - height / 2 - 2).toFixed(1)})`}, g);
-  make('rect', {x: -width / 2, y: -height / 2, width, height, rx: 4, fill, stroke, 'stroke-width': border}, at);
-  return at;
+// A sheet of paper standing right on the floor, parallel to the screen so its writing reads straight (guide 4.2),
+// with its edge and top showing so it reads as a sheet standing on the floor. No base under it.
+// Returns the face group: (0, 0) is the middle of the face.
+const EDGE = [6, -3];
+// dx moves the sheet sideways from the object's floor point, so that point can be the corner a line leaves from.
+function sheet(g, width, height, dx = 0) {
+  const l = dx - width / 2, r = dx + width / 2, [ex, ey] = EDGE;
+  // The sheet's top and right edges as one outline behind the face.
+  make('path', {d: `M${l} ${-height}L${l + ex} ${-height + ey}L${r + ex} ${-height + ey}L${r + ex} ${ey}L${r} 0Z`, fill: '#e4ddd1', stroke: INK, 'stroke-width': 1.2, 'stroke-linejoin': 'round'}, g);
+  make('rect', {x: l, y: -height, width, height, rx: 2, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.3}, g);
+  return make('g', {transform: `translate(${dx} ${-height / 2})`}, g);
 }
-const sheetOutline = (e, w, height) => [boxOutline(e.x, e.y, w, .3, height + 4)];
+// The sheet's outline on screen. A sheet facing the reader has its foot across the screen, so a line along a floor
+// axis would start behind it if it left from the middle of the foot. Each sheet therefore stands beside its floor
+// point (dx), and its line leaves from that foot corner: the training sheet's right corner, the new-day card's left.
+const sheetOutline = (e, width, height, dx) => {
+  const [x, y] = P(e.x, e.y), l = dx - width / 2, r = dx + width / 2, [ex, ey] = EDGE;
+  return [[[l, 0], [l, -height], [r + ex, -height + ey], [r + ex, ey], [r, 0]].map(([a, b]) => [x + a, y + b])];
+};
 
 function mark(parent, x, y, ok) {
-  if (ok) make('circle', {cx: x, cy: y, r: 6.5, fill: 'none', stroke: GREEN, 'stroke-width': 3, 'data-answer': 'mark'}, parent);
-  else make('path', {d: `M${x - 5.5} ${y - 5.5}L${x + 5.5} ${y + 5.5}M${x + 5.5} ${y - 5.5}L${x - 5.5} ${y + 5.5}`, stroke: RED, 'stroke-width': 3, 'stroke-linecap': 'round', 'data-answer': 'mark'}, parent);
+  make('circle', {cx: x, cy: y, r: 9.5, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.1}, parent);
+  if (ok) make('circle', {cx: x, cy: y, r: 5.5, fill: 'none', stroke: GREEN, 'stroke-width': 3.2, 'data-answer': 'mark'}, parent);
+  else make('path', {d: `M${x - 4.6} ${y - 4.6}L${x + 4.6} ${y + 4.6}M${x + 4.6} ${y - 4.6}L${x - 4.6} ${y + 4.6}`, stroke: RED, 'stroke-width': 3.2, 'stroke-linecap': 'round', 'data-answer': 'mark'}, parent);
 }
 
-// A table of days: a header row (시간 · 물) and one row per day.
-const TABLE = {w: 5.4, width: 120, row: 26, head: 26};
-function table(g, rows, name, e) {
-  const height = TABLE.head + rows.length * TABLE.row + 8;
-  const s = sheet(g, TABLE.w, TABLE.width, height);
-  const top = -height / 2, half = TABLE.width / 2;
-  make('rect', {x: -half, y: top, width: TABLE.width, height: TABLE.head, rx: 4, fill: '#fbe5bd', stroke: INK, 'stroke-width': 1.3}, s);
-  text(s, -half / 2, top + 18, '시간', 14.5, {fill: AMBER});
-  text(s, half / 2, top + 18, '물', 14.5, {fill: AMBER});
+// A table of days on a standing sheet: a header row (시간 · 물) and one row per day.
+const TABLE = {width: 124, row: 24, head: 28};
+const tableH = rows => TABLE.head + rows.length * TABLE.row + 10;
+function table(g, rows, e, name, recap, dx) {
+  const h = tableH(rows), width = TABLE.width, half = width / 2;
+  const face = sheet(g, width, h, dx);
+  const top = -h / 2;
+  make('rect', {x: -half + 3, y: top + 3, width: width - 6, height: TABLE.head - 4, rx: 3, fill: '#fbe5bd'}, face);
+  text(face, -half / 2, top + 19, '시간', 14, {fill: AMBER});
+  text(face, half / 2, top + 19, '물', 14, {fill: AMBER});
   rows.forEach(([hours, water], i) => {
-    const y = top + TABLE.head + 22 + i * TABLE.row;
-    text(s, -half / 2, y, hours + '시간', 15, {fill: AMBER, mark: 'hours'});
-    text(s, half / 2, y, water + '톤', 15, {mark: 'water'});
+    const y = top + TABLE.head + 18 + i * TABLE.row;
+    text(face, -half / 2, y, HOURS[hours], 15, {fill: AMBER, mark: 'hours'});
+    text(face, half / 2, y, TONS[water], 15, {mark: 'water'});
   });
-  // Each table names itself under its base: the training table on the left, the test table (lower right) on the
-  // right. In the recap the teal role takes the place of that name.
-  const right = name === '시험 예시';
-  const at = plus(P(0, 0, 0), 0, 22);
-  // In the recap both roles sit at their table's lower-left, which keeps the test role clear of the memo.
-  // The test table's recap name sits at its left, clear of the memo in the lower-right corner.
-  if (e.names && right) pill(g, ...plus(P(0, 0, 0), -TABLE.width / 2 - 10, -14), e.names[0], {tone: 'teal', size: 15.5, sub: e.names[1], align: 'right'});
-  else if (e.names) pill(g, ...plus(P(0, 0, 0), 0, 30), e.names[0], {tone: 'teal', size: 15.5, sub: e.names[1]});
-  else pill(g, ...at, name, {size: 14.5});
-}
-const tableHeight = rows => TABLE.head + rows.length * TABLE.row + 8;
-
-// The result board: a screen-like board on a stand that shows the computer's predictions next to what really
-// happened, or the prediction for the new day.
-const BOARD = {w: 5.6, width: 158, height: 108};
-function board(g, e) {
-  const s = sheet(g, BOARD.w, BOARD.width, BOARD.height, {fill: '#f7f9fb', frame: 'stand', border: 5});
-  const shown = e.known ? s : Stage.result(s);
-  const half = BOARD.width / 2, top = -BOARD.height / 2;
-  if (!e.check) return;
-  if (e.check === 'new') {
-    text(shown, 0, -10, `${NEW_DAY}시간 →`, 17, {fill: AMBER});
-    text(shown, 0, 22, `${2 * NEW_DAY}톤`, 26, {fill: VIOLET, mark: 'prediction'});
-    return;
-  }
-  const rows = e.check === 'train' ? TRAIN : TEST;
-  const cols = e.check === 'train' ? [-46, 4, 50] : [-50, 0, 50];
-  const heads = e.check === 'train' ? ['예측', '실제', ''] : ['예측', '실제', '차이'];
-  heads.forEach((h, i) => h && text(s, cols[i], top + 20, h, 14, {fill: MUTED, weight: 800}));
-  rows.forEach(([hours, water], i) => {
-    const y = top + 48 + i * 25;
-    const guess = e.w * hours;
-    text(shown, cols[0], y, fmt(guess), 16, {fill: VIOLET, mark: 'prediction'});
-    text(s, cols[1], y, fmt(water), 16, {mark: 'actual'});
-    if (e.check === 'train') mark(shown, cols[2], y - 5, guess === water);
-    else text(shown, cols[2], y, fmt(Math.abs(guess - water)), 16, {fill: RED, mark: 'gap'});
-  });
+  // The sheet's name sits in front of its foot; in the recap the teal role takes its place.
+  const at = [dx, 24];
+  // The test sheet's recap name goes to its right, clear of the memo in the lower-right corner and the screen above.
+  if (e.names && name === '시험 예시') pill(g, dx + half + 14, -h / 2, recap[0], {tone: 'teal', size: 14.5, align: 'left'});
+  else if (e.names) pill(g, ...at, recap[0], {tone: 'teal', size: 14.5, sub: recap[1]});
+  else pill(g, ...at, name);
 }
 
-const CARD = {w: 4, width: 96, height: 64};
+// The shared monitor, larger, showing the predictions with ○ / × under them, the new day's prediction, or the
+// predictions for the test days with their gap.
+const MONITOR = 1.15;
+const monitorShape = Stage.objects.screen.outlines({x: 0, y: 0});
+
+// The new-day card is as big as the test sheet that later takes its place, so the scene does not shift.
+const DAY = {width: TABLE.width, h: tableH(TEST)};
 const types = {
-  computer,
+  computer: {
+    ...computer,
+    draw(g, e) {
+      computer.draw(g, e);
+      // In the recap the learned rule is named the model, in teal next to the rule.
+      // The rule pill sits centred over the block; a name for it sits just left of it: from step 3 the number in
+      // the rule is named the weight, set by learning, and in the recap the whole learned rule is named the model.
+      const left = P(-2.3, 2.3, 44)[0] - Stage.textWidth(Stage.say(e.tag), 13.5, 750) / 2 - 22, y = P(-2.3, 2.3, 44)[1] - 20;
+      if (e.model) pill(g, left, y, '모델', {tone: 'teal', size: 14.5, align: 'right'});
+      else if (e.weight) pill(g, left, y, '가중치 w = 2', {size: 15.5, sub: '학습으로 정함', align: 'right'});
+    },
+  },
   region: label,
   train: {
-    footprint: TABLE.w + 1,
-    outlines: e => sheetOutline(e, TABLE.w, tableHeight(TRAIN)),
-    draw: (g, e) => table(g, TRAIN, '학습 예시', e),
+    footprint: TABLE.width / 28 + 2,
+    outlines: e => sheetOutline(e, TABLE.width, tableH(TRAIN), -TABLE.width / 2),
+    draw: (g, e) => table(g, TRAIN, e, '학습 예시', ['학습 데이터', 'w를 정함'], -TABLE.width / 2),
   },
   test: {
-    footprint: TABLE.w + 1,
-    outlines: e => sheetOutline(e, TABLE.w, tableHeight(TEST)),
-    draw: (g, e) => table(g, TEST, '시험 예시', e),
+    footprint: TABLE.width / 28 + 2,
+    outlines: e => sheetOutline(e, TABLE.width, tableH(TEST), TABLE.width / 2),
+    draw: (g, e) => table(g, TEST, e, '시험 예시', ['시험 데이터'], TABLE.width / 2),
   },
   // The new day: how long the pump ran today, and the water still unknown.
   day: {
-    footprint: CARD.w + 1,
-    outlines: e => sheetOutline(e, CARD.w, CARD.height),
+    footprint: DAY.width / 28 + 2,
+    outlines: e => sheetOutline(e, DAY.width, DAY.h, DAY.width / 2),
     draw(g) {
-      const s = sheet(g, CARD.w, CARD.width, CARD.height);
-      text(s, 0, -6, `${NEW_DAY}시간`, 17, {fill: AMBER});
-      text(s, 0, 20, '물 ?', 15, {fill: MUTED});
-      pill(g, ...plus(P(0, 0, 0), 0, 22), '새 날', {size: 14.5});
+      const face = sheet(g, DAY.width, DAY.h, DAY.width / 2);
+      text(face, 0, -6, `${NEW_DAY}시간`, 18, {fill: AMBER});
+      text(face, 0, 22, '물 ?', 15.5, {fill: MUTED});
+      pill(g, DAY.width / 2, 24, '새 날');
     },
   },
-  board: {
-    footprint: BOARD.w + 1,
-    outlines: e => sheetOutline(e, BOARD.w, BOARD.height),
-    draw: board,
+  monitor: {
+    footprint: 0,
+    outlines(e) {
+      const c = P(e.x, e.y);
+      return monitorShape.map(shape => shape.map(([x, y]) => plus(c, x * MONITOR, y * MONITOR)));
+    },
+    draw(g, e) {
+      const scaled = make('g', {transform: `scale(${MONITOR})`}, g);
+      Stage.objects.screen.draw(scaled, {});
+      pill(g, 16, 22, '화면', {align: 'left'});
+      if (!e.check) return;
+      const glass = Stage.result(make('g', {transform: faceMatrix(0, -.225, 46)}, scaled));
+      const ink = make('g', {transform: `scale(${(1 / MONITOR).toFixed(4)})`}, glass);
+      if (e.check === 'new') {
+        text(ink, 0, 6, `${2 * NEW_DAY}톤`, 24, {fill: '#ffffff', mark: 'prediction'});
+        return;
+      }
+      const rows = e.check === 'train' ? TRAIN : TEST;
+      const xs = rows.length === 3 ? [-29, 0, 29] : [-20, 20];
+      rows.forEach(([hours, water], i) => {
+        const guess = e.w * hours;
+        text(ink, xs[i], -6, String(guess), 17, {fill: '#ffffff', mark: 'prediction'});
+        if (e.check === 'train') mark(ink, xs[i], 14, guess === water);
+        else text(ink, xs[i], 17, String(Math.abs(guess - water)), 15, {fill: '#ffe08a', mark: 'gap'});
+      });
+    },
   },
 };
 
-// Places in floor units, found from where they should sit on screen: the training table at the left, the computer
-// in the middle, the result board at the upper right and the new-day card at the lower right (the test table takes
-// its place from step 5, when the new day is done).
-const AT = {train: [-.7, -10.7], day: [13.2, -2.5], test: [13.9, -2.9], computer: [2.9, -2.9], board: [5.2, 8.1]};
+// Places in floor units. The computer is in the middle; the training sheet is at the lower left and the monitor
+// at the upper right on one floor line (x = 0); the new-day card (later the test sheet) is at the lower right on
+// the computer's other floor line (y = 0). So every line runs straight along a floor axis.
+const AT = {train: [0, -11], day: [11, 0], test: [11, 0], computer: [0, 0], monitor: [0, 11.5]};
 
 function sceneOf(step) {
   const s = step.scene;
   const at = name => ({x: AT[name][0], y: AT[name][1]});
-  const rule = s.w === null ? '물 = ? × 시간' : `가중치 w = ${s.w}`;
+  const rule = s.w === null ? '물 = ? × 시간' : `물 = ${s.w} × 시간`;
   const ents = {
-    train: {type: 'train', ...at('train'), names: s.names && ['학습 데이터', 'w를 정함']},
-    ...(s.check === 'test' ? {} : {day: {type: 'day', ...at('day')}}),
-    // In the recap the computer's own pill names it the model, with the weight it learned.
-    computer: {type: 'computer', ...at('computer'), tag: s.names ? `모델: 가중치 w = ${s.w}` : rule},
-    board: {type: 'board', ...at('board'), w: s.w, check: s.check, known: false},
+    train: {type: 'train', ...at('train'), names: s.names},
+    ...(s.check === 'test' ? {test: {type: 'test', ...at('test'), names: s.names}} : {day: {type: 'day', ...at('day')}}),
+    computer: {type: 'computer', ...at('computer'), tag: rule, model: s.names, weight: s.w === 2},
+    monitor: {type: 'monitor', ...at('monitor'), w: s.w, check: s.check},
   };
-  if (s.check === 'test') ents.test = {type: 'test', ...at('test'), names: s.names && ['시험 데이터', '처음 보는 예로 확인']};
   const links = {};
-  if (s.learned) links.examples = {from: 'train', to: 'computer', reference: true};
-  else links.examples = {from: 'train', to: 'computer', carry: {value: '예시 3줄', tone: 'amber'}, phase: 0};
-  // Before it is used, the new day's card waits on a dashed line, and so does the empty board.
+  links.examples = s.learned ? {from: 'train', to: 'computer', reference: true}
+    : {from: 'train', to: 'computer', carry: {value: s.w === null ? '예시 3줄' : '2 · 3 · 5시간', tone: 'amber'}, phase: 0};
   if (!s.check || s.check === 'train') links.day = {from: 'day', to: 'computer', waiting: true};
-  if (!s.check) links.result = {from: 'computer', to: 'board', waiting: true};
   if (s.check === 'new') links.day = {from: 'day', to: 'computer', carry: {value: `${NEW_DAY}시간`, tone: 'amber'}, phase: 0};
-  if (s.check === 'test') links.test = {from: 'test', to: 'computer', carry: {value: '6시간 · 1시간', tone: 'amber'}, phase: 0};
-  if (s.check) links.result = {from: 'computer', to: 'board', carry: {value: s.check === 'new' ? '8톤' : s.check === 'test' ? '12 · 2' : s.w === 1 ? '2 · 3 · 5' : '4 · 6 · 10', tone: 'violet'}, phase: 1};
+  if (s.check === 'test') links.test = {from: 'test', to: 'computer', carry: {value: '6 · 1시간', tone: 'amber'}, phase: 0};
+  links.result = !s.check ? {from: 'computer', to: 'monitor', waiting: true}
+    : {from: 'computer', to: 'monitor', carry: {value: s.check === 'new' ? '8톤' : s.check === 'test' ? '12 · 2' : s.w === 1 ? '2 · 3 · 5' : '4 · 6 · 10', tone: 'violet'}, phase: 1};
   return {ents, links, memo: s.memo ?? null};
 }
 

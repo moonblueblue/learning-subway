@@ -28,6 +28,24 @@ Stage.objects = (() => {
     for (let i = keys.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [keys[i], keys[j]] = [keys[j], keys[i]]; }
     return Array.from({length: n}, (_, i) => keys[i % keys.length]);
   }
+  // Paper standing on the floor (sheet, card): the face is parallel to the screen; the top and right edges show.
+  const SHEET = {title: 30, head: 28, row: 24, pad: 10};
+  const EDGE = [6, -3];
+  const sheetHeight = e => (e.title ? SHEET.title : 0) + (e.head ? SHEET.head : 0) + (e.rows?.length ?? 0) * SHEET.row + SHEET.pad;
+  function standingSheet(g, width, height, dx) {
+    const l = dx - width / 2, r = dx + width / 2, [ex, ey] = EDGE;
+    make('path', {d: `M${l} ${-height}L${l + ex} ${-height + ey}L${r + ex} ${-height + ey}L${r + ex} ${ey}L${r} 0Z`, fill: '#e4ddd1', stroke: INK, 'stroke-width': 1.2, 'stroke-linejoin': 'round', class: 'cg-outline-edge'}, g);
+    make('rect', {x: l, y: -height, width, height, rx: 2, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.3, class: 'cg-outline'}, g);
+    return make('g', {transform: `translate(${dx} ${-height / 2})`}, g);
+  }
+  // A card is as wide as its value needs, at least 96, with room on both sides of the number.
+  const cardWidth = e => e.w ?? Math.max(96, Stage.textWidth(e.value ?? '', 24, 850) + 32);
+  // A standing sheet's outline on the screen, for lines to keep clear of it.
+  const sheetOutline = (e, width, height, dx) => {
+    const [x, y] = P(e.x, e.y), l = dx - width / 2, r = dx + width / 2, [ex, ey] = EDGE;
+    return [[[l, 0], [l, -height], [r + ex, -height + ey], [r + ex, ey], [r, 0]].map(([a, b]) => [x + a, y + b])];
+  };
+
   const KEYBOARD = size.keyboard, BASE = size.photo.half, HALF = size.computer.half, STAND = size.screen.stand;
   const KEYS = [[1, 2, 3], [4, 5, 6]];  // back row, front row
 
@@ -83,6 +101,8 @@ Stage.objects = (() => {
           const typed = (e.typed ?? []).includes(number);
           const {top} = block(g, (c - 1) * 2, r ? -.98 : .98, {w: 1.65, d: 1.5, h: 7, z: KEYBOARD.h, r: 5, color: typed ? 'keyOn' : 'key', shadow: false});
           make('text', {x: top[0], y: top[1] + 6, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 850, fill: typed ? '#24521c' : '#6b7a74'}, g).textContent = number;
+          // A pressed key is green and underlined: the state reads without colour too (guide 5.3).
+          if (typed) make('rect', {x: top[0] - 6, y: top[1] + 9, width: 12, height: 2.6, rx: 1.3, fill: '#24521c', class: 'cg-mark'}, g);
         }));
         pill(g, ...plus(P(-KEYBOARD.w / 2, -KEYBOARD.d / 2), -4, 24), '키보드');
       },
@@ -143,6 +163,71 @@ Stage.objects = (() => {
     label: {
       overlay: true,
       draw: (g, e) => pill(g, e.at[0], e.at[1], e.text, {tone: e.tone ?? 'teal', sub: e.sub, size: 14.5, align: e.align}),
+    },
+
+    // A sheet of paper standing right on the floor, facing the reader so its writing reads straight, with its top and
+    // right edges showing and no base under it (guide 5.2). It holds a title, a header row and rows: plain lines or a
+    // table (each row an array of cells, as many columns as the header). w: width in screen units (default 124);
+    // dx: where the sheet stands sideways from its floor point, so that point can be the foot corner a line leaves
+    // from (-w / 2: the right corner, w / 2: the left corner); name: its name under the foot; reveal: rows (indices)
+    // that show only when a flowing value arrives.
+    sheet: {
+      footprint: 5,
+      outlines: e => sheetOutline(e, e.w ?? 124, sheetHeight(e), e.dx ?? 0),
+      draw(g, e) {
+        const w = e.w ?? 124, h = sheetHeight(e), dx = e.dx ?? 0, half = w / 2;
+        const face = standingSheet(g, w, h, dx);
+        let y = -h / 2;
+        if (e.title) {
+          make('text', {x: 0, y: y + 20, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 800, fill: INK}, face).textContent = e.title;
+          y += SHEET.title;
+        }
+        const columns = e.head?.length ?? (Array.isArray(e.rows?.[0]) ? e.rows[0].length : 1);
+        const cellX = c => -half + w * (c + .5) / columns;
+        if (e.head) {
+          make('rect', {x: -half + 3, y: y + 3, width: w - 6, height: SHEET.head - 4, rx: 3, fill: '#fbe5bd'}, face);
+          e.head.forEach((cell, c) => { make('text', {x: cellX(c), y: y + 19, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 800, fill: '#6d4a0c'}, face).textContent = cell; });
+          y += SHEET.head;
+        }
+        (e.rows ?? []).forEach((row, i) => {
+          const holder = (e.reveal ?? []).includes(i) ? Stage.result(face) : face;
+          [].concat(row).forEach((cell, c) => {
+            make('text', {x: Array.isArray(row) ? cellX(c) : 0, y: y + 18 + i * SHEET.row, 'text-anchor': 'middle', 'font-size': 14.5, 'font-weight': 750, fill: INK}, holder).textContent = cell;
+          });
+        });
+        if (e.name) pill(g, dx, 24, e.name);
+      },
+    },
+
+    // A small card standing on the floor: one big value and a caption under it (a price tag, a rule, a count).
+    // Same paper and edges as a sheet. w: width (default: the value's width with room, at least 96); dx and name as
+    // for a sheet; reveal: the value shows only when a flowing value arrives.
+    card: {
+      footprint: 4,
+      outlines: e => sheetOutline(e, cardWidth(e), 66, e.dx ?? 0),
+      draw(g, e) {
+        const w = cardWidth(e), dx = e.dx ?? 0;
+        const face = standingSheet(g, w, 66, dx);
+        const holder = e.reveal ? Stage.result(face) : face;
+        make('text', {x: 0, y: e.caption ? 4 : 9, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 850, fill: INK}, holder).textContent = e.value ?? '';
+        if (e.caption) make('text', {x: 0, y: 24, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 700, fill: '#5b6f66'}, face).textContent = e.caption;
+        if (e.name) pill(g, dx, 24, e.name);
+      },
+    },
+
+    // A named floor zone that groups several of the same object (guide 5.1 개수: '웹 계층 · 서버 10대'). It lies flat
+    // under everything; the objects in it are separate entities placed inside its area. w, d: its size in floor
+    // units around (x, y); name: the zone's one name, beside its right corner. Lines pass over it.
+    zone: {
+      layer: -1e5,
+      outlines: () => [],
+      draw(g, e) {
+        const w = e.w ?? 8, d = e.d ?? 6;
+        const corners = [P(-w / 2, -d / 2), P(w / 2, -d / 2), P(w / 2, d / 2), P(-w / 2, d / 2)];
+        make('polygon', {points: corners.map(c => c.map(n => n.toFixed(1)).join(',')).join(' '), fill: 'rgba(15, 118, 110, .06)',
+          stroke: '#5b8f86', 'stroke-width': 1.6, 'stroke-dasharray': '7 5', 'stroke-linejoin': 'round', class: 'cg-zone'}, g);
+        if (e.name) pill(g, ...plus(P(w / 2, 0), 14, 6), e.name, {align: 'left', tone: 'paper'});
+      },
     },
   };
 })();

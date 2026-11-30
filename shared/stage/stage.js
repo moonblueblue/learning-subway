@@ -158,9 +158,17 @@ const Stage = (() => {
   }
   // A floor route with a filled arrowhead at its end. The arrowhead lies on the floor like every object: drawn
   // in floor units and projected, so its base runs along the other floor axis, at the angle of the grid lines.
-  function route(parent, points, {waiting, reference} = {}) {
+  function route(parent, points, {waiting, reference, cut} = {}) {
     if (reference) {
       make('path', {d: smooth(points), fill: 'none', stroke: '#75847e', 'stroke-width': 2, 'stroke-linecap': 'round'}, parent);
+      return;
+    }
+    if (cut) {
+      // A path that was there and is broken now (a network cut, a failed link): red dashes, an ✕ halfway, no head.
+      make('path', {d: smooth(points), fill: 'none', stroke: CUT, 'stroke-width': 2, 'stroke-dasharray': '6 5', 'stroke-linecap': 'round'}, parent);
+      const [mx, my] = along(points, .5);
+      make('path', {d: `M${(mx - 6).toFixed(1)} ${(my - 6).toFixed(1)} L${(mx + 6).toFixed(1)} ${(my + 6).toFixed(1)} M${(mx + 6).toFixed(1)} ${(my - 6).toFixed(1)} L${(mx - 6).toFixed(1)} ${(my + 6).toFixed(1)}`,
+        fill: 'none', stroke: CUT, 'stroke-width': 3, 'stroke-linecap': 'round', class: 'cg-cut-mark'}, parent);
       return;
     }
     const [ex, ey] = points.at(-1), [lx, ly] = points.at(-2);
@@ -176,6 +184,58 @@ const Stage = (() => {
     const color = waiting ? '#a5b3ad' : INK;
     make('path', {d, fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-dasharray': waiting ? '5 5' : null, 'stroke-linecap': 'round'}, parent);
     make('path', {d: `M${fmt(P(ex, ey))} L${fmt(corner(1))} L${fmt(corner(-1))} Z`, fill: color, 'stroke-linejoin': 'round'}, parent);
+  }
+  const CUT = '#c2412d';
+  // The screen point a fraction of the way along a floor route (straight stretches between its points).
+  function along(points, fraction, from = 0) {
+    const screen = points.map(point => P(...point));
+    const lengths = screen.slice(1).map((q, i) => Math.hypot(q[0] - screen[i][0], q[1] - screen[i][1]));
+    const total = lengths.reduce((a, b) => a + b, 0);
+    let left = from || total * fraction;
+    for (let i = 0; i < lengths.length; i++) {
+      if (left <= lengths[i] || i === lengths.length - 1) {
+        const t = Math.min(1, left / (lengths[i] || 1));
+        return [screen[i][0] + (screen[i + 1][0] - screen[i][0]) * t, screen[i][1] + (screen[i + 1][1] - screen[i][1]) * t,
+          screen[i + 1][0] - screen[i][0], screen[i + 1][1] - screen[i][1]];
+      }
+      left -= lengths[i];
+    }
+    return [...screen[0], 1, 0];
+  }
+  // What a line carries, said on the line (guide 5.4: 'GET /items', '120 ms'), and the order of the flows when a step
+  // has two or more (guide 5.4: the engine numbers them, so a stopped figure still reads in order).
+  function linkMarks(parent, points, spec, order) {
+    const g = make('g', {class: 'cg-link-marks'}, parent);
+    const [mx, my, dx, dy] = along(points, .5);
+    const length = Math.hypot(dx, dy) || 1;
+    // A cut line keeps its ✕ halfway, so its words stand beside the line instead of on it.
+    const [nx, ny] = spec.cut ? [dy / length * 20, -dx / length * 20] : [0, 0];
+    let left = mx + nx;
+    if (spec.label) {
+      const width = textWidth(spec.label, 12, 750) + 22;
+      pill(g, mx + nx, my + ny, spec.label, {tone: 'paper', size: 12});
+      left = mx + nx - width / 2;
+    }
+    if (order) {
+      // The number sits on the line halfway, just before its words when it has some.
+      const cx = spec.label ? left - 13 : mx, cy = my + ny;
+      const badge = make('g', {class: 'cg-order'}, g);
+      make('circle', {cx, cy: cy + 1.5, r: 9.5, fill: INK}, badge);
+      make('circle', {cx, cy, r: 9.5, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.2, class: 'cg-pill-box'}, badge);
+      make('text', {x: cx, y: cy + 4.3, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 800, fill: INK}, badge).textContent = order;
+    }
+    return g;
+  }
+  // The order number of each moving line, when the order does not show by itself (guide 5.4). A step whose moving
+  // lines form chains (every later hop starts where an earlier hop arrived: keyboard → computer → screen) reads in
+  // order from its arrows, so it gets no numbers. Otherwise, with two or more phases, each line gets 1, 2, 3 by phase.
+  function phaseOrder(links) {
+    const moving = Object.values(links).filter(spec => spec.carry);
+    const phases = [...new Set(moving.map(spec => spec.phase ?? 0))].sort((a, b) => a - b);
+    if (phases.length < 2) return new Map();
+    const chained = moving.every(spec => (spec.phase ?? 0) === phases[0]
+      || moving.some(before => (before.phase ?? 0) < (spec.phase ?? 0) && before.to === spec.from));
+    return chained ? new Map() : new Map(phases.map((phase, i) => [phase, i + 1]));
   }
   const inside = ([px, py], outline) => {
     let hit = false;
@@ -221,7 +281,7 @@ const Stage = (() => {
   // Stage.create({steps, scene, types}) → {draw, replay}. `steps` are the lesson's steps, `scene(step)` returns
   // what a step's figure contains, `types` says how each kind of object is drawn. The page parts come from
   // stage-page.js (Stage.page). It also sets the global drawFigure the lesson frame calls for every step.
-  function create({steps, scene: sceneOf, types, pad = 36, maxScale = 1.15, viewport = Stage.page.viewport, drawing = Stage.page.drawing, onResize = Stage.page.onResize}) {
+  function create({steps, scene: sceneOf, types, numbers = false, pad = 36, maxScale = 1.15, viewport = Stage.page.viewport, drawing = Stage.page.drawing, onResize = Stage.page.onResize}) {
     const viewWidth = viewport.viewBox.baseVal.width || 620;
     let viewHeight = viewport.viewBox.baseVal.height || 280;
     const stage = {ents: new Map(), links: new Map(), anim: null, holder: null, layers: null, camera: null, scene: null, index: null};
@@ -301,7 +361,8 @@ const Stage = (() => {
       link.el.replaceChildren();
       link.points = linePoints(link.spec, ents);
       route(link.el, link.points, link.spec);
-      link.el.dataset.flow = link.spec.waiting ? 'waiting' : link.spec.reference ? 'reference' : link.spec.carry ? 'active' : 'unclassified';
+      const marks = linkMarks(link.el, link.points, link.spec, link.spec.carry ? stage.order?.get(link.spec.phase ?? 0) : null);
+      link.el.dataset.flow = link.spec.waiting ? 'waiting' : link.spec.reference ? 'reference' : link.spec.cut ? 'cut' : link.spec.carry ? 'active' : 'unclassified';
       link.el.dataset.from = link.spec.from;
       link.el.dataset.to = link.spec.to;
       link.el.dataset.phase = link.spec.phase ?? 0;
@@ -313,6 +374,7 @@ const Stage = (() => {
         // A line of no length would still show its round cap as a dot.
         line.style.opacity = link.draw < .02 ? 0 : link.spec.waiting ? link.draw : 1;
         if (head) head.style.opacity = link.draw > .97 ? 1 : 0;
+        marks.style.opacity = link.draw > .97 ? 1 : 0;
       }
       link.el.setAttribute('opacity', link.opacity.toFixed(3));
     }
@@ -340,7 +402,13 @@ const Stage = (() => {
       for (const e of Object.values(scene.ents)) {
         drawBody(make('g', {transform: `translate(${P(e.x, e.y).map(n => n.toFixed(2)).join(' ')})`}, probe), e);
       }
-      for (const spec of Object.values(scene.links)) route(probe, linePoints(spec, scene.ents), spec);
+      // Order numbers are on for lessons made to standard v2 (numbers: true); older lessons keep their figures.
+      const order = numbers ? phaseOrder(scene.links) : new Map();
+      for (const spec of Object.values(scene.links)) {
+        const points = linePoints(spec, scene.ents);
+        route(probe, points, spec);
+        linkMarks(probe, points, spec, spec.carry ? order.get(spec.phase ?? 0) : null);
+      }
       const box = probe.getBBox();
       probe.remove();
       return box;
@@ -436,6 +504,22 @@ const Stage = (() => {
       if (!lines) { note?.classList.remove('is-on'); return; }
       note?.remove();
       note = make('g', {class: 'cg-memo'}, drawing);
+      if (lines.title) {
+        // A calculation card (guide 4.6): a title, two or three lines of working, and the answer on the last line.
+        const rows = lines.lines ?? [];
+        const width = Math.max(textWidth(lines.title, 12, 700), ...rows.map(row => textWidth(row, 13, 650))) + 28;
+        const height = 16 + 18 + rows.length * 19 + 4;
+        const x = viewWidth - width - 14, y = viewHeight - height - 16;
+        make('rect', {x, y: y + 2, width, height, rx: 9, fill: INK}, note);
+        make('rect', {x, y, width, height, rx: 9, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.2}, note);
+        make('text', {x: x + 14, y: y + 22, 'text-anchor': 'start', 'font-size': 12, 'font-weight': 700, fill: '#5b6f66'}, note).textContent = say(lines.title);
+        rows.forEach((row, i) => {
+          const last = i === rows.length - 1;
+          make('text', {x: x + 14, y: y + 44 + i * 19, 'text-anchor': 'start', 'font-size': 13, 'font-weight': last ? 800 : 600, fill: last ? '#0f5a52' : INK}, note).textContent = say(row);
+        });
+        requestAnimationFrame(() => note.classList.add('is-on'));
+        return;
+      }
       const text = [].concat(lines).join(' ');
       const width = textWidth(text, 13, 750) + 26, height = 30;
       const x = viewWidth - width - 14, y = viewHeight - height - 16;
@@ -454,6 +538,7 @@ const Stage = (() => {
       const L = layers();
       L.spots.replaceChildren();  // highlights belong to the step that just settled
       const scale = stepScale();
+      stage.order = numbers ? phaseOrder(scene.links) : new Map();
       const camera = cameraFor(measure(scene), scale, instant ? null : stage.camera);
       const now = performance.now();
       const target = scene.ents;

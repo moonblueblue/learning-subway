@@ -45,7 +45,7 @@
     if (station.capsule) {
       return [svg('rect', {x: x - 14, y: y - 8.5, width: 28, height: 17, rx: 8.5, fill: seen ? '#d5efeb' : '#fff', stroke: INK, 'stroke-width': 2.5, ...dash})];
     }
-    return [svg('circle', {cx: x, cy: y, r: trip ? 6.2 : 7, fill: trip ? '#fafcf7' : station.terminal || seen ? color : '#fff',
+    return [svg('circle', {cx: x, cy: y, r: trip ? 6.2 : 7, fill: trip ? station.fill || '#fafcf7' : station.terminal || seen ? color : '#fff',
       stroke: planned && station.endpoint !== 'finish' ? MUTED : color, 'stroke-width': trip ? TRIP_RING_WIDTH : 3, ...dash})];
   }
   function label(station) {

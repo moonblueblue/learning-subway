@@ -1,5 +1,5 @@
 // One map per subject (dist/map.html?subject=<id>). A station is a lesson; a line is a chain of prerequisites.
-// Positions come ready from scripts/subject_maps.py (dist/shared/subject-maps.js); this file only draws them.
+// The generator fixes station order and bends. The browser shares the available height among rows.
 (() => {
   const LEADING = 15, PADDING = 16, MIN_SCALE = .68, MAX_SCALE = 1.5;
   const NAME_SIZE = 12.5, MIN_NAME_PX = 10.05, MAX_NAME_SIZE = 14.5;
@@ -7,6 +7,11 @@
   const INK = '#142620', MUTED = '#5b6f66', PANEL = '#eaf3eb';
   const subject = subjectMaps.find(map => map.id === new URLSearchParams(location.search).get('subject')) || subjectMaps[0];
   const trip = subject.layout === 'serpentine';
+  const rowYs = [...new Set(subject.stations.map(station => station.y))].sort((a, b) => a - b);
+  const rowStep = rowYs.length > 1 ? rowYs[1] - rowYs[0] : 1;
+  const rowIndex = y => (y - rowYs[0]) / rowStep;
+  const rowParts = [], turnEnds = [];
+  let rowExtra = 0;
   const network = document.querySelector('.network');
   const scroll = document.querySelector('.map-scroll');
   const text = (ko, en) => courseI18n.lang === 'en' ? en : ko;
@@ -100,18 +105,43 @@
       holder.append(mark, svg('text', {class: 'trip-here', x: pinX + 13, y: pinY - 20}, text('현재 위치', 'You are here')));
     }
   }
+  function onRow(element, y) {
+    const row = rowIndex(y);
+    if (row) rowParts.push({element, row, transform: element.getAttribute('transform') || ''});
+    return element;
+  }
+
+  function spreadRows(extra) {
+    if (rowExtra === extra) return;
+    rowExtra = extra;
+    for (const {element, row, transform} of rowParts) {
+      element.setAttribute('transform', `translate(0 ${row * extra}) ${transform}`);
+    }
+    // Each half of a turn ends at the new midpoint. Its radius, thickness and arrow size stay fixed.
+    for (const {element, rail} of turnEnds) {
+      const half = Math.sign(rail.toY - rail.y) * extra / 2;
+      element.setAttribute('d', rail.d + ' V' + (rail.toY + half));
+    }
+  }
+
   function drawMap() {
+    rowParts.length = turnEnds.length = 0;
+    rowExtra = 0;
     network.setAttribute('aria-label', text(subject.ko + ' 지도', subject.en + ' map'));
     const parts = [];
     for (const rail of subject.rails) {
-      parts.push(svg('path', {d: rail.d, fill: 'none', stroke: rail.color, 'stroke-width': trip ? TRIP_RAIL_WIDTH : 8, 'stroke-linecap': trip ? 'butt' : 'round',
-        'stroke-linejoin': 'round', 'aria-hidden': 'true', ...(rail.faded ? {opacity: .4} : {})}));
+      const path = 'toY' in rail ? rail.d + ' V' + rail.toY : rail.d;
+      const element = svg('path', {d: path, fill: 'none', stroke: rail.color, 'stroke-width': trip ? TRIP_RAIL_WIDTH : 8, 'stroke-linecap': trip ? 'butt' : 'round',
+        'stroke-linejoin': 'round', 'aria-hidden': 'true', ...(rail.faded ? {opacity: .4} : {})});
+      if ('toY' in rail) turnEnds.push({element, rail});
+      parts.push(trip ? onRow(element, rail.y) : element);
     }
     for (const rail of subject.rails) {
       if (!rail.arrow) continue;
       const [x, y, angle] = rail.arrow;
-      parts.push(svg('path', {d: 'M-3.3 -2.4 L2.5 0 -3.3 2.4Z', fill: '#fff',
-        transform: `translate(${x} ${y}) rotate(${angle})`, 'aria-hidden': 'true'}));
+      const arrow = svg('path', {d: 'M-3.3 -2.4 L2.5 0 -3.3 2.4Z', fill: '#fff',
+        transform: `translate(${x} ${y}) rotate(${angle})`, 'aria-hidden': 'true'});
+      parts.push(trip ? onRow(arrow, y) : arrow);
     }
     for (const badge of subject.badges) {
       const group = svg('g', {class: 'badge', 'aria-hidden': 'true'});
@@ -142,7 +172,7 @@
       if (station.ref) holder.dataset.ref = station.ref;
       holder.append(...mark(station), ...label(station));
       if (trip) tripMarkers(station, holder);
-      parts.push(holder);
+      parts.push(trip ? onRow(holder, station.y) : holder);
     }
     network.replaceChildren(...parts);
     fit();
@@ -176,13 +206,23 @@
     };
     const scaleToFit = box => Math.min(width / box.w, height / box.h, MAX_SCALE);
     // Use the drawn rails and labels, rather than the map's nominal coordinate range, to balance its margins.
+    spreadRows(0);
     network.style.removeProperty('--station-name-size');
     placeCurrentLabel();
     const natural = scaleToFit(paddedBounds());
     const nameSize = Math.max(NAME_SIZE, Math.min(trip ? 16 : MAX_NAME_SIZE, (MIN_NAME_PX + (trip ? .35 : 0)) / Math.max(MIN_SCALE, natural)));
     network.style.setProperty('--station-name-size', nameSize + 'px');
     placeCurrentLabel();
-    const box = paddedBounds();
+    let box = paddedBounds();
+    if (trip && rowYs.length > 1) {
+      const widthScale = Math.max(MIN_SCALE, Math.min(width / box.w, MAX_SCALE));
+      const spare = height / widthScale - box.h;
+      if (spare > 0) {
+        spreadRows(spare / (rowYs.length - 1));
+        placeCurrentLabel();
+        box = paddedBounds();
+      }
+    }
     const fitScale = scaleToFit(box);
     const scale = Math.max(MIN_SCALE, fitScale);
     scroll.classList.toggle('fits', fitScale >= MIN_SCALE);
@@ -192,7 +232,7 @@
   }
 
   function drawChrome() {
-    document.title = text(subject.ko + ' 지도 · Learning Subway', subject.en + ' map · Learning Subway');
+    document.title = text(subject.ko + ' 지도 · Learning Trip', subject.en + ' map · Learning Trip');
     document.querySelector('#subject-name').replaceChildren(
       html('strong', {textContent: name(subject)}), html('span', {textContent: text(subject.question, subject.questionEn)}));
 
@@ -204,11 +244,17 @@
       // Like the hub's list: no group headings, one rule before the AI subjects.
       if (map.group === 'AI' && group && group !== 'AI') entries.push(document.createElement('hr'));
       group = map.group;
-      const link = html('a', {href: './map.html?subject=' + map.id, textContent: name(map)});
+      const query = new URLSearchParams({subject: map.id});
+      if (new URLSearchParams(location.search).has('lang')) query.set('lang', courseI18n.lang);
+      const link = html('a', {href: './map.html?' + query, textContent: name(map)});
       if (map === subject) link.setAttribute('aria-current', 'page');
       entries.push(link);
     }
     nav.replaceChildren(...entries);
+    nav.querySelector('[aria-current=page]').scrollIntoView({block: 'nearest'});
+    const shortcut = (key, ko, en) => html('span', {}, html('kbd', {textContent: key}), text(ko, en));
+    document.querySelector('.topic-keys').replaceChildren(
+      shortcut('↑', '이전 주제', 'Previous topic'), shortcut('↓', '다음 주제', 'Next topic'));
 
     if (trip) {
       document.querySelector('.sheet').classList.add('trip-sheet');
@@ -222,10 +268,8 @@
         item.append(line.num ? flat(line) : text('본선', 'Main line'));
         key.append(item);
       }
-      const heading = html('div', {className: 'trip-heading'}, html('small', {textContent: 'Learning Trip'}),
-        html('h2', {textContent: name(subject)}), key);
-      document.querySelector('.trip-heading')?.remove();
-      scroll.before(heading);
+      document.querySelector('.trip-key')?.remove();
+      scroll.before(key);
     }
 
 
@@ -254,6 +298,18 @@
     drawMap();
   }
 
+  addEventListener('keydown', event => {
+    if (!['ArrowUp', 'ArrowDown'].includes(event.key) || event.defaultPrevented || event.isComposing ||
+        event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.target.isContentEditable ||
+        event.target.closest?.('input, textarea, select, [role="textbox"], [role="slider"], [role="listbox"], [role="dialog"], dialog')) return;
+    const links = [...document.querySelectorAll('.subject-list a')];
+    const index = links.findIndex(link => link.hasAttribute('aria-current'));
+    if (index < 0) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    const direction = event.key === 'ArrowDown' ? 1 : -1;
+    location.assign(links[(index + direction + links.length) % links.length].href);
+  });
   addEventListener('course:lang', draw);
   if (trip) addEventListener('pageshow', event => {
     if (!event.persisted) return;

@@ -4669,9 +4669,11 @@ const courseCatalog = {
           "id": "memorybug",
           "title": "메모리 취약점",
           "titleEn": "Memory safety bugs",
-          "question": "정해진 칸을 넘겨 쓰면 왜 위험할까?",
-          "format": "실험",
-          "requires": [],
+          "question": "여덟 칸에 쓰기를 요청하면 언제 기록될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "security/tls"
+          ],
           "page": "security/memorybug.html"
         },
         {

@@ -39,9 +39,11 @@ const Stage = (() => {
   }
   // Words are measured in the page's language, so pills fit English as well as Korean.
   const say = text => window.courseI18n?.translate(String(text)) ?? String(text);
+  // The page font (lesson-frame.css): pills are measured in the font they are drawn in.
+  const FAMILY = "'Pretendard Variable', system-ui, sans-serif";
   const ruler = document.createElement('canvas').getContext('2d');
   const textWidth = (text, size, weight = 700) => {
-    ruler.font = `${weight} ${size}px system-ui, sans-serif`;
+    ruler.font = `${weight} ${size}px ${FAMILY}`;
     return ruler.measureText(say(text)).width;
   };
 
@@ -673,6 +675,8 @@ const Stage = (() => {
       syncFlow();
     });
     addEventListener('course:lang', redrawWords);
+    // The page font may arrive after the first drawing: measure and draw the words again in it.
+    document.fonts?.load(`700 13px ${FAMILY}`).then(faces => { if (faces.length) redrawWords(); });
     // When the panel changes shape (the window is resized), take its new shape and draw again.
     new ResizeObserver(() => {
       const box = viewport.getBoundingClientRect();

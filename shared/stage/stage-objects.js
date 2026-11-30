@@ -120,6 +120,7 @@ Stage.objects = (() => {
 
     // A monitor on a stand. result: the text it shows; photo: {scale, gray} shows the sample photo instead.
     // Shown content waits for the flowing value. A source screen sets revealOnArrival: false to keep its copy visible.
+    // name: its name pill right of the stand's right corner ('화면'); a lone screen is named (guide 5.2).
     screen: {
       footprint: STAND * 2 + 1.4,
       outlines: e => [boxOutline(e.x, e.y + .5, STAND * 2, STAND * 2, 5), boxOutline(e.x, e.y, 5, .45, 40, 26)],
@@ -133,6 +134,7 @@ Stage.objects = (() => {
         const result = e.revealOnArrival === false ? face : Stage.result(face);
         if (e.photo) picture(result, 23 * e.photo.scale, {gray: e.photo.gray});
         else if (e.result !== undefined && e.result !== null) make('text', {x: 0, y: 9, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 850, fill: '#fff'}, result).textContent = e.result;
+        if (e.name) pill(g, ...plus(P(STAND, .5 + STAND), 12, 2), e.name, {align: 'left'});
       },
     },
 

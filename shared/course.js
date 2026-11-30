@@ -1,4 +1,14 @@
 (() => {
+  // On the public site several workers publish one lesson at a time, so the index can name lessons that are not
+  // public yet. publish.py writes shared/public-pages.json; a lesson missing from it shows as '준비 중' without a link
+  // (guide 12.3). Locally there is no such file and every lesson links.
+  const unpublished = new Set();
+  const pageKey = (href) => new URL(href, location.href).pathname.split('/').slice(-2).join('/');
+  const publicPages = document.currentScript?.src
+    ? fetch(new URL('public-pages.json', document.currentScript.src), {cache: 'no-cache'})
+      .then((response) => response.ok ? response.json() : null).then((pages) => Array.isArray(pages) ? new Set(pages) : null).catch(() => null)
+    : Promise.resolve(null);
+  const isOpen = (lesson) => !unpublished.has(pageKey(lesson.page));
   const main = document.querySelector('main');
   const lessonHeader = main?.querySelector(':scope > header');
   // A lesson is identified by its <topic>/<lesson> path; roadmaps only point at it.
@@ -774,7 +784,7 @@
   }
   function open(index) {
     const lesson = ordered[index];
-    if (!lesson) return;
+    if (!lesson || !isOpen(lesson)) return;
     if (finder.open) finder.close();
     if (lesson.ref !== pageRef) location.href = lesson.page;
   }
@@ -814,10 +824,24 @@
       event.preventDefault();
       location.href = brand.href;
     } else if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && !event.shiftKey && !scrolls(event.target)) {
-      const lesson = ordered[at + (event.key === 'ArrowDown' ? 1 : -1)];
+      const direction = event.key === 'ArrowDown' ? 1 : -1;
+      let next = at + direction;
+      while (ordered[next] && !isOpen(ordered[next])) next += direction;
+      const lesson = ordered[next];
       if (at < 0 || !lesson) return;
       event.preventDefault();
       location.href = lesson.page;
+    }
+  });
+  publicPages.then((pages) => {
+    if (!pages) return;
+    for (const lesson of lessonsByRef.values()) if (!pages.has(pageKey(lesson.page))) unpublished.add(pageKey(lesson.page));
+    for (const link of document.querySelectorAll('a.course-lesson:not(.course-map-link)[href], a.course-pager-link[href]')) {
+      if (pages.has(pageKey(link.href))) continue;
+      link.removeAttribute('href');
+      link.setAttribute('aria-disabled', 'true');
+      link.classList.add('is-unpublished');
+      link.append(element('span', 'course-unpublished', '준비 중'));
     }
   });
 })();

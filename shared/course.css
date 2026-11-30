@@ -722,3 +722,8 @@ body:not(.course-shell) > main { visibility: hidden; animation: course-reveal 0s
 .course-finder-keys { flex: none; display: flex; gap: 16px; padding: 9px 16px; border-top: 1px solid var(--course-border); background: var(--course-bg); color: var(--course-muted); font-size: .75rem; }
 .course-finder-keys > span { display: flex; align-items: center; gap: 4px; }
 .course-finder-keys kbd { min-width: 20px; padding: 0 4px; border: 1px solid var(--course-border); border-radius: 4px; background: #fff; font: inherit; text-align: center; }
+
+/* A lesson the public site does not have yet (guide 12.3): no link, marked 준비 중. */
+.course-lesson.is-unpublished, .course-pager-link.is-unpublished { opacity: .55; cursor: default; }
+.course-lesson.is-unpublished:hover { background: none; }
+.course-unpublished { margin-inline-start: auto; padding-inline-start: 6px; font-size: .75rem; color: var(--muted); white-space: nowrap; }

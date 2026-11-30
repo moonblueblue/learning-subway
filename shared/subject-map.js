@@ -1,7 +1,8 @@
 // One map per subject (dist/map.html?subject=<id>). A station is a lesson; a line is a chain of prerequisites.
 // Positions come ready from scripts/subject_maps.py (dist/shared/subject-maps.js); this file only draws them.
 (() => {
-  const W = 1400, LEADING = 15, MIN_FONT_SCALE = .92, MIN_SCALE = .8, MAX_SCALE = 1.5;
+  const LEADING = 15, PADDING = 16, MIN_SCALE = .68, MAX_SCALE = 1.5;
+  const NAME_SIZE = 12.5, MIN_NAME_PX = 10.05, MAX_NAME_SIZE = 14.5;
   const INK = '#142620', MUTED = '#5b6f66', PANEL = '#eaf3eb';
   const subject = subjectMaps.find(map => map.id === new URLSearchParams(location.search).get('subject')) || subjectMaps[0];
   const network = document.querySelector('.network');
@@ -49,7 +50,6 @@
   const leaving = station => text(station.ko.replace(/로$/, '') + ' 지도로', 'To the ' + station.en.replace(/^To /, '') + ' map');
 
   function drawMap() {
-    network.setAttribute('viewBox', `0 ${subject.top} ${W} ${subject.height}`);
     network.setAttribute('aria-label', text(subject.ko + ' 지도', subject.en + ' map'));
     const parts = [];
     for (const rail of subject.rails) {
@@ -88,14 +88,25 @@
 
   function fit() {
     const width = scroll.clientWidth, height = scroll.clientHeight;
-    if (!width || !height) return;
-    const both = Math.min(width / W, height / subject.height, MAX_SCALE);
-    // Show the whole map when its names stay readable; otherwise fill the width and scroll.
-    const whole = both >= MIN_FONT_SCALE;
-    const scale = whole ? both : Math.min(MAX_SCALE, Math.max(MIN_SCALE, width / W));
-    scroll.classList.toggle('fits', whole);
-    network.setAttribute('width', Math.floor(W * scale));
-    network.setAttribute('height', Math.floor(subject.height * scale));
+    if (!width || !height || !network.hasChildNodes()) return;
+    const paddedBounds = () => {
+      const box = network.getBBox();
+      return {x: box.x - PADDING, y: box.y - PADDING,
+              w: box.width + PADDING * 2, h: box.height + PADDING * 2};
+    };
+    const scaleToFit = box => Math.min(width / box.w, height / box.h, MAX_SCALE);
+    // Use the drawn rails and labels, rather than the map's nominal coordinate range, to balance its margins.
+    network.style.removeProperty('--station-name-size');
+    const natural = scaleToFit(paddedBounds());
+    const nameSize = Math.max(NAME_SIZE, Math.min(MAX_NAME_SIZE, MIN_NAME_PX / Math.max(MIN_SCALE, natural)));
+    network.style.setProperty('--station-name-size', nameSize + 'px');
+    const box = paddedBounds();
+    const fitScale = scaleToFit(box);
+    const scale = Math.max(MIN_SCALE, fitScale);
+    scroll.classList.toggle('fits', fitScale >= MIN_SCALE);
+    network.setAttribute('viewBox', `${box.x} ${box.y} ${box.w} ${box.h}`);
+    network.setAttribute('width', Math.floor(box.w * scale));
+    network.setAttribute('height', Math.floor(box.h * scale));
   }
 
   function drawChrome() {

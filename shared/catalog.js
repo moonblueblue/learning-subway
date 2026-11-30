@@ -225,50 +225,22 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "5.1",
-              "ref": "os/process"
-            },
-            {
-              "id": "5.2",
-              "ref": "os/scheduling"
-            },
-            {
-              "id": "5.3",
-              "ref": "os/syscall"
-            },
-            {
-              "id": "5.4",
-              "ref": "os/virtual"
-            },
-            {
-              "id": "5.5",
-              "ref": "os/filesystem"
-            },
-            {
-              "id": "5.6",
-              "ref": "os/locks"
-            },
-            {
-              "id": "5.7",
-              "ref": "network/layers"
-            },
-            {
-              "id": "5.8",
-              "ref": "network/routing"
-            },
-            {
-              "id": "5.9",
-              "ref": "network/tcp"
-            },
-            {
-              "id": "5.10",
-              "ref": "network/dns"
-            },
-            {
-              "id": "5.11",
-              "ref": "network/web"
+              "ref": "os/what-os-does"
             }
           ],
-          "tracks": []
+          "tracks": [],
+          "mapLinks": [
+            {
+              "title": "운영체제 더 배우기",
+              "subject": "operating-systems",
+              "titleEn": "Explore operating systems"
+            },
+            {
+              "title": "네트워크 더 배우기",
+              "subject": "networking",
+              "titleEn": "Explore networking"
+            }
+          ]
         },
         {
           "id": "6",
@@ -394,10 +366,6 @@ const courseCatalog = {
                   "ref": "programming-languages/compiler"
                 },
                 {
-                  "id": "8A.2",
-                  "ref": "os/kernel"
-                },
-                {
                   "id": "8A.3",
                   "ref": "database/storage"
                 },
@@ -408,10 +376,6 @@ const courseCatalog = {
                 {
                   "id": "8A.5",
                   "ref": "system-design/raft"
-                },
-                {
-                  "id": "8A.6",
-                  "ref": "os/virtualization"
                 }
               ]
             },
@@ -2813,6 +2777,22 @@ const courseCatalog = {
       "titleEn": "Networking",
       "chapters": [
         {
+          "id": "0",
+          "title": "인터넷과 통신의 큰 그림",
+          "titleEn": "Internet and communication overview",
+          "lessons": [
+            {
+              "id": "0.1",
+              "ref": "computing-basics/internet"
+            },
+            {
+              "id": "0.2",
+              "ref": "network/layers"
+            }
+          ],
+          "tracks": []
+        },
+        {
           "id": "1",
           "title": "링크와 LAN",
           "titleEn": "Links and LANs",
@@ -4205,242 +4185,6 @@ const courseCatalog = {
             "os/kernel"
           ],
           "page": "os/virtualization.html"
-        }
-      ]
-    },
-    {
-      "id": "network",
-      "title": "네트워크",
-      "titleEn": "Networking",
-      "lessons": [
-        {
-          "id": "connections",
-          "title": "네트워크로 그림 보내기",
-          "titleEn": "Send a drawing over a network",
-          "question": "같은 교실에 있는 기기끼리 어떻게 그림을 주고받을까요?",
-          "format": "실험",
-          "requires": [],
-          "page": "network/connections.html"
-        },
-        {
-          "id": "layers",
-          "title": "네트워크 계층",
-          "titleEn": "Network layers",
-          "question": "와이파이에서 이더넷으로 이어질 때, 도착지까지 남는 정보는 무엇일까요?",
-          "format": "단계 그림",
-          "requires": [
-            "computing-basics/internet",
-            "computing-basics/bits"
-          ],
-          "page": "network/layers.html"
-        },
-        {
-          "id": "layer-roles",
-          "title": "네트워크 계층",
-          "titleEn": "Network layers",
-          "question": "그림을 보낼 때 받을 기기, 가는 길, 내용을 누가 정할까?",
-          "format": "실험",
-          "requires": [
-            "network/connections"
-          ],
-          "page": "network/layer-roles.html"
-        },
-        {
-          "id": "ethernet",
-          "title": "이더넷과 MAC 주소",
-          "titleEn": "Ethernet and MAC addresses",
-          "question": "같은 LAN에 보낸 프레임은 어떻게 받을 컴퓨터만 가져갈까?",
-          "format": "실험",
-          "requires": [
-            "network/layers"
-          ],
-          "page": "network/ethernet.html"
-        },
-        {
-          "id": "switch",
-          "title": "스위치",
-          "titleEn": "Switches",
-          "question": "스위치는 프레임을 어느 포트로 보낼지 어떻게 알까?",
-          "format": "실험",
-          "requires": [
-            "network/ethernet"
-          ],
-          "page": "network/switch.html"
-        },
-        {
-          "id": "arp",
-          "title": "ARP",
-          "titleEn": "ARP",
-          "question": "IP 주소만 아는 상대의 MAC 주소는 어떻게 알아낼까?",
-          "format": "실험",
-          "requires": [
-            "network/switch"
-          ],
-          "page": "network/arp.html"
-        },
-        {
-          "id": "vlan",
-          "title": "VLAN",
-          "titleEn": "VLANs",
-          "question": "스위치 한 대를 서로 못 보는 네트워크 여럿으로 어떻게 나눌까?",
-          "format": "실험",
-          "requires": [
-            "network/switch",
-            "network/arp"
-          ],
-          "page": "network/vlan.html"
-        },
-        {
-          "id": "wifi",
-          "title": "무선 LAN",
-          "titleEn": "Wireless LANs",
-          "question": "충돌을 알아챌 수 없는 무선에서 잃어버리거나 부딪히는 프레임을 어떻게 다룰까?",
-          "format": "실험",
-          "requires": [
-            "network/ethernet",
-            "network/switch"
-          ],
-          "page": "network/wifi.html"
-        },
-        {
-          "id": "subnets",
-          "title": "IP 주소와 서브넷",
-          "titleEn": "IP addresses and subnets",
-          "question": "목적지가 같은 네트워크인지 어떻게 가를까?",
-          "format": "실험",
-          "requires": [
-            "network/arp",
-            "computing-basics/bits"
-          ],
-          "page": "network/subnets.html"
-        },
-        {
-          "id": "dhcp",
-          "title": "DHCP",
-          "titleEn": "DHCP",
-          "question": "새로 켠 컴퓨터는 자기 IP 주소를 어떻게 받을까?",
-          "format": "실험",
-          "requires": [
-            "network/subnets"
-          ],
-          "page": "network/dhcp.html"
-        },
-        {
-          "id": "nat",
-          "title": "NAT",
-          "titleEn": "NAT",
-          "question": "집 안 컴퓨터 여러 대가 공인 주소 하나로 어떻게 인터넷을 쓸까?",
-          "format": "실험",
-          "requires": [
-            "network/subnets"
-          ],
-          "page": "network/nat.html"
-        },
-        {
-          "id": "ipv6",
-          "title": "IPv6",
-          "titleEn": "IPv6",
-          "question": "IPv6에서는 주소를 어디서 얻고 이웃을 어떻게 찾을까?",
-          "format": "실험",
-          "requires": [
-            "network/arp",
-            "network/nat"
-          ],
-          "page": "network/ipv6.html"
-        },
-        {
-          "id": "mtu",
-          "title": "MTU와 단편화",
-          "titleEn": "MTU and fragmentation",
-          "question": "길 중간의 MTU보다 큰 패킷은 어떻게 될까?",
-          "format": "실험",
-          "requires": [
-            "network/subnets"
-          ],
-          "page": "network/mtu.html"
-        },
-        {
-          "id": "forwarding",
-          "title": "라우팅 표",
-          "titleEn": "Routing tables",
-          "question": "목적지에 맞는 줄이 여럿이면 라우터는 어느 줄을 고를까?",
-          "format": "실험",
-          "requires": [
-            "network/routing",
-            "network/subnets"
-          ],
-          "page": "network/forwarding.html"
-        },
-        {
-          "id": "link-state",
-          "title": "링크 상태 라우팅",
-          "titleEn": "Link-state routing",
-          "question": "라우터들은 서로 무엇을 주고받아 길을 스스로 찾을까?",
-          "format": "실험",
-          "requires": [
-            "network/forwarding"
-          ],
-          "page": "network/link-state.html"
-        },
-        {
-          "id": "bgp",
-          "title": "BGP",
-          "titleEn": "BGP",
-          "question": "인터넷 전체의 길은 누가 어떻게 정할까?",
-          "format": "실험",
-          "requires": [
-            "network/forwarding",
-            "network/link-state"
-          ],
-          "page": "network/bgp.html"
-        },
-        {
-          "id": "routing",
-          "title": "IP와 라우팅",
-          "titleEn": "IP and routing",
-          "question": "길이 끊겼을 때 같은 목적지로 가는 다음 라우터는 어떻게 바뀔까요?",
-          "format": "단계 그림",
-          "requires": [
-            "network/layers",
-            "algorithms/shortest"
-          ],
-          "page": "network/routing.html"
-        },
-        {
-          "id": "tcp",
-          "title": "TCP",
-          "titleEn": "TCP",
-          "question": "TCP는 빠진 조각을 어떻게 되찾고, 먼저 도착한 조각은 언제 앱에 넘길까요?",
-          "format": "단계 그림",
-          "requires": [
-            "network/layers",
-            "network/routing"
-          ],
-          "page": "network/tcp.html"
-        },
-        {
-          "id": "dns",
-          "title": "DNS",
-          "titleEn": "DNS",
-          "question": "DNS는 주소를 어디서 찾고, 기억해 둔 답을 언제 다시 확인할까요?",
-          "format": "단계 그림",
-          "requires": [
-            "network/routing",
-            "computer-architecture/hierarchy"
-          ],
-          "page": "network/dns.html"
-        },
-        {
-          "id": "web",
-          "title": "웹 요청의 여정",
-          "titleEn": "The journey of a web request",
-          "question": "상품 페이지 주소를 눌렀을 때, 글과 그림은 어디서 와서 한 화면이 될까요?",
-          "format": "단계 그림",
-          "requires": [
-            "network/dns",
-            "network/tcp"
-          ],
-          "page": "network/web.html"
         }
       ]
     },
@@ -7919,6 +7663,242 @@ const courseCatalog = {
           "page": "projects/inference-service-operations.html"
         }
       ]
+    },
+    {
+      "id": "network",
+      "title": "네트워크",
+      "titleEn": "Networking",
+      "lessons": [
+        {
+          "id": "connections",
+          "title": "네트워크로 그림 보내기",
+          "titleEn": "Send a drawing over a network",
+          "question": "같은 교실에 있는 기기끼리 어떻게 그림을 주고받을까요?",
+          "format": "실험",
+          "requires": [],
+          "page": "network/connections.html"
+        },
+        {
+          "id": "layers",
+          "title": "네트워크 계층",
+          "titleEn": "Network layers",
+          "question": "와이파이에서 이더넷으로 이어질 때, 도착지까지 남는 정보는 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/internet",
+            "computing-basics/bits"
+          ],
+          "page": "network/layers.html"
+        },
+        {
+          "id": "layer-roles",
+          "title": "네트워크 계층",
+          "titleEn": "Network layers",
+          "question": "그림을 보낼 때 받을 기기, 가는 길, 내용을 누가 정할까?",
+          "format": "실험",
+          "requires": [
+            "network/connections"
+          ],
+          "page": "network/layer-roles.html"
+        },
+        {
+          "id": "ethernet",
+          "title": "이더넷과 MAC 주소",
+          "titleEn": "Ethernet and MAC addresses",
+          "question": "같은 LAN에 보낸 프레임은 어떻게 받을 컴퓨터만 가져갈까?",
+          "format": "실험",
+          "requires": [
+            "network/layers"
+          ],
+          "page": "network/ethernet.html"
+        },
+        {
+          "id": "switch",
+          "title": "스위치",
+          "titleEn": "Switches",
+          "question": "스위치는 프레임을 어느 포트로 보낼지 어떻게 알까?",
+          "format": "실험",
+          "requires": [
+            "network/ethernet"
+          ],
+          "page": "network/switch.html"
+        },
+        {
+          "id": "arp",
+          "title": "ARP",
+          "titleEn": "ARP",
+          "question": "IP 주소만 아는 상대의 MAC 주소는 어떻게 알아낼까?",
+          "format": "실험",
+          "requires": [
+            "network/switch"
+          ],
+          "page": "network/arp.html"
+        },
+        {
+          "id": "vlan",
+          "title": "VLAN",
+          "titleEn": "VLANs",
+          "question": "스위치 한 대를 서로 못 보는 네트워크 여럿으로 어떻게 나눌까?",
+          "format": "실험",
+          "requires": [
+            "network/switch",
+            "network/arp"
+          ],
+          "page": "network/vlan.html"
+        },
+        {
+          "id": "wifi",
+          "title": "무선 LAN",
+          "titleEn": "Wireless LANs",
+          "question": "충돌을 알아챌 수 없는 무선에서 잃어버리거나 부딪히는 프레임을 어떻게 다룰까?",
+          "format": "실험",
+          "requires": [
+            "network/ethernet",
+            "network/switch"
+          ],
+          "page": "network/wifi.html"
+        },
+        {
+          "id": "subnets",
+          "title": "IP 주소와 서브넷",
+          "titleEn": "IP addresses and subnets",
+          "question": "목적지가 같은 네트워크인지 어떻게 가를까?",
+          "format": "실험",
+          "requires": [
+            "network/arp",
+            "computing-basics/bits"
+          ],
+          "page": "network/subnets.html"
+        },
+        {
+          "id": "dhcp",
+          "title": "DHCP",
+          "titleEn": "DHCP",
+          "question": "새로 켠 컴퓨터는 자기 IP 주소를 어떻게 받을까?",
+          "format": "실험",
+          "requires": [
+            "network/subnets"
+          ],
+          "page": "network/dhcp.html"
+        },
+        {
+          "id": "nat",
+          "title": "NAT",
+          "titleEn": "NAT",
+          "question": "집 안 컴퓨터 여러 대가 공인 주소 하나로 어떻게 인터넷을 쓸까?",
+          "format": "실험",
+          "requires": [
+            "network/subnets"
+          ],
+          "page": "network/nat.html"
+        },
+        {
+          "id": "ipv6",
+          "title": "IPv6",
+          "titleEn": "IPv6",
+          "question": "IPv6에서는 주소를 어디서 얻고 이웃을 어떻게 찾을까?",
+          "format": "실험",
+          "requires": [
+            "network/arp",
+            "network/nat"
+          ],
+          "page": "network/ipv6.html"
+        },
+        {
+          "id": "mtu",
+          "title": "MTU와 단편화",
+          "titleEn": "MTU and fragmentation",
+          "question": "길 중간의 MTU보다 큰 패킷은 어떻게 될까?",
+          "format": "실험",
+          "requires": [
+            "network/subnets"
+          ],
+          "page": "network/mtu.html"
+        },
+        {
+          "id": "forwarding",
+          "title": "라우팅 표",
+          "titleEn": "Routing tables",
+          "question": "목적지에 맞는 줄이 여럿이면 라우터는 어느 줄을 고를까?",
+          "format": "실험",
+          "requires": [
+            "network/routing",
+            "network/subnets"
+          ],
+          "page": "network/forwarding.html"
+        },
+        {
+          "id": "link-state",
+          "title": "링크 상태 라우팅",
+          "titleEn": "Link-state routing",
+          "question": "라우터들은 서로 무엇을 주고받아 길을 스스로 찾을까?",
+          "format": "실험",
+          "requires": [
+            "network/forwarding"
+          ],
+          "page": "network/link-state.html"
+        },
+        {
+          "id": "bgp",
+          "title": "BGP",
+          "titleEn": "BGP",
+          "question": "인터넷 전체의 길은 누가 어떻게 정할까?",
+          "format": "실험",
+          "requires": [
+            "network/forwarding",
+            "network/link-state"
+          ],
+          "page": "network/bgp.html"
+        },
+        {
+          "id": "routing",
+          "title": "IP와 라우팅",
+          "titleEn": "IP and routing",
+          "question": "길이 끊겼을 때 같은 목적지로 가는 다음 라우터는 어떻게 바뀔까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/layers",
+            "algorithms/shortest"
+          ],
+          "page": "network/routing.html"
+        },
+        {
+          "id": "tcp",
+          "title": "TCP",
+          "titleEn": "TCP",
+          "question": "TCP는 빠진 조각을 어떻게 되찾고, 먼저 도착한 조각은 언제 앱에 넘길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/layers",
+            "network/routing"
+          ],
+          "page": "network/tcp.html"
+        },
+        {
+          "id": "dns",
+          "title": "DNS",
+          "titleEn": "DNS",
+          "question": "DNS는 주소를 어디서 찾고, 기억해 둔 답을 언제 다시 확인할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/routing",
+            "computer-architecture/hierarchy"
+          ],
+          "page": "network/dns.html"
+        },
+        {
+          "id": "web",
+          "title": "웹 요청의 여정",
+          "titleEn": "The journey of a web request",
+          "question": "상품 페이지 주소를 눌렀을 때, 글과 그림은 어디서 와서 한 화면이 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "network/dns",
+            "network/tcp"
+          ],
+          "page": "network/web.html"
+        }
+      ]
     }
   ],
   "subjectOf": {
@@ -8299,5 +8279,13 @@ const courseCatalog = {
     "ai/serving-pipeline-idle-bubbles": "ai-systems",
     "ai/serving-optimizer-sharding-recomputation": "ai-systems",
     "ai/serving-distributed-checkpoint-resume": "ai-systems"
+  },
+  "sharedSubjects": {
+    "computing-basics/internet": {
+      "computer-science": "computer-science"
+    },
+    "os/what-os-does": {
+      "computer-science": "computer-science"
+    }
   }
 };

@@ -16,13 +16,16 @@
   try { storedRoadmap = sessionStorage.getItem('course-roadmap'); } catch { /* storage unavailable */ }
   const params = new URLSearchParams(location.search);
   const availableRoadmaps = courseCatalog.roadmaps.filter(listsLesson);
+  const homeSubject = courseCatalog.subjectOf?.[pageRef];
+  const sharedSubjects = courseCatalog.sharedSubjects?.[pageRef];
   const aiRoadmap = availableRoadmaps.find(item => item.id === 'ai');
   const aiLines = aiRoadmap?.chapters.filter(chapter =>
     chapter.projectRef === pageRef || chapter.lessons.some(lesson => lesson.ref === pageRef)) ?? [];
   const addressedLine = aiLines.find(chapter => chapter.id === params.get('line'));
   const roadmap = availableRoadmaps.find(item => item.id === params.get('roadmap')) ||
     ((addressedLine || current.topic.id === 'ai') && aiRoadmap) ||
-    availableRoadmaps.find(item => item.id === storedRoadmap) || availableRoadmaps[0];
+    availableRoadmaps.find(item => item.id === storedRoadmap) ||
+    (sharedSubjects && availableRoadmaps.find(item => item.id === homeSubject)) || availableRoadmaps[0];
   const aiLine = roadmap === aiRoadmap ? (addressedLine || aiLines[0]) : undefined;
   const aiTitle = aiLine?.subjectTitle ?? aiLine?.title;
   const aiTitleEn = aiLine?.subjectTitleEn ?? aiLine?.titleEn;
@@ -261,11 +264,21 @@
     return link;
   }
 
-  function lessonList(lessons) {
+  function lessonList(lessons, mapLinks = []) {
     const list = element('ul', 'course-lessons');
     for (const lesson of lessons) {
       const item = element('li');
       item.append(lessonLink(lesson));
+      list.append(item);
+    }
+    for (const destination of mapLinks) {
+      const item = element('li');
+      const link = element('a', 'course-lesson course-map-link');
+      link.href = '../map.html?' + new URLSearchParams({subject: destination.subject});
+      const marker = element('span', 'course-number', '▶');
+      marker.setAttribute('aria-hidden', 'true');
+      link.append(marker, labelInLanguage(element('span'), destination.title, destination.titleEn));
+      item.append(link);
       list.append(item);
     }
     return list;
@@ -281,7 +294,7 @@
     summary.append(element('span', 'course-number', prefix), labelInLanguage(element('span'), group.title, aiLine && group.titleEn),
       element('span', 'course-count', String(count)));
     details.append(summary);
-    if (group.lessons.length) details.append(lessonList(group.lessons));
+    if (group.lessons.length || group.mapLinks?.length) details.append(lessonList(group.lessons, group.mapLinks));
     for (const track of group.tracks ?? []) details.append(section(track, true));
     details.open = details.querySelector('[aria-current="page"]') !== null;
     return details;
@@ -293,10 +306,9 @@
   menu.setAttribute('aria-controls', 'course-drawer');
   menu.setAttribute('aria-haspopup', 'dialog');
   menu.setAttribute('aria-expanded', 'false');
-  // The brand returns, through the first page, to the subject map that draws this lesson (a lesson on no map
-  // returns to the first map). Going through index.html keeps the lesson's page transition from being aborted.
+  // Return through the first page so the transition is preserved.
   const brand = element('a', 'course-brand', 'Learning Subway');
-  const subject = courseCatalog.subjectOf?.[pageRef];
+  const subject = sharedSubjects?.[roadmap?.id] ?? homeSubject;
   brand.href = '../index.html' + (subject ? '?' + new URLSearchParams({subject}) : '');
   bar.append(menu, brand);
   // Language switch (Korean default, English second); CSS keeps it at the right end of the bar.

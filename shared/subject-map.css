@@ -40,14 +40,13 @@ h1, h2, p, ol { margin: 0; }
 
 main { min-width: 0; min-height: 0; }
 .sheet { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; border: 1px solid var(--border); border-radius: 12px; background: var(--map); overflow: hidden; }
-.map-scroll { min-height: 0; overflow: auto; display: grid; place-items: start safe center; scrollbar-width: thin; }
-.map-scroll:not(.fits) { border-bottom: 1px solid var(--border); margin-bottom: 10px; }
-.map-scroll.fits { place-items: center; overflow: hidden; }
+.map-scroll { min-height: 0; overflow: auto; display: grid; place-items: safe center; scrollbar-width: thin; }
+.map-scroll.fits { overflow: hidden; }
 .network { display: block; font-family: system-ui, sans-serif; }
 .network a { cursor: pointer; }
 .network a:focus-visible { outline-offset: 0; }
 .network a:hover .name, .network a:focus-visible .name { text-decoration: underline; }
-.network .name { font-size: 12.5px; font-weight: 600; fill: var(--ink); }
+.network .name { font-size: var(--station-name-size, 12.5px); font-weight: 600; fill: var(--ink); }
 .network .planned .name { font-weight: 400; fill: var(--muted); }
 .network .transfer .name { fill: var(--muted); }
 .network .title { font-size: 12.5px; font-weight: 700; }

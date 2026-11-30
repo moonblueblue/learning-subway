@@ -40,7 +40,7 @@
     if (station.capsule) {
       return [svg('rect', {x: x - 14, y: y - 8.5, width: 28, height: 17, rx: 8.5, fill: seen ? '#d5efeb' : '#fff', stroke: INK, 'stroke-width': 2.5, ...dash})];
     }
-    if (station.endpoint && subject.id === 'computer-science') {
+    if (station.endpoint) {
       const flag = svg('g', {class: 'endpoint-flag', transform: `translate(${x} ${y})`, 'aria-hidden': 'true'});
       flag.setAttribute('stroke-width', TRIP_RAIL_WIDTH / 2);
       flag.append(svg('line', {x1: 0, y1: -61, x2: 0, y2: -6, stroke: color, 'stroke-linecap': 'round'}),
@@ -48,7 +48,7 @@
           fill: '#fff', stroke: color}),
         svg('text', {x: 20.5, y: -47, dy: '.35em', 'text-anchor': 'middle'}, endpointWord(station)));
       return [flag, svg('circle', {cx: x, cy: y, r: 6.2, fill: '#fff',
-          stroke: color, 'stroke-width': TRIP_RING_WIDTH})];
+          stroke: planned ? MUTED : color, 'stroke-width': TRIP_RING_WIDTH, ...dash})];
     }
     return [svg('circle', {cx: x, cy: y, r: trip ? 6.2 : 7, fill: trip ? '#fafcf7' : station.terminal || seen ? color : '#fff',
       stroke: planned ? MUTED : color, 'stroke-width': trip ? TRIP_RING_WIDTH : 3, ...dash})];
@@ -71,7 +71,15 @@
   function lastLesson() {
     try {
       const here = JSON.parse(localStorage.getItem('learning-subway:here'));
-      if (here?.ref) return subject.stations.find(s => s.ref === here.ref);
+      const key = 'learning-trip:here:' + subject.id;
+      const matchesCourse = here?.roadmap === subject.roadmap && (!subject.aiLine || here.line === subject.aiLine);
+      const latest = matchesCourse && here.ref && subject.stations.find(s => s.ref === here.ref);
+      if (latest) {
+        localStorage.setItem(key, latest.ref);
+        return latest;
+      }
+      const saved = localStorage.getItem(key);
+      return saved && subject.stations.find(s => s.ref === saved);
     } catch { /* progress is optional */ }
   }
   let currentStation = trip && (lastLesson() || subject.stations[0]);
@@ -89,9 +97,7 @@
       const pinY = y - (station.endpoint ? 4 : 9);
       const pinX = x + (station.endpoint ? 9 : 0);
       mark.setAttribute('transform', `translate(${pinX} ${pinY}) rotate(${station.endpoint ? 22 : 0})`);
-      const toRight = x < Math.max(...subject.stations.map(s => s.x));
-      holder.append(mark, svg('text', {class: 'trip-here', x: pinX + (station.endpoint ? 20 : toRight ? 13 : -13), y: pinY - 15 - (station.endpoint ? 0 : 5),
-        'text-anchor': toRight ? 'start' : 'end'}, text('현재 위치', 'You are here')));
+      holder.append(mark, svg('text', {class: 'trip-here', x: pinX + 13, y: pinY - 20}, text('현재 위치', 'You are here')));
     }
   }
   function drawMap() {
@@ -123,6 +129,9 @@
       if (station.href) {
         const described = station.kind === 'transfer' ? leaving(station) : flat(station) + ' · ' + lineName;
         holder = svg('a', {href: station.href, class: station.kind, 'aria-label': described});
+        if (station.ref) holder.addEventListener('click', () => {
+          try { localStorage.setItem('learning-trip:here:' + subject.id, station.ref); } catch { /* optional */ }
+        });
         // A larger target than the 14 px mark.
         holder.append(svg('circle', {cx: station.x, cy: station.y, r: 15, fill: 'transparent'}));
       } else {
@@ -139,6 +148,24 @@
     fit();
   }
 
+  function placeCurrentLabel() {
+    const word = network.querySelector('.trip-here');
+    if (!word) return;
+    const {x, y, endpoint} = currentStation;
+    const preferRight = endpoint || x < Math.max(...subject.stations.map(s => s.x));
+    const boxes = [...network.querySelectorAll('.name, .endpoint-flag rect')].map(n => n.getBoundingClientRect());
+    for (const lift of [0, 12, 20]) {
+      for (const right of [preferRight, !preferRight]) {
+        word.setAttribute('text-anchor', right ? 'start' : 'end');
+        word.setAttribute('x', x + (right ? (endpoint ? 29 : 13) : -13));
+        word.setAttribute('y', y - (endpoint ? 19 : 29) - lift);
+        const r = word.getBoundingClientRect();
+        if (boxes.every(b => r.right + 2 <= b.left || r.left >= b.right + 2 ||
+                             r.bottom + 2 <= b.top || r.top >= b.bottom + 2)) return;
+      }
+    }
+  }
+
   function fit() {
     const width = scroll.clientWidth, height = scroll.clientHeight;
     if (!width || !height || !network.hasChildNodes()) return;
@@ -150,9 +177,11 @@
     const scaleToFit = box => Math.min(width / box.w, height / box.h, MAX_SCALE);
     // Use the drawn rails and labels, rather than the map's nominal coordinate range, to balance its margins.
     network.style.removeProperty('--station-name-size');
+    placeCurrentLabel();
     const natural = scaleToFit(paddedBounds());
     const nameSize = Math.max(NAME_SIZE, Math.min(trip ? 16 : MAX_NAME_SIZE, (MIN_NAME_PX + (trip ? .35 : 0)) / Math.max(MIN_SCALE, natural)));
     network.style.setProperty('--station-name-size', nameSize + 'px');
+    placeCurrentLabel();
     const box = paddedBounds();
     const fitScale = scaleToFit(box);
     const scale = Math.max(MIN_SCALE, fitScale);
@@ -184,6 +213,7 @@
     if (trip) {
       document.querySelector('.sheet').classList.add('trip-sheet');
       const key = html('div', {className: 'trip-key'});
+      key.style.setProperty('--key-columns', Math.ceil(subject.lines.length / 2));
       for (const line of subject.lines) {
         const swatch = html('i', {});
         swatch.style.backgroundColor = line.color;
@@ -201,11 +231,11 @@
 
     const icon = children => { const picture = svg('svg', {width: 30, height: 18, viewBox: '0 0 30 18', 'aria-hidden': 'true'}); picture.append(...children); return picture; };
     const legend = [
-      [[svg('circle', {cx: 15, cy: 9, r: 6, fill: '#fff', stroke: INK, 'stroke-width': 3})], text('공개된 레슨', 'Available lesson')],
-      [[svg('circle', {cx: 15, cy: 9, r: 6, fill: '#fff', stroke: MUTED, 'stroke-width': 3, 'stroke-dasharray': '3 3'})], text('만들 레슨', 'Lesson to come')],
+      [[svg('circle', {cx: 15, cy: 9, r: 6, fill: '#fff', stroke: INK, 'stroke-width': 3})], text('공개 레슨', 'Available lessons')],
+      [[svg('circle', {cx: 15, cy: 9, r: 6, fill: '#fff', stroke: MUTED, 'stroke-width': 3, 'stroke-dasharray': '3 3'})], text('준비 중인 레슨', 'Planned lessons')],
       [[svg('rect', {x: 2, y: 1.5, width: 26, height: 15, rx: 7.5, fill: '#fff', stroke: INK, 'stroke-width': 2.5})], text('노선이 갈라지는 역', 'A line leaves here')],
       [[svg('rect', {x: 7, y: 1, width: 16, height: 16, rx: 5, fill: '#fff', stroke: INK, 'stroke-width': 2.5}),
-        svg('path', {d: 'M12.5,5 L19,9 L12.5,13 Z', fill: INK})], text('다른 주제로 갈아타는 곳', 'Change to another subject')],
+        svg('path', {d: 'M12.5,5 L19,9 L12.5,13 Z', fill: INK})], text('다른 주제로 이동', 'Other subject maps')],
     ];
     // Only the marks this map uses.
     const used = [subject.stations.some(station => station.kind === 'lesson'), subject.stations.some(station => station.kind === 'planned'), subject.stations.some(station => station.capsule),
@@ -214,8 +244,6 @@
     if (trip) {
       const here = svg('svg', {width: 18, height: 18, viewBox: '-14 -28 28 28', 'aria-hidden': 'true'});
       here.append(pin());
-      const labels = [text('공개 레슨','Available lessons'),text('준비 중인 레슨','Planned lessons'),text('다른 주제로 이동','Other subject maps')];
-      items.forEach((item, i) => item.lastChild.textContent = labels[i]);
       items.unshift(html('span', {}, here, text('현재 위치', 'You are here')));
     }
     document.querySelector('.map-legend').replaceChildren(...items);

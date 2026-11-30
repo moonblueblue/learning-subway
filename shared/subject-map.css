@@ -62,7 +62,7 @@ main { min-width: 0; min-height: 0; }
 .trip-heading small { color: #486153; font-weight: 650; }
 .trip-heading h2 { font-size: 25px; letter-spacing: -.045em; }
 .trip-key {
-  display: grid; grid-template-columns: repeat(5, max-content); gap: 8px 14px; width: fit-content;
+  display: grid; grid-template-columns: repeat(var(--key-columns), max-content); gap: 8px 14px; width: fit-content;
   max-width: 100%; margin-top: 10px; padding: 10px 12px; border: 1px solid #c1d4c6;
   border-radius: 9px; background: #fafcf7; font-size: 12px;
 }

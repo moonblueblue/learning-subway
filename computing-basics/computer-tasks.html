@@ -8,11 +8,11 @@
 <title>컴퓨터에 어떤 일을 맡길 수 있을까?</title>
 <meta name="lesson-frame" content="2">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
-<script src="../shared/stage/stage.js?v=680609ea127d3d71"></script>
-<script src="../shared/stage/stage-objects.js?v=8d58ac991f27fd1e"></script>
+<script src="../shared/stage/stage.js?v=ba30229efea84031"></script>
+<script src="../shared/stage/stage-objects.js?v=c4dd514e3a7172de"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
+<link rel="stylesheet" href="../shared/course.css?v=785a24ca055cfbd4">
 <link rel="stylesheet" href="../shared/lesson-frame.css?v=e7d668e877fedd8a">
 <link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
@@ -21,7 +21,7 @@
 <script defer blocking="render" src="../shared/catalog.js?v=4db75c864c1c53d9"></script>
 <script defer blocking="render" src="./computer-tasks.en.js?v=def8670fa80a7831"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
-<script defer blocking="render" src="../shared/course.js?v=beb4738799806d53"></script>
+<script defer blocking="render" src="../shared/course.js?v=2bbdad906eb8f28b"></script>
 </head>
 <body>
 <main class="shell">
@@ -214,7 +214,7 @@ function sceneOf(step) {
   return {ents, links, memo: scene.memo ?? null};
 }
 
-Stage.create({steps: lesson.steps, scene: sceneOf, types});
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
 
 </script>
 </body>

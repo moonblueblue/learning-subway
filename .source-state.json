@@ -63,7 +63,7 @@
     "computing-basics/internet": "2f86fae63ad00fe8057210f85e481ba19e14219e",
     "computing-basics/media": "77aad5911381d5760425088eef8d081d32ca68a2",
     "computing-basics/repeatable-instructions": "f96e40483063b5dbecec59fad63f25fbefaac5b1",
-    "computing-basics/search": "74101c17af99fc85910ef71ed76459e7c7509f45",
+    "computing-basics/search": "2e41358c8aff1f3fb353b691e851466b4d239d31",
     "computing-basics/sound": "ff0bd17a5edc85e88ba36696c501ce1886a1b257",
     "computing-basics/text": "53a68a529e51d7d81e949f4f4f722314a607b404",
     "database/indexing": "3fd240a79c2ad9913ec0b993c7f5d45b006713e3",
@@ -129,5 +129,5 @@
     "system-design/replication": "f39401f5d81e10e1580e0e538f4b87e359b1b888",
     "system-design/sharding": "66a1f45ad5f11020bd073f5afeb97dd8d08b3ae5"
   },
-  "source_tip": "f96e40483063b5dbecec59fad63f25fbefaac5b1"
+  "source_tip": "2e41358c8aff1f3fb353b691e851466b4d239d31"
 }

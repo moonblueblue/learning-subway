@@ -334,8 +334,8 @@ const subjectMapScript = document.currentScript?.src;
         event.target.closest?.('input, textarea, select, [role="textbox"], [role="slider"], [role="listbox"], [role="dialog"], dialog')) return;
     const onTabs = Boolean(event.target.closest?.('[role="tablist"]'));
     if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
-      // Left/Right anywhere on the page show the previous/next tab without wrapping (with two tabs: Left the first,
-      // Right the second). Home/End work inside the tab list. Only the list changes; the page stays.
+      // Left/Right anywhere on the page show the previous/next tab without wrapping (Left on the first
+      // tab and Right on the last do nothing). Home/End work inside the tab list. Only the list changes; the page stays.
       if (!onTabs && ['Home', 'End'].includes(event.key)) return;
       event.preventDefault();
       const ids = subjectTabs.map(tab => tab.id);

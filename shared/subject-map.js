@@ -56,10 +56,6 @@ const subjectMapScript = document.currentScript?.src;
     const planned = kind === 'planned';
     const dash = planned ? {'stroke-dasharray': '3 3'} : {};
     const seen = station.ref && done.has(station.ref);
-    if (kind === 'transfer') {
-      return [svg('rect', {x: x - 9, y: y - 9, width: 18, height: 18, rx: 5, fill: '#fff', stroke: INK, 'stroke-width': 2.5}),
-        svg('path', {d: `M${x - 3},${y - 4.5} L${x + 4},${y} L${x - 3},${y + 4.5} Z`, fill: INK})];
-    }
     if (station.capsule) {
       return [svg('rect', {x: x - 14, y: y - 8.5, width: 28, height: 17, rx: 8.5, fill: seen ? '#d5efeb' : '#fff', stroke: INK, 'stroke-width': 2.5, ...dash})];
     }
@@ -80,7 +76,34 @@ const subjectMapScript = document.currentScript?.src;
     }, row));
   }
   const waiting = () => text('준비 중', 'Coming soon');
-  const leaving = station => text(station.ko.replace(/로$/, '') + ' 지도로', 'To the ' + station.en.replace(/^To /, '') + ' map');
+  // '로' after a vowel or ㄹ, '으로' after any other final consonant (네트워크로, 자료구조·알고리즘으로).
+  const toward = word => {
+    const code = word.charCodeAt(word.length - 1) - 0xAC00;
+    return word + (code >= 0 && code < 11172 && ![0, 8].includes(code % 28) ? '으로' : '로');
+  };
+  const transferName = target => text(toward(target.ko) + ' 환승', 'Transfer to ' + target.en);
+  // A transfer is a mark on the last lesson station the next subject relies on (2026-12-01): a short ink stem to a
+  // ▶ square, the legend's "other subject" sign, on the side away from the station name. On the current station the
+  // pin stands above, so the mark moves to its left.
+  const MARK = 15, STEM = 4, RING = 6.2 + TRIP_RING_WIDTH / 2;
+  function transferMarks(station) {
+    const {x, y} = station;
+    const up = !(station.side === 'above' && station !== currentStation);
+    const dx = up && station === currentStation ? -22 : 0;
+    const near = y + (up ? -1 : 1) * (RING + STEM), far = near + (up ? -MARK : MARK);
+    const top = Math.min(near, far), cx = x + dx, cy = (near + far) / 2;
+    return station.transfers.map(target => {
+      const link = svg('a', {href: target.href, class: 'transfer-mark', 'aria-label': transferName(target)});
+      link.dataset.to = target.to;
+      link.dataset.station = station.ref || station.ko;
+      link.append(svg('title', {}, transferName(target)),
+        svg('path', {d: `M${x},${y + (up ? -RING : RING)} L${cx},${near}`, stroke: INK, 'stroke-width': 2, fill: 'none'}),
+        svg('circle', {cx, cy, r: 12, fill: 'transparent'}),
+        svg('rect', {class: 'transfer-box', x: cx - MARK / 2, y: top, width: MARK, height: MARK, rx: 4.5, fill: '#fff', stroke: INK, 'stroke-width': 2.2}),
+        svg('path', {d: `M${cx - 2.6},${cy - 4} L${cx + 3.6},${cy} L${cx - 2.6},${cy + 4} Z`, fill: INK}));
+      return link;
+    });
+  }
 
   function lastLesson() {
     try {
@@ -164,22 +187,22 @@ const subjectMapScript = document.currentScript?.src;
       const lineName = station.subjectCapstone ? flat(subject) + text(' 졸업 과제', ' capstone') : flat(line);
       let holder;
       if (station.href) {
-        const described = station.kind === 'transfer' ? leaving(station) : flat(station) + ' · ' + lineName;
-        holder = svg('a', {href: station.href, class: station.kind, 'aria-label': described});
+        holder = svg('a', {href: station.href, class: station.kind, 'aria-label': flat(station) + ' · ' + lineName});
         if (station.ref) holder.addEventListener('click', () => {
           try { localStorage.setItem('learning-trip:here:' + subject.id, station.ref); } catch { /* optional */ }
         });
         // A larger target than the 14 px mark.
         holder.append(svg('circle', {cx: station.x, cy: station.y, r: 15, fill: 'transparent'}));
       } else {
-        const described = station.kind === 'planned' ? flat(station) + ' · ' + lineName + ' · ' + waiting() : flat(station);
-        holder = svg('g', {class: station.kind, role: 'img', 'aria-label': described});
+        holder = svg('g', {class: station.kind, role: 'img', 'aria-label': flat(station) + ' · ' + lineName + ' · ' + waiting()});
       }
       if (station.endpoint) holder.setAttribute('aria-label', endpointWord(station) + ' · ' + holder.getAttribute('aria-label'));
       if (station.ref) holder.dataset.ref = station.ref;
       holder.append(...mark(station), ...label(station));
       if (trip) tripMarkers(station, holder);
       parts.push(trip ? onRow(holder, station.y) : holder);
+      // A sibling of the station, not inside it: a link cannot hold another link.
+      for (const mark of station.transfers ? transferMarks(station) : []) parts.push(trip ? onRow(mark, station.y) : mark);
     }
     network.replaceChildren(...parts);
     fit();
@@ -303,18 +326,20 @@ const subjectMapScript = document.currentScript?.src;
     }
 
 
-    const icon = children => { const picture = svg('svg', {width: 30, height: 18, viewBox: '0 0 30 18', 'aria-hidden': 'true'}); picture.append(...children); return picture; };
+    const icon = (children, box = '0 0 30 18') => { const picture = svg('svg', {width: 30, height: 18, viewBox: box, 'aria-hidden': 'true'}); picture.append(...children); return picture; };
     const legend = [
       [[svg('circle', {cx: 15, cy: 9, r: 6, fill: '#fff', stroke: INK, 'stroke-width': 3})], text('공개 레슨', 'Available lessons')],
       [[svg('circle', {cx: 15, cy: 9, r: 6, fill: '#fff', stroke: MUTED, 'stroke-width': 3, 'stroke-dasharray': '3 3'})], text('준비 중인 레슨', 'Planned lessons')],
       [[svg('rect', {x: 2, y: 1.5, width: 26, height: 15, rx: 7.5, fill: '#fff', stroke: INK, 'stroke-width': 2.5})], text('노선이 갈라지는 역', 'A line leaves here')],
-      [[svg('rect', {x: 7, y: 1, width: 16, height: 16, rx: 5, fill: '#fff', stroke: INK, 'stroke-width': 2.5}),
-        svg('path', {d: 'M12.5,5 L19,9 L12.5,13 Z', fill: INK})], text('다른 주제로 이동', 'Other subject maps')],
+      [[svg('circle', {cx: 15, cy: 14.6, r: 2.4, fill: '#fff', stroke: INK, 'stroke-width': 1.8}),
+        svg('path', {d: 'M15,12.2 V10.6', stroke: INK, 'stroke-width': 1.6}),
+        svg('rect', {x: 10, y: 0.8, width: 10, height: 9.8, rx: 3, fill: '#fff', stroke: INK, 'stroke-width': 1.7}),
+        svg('path', {d: 'M13.4,3.2 L17.4,5.7 L13.4,8.2 Z', fill: INK})], text('다른 주제로 환승', 'Transfer to map'), '6 0 18 18'],
     ];
     // Only the marks this map uses.
     const used = [subject.stations.some(station => station.kind === 'lesson'), subject.stations.some(station => station.kind === 'planned'), subject.stations.some(station => station.capsule),
-      subject.stations.some(station => station.kind === 'transfer')];
-    let items = legend.filter((entry, i) => used[i]).map(([shapes, words]) => html('span', {}, icon(shapes), words));
+      subject.stations.some(station => station.transfers)];
+    let items = legend.filter((entry, i) => used[i]).map(([shapes, words, box]) => html('span', {}, icon(shapes, box), words));
     if (trip) {
       const here = svg('svg', {width: 18, height: 18, viewBox: '-14 -28 28 28', 'aria-hidden': 'true'});
       here.append(pin());

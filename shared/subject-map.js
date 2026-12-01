@@ -86,13 +86,14 @@ const subjectMapScript = document.currentScript?.src;
   // ▶ square, the legend's "other subject" sign, on the side away from the station name. On the current station the
   // pin stands above, so the mark moves to its left.
   const MARK = 15, STEM = 4, RING = 6.2 + TRIP_RING_WIDTH / 2;
+  // Several transfers on one station sit side by side, each on its own stem (left of the pin on the current station).
   function transferMarks(station) {
     const {x, y} = station;
     const up = !(station.side === 'above' && station !== currentStation);
-    const dx = up && station === currentStation ? -22 : 0;
     const near = y + (up ? -1 : 1) * (RING + STEM), far = near + (up ? -MARK : MARK);
-    const top = Math.min(near, far), cx = x + dx, cy = (near + far) / 2;
-    return station.transfers.map(target => {
+    const top = Math.min(near, far), cy = (near + far) / 2, count = station.transfers.length;
+    return station.transfers.map((target, i) => {
+      const cx = x + (up && station === currentStation ? -22 - i * (MARK + 4) : (i - (count - 1) / 2) * (MARK + 4));
       const link = svg('a', {href: target.href, class: 'transfer-mark', 'aria-label': transferName(target)});
       link.dataset.to = target.to;
       link.dataset.station = station.ref || station.ko;

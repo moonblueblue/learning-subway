@@ -29,15 +29,30 @@ h1, h2, p, ol { margin: 0; }
 
 .map-workspace { display: grid; grid-template-columns: clamp(158px, 15vw, 230px) minmax(0, 1fr); gap: clamp(10px, 1.2vw, 18px); min-height: 0; }
 .map-sidebar { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; border-inline-end: 1px solid var(--border); padding-inline-end: 8px; }
+.subject-nav { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+/* Two tabs above the list, drawn like the language switch: the selected one is filled. */
+.subject-tabs { display: grid; grid-template-columns: minmax(0, 1fr) auto; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: white; }
+.subject-tabs button { min-height: 34px; padding: 4px 10px; border: 0; background: transparent; color: #43574f; font: 650 .82rem/1.2 system-ui, sans-serif; word-break: keep-all; }
+.subject-tabs button + button { border-inline-start: 1px solid var(--border); }
+.subject-tabs button:hover { background: #e5f1eb; color: var(--ink); }
+.subject-tabs button[aria-selected=true] { background: #d5efeb; color: #124f47; }
+.subject-tabs button:focus-visible { outline-offset: -3px; }
 .subject-list { min-height: 0; overflow-y: auto; scrollbar-width: thin; }
-.topic-keys { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 6px 0; padding: 8px 0 2px; border-top: 1px solid var(--border); color: #43574f; font-size: .76rem; }
-.topic-keys span { display: inline-flex; align-items: center; gap: 4px; }
+.subject-list [role=tabpanel]:focus-visible { outline-offset: -3px; }
+.subject-list ul { margin: 0; padding: 0; list-style: none; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.topic-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 8px 6px 0; padding: 8px 0 2px; border-top: 1px solid var(--border); color: #43574f; font-size: .76rem; }
+/* One short line ("↑↓ 주제 · ←→ 탭"); screen readers get the full wording from the hidden text instead. */
+.topic-keys > span, .topic-keys [aria-hidden] { display: inline-flex; align-items: center; gap: 3px; }
+.topic-keys .key-sep { color: #8a9a92; }
 .topic-keys kbd { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border: 1px solid var(--border); border-radius: 4px; background: white; font: inherit; line-height: 1; }
 .subject-list hr { margin: 12px 10px; border: 0; border-block-start: 1px solid #abbfb3; }
-.subject-list a {
+.subject-list a, .subject-list .pending {
   display: block; margin-block: 2px; padding: 6px 10px; border-radius: 7px; color: #334c42;
   font: 550 14px/1.4 system-ui, sans-serif; word-break: keep-all; overflow-wrap: anywhere;
 }
+/* A subject without a map yet (준비 중): lighter and plain, not a link. */
+.subject-list .pending { color: #6f8078; font-weight: 400; cursor: default; }
 .subject-list a:hover { background: #e5f1eb; }
 .subject-list a[aria-current=page] { background: #d5efeb; color: #124f47; font-weight: 750; }
 .subject-list a:focus-visible { outline-offset: -3px; }
@@ -83,13 +98,18 @@ main { min-width: 0; min-height: 0; }
 }
 
 /* The subject list stays on the left at every width, like the hub and the AI map. A narrow window scrolls the map. */
+/* Short windows (1280x680): the 19 subjects of the first tab fit without scrolling. Each item stays 28px tall. */
 @media (max-height: 760px) {
-  .subject-list a { margin-block: 1px; padding-block: 4px; }
+  .subject-nav { gap: 4px; }
+  .subject-tabs button { min-height: 28px; padding-block: 2px; }
+  .subject-list a, .subject-list .pending { margin-block: 0; padding-block: 4px; line-height: 20px; }
+  .subject-list hr { margin-block: 3px; }
+  .topic-keys { margin-top: 4px; padding: 4px 0 0; }
 }
 @media (max-width: 740px) {
   .map-workspace { grid-template-columns: clamp(96px, 24vw, 155px) minmax(0, 1fr); gap: 6px; }
   .map-sidebar { padding-inline-end: 4px; }
-  .subject-list a { padding: 7px 5px; font-size: 13px; }
+  .subject-list a, .subject-list .pending { padding: 7px 5px; font-size: 13px; }
 }
 @media (max-width: 720px) {
   .lang-long { display: none; } .lang-short { display: inline; }

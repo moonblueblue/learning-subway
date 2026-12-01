@@ -19,6 +19,23 @@ const subjectMapScript = document.currentScript?.src;
   const name = entry => text(entry.ko, entry.en);
   const flat = entry => name(entry).replace('\n', ' ');
   const endpointWord = station => station.endpoint === 'start' ? text('출발', 'Start') : text('도착', 'Finish');
+  // The tab that holds this subject opens with the map. A click or Left/Right shows another tab's list.
+  let shownTab = (subjectTabs.find(tab => tab.groups.some(group => group.subjects.some(entry => entry.id === subject.id)))
+    || subjectTabs[0]).id;
+  function showTab(id, {focus = false} = {}) {
+    shownTab = id;
+    let selectedTab;
+    for (const tab of document.querySelectorAll('.subject-tabs [role=tab]')) {
+      const selected = tab.id === 'subject-tab-' + id;
+      const panel = document.getElementById(tab.getAttribute('aria-controls'));
+      if (!selected && panel.contains(document.activeElement)) focus = true;  // keep focus out of a hidden list
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      panel.hidden = !selected;
+      if (selected) selectedTab = tab;
+    }
+    if (focus) selectedTab?.focus();
+  }
   let done = new Set();
   try { done = new Set(JSON.parse(localStorage.getItem('learning-subway:done') || '[]')); } catch { /* storage unavailable */ }
 
@@ -69,8 +86,7 @@ const subjectMapScript = document.currentScript?.src;
     try {
       const here = JSON.parse(localStorage.getItem('learning-subway:here'));
       const key = 'learning-trip:here:' + subject.id;
-      const matchesCourse = here?.roadmap === subject.roadmap && (!subject.aiLine || here.line === subject.aiLine);
-      const latest = matchesCourse && here.ref && subject.stations.find(s => s.ref === here.ref);
+      const latest = here?.ref && subject.stations.find(s => s.ref === here.ref);
       if (latest) {
         localStorage.setItem(key, latest.ref);
         return latest;
@@ -216,25 +232,61 @@ const subjectMapScript = document.currentScript?.src;
     document.querySelector('#subject-name').replaceChildren(
       html('strong', {textContent: name(subject)}), html('span', {textContent: text(subject.question, subject.questionEn)}));
 
-    const nav = document.querySelector('.subject-list');
+    // The sidebar (maps/SUBJECTS.md): one tab per branch of subjects, every subject in learning order, a rule
+    // between groups. A subject without a map yet is muted and cannot be opened.
+    const nav = document.querySelector('.subject-nav');
     nav.setAttribute('aria-label', text('주제 지도', 'Subject maps'));
-    const entries = [];
-    let group;
-    for (const map of subjectMaps) {
-      // Like the hub's list: no group headings, one rule before the AI subjects.
-      if (map.group === 'AI' && group && group !== 'AI') entries.push(document.createElement('hr'));
-      group = map.group;
-      const query = new URLSearchParams({subject: map.id});
-      if (new URLSearchParams(location.search).has('lang')) query.set('lang', courseI18n.lang);
-      const link = html('a', {href: './map.html?' + query, textContent: name(map)});
-      if (map === subject) link.setAttribute('aria-current', 'page');
-      entries.push(link);
+    const tablist = nav.querySelector('.subject-tabs');
+    tablist.setAttribute('aria-label', text('주제 갈래', 'Subject branches'));
+    const tabs = [], panels = [];
+    for (const tab of subjectTabs) {
+      const button = html('button', {type: 'button', id: 'subject-tab-' + tab.id, textContent: name(tab)});
+      button.setAttribute('role', 'tab');
+      button.setAttribute('aria-controls', 'subject-panel-' + tab.id);
+      button.addEventListener('click', () => showTab(tab.id, {focus: true}));
+      const panel = html('div', {id: 'subject-panel-' + tab.id});
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', button.id);
+      for (const [index, group] of tab.groups.entries()) {
+        if (index) panel.append(html('hr', {}));
+        const list = html('ul', {});
+        list.setAttribute('aria-label', name(group));
+        for (const entry of group.subjects) {
+          let item;
+          if (entry.map) {
+            const query = new URLSearchParams({subject: entry.id});
+            if (new URLSearchParams(location.search).has('lang')) query.set('lang', courseI18n.lang);
+            item = html('a', {href: './map.html?' + query, textContent: name(entry)});
+            if (entry.id === subject.id) item.setAttribute('aria-current', 'page');
+          } else {
+            item = html('span', {className: 'pending', title: waiting()}, name(entry),
+              html('span', {className: 'visually-hidden', textContent: ' · ' + waiting()}));
+          }
+          list.append(html('li', {}, item));
+        }
+        panel.append(list);
+      }
+      // A panel with nothing to focus is itself a tab stop, so a keyboard reader can reach and read it.
+      if (!panel.querySelector('a')) panel.tabIndex = 0;
+      tabs.push(button);
+      panels.push(panel);
     }
-    nav.replaceChildren(...entries);
-    nav.querySelector('[aria-current=page]').scrollIntoView({block: 'nearest'});
-    const shortcut = (key, ko, en) => html('span', {}, html('kbd', {textContent: key}), text(ko, en));
+    tablist.replaceChildren(...tabs);
+    nav.querySelector('.subject-list').replaceChildren(...panels);
+    showTab(shownTab);
+    nav.querySelector('[aria-current=page]')?.scrollIntoView({block: 'nearest'});
+    // One short line of key hints. The keys and short words are hidden from screen readers, which read the full wording.
+    const shortcut = (keys, word, full) => {
+      const shown = html('span', {}, ...keys.map(key => html('kbd', {textContent: key})), word);
+      shown.setAttribute('aria-hidden', 'true');
+      return html('span', {}, shown, html('span', {className: 'visually-hidden', textContent: full}));
+    };
+    const separator = html('span', {className: 'key-sep', textContent: '·'});
+    separator.setAttribute('aria-hidden', 'true');
     document.querySelector('.topic-keys').replaceChildren(
-      shortcut('↑', '이전 주제', 'Previous topic'), shortcut('↓', '다음 주제', 'Next topic'));
+      shortcut(['↑', '↓'], text('주제', 'subject'), text('위·아래 화살표: 이전·다음 주제', 'Up and Down arrows: previous or next subject')),
+      separator,
+      shortcut(['←', '→'], text('탭', 'tab'), text('왼쪽·오른쪽 화살표: 탭 이동', 'Left and Right arrows: switch tab')));
 
     if (trip) {
       const key = document.querySelector('.trip-key');
@@ -277,9 +329,20 @@ const subjectMapScript = document.currentScript?.src;
   }
 
   addEventListener('keydown', event => {
-    if (!['ArrowUp', 'ArrowDown'].includes(event.key) || event.defaultPrevented || event.isComposing ||
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key) || event.defaultPrevented || event.isComposing ||
         event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.target.isContentEditable ||
         event.target.closest?.('input, textarea, select, [role="textbox"], [role="slider"], [role="listbox"], [role="dialog"], dialog')) return;
+    const onTabs = Boolean(event.target.closest?.('[role="tablist"]'));
+    if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+      // Left/Right anywhere on the page show the previous/next tab without wrapping (with two tabs: Left the first,
+      // Right the second). Home/End work inside the tab list. Only the list changes; the page stays.
+      if (!onTabs && ['Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const ids = subjectTabs.map(tab => tab.id);
+      const step = {ArrowLeft: -1, ArrowRight: 1, Home: -ids.length, End: ids.length}[event.key];
+      showTab(ids[Math.max(0, Math.min(ids.length - 1, ids.indexOf(shownTab) + step))], {focus: onTabs});
+      return;
+    }
     const links = [...document.querySelectorAll('.subject-list a')];
     const index = links.findIndex(link => link.hasAttribute('aria-current'));
     if (index < 0) return;

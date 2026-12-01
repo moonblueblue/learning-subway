@@ -164,7 +164,7 @@
       (last?.roadmap==='ai' && last.line===line.id ? match(last.ref) : null);
     if (!current && !last && line===subjects[0]) current=chapters[0].stops[0];
     document.getElementById('line-name').textContent=mapTopicName(topic);
-    document.title=mapTopicName(topic)+' | Learning Subway';
+    document.title=mapTopicName(topic)+' | Learning Trip';
     network.setAttribute('aria-label',mapTopicName(topic));
     legend.hidden=!electives.length;
     if (!legend.hidden) legend.replaceChildren(...[[text('본선','Main line'),trunkColor],[text('선택 심화','Electives'),branchColor]].map(([label,color])=>{

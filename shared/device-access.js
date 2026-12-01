@@ -12,8 +12,8 @@
   const lang = [new URLSearchParams(location.search).get('lang'), stored]
     .find(value => value === 'ko' || value === 'en') || 'ko';
   const message = lang === 'en'
-    ? ['Learning Subway is available on desktop and laptop computers.', 'Open this address in a web browser on your computer.']
-    : ['Learning Subway는 PC와 노트북에서 이용할 수 있습니다.', '컴퓨터의 웹 브라우저에서 이 주소를 열어 주세요.'];
+    ? ['Learning Trip is available on desktop and laptop computers.', 'Open this address in a web browser on your computer.']
+    : ['Learning Trip은 PC와 노트북에서 이용할 수 있습니다.', '컴퓨터의 웹 브라우저에서 이 주소를 열어 주세요.'];
 
   // Parse the remaining response into an inert template. Even inline map redirects,
   // custom elements and lesson scripts stay inactive. The URL and history stay intact.

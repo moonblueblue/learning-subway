@@ -317,7 +317,7 @@
   menu.setAttribute('aria-haspopup', 'dialog');
   menu.setAttribute('aria-expanded', 'false');
   // Return through the first page so the transition is preserved.
-  const brand = element('a', 'course-brand', 'Learning Subway');
+  const brand = element('a', 'course-brand', 'Learning Trip');
   const subject = sharedSubjects?.[roadmap?.id] ?? homeSubject;
   brand.href = '../index.html' + (subject ? '?' + new URLSearchParams({subject}) : '');
   bar.append(menu, brand);

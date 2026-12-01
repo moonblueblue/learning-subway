@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Learning Subway: the front of a subway car on its rails, white on the brand teal, with a margin all round. -->
+  <!-- Learning Trip: the front of a subway car on its rails, white on the brand teal, with a margin all round. -->
   <rect width="64" height="64" rx="12" fill="#0d9488"/>
   <g transform="translate(3.2 2) scale(.9)">
     <rect x="8" y="3" width="48" height="44" rx="7" fill="#f4fbf6"/>

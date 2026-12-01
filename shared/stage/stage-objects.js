@@ -6,8 +6,20 @@
 // What each object reads from its scene entry (besides type, x, y) is listed above it.
 Stage.objects = (() => {
   const {P, plus, block, pill, faceMatrix, topMatrix, icon, boxOutline, make, INK} = Stage;
+  // Where cell i of a switch row of n cells stands along y, in floor units from the row's middle: 2.3 apart, with a
+  // small gap between groups of four counted from the right (the 1 end), as bytes are written ('0000 1001').
+  const switchSlot = (i, n = 8) => (i - (n - 1) / 2) * 2.3 + ((Math.ceil(n / 4) - 1) / 2 - Math.floor((n - 1 - i) / 4)) * .5;
   // Sizes in floor units (heights in screen units), for lessons that place labels beside these objects.
-  const size = {keyboard: {w: 6.6, d: 4.2, h: 6}, photo: {half: 2.1}, computer: {half: 2.3, h: 44}, screen: {stand: 1.1}, person: {base: 1.8, h: 52}};
+  // switches: the board (w, h), a switch on it (key: x across the board, w, d, h), where the place values are printed
+  // across the board (print), slot(i, n) as above and length(n), the board's length along y (from the first switch's
+  // outer side to the last one's, and .6 more at each end).
+  const size = {keyboard: {w: 6.6, d: 4.2, h: 6}, photo: {half: 2.1}, computer: {half: 2.3, h: 44}, screen: {stand: 1.1}, person: {base: 1.8, h: 52},
+    switches: {w: 5.6, h: 10, key: {x: -1.4, w: 2.2, d: 2, h: 12}, print: 1.4, slot: switchSlot,
+      length: (n = 8) => switchSlot(n - 1, n) - switchSlot(0, n) + 2 + 1.2},
+    box: {w: 2.8, h: 24},
+    tablet: {stand: {w: 4.2, d: 2.2}, w: 5.2, d: .45, h: 40, z: 5},
+    router: {w: 5, d: 3.4, h: 15, antenna: 41},
+    printer: {w: 4.8, d: 3.6, h: 18, page: 26}};
 
   // Person colours (block faces, like Stage.palette). Registered here, before any figure is drawn, as palette
   // 'person-<key>'. The Korean name is for a lesson that labels the colours.
@@ -87,6 +99,35 @@ Stage.objects = (() => {
     make('rect', {x: .5, y: .5, width: 95, height: 55, rx: 5, fill: 'none', stroke: '#496058'}, g);
     return g;
   }
+
+  // Face colours of the numbered box's states, and of the devices (Stage.palette, like every block colour).
+  Stage.palette.crate = [['#d9b98a', '#cfaa76'], ['#b88a52', '#a37743']];
+  Stage.palette.dropped = [['#d3d8d5', '#c6ccc9'], ['#a9b1ad', '#98a09c']];
+  Stage.palette.lost = [['#f6beb4', '#f0a698'], ['#dc7a69', '#c96453']];
+  Stage.palette.router = [['#f7f9f8', '#e6ece9'], ['#d3dcd8', '#bcc7c2']];
+  Stage.palette.printer = [['#e9eef6', '#d6deea'], ['#b9c5d6', '#9fadc2']];
+  Stage.palette.star = [['#ffd84d', '#f5c518'], ['#f0b90b', '#d9a406']];
+  Stage.palette.lamp = [['#7fd18a', '#5fbf6c'], ['#3fa24e', '#2f8a3d']];
+  const BOX_FACE = {idle: 'crate', seen: 'orange', found: 'green', out: 'dropped', lost: 'lost'};
+  const TABLET = size.tablet, ROUTER = size.router, PRINTER = size.printer, SWITCH = size.switches;
+
+  // What a device's screen or printed page shows, centred on (0, 0) of a face, r screen units to its edge. 'star': a
+  // five-pointed star (a drawing sent from one device to another).
+  const pictures = {
+    star(parent, r) {
+      const points = Array.from({length: 10}, (_, i) => {
+        const a = -Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? r * .45 : r;
+        return `${(Math.cos(a) * d).toFixed(1)},${(Math.sin(a) * d).toFixed(1)}`;
+      }).join(' ');
+      make('polygon', {points, fill: Stage.palette.star[0][1], stroke: INK, 'stroke-width': 1.4, 'stroke-linejoin': 'round'}, parent);
+    },
+  };
+  function showPicture(parent, kind, r) {
+    if (!pictures[kind]) throw new Error(`Stage.objects: no picture "${kind}". Use one of ${Object.keys(pictures).join(', ')}.`);
+    pictures[kind](parent, r);
+  }
+  // Which parts of an object wait for the flowing value (reveal: a part's name or a list of them).
+  const waits = (e, part) => [].concat(e.reveal ?? []).includes(part);
 
   return {
     size, picture, personColors, randomPersonColor, pickPersonColors,
@@ -249,8 +290,10 @@ Stage.objects = (() => {
     },
 
     // A small card standing on the floor: one big value and a caption under it (a price tag, a rule, a count).
-    // Same paper and edges as a sheet. w: width (default: the value's width with room, at least 96); dx and name as
-    // for a sheet; reveal: the value shows only when a flowing value arrives.
+    // Same paper and edges as a sheet. w: width (default: the value's width with room, at least 96); dx, name and
+    // nameSide as for a sheet; reveal: the value shows only when a flowing value arrives; tab, tabTone: a name given
+    // to the card itself, on a plate over the left end of its top edge, as for a sheet. The caption is name-plate
+    // size (13.5), so it stays 11.5px on the screen wherever the plates do.
     card: {
       footprint: 4,
       outlines: e => sheetOutline(e, cardWidth(e), 66, e.dx ?? 0),
@@ -259,7 +302,8 @@ Stage.objects = (() => {
         const board = standingSheet(g, w, 66, dx);
         const holder = e.reveal ? Stage.result(board.words) : board.words;
         faceText(board, holder, 0, e.caption ? 4 : 9, e.value ?? '', 24, 850, INK);
-        if (e.caption) faceText(board, board.words, 0, 24, e.caption, 12.5, 700, '#5b6f66');
+        if (e.caption) faceText(board, board.words, 0, 24, e.caption, 13.5, 700, '#5b6f66');
+        if (e.tab) sheetTag(g, w, 66, dx, e.tab, e.tabTone);
         if (e.name) sheetName(g, e, w, dx);
       },
     },
@@ -276,6 +320,127 @@ Stage.objects = (() => {
         make('polygon', {points: corners.map(c => c.map(n => n.toFixed(1)).join(',')).join(' '), fill: 'rgba(15, 118, 110, .06)',
           stroke: '#5b8f86', 'stroke-width': 1.6, 'stroke-dasharray': '7 5', 'stroke-linejoin': 'round', class: 'cg-zone'}, g);
         if (e.name) pill(g, ...plus(P(w / 2, 0), 14, 6), e.name, {align: 'left', tone: 'paper'});
+      },
+    },
+
+    // A row of switches on a low board, along the floor's y axis: the first cell at the lower left, the last at the
+    // upper right, in groups of four. Each switch stands on the back half of the board with its state on its top (1
+    // green and framed when on, 0 gray when off); its place value is printed on the front half, in front of it.
+    // bits: one character per cell, '1' on and '0' off ('00001001'; as many cells as characters, 16 at most);
+    // places: true prints each cell's place value (1 at the right end, doubling to the left), an array prints those
+    // values, false or left out prints a gray '?' (hidden); name: its name pill by the board's lower left end ('스위치
+    // 줄' by default; false for none); sub, tone: the pill's second line and tone, for a recap step that names what the row
+    // is ('바이트 · 비트 8개', teal), like a person's plate. Sizes, and where each cell stands (slot), are in Stage.objects.size.switches.
+    // Its outline is two boxes, the board and the taller row of switches, so a line leaving the board's end starts at
+    // the board (guide 7.2).
+    switches: {
+      footprint: 7,
+      outlines: e => {
+        const n = e.bits.length, K = SWITCH.key;
+        return [boxOutline(e.x, e.y, SWITCH.w, SWITCH.length(n), SWITCH.h),
+          boxOutline(e.x + K.x, e.y, K.w, SWITCH.slot(n - 1, n) - SWITCH.slot(0, n) + K.d, K.h, SWITCH.h)];
+      },
+      draw(g, e) {
+        const n = e.bits.length, K = SWITCH.key, length = SWITCH.length(n);
+        block(g, 0, 0, {w: SWITCH.w, d: length, h: SWITCH.h, color: 'frame', r: 6});
+        // From the back (high y) to the front, so a nearer switch is drawn over a farther one.
+        for (let i = n - 1; i >= 0; i--) {
+          const y = SWITCH.slot(i, n), on = e.bits[i] === '1';
+          block(g, K.x, y, {w: K.w, d: K.d, h: K.h, z: SWITCH.h, r: 4, color: on ? 'keyOn' : 'key', shadow: false});
+          // The switch's state is printed on its top: 1 framed when on, 0 when off (guide 5.3: colour and a mark).
+          const top = make('g', {transform: topMatrix(K.x, y, SWITCH.h + K.h)}, g);
+          make('text', {x: 0, y: 7, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 850, fill: on ? Stage.tones.green[1] : Stage.tones.gray[1], 'data-answer': 'bit'}, top).textContent = on ? '1' : '0';
+          if (on) make('rect', {x: -11, y: -11, width: 22, height: 22, rx: 4, fill: 'none', stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, top);
+          // The place value lies on the board in front of the switch: gray '?' while hidden.
+          const place = e.places === true ? 2 ** (n - 1 - i) : Array.isArray(e.places) ? e.places[i] : '?';
+          const print = make('g', {transform: topMatrix(SWITCH.print, y, SWITCH.h)}, g);
+          make('text', {x: 0, y: 6, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 850, fill: e.places ? Stage.tones.amber[1] : Stage.tones.gray[1], 'data-answer': 'place'}, print).textContent = place;
+        }
+        const name = e.name ?? '스위치 줄';
+        if (name) pill(g, ...plus(P(-SWITCH.w / 2, -length / 2), -6, e.sub ? 30 : 22), name, {align: 'right', sub: e.sub, tone: e.tone ?? 'paper'});
+      },
+    },
+
+    // A numbered box: a cardboard box with its number printed on the lid (a value to look for, sort or count). value:
+    // the number; state: 'idle' brown (not looked at yet), 'seen' orange (compared), 'found' green, 'out' gray (dropped
+    // without a look, with a gray '✕ 버림' pill by its front corner), 'lost' red (dropped by mistake; flag: the words
+    // of a red pill by its front corner, '84도 버려짐'); reveal: true shows the state only when a flowing value arrives
+    // (brown until then); w: its width and depth in floor units (2.8), h: its height (24). The state never covers the
+    // number (guide 5.3).
+    box: {
+      footprint: e => (e.w ?? size.box.w) + 1.2,
+      outlines: e => { const w = e.w ?? size.box.w; return [boxOutline(e.x, e.y, w, w, e.h ?? size.box.h)]; },
+      draw(g, e) {
+        const w = e.w ?? size.box.w, h = e.h ?? size.box.h;
+        const drawBox = (holder, state) => {
+          block(holder, 0, 0, {w, d: w, h, color: BOX_FACE[state], r: 8});
+          const lid = make('g', {transform: topMatrix(0, 0, h)}, holder);
+          make('text', {x: 0, y: 8, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 850, fill: INK, 'data-answer': 'value'}, lid).textContent = String(e.value);
+          if (state === 'out') pill(holder, ...plus(P(w / 2, -w / 2), 4, 20), '✕ 버림', {tone: 'gray', align: 'left'});
+          if (state === 'lost' && e.flag) pill(holder, ...plus(P(w / 2, -w / 2), 10, 22), e.flag, {tone: 'red', align: 'left'});
+        };
+        const state = e.state ?? 'idle';
+        if (!BOX_FACE[state]) throw new Error(`Stage.objects.box: no state "${state}". Use one of ${Object.keys(BOX_FACE).join(', ')}.`);
+        if (!e.reveal) return drawBox(g, state);
+        drawBox(g, 'idle');
+        drawBox(Stage.result(g), state);
+      },
+    },
+
+    // A tablet leaning on its stand, its screen facing the reader. name: its name pill right of the stand ('태블릿' by
+    // default; false for none); picture: what its screen shows ('star'); tag: a pill over it (its state: '답 없음',
+    // '와이파이 꺼짐', a response that came back), tagTone: the pill's tone (gray by default; green for a result);
+    // reveal: 'picture', 'tag' or both in a list show only when a flowing value arrives. Its outline is the stand and
+    // the panel, two boxes.
+    tablet: {
+      footprint: 5.6,
+      outlines: e => [boxOutline(e.x, e.y, TABLET.stand.w, TABLET.stand.d, TABLET.z), boxOutline(e.x, e.y, TABLET.w, TABLET.d, TABLET.h, TABLET.z)],
+      draw(g, e) {
+        block(g, 0, 0, {w: TABLET.stand.w, d: TABLET.stand.d, h: TABLET.z, color: 'stand', r: 4});
+        block(g, 0, 0, {w: TABLET.w, d: TABLET.d, h: TABLET.h, z: TABLET.z, color: 'screen', r: 5, shadow: false});
+        const face = make('g', {transform: faceMatrix(0, -TABLET.d / 2, TABLET.z + TABLET.h / 2)}, g);
+        make('rect', {x: -31, y: -15, width: 62, height: 30, rx: 3, fill: 'url(#cg-glass)'}, face);
+        make('circle', {cx: 0, cy: -17.5, r: 1.3, fill: Stage.palette.stand[0][0]}, face);   // the camera dot on the bezel
+        if (e.picture) showPicture(waits(e, 'picture') ? Stage.result(face) : face, e.picture, 11);
+        const name = e.name ?? '태블릿';
+        if (name) pill(g, ...plus(P(TABLET.w / 2, 1), 12, 4), name, {align: 'left'});
+        if (e.tag) {
+          const [tx, ty] = P(0, 0, TABLET.z + TABLET.h);
+          pill(waits(e, 'tag') ? Stage.result(g) : g, tx, ty - 34, e.tag, {tone: e.tagTone ?? 'gray'});
+        }
+      },
+    },
+
+    // A router: a flat box with two antennas at the back and three lights on its front. name: its name pill left of
+    // it ('공유기' by default; false for none). Its outline is the box and the two antennas.
+    router: {
+      footprint: 6.6,
+      outlines: e => [boxOutline(e.x, e.y, ROUTER.w, ROUTER.d, ROUTER.h), ...[-1.7, 1.7].map(x => boxOutline(e.x + x, e.y + 1, .5, .5, ROUTER.antenna))],
+      draw(g, e) {
+        [-1.7, 1.7].forEach(x => block(g, x, 1, {w: .4, d: .4, h: 28, z: 13, color: 'stand', r: 2, shadow: false}));
+        block(g, 0, 0, {w: ROUTER.w, d: ROUTER.d, h: ROUTER.h, color: 'router', r: 6});
+        const front = make('g', {transform: faceMatrix(0, -ROUTER.d / 2, ROUTER.h / 2)}, g);
+        [-14, 0, 14].forEach(u => make('circle', {cx: u, cy: 0, r: 3, fill: Stage.palette.lamp[0][1], stroke: INK, 'stroke-width': 1}, front));
+        const name = e.name ?? '공유기';
+        if (name) pill(g, ...plus(P(-ROUTER.w / 2, 0), -30, -10), name, {align: 'right'});
+      },
+    },
+
+    // A printer: a box with a printed page rising from its top. page: what is printed on the page ('star'; leave it out
+    // for no page); reveal: true shows the page only when a flowing value arrives; name: its name pill right of it
+    // ('프린터' by default; false for none). Its outline is the box and, with a page, the page.
+    printer: {
+      footprint: 6,
+      outlines: e => [boxOutline(e.x, e.y, PRINTER.w, PRINTER.d, PRINTER.h), ...(e.page ? [boxOutline(e.x, e.y + .6, 3.2, .3, PRINTER.page, PRINTER.h)] : [])],
+      draw(g, e) {
+        block(g, 0, 0, {w: PRINTER.w, d: PRINTER.d, h: PRINTER.h, color: 'printer', r: 6});
+        if (e.page) {
+          const holder = e.reveal ? Stage.result(g) : g;
+          block(holder, 0, .6, {w: 3.2, d: .3, h: PRINTER.page, z: PRINTER.h, color: 'paper', r: 2, shadow: false});
+          showPicture(make('g', {transform: faceMatrix(0, .45, PRINTER.h + PRINTER.page / 2)}, holder), e.page, 9);
+        }
+        const name = e.name ?? '프린터';
+        if (name) pill(g, ...plus(P(PRINTER.w / 2, 1), 12, 4), name, {align: 'left'});
       },
     },
   };

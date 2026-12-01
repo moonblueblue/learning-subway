@@ -137,7 +137,8 @@ const Stage = (() => {
   const tones = {paper: ['#fffdf8', INK], amber: ['#fbe5bd', '#6d4a0c'], green: ['#dcefd2', '#24521c'], teal: ['#d5efeb', '#0f5a52'], gray: ['#e9ece7', '#55625d'], red: ['#f8d5cf', '#8f2a22'], violet: ['#e7ddf5', '#47306f']};
   function pill(parent, x, y, text, {tone = 'paper', size = 13.5, sub, weight = 750, align = 'center'} = {}) {
     const [bg, fg] = tones[tone];
-    const small = Math.max(size - 1, 12);  // the second line never drops below readable size
+    // The second line is at least name-plate size (13.5), so it stays 11.5px on the screen wherever the plates do.
+    const small = Math.max(size - 1, 13.5);
     const width = Math.max(textWidth(text, size, weight), sub ? textWidth(sub, small, 600) : 0) + 22;
     const height = sub ? 38 : 23;
     if (align === 'left') x += width / 2;
@@ -191,6 +192,8 @@ const Stage = (() => {
     make('path', {d: `M${fmt(P(ex, ey))} L${fmt(corner(1))} L${fmt(corner(-1))} Z`, fill: color, 'stroke-linejoin': 'round'}, parent);
   }
   const CUT = '#c2412d';
+  // How far a cut line's words keep from the line's middle: more than the ✕ reaches (6 each way and its stroke).
+  const CUT_CLEAR = 12;
   // The screen point a fraction of the way along a floor route (straight stretches between its points).
   function along(points, fraction, from = 0) {
     const screen = points.map(point => P(...point));
@@ -213,12 +216,20 @@ const Stage = (() => {
     const g = make('g', {class: 'cg-link-marks'}, parent);
     const [mx, my, dx, dy] = along(points, .5);
     const length = Math.hypot(dx, dy) || 1;
-    // A cut line keeps its ✕ halfway, so its words stand beside the line instead of on it.
-    const [nx, ny] = spec.cut ? [dy / length * 20, -dx / length * 20] : [0, 0];
+    // Same size as a name plate, so the words stay above 11.5px when the figure is scaled down (guide 5.2).
+    const width = spec.label ? textWidth(spec.label, 13.5, 750) + 22 : 0;
+    // A cut line keeps its ✕ halfway, so its words stand beside the line, above it, instead of on it. The pill is
+    // level and the line slants, so it stands off by as much as its own box reaches toward the line (half its width
+    // times the slant's share, half its height and shadow times the rest) and then CUT_CLEAR more: clear of the line
+    // and of the ✕, whatever the line's direction and the words' length.
+    let [nx, ny] = [0, 0];
+    if (spec.cut && spec.label) {
+      const flip = dx < 0 ? -1 : 1, ux = dy / length * flip, uy = -dx / length * flip;
+      const off = width / 2 * Math.abs(ux) + (23 / 2 + 2) * Math.abs(uy) + CUT_CLEAR;
+      [nx, ny] = [ux * off, uy * off];
+    }
     let left = mx + nx;
     if (spec.label) {
-      // Same size as a name plate, so the words stay above 11.5px when the figure is scaled down (guide 5.2).
-      const width = textWidth(spec.label, 13.5, 750) + 22;
       pill(g, mx + nx, my + ny, spec.label, {tone: 'paper'});
       left = mx + nx - width / 2;
     }
@@ -391,7 +402,9 @@ const Stage = (() => {
 
     // A floor highlight under an object that is new or shows something new, for 1.6 s once the step settles.
     function spotlight(entity) {
-      const size = type(entity.cur).footprint;
+      // footprint: a number, or a function of the object for one whose size is an option.
+      const footprint = type(entity.cur).footprint;
+      const size = typeof footprint === 'function' ? footprint(entity.cur) : footprint;
       if (!size) return;
       const {x, y} = entity.cur, h = size / 2;
       const points = [P(x - h, y + h), P(x + h, y + h), P(x + h, y - h), P(x - h, y - h)].map(p => p.map(n => n.toFixed(1)).join(',')).join(' ');

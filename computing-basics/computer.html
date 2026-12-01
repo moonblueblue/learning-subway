@@ -7,39 +7,43 @@
 <meta name="description" content="똑같이 만든 두 작업 중 창을 닫은 뒤 다시 열 수 있는 것은 어느 쪽일까요?">
 <title>일하는 동안의 기억과 저장</title>
 <meta name="lesson-frame" content="2">
-<meta name="lesson-prereq-items" content="computer-tasks.items.js?v=2f7ceb00b5fdefd8">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
-<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
-<script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
+<script src="../shared/stage/stage.js?v=8ae6d8efda71ad1f"></script>
+<script src="../shared/stage/stage-objects.js?v=fad97f153dc49b2d"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
-<link rel="stylesheet" href="../shared/lesson-frame.css?v=1ed2d9c780e6ce85">
+<link rel="stylesheet" href="../shared/course.css?v=785a24ca055cfbd4">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=e7d668e877fedd8a">
 <link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
-<script defer blocking="render" src="./computer.items.js?v=1442ab25743363ea"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=ebae25da459d36c9"></script>
-<script defer blocking="render" src="./computer.en.js?v=6b88cd08398fd20e"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=fc4bfaf8e4d9af0c"></script>
+<script defer blocking="render" src="./computer.en.js?v=d41df8ce8c66859c"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
-<script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
+<script defer blocking="render" src="../shared/course.js?v=2bbdad906eb8f28b"></script>
 </head>
-
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 완성본: dist/computing-basics/computer-tasks.html).
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, types, sceneOf.
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
 <body>
 <main class="shell">
   <header>
-    <p class="eyebrow">0장 컴퓨팅 둘러보기</p>
-    <h1>일하는 동안의 기억과 저장</h1>
-    <p>똑같이 만든 두 작업 중 창을 닫은 뒤 다시 열 수 있는 것은 어느 쪽일까요?</p>
+    <p class="eyebrow">0장 컴퓨팅 둘러보기</p>                                   <!-- 레슨: 장 이름 -->
+    <h1>일하는 동안의 기억과 저장</h1>                                            <!-- 레슨: 제목 (TOPIC.md 의 제목과 같게) -->
+    <p>똑같이 만든 두 작업 중 창을 닫은 뒤 다시 열 수 있는 것은 어느 쪽일까요?</p>                           <!-- 레슨: 질문 (lesson.question 과 같게) -->
   </header>
   <div class="workspace">
     <div>
       <section class="panel" aria-labelledby="stage-heading">
-        <div class="stage-top"><h2 id="stage-heading">화면과 컴퓨터 안의 부품</h2></div>
+        <div class="stage-top"><h2 id="stage-heading">화면과 컴퓨터 안의 부품</h2></div>   <!-- 레슨: 그림 제목 -->
         <div class="stage">
           <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
-            <title id="scene-title">화면과 컴퓨터 안의 부품</title>
+            <title id="scene-title">화면과 컴퓨터 안의 부품</title>                        <!-- 레슨: 그림 제목 -->
             <desc id="scene-desc"></desc>
             <g id="figure" aria-hidden="true"></g>
           </svg>
@@ -70,10 +74,15 @@
 </main>
 <script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 단계마다: 타임라인 글자(label), 역할(role), 제목, 본문 2~3문장, 관찰 포인트, 칩 셋, 장면(scene), 그림 설명(description).
+// 세 값은 늘 켠다: motion(값이 흐른다), guide(칩 줄·역할·단계 줄), replay(새로고침 단추와 R 키).
+// predict, practice, 문항 파일(.items.js)은 쓰지 않는다. 레슨은 마지막 단계에서 끝난다.
 const lesson = {
   motion: true,
   guide: true,
   replay: true,
+  hero: 'ram',
   question: '똑같이 만든 두 작업 중 창을 닫은 뒤 다시 열 수 있는 것은 어느 쪽일까요?',
   terms: [
     {term: '메모리', meaning: '지금 작업 중인 내용을 두는 곳. 이 그림에서는 램', step: 9},
@@ -138,7 +147,7 @@ const lesson = {
       figure: {custom: true}, label: '전원 끄기', role: '사례',
       title: '전원을 꺼도 SSD의 파일은 남습니다',
       body: '컴퓨터 전원을 끕니다. 램에 있던 작업 사본은 사라지고, SSD에 저장해 둔 별 파일은 남습니다.',
-      takeaway: '전원 꺼짐 표시 아래의 램과 SSD 가운데 별이 남아 있는 쪽을 보세요.',
+      takeaway: '전원을 끈 뒤 램과 SSD 가운데 별이 남아 있는 쪽을 보세요.',
       chips: [['램', '별 없음'], ['SSD', '별 파일'], ['화면', '꺼짐']],
       scene: {mode: 'off'},
       description: '컴퓨터 전원 꺼짐이 표시됩니다. 초록 램은 비었고 오른쪽 화면은 어두우며, 가운데 SSD에는 별 파일이 남았습니다.'
@@ -166,6 +175,7 @@ const lesson = {
 
 const {P, plus, block, boxOutline, faceMatrix, make, pill, INK} = Stage;
 const {screen, label} = Stage.objects;
+const {green, paper, stand, frame, orange, purple, screen: displayColors} = Stage.palette;
 Stage.palette.ramBoard = [['#3b936b', '#297253'], ['#276e52', '#18523b']];
 Stage.palette.silverDrive = [['#f1f5f7', '#ccd8e0'], ['#b8c8d3', '#8fa4b2']];
 const dimm = {w: 6.7, d: .54, h: 37};
@@ -175,7 +185,7 @@ function star(g, x, y, pending, scale = 1) {
   const value = pending ? Stage.result(g) : g;
   make('path', {
     d: 'M0 -12 3.7 -4 12 -3.5 6 2.5 7.4 11 0 6.6 -7.4 11 -6 2.5 -12 -3.5 -3.7 -4Z',
-    transform: `translate(${x} ${y}) scale(${scale})`, fill: '#6d3b88', 'data-star': '',
+    transform: `translate(${x} ${y}) scale(${scale})`, fill: purple[1][1], stroke: INK, 'stroke-width': 1.35, 'data-star': '',
   }, value);
 }
 
@@ -191,15 +201,15 @@ const types = {
       emptyContent.remove();
       if (e.window === 'app') {
         const app = make('g', {class: 'cg-solid'}, display);
-        make('rect', {x: -25, y: -15, width: 50, height: 30, rx: 2, fill: '#fffaf1', stroke: '#789587', 'stroke-width': .8}, app);
-        make('path', {d: 'M-24 -9H24', stroke: '#86a89a', 'stroke-width': 1.6}, app);
-        make('circle', {cx: -20, cy: -12, r: 1.4, fill: '#bb6f58'}, app);
-        make('circle', {cx: -15.3, cy: -12, r: 1.4, fill: '#657f73'}, app);
+        make('rect', {x: -25, y: -15, width: 50, height: 30, rx: 2, fill: paper[0][0], stroke: stand[0][0], 'stroke-width': .8}, app);
+        make('path', {d: 'M-24 -9H24', stroke: green[1][0], 'stroke-width': 1.6}, app);
+        make('circle', {cx: -20, cy: -12, r: 1.4, fill: orange[1][1]}, app);
+        make('circle', {cx: -15.3, cy: -12, r: 1.4, fill: stand[1][0]}, app);
         if (e.value) star(app, 0, 3.7, e.arrival, .91);
       } else if (e.window === 'desktop') {
-        make('rect', {x: -30, y: -16, width: 60, height: 32, rx: 3, fill: '#45667d'}, display);
+        make('rect', {x: -30, y: -16, width: 60, height: 32, rx: 3, fill: displayColors[0][0]}, display);
       }
-      pill(g, e.captionX ?? 18, 33, '화면');
+      pill(g, e.captionX ?? 18, e.captionY ?? (e.status ? 43 : 33), '화면', {sub: e.status});
     },
   },
   ram: {
@@ -209,11 +219,11 @@ const types = {
       block(g, 0, 0, {...dimm, color: 'ramBoard', r: 4});
       const front = make('g', {class: 'cg-solid', transform: faceMatrix(0, -.28, 19)}, g);
       [-31.5, -10.5, 10.5, 31.5].forEach((x, i) => {
-        make('rect', {x: x - (i === 1 ? 10.5 : 9), y: -14, width: i === 1 ? 21 : 18, height: 22, rx: 2, fill: i === 1 ? '#e8f3e9' : '#293734', stroke: '#163626', 'stroke-width': 1.3}, front);
+        make('rect', {x: x - (i === 1 ? 10.5 : 9), y: -14, width: i === 1 ? 21 : 18, height: 22, rx: 2, fill: i === 1 ? green[0][0] : INK, stroke: stand[1][1], 'stroke-width': 1.3}, front);
       });
       for (let i = 0; i < 12; i++) {
         const x = -41 + i * 7.3 + (i >= 7 ? 3 : 0);
-        make('rect', {x, y: 12, width: 4.4, height: 5, rx: .65, fill: '#f3cd72'}, front);
+        make('rect', {x, y: 12, width: 4.4, height: 5, rx: .65, fill: frame[1][0]}, front);
       }
       if (e.value) star(front, -10.5, -3, e.arrival, .75);
       pill(g, -18, e.recap ? 51 : 38, '램', {sub: e.recap ? '메모리' : undefined, tone: e.recap ? 'teal' : 'paper', size: e.recap ? 16 : undefined});
@@ -229,15 +239,15 @@ const types = {
       for (const x of [-1.65, 1.65]) {
         for (const y of [-1.35, 1.35]) {
           const [cx, cy] = corner(x, y);
-          make('ellipse', {cx, cy, rx: 2.6, ry: 1.8, fill: '#6e818d', stroke: '#465760', 'stroke-width': 1}, detail);
+          make('ellipse', {cx, cy, rx: 2.6, ry: 1.8, fill: stand[0][0], stroke: stand[1][0], 'stroke-width': 1}, detail);
         }
       }
       const port = [[-.9, .4], [.95, .4], [.95, -.33], [-.9, -.33]]
         .map(([x, z]) => P(x, -1.79, 5 + 4 * z).join(',')).join(' ');
-      make('polygon', {points: port, fill: '#293734', stroke: '#4c6270', 'stroke-width': 1}, detail);
+      make('polygon', {points: port, fill: INK, stroke: stand[0][1], 'stroke-width': 1}, detail);
       const sticker = [[-1.24, -1.10], [-1.24, 1.12], [1.19, 1.12], [1.19, -1.10]]
         .map(([x, y]) => corner(x, y).join(',')).join(' ');
-      make('polygon', {points: sticker, fill: '#f6f8f4', stroke: '#9aabb2', 'stroke-width': 1.1}, detail);
+      make('polygon', {points: sticker, fill: paper[0][0], stroke: stand[0][0], 'stroke-width': 1.1}, detail);
       if (e.value) star(detail, ...plus(corner(-.04, .07), 0, -1), e.arrival, .89);
       pill(g, e.recap ? 10 : e.opening ? -36 : 19, e.recap ? -69 : 40, 'SSD', {sub: e.recap ? '저장장치' : undefined, tone: e.recap ? 'teal' : 'paper', size: e.recap ? 16 : undefined});
     },
@@ -259,13 +269,11 @@ function sceneOf(step) {
   }
 
   if (mode === 'question') {
-    ents.original = {type: 'monitor', x: 0, y: -11.9, window: 'app', value: true, captionX: -11};
+    ents.original = {type: 'monitor', x: 0, y: -11.9, window: 'app', value: true, captionX: 0, captionY: 57, status: '자동 저장 꺼짐'};
     ents.blank = {type: 'monitor', x: -4.8, y: 10.8, window: 'app', value: false, captionX: 18};
     ents.result = {type: 'monitor', x: 4.8, y: 10.8, window: 'app', value: true, captionX: 18};
-    status('autosave', '자동 저장 꺼짐', plus(P(0, -11.9), -29, -106), 'gray');
-    status('hiddenSave', '저장 여부 ?', plus(P(0, .1), 31, -46), 'gray');
-    links.blank = {from: 'original', to: 'blank', via: elbow, reference: true};
-    links.result = {from: 'original', to: 'result', via: elbow, reference: true};
+    links.blank = {from: 'original', to: 'blank', via: (a, b) => [[a.x, a.y - 5], [-8, a.y - 5], [-8, b.y - 5], [b.x, b.y - 5]], reference: true};
+    links.result = {from: 'original', to: 'result', via: toDrive, reference: true};
     return {ents, links, memo};
   }
 
@@ -283,6 +291,7 @@ function sceneOf(step) {
     type: 'monitor', x: -3, y: 12, captionX: recap ? 56 : 18,
     window: off ? 'off' : (closed || powerOn || recap) ? 'desktop' : 'app',
     value: hasWorking, arrival: mode === 'draw' || opens,
+    status: mode === 'discard' ? '저장 없이 닫기' : off ? '꺼짐' : (powerOn || recap) ? '켜짐' : undefined,
   };
 
   links.display = {from: 'ram', to: 'result', via: elbow};
@@ -292,21 +301,17 @@ function sceneOf(step) {
   } else if (hasWorking) {
     links.display.reference = true;
   } else {
-    links.display.waiting = true;
+    delete links.display;
   }
 
   if (opens) {
     links.read = {from: 'drive', to: 'ram', via: outerReturn, carry: mark};
     status('read', '파일 열기', plus(P(5, 1), 12, -55));
-  } else {
-    links.save = {from: 'ram', to: 'drive', via: recap ? elbow : toDrive, waiting: mode !== 'save'};
+  } else if (mode === 'save' || recap) {
+    links.save = {from: 'ram', to: 'drive', via: recap ? elbow : toDrive, waiting: recap};
     if (mode === 'save') links.save.carry = mark;
     if (mode === 'save') status('save', '저장', plus(P(5, 1), 12, -55));
     if (recap) status('save', '저장 방향', plus(P(3.75, -4.9), -20, 19));
-  }
-  if (mode === 'discard') status('discard', '저장 없이 닫기', plus(P(0, -10.8), -20, -79), 'gray');
-  if (off || powerOn || recap) {
-    status('power', off ? '컴퓨터 전원 꺼짐' : '컴퓨터 전원 켜짐', plus(P(0, -10.8), -15, -79), off ? 'gray' : 'amber');
   }
   if (recap) {
     links.read = {from: 'drive', to: 'ram', via: outerReturn, waiting: true};
@@ -315,7 +320,7 @@ function sceneOf(step) {
   return {ents, links, memo};
 }
 
-Stage.create({steps: lesson.steps, scene: sceneOf, types});
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
 </script>
 </body>
 </html>

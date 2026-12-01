@@ -3279,7 +3279,7 @@ const courseCatalog = {
           "id": "search",
           "title": "같은 일을 더 적게 하고 끝내기",
           "titleEn": "Find the answer with less work",
-          "question": "찾는 수보다 가운데 값이 작을 때, 언제 왼쪽 상자를 보지 않아도 될까?",
+          "question": "상자 5개에서 84를 찾을 때, 몇 번 견주어야 할까요?",
           "format": "단계 그림",
           "requires": [
             "computing-basics/repeatable-instructions"
@@ -3290,7 +3290,7 @@ const courseCatalog = {
           "id": "bits",
           "title": "정보에 표시를 붙이는 약속",
           "titleEn": "Agreeing on how to represent information",
-          "question": "스위치 8개로 몇 가지 수를 표시할 수 있고, 가장 큰 수는 무엇일까?",
+          "question": "스위치 8개로 0부터 몇까지 나타낼 수 있을까요?",
           "format": "단계 그림",
           "requires": [],
           "page": "computing-basics/bits.html"
@@ -7702,8 +7702,8 @@ const courseCatalog = {
           "id": "connections",
           "title": "네트워크로 그림 보내기",
           "titleEn": "Send a drawing over a network",
-          "question": "같은 교실에 있는 기기끼리 어떻게 그림을 주고받을까요?",
-          "format": "실험",
+          "question": "보낸 그림이 받는 기기에 닿았는지 어떻게 알 수 있을까요?",
+          "format": "단계 그림",
           "requires": [],
           "page": "network/connections.html"
         },

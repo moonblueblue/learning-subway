@@ -4,26 +4,18 @@
 <meta charset="utf-8">
 <script src="shared/device-access.js?v=466bdd8e68fbd553"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Trip</title>
 <script>
-// The old AI map is retired: every AI line now has its own subject map, as computer science does.
+// The old AI map is retired. Its address (old bookmarks and shared links) opens the first page.
 (() => {
   const query = new URLSearchParams(location.search);
-  const subjects = {1: 'ai', 2: 'ai-search', 3: 'ai-applied', 4: 'ai-vision', 5: 'ai-robotics', 6: 'ai-generative', 7: 'ai-retrieval', 8: 'ai-systems'};
-  const next = new URLSearchParams({subject: subjects[query.get('line')] ?? 'ai'});
+  const next = new URLSearchParams();
   if (query.get('lang')) next.set('lang', query.get('lang'));
-  location.replace('./map.html?' + next);
+  location.replace('./index.html' + (next.size ? '?' + next : ''));
 })();
 </script>
-<title>AI 노선도</title>
-<script>
-// This entry can stay cached. Every navigation asks Pages for the currently published view.
-const view = new URL('./ai-map-view.html', location.href);
-view.search = location.search;
-view.hash = location.hash;
-view.searchParams.delete('v');
-view.searchParams.set('visit', crypto.getRandomValues(new Uint32Array(2)).join('-'));
-location.replace(view);
-</script>
 </head>
-<body></body>
+<body>
+<p><a href="./index.html">Learning Trip</a></p>
+</body>
 </html>

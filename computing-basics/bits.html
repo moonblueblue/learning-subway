@@ -4,41 +4,39 @@
 <meta charset="utf-8">
 <script src="../shared/device-access.js?v=1f73c765843f36b1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="스위치 8개로 몇 가지 수를 표시할 수 있고, 가장 큰 수는 무엇일까?">
+<meta name="description" content="스위치 8개로 0부터 몇까지 나타낼 수 있을까요?">
 <title>정보에 표시를 붙이는 약속</title>
 <meta name="lesson-frame" content="2">
 <link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
-<script src="../shared/stage/stage.js?v=f394b2c0ab4b3830"></script>
-<script src="../shared/stage/stage-objects.js?v=82b70079d25aa341"></script>
+<script src="../shared/stage/stage.js?v=8ae6d8efda71ad1f"></script>
+<script src="../shared/stage/stage-objects.js?v=fad97f153dc49b2d"></script>
 <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../shared/course.css?v=38f39ca33b6fedce">
-<link rel="stylesheet" href="../shared/lesson-frame.css?v=1ed2d9c780e6ce85">
+<link rel="stylesheet" href="../shared/course.css?v=785a24ca055cfbd4">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=e7d668e877fedd8a">
 <link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
 <script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
 <script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
-<script defer blocking="render" src="./bits.items.js?v=ab6695da50c6e198"></script>
 <script defer blocking="render" src="../shared/lesson-frame.js?v=b418caa029fdd4ce"></script>
-<script defer blocking="render" src="../shared/catalog.js?v=ebae25da459d36c9"></script>
-<script defer blocking="render" src="./bits.en.js?v=dc3e0e6568d80dcb"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=fc4bfaf8e4d9af0c"></script>
+<script defer blocking="render" src="./bits.en.js?v=8a33a64257a174bd"></script>
 <script defer blocking="render" src="../shared/i18n.js?v=c2f02766a1600ba4"></script>
-<script defer blocking="render" src="../shared/course.js?v=850c84ea61b4101f"></script>
+<script defer blocking="render" src="../shared/course.js?v=2bbdad906eb8f28b"></script>
 </head>
-
 <body>
 <main class="shell">
   <header>
     <p class="eyebrow">0장 컴퓨팅 둘러보기</p>
     <h1>정보에 표시를 붙이는 약속</h1>
-    <p>스위치 8개로 몇 가지 수를 표시할 수 있고, 가장 큰 수는 무엇일까?</p>
+    <p>스위치 8개로 0부터 몇까지 나타낼 수 있을까요?</p>
   </header>
   <div class="workspace">
     <div>
       <section class="panel" aria-labelledby="stage-heading">
-        <div class="stage-top"><h2 id="stage-heading">스위치와 표시</h2></div>
+        <div class="stage-top"><h2 id="stage-heading">스위치 줄과 화면</h2></div>
         <div class="stage">
           <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
-            <title id="scene-title">스위치와 표시</title>
+            <title id="scene-title">스위치 줄에서 화면까지</title>
             <desc id="scene-desc"></desc>
             <g id="figure" aria-hidden="true"></g>
           </svg>
@@ -69,232 +67,135 @@
 </main>
 <script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
 <script>
-const question = '스위치 8개로 몇 가지 수를 표시할 수 있고, 가장 큰 수는 무엇일까?';
-const places = Array.from({length: 8}, (_, i) => 2 ** (7 - i));
-const patterns = count => Array.from({length: 2 ** count}, (_, i) => i.toString(2).padStart(count, '0'));
-const two = patterns(2);
-const states = {five: '00000101', six: '00000110', zero: '00000000', max: '11111111'};
-const splitBits = bits => bits.slice(0, 4) + ' ' + bits.slice(4);
-const total = bits => places.reduce((sum, place, i) => sum + (bits[i] === '1' ? place : 0), 0);
-const chips = (count, code, result) => [['스위치', count], ['표시', code], ['결과', result]];
+// The switch row: eight switches, the left one worth 128 and the right one worth 1. Each step sets which switches
+// are on, whether the place values printed in front of them are shown, and what flows to the screen.
+const ALL_ON = '11111111', TWO_ON = '00001001', LETTER = '01000001', ALL_OFF = '00000000';
+const chips = (bits, places, shown) => [['스위치', bits.slice(0, 4) + ' ' + bits.slice(4)], ['자릿값', places], ['화면', shown]];
 
 const lesson = {
   motion: true,
   guide: true,
   replay: true,
-  question,
+  hero: 'switches',
+  question: '스위치 8개로 0부터 몇까지 나타낼 수 있을까요?',
   terms: [
-    {term: '비트', meaning: '0과 1 중 하나를 담는 한 칸', step: 1},
-    {term: '자릿값', meaning: '숫자가 놓인 자리에 따라 정해진 값', step: 5},
-    {term: '이진수', meaning: '각 자리에 0이나 1을 써서 표시한 수', step: 5},
-    {term: '올림', meaning: '한 자리가 가득 차면 왼쪽 자리로 1을 넘기는 것', step: 6},
-    {term: '바이트', meaning: '비트 여덟 개를 묶은 단위', step: 9},
+    {term: '자릿값', meaning: '스위치 줄의 칸마다 정해 둔 값. 오른쪽 끝 칸이 1이고 왼쪽으로 한 칸 갈 때마다 두 배입니다', step: 3},
+    {term: '비트', meaning: '0(꺼짐)과 1(켜짐) 가운데 하나를 담는 한 칸', step: 7},
+    {term: '바이트', meaning: '비트 8개를 묶은 한 줄', step: 7}
   ],
   steps: [
-    {
-      figure: {custom: true}, label: '켜짐과 꺼짐', role: '문제',
-      title: '스위치 한 칸은 두 상태를 담습니다',
-      body: '스위치를 끄면 0, 켜면 1로 적습니다. 이렇게 둘 중 하나를 담는 한 칸을 비트라고 합니다.',
-      takeaway: '한 스위치에서 회색 0과 초록 1이 적힌 두 기록으로 갈라지는 길을 보세요.',
-      chips: chips('1개', '0 / 1', '2가지'), scene: {mode: 'one'},
-      description: '작은 판의 한 로커 스위치에서 두 기록지로 갈라집니다. 꺼짐에는 0, 켜짐에는 1이 적혀 있습니다.',
-    },
-    {
-      figure: {custom: true}, label: '스위치 둘', role: '해 보기',
-      title: '스위치 둘이면 네 가지가 됩니다',
-      body: '스위치를 하나 더 놓습니다. 첫 칸이 0일 때도 1일 때도 둘째 칸에는 0과 1을 각각 놓을 수 있습니다.',
-      takeaway: '기록지의 네 행 00, 01, 10, 11을 찾아보세요.',
-      chips: chips('2개', '00–11', '4가지'), scene: {mode: 'two'},
-      description: '판에 로커 스위치 두 개가 놓입니다. 두 자리 기록지의 네 행에는 00, 01, 10, 11이 적혀 있습니다.',
-    },
-    {
-      figure: {custom: true}, label: '스위치 셋', role: '해 보기',
-      title: '한 자리를 더하면 네 가지가 두 벌입니다',
-      body: '같은 네 가지 표시의 왼쪽에 새 자리를 붙입니다. 새 자리가 0인 네 가지와 1인 네 가지를 합치면 여덟 가지입니다.',
-      takeaway: '두 기록지에서 오른쪽 두 칸이 그대로이고, 왼쪽 새 칸만 0이나 1인지 보세요.',
-      chips: chips('3개', '000–111', '8가지'), scene: {mode: 'three'},
-      description: '00, 01, 10, 11 네 행이 두 기록지로 갈라집니다. 첫째 기록지의 새 왼쪽 칸은 모두 0, 둘째 기록지의 새 왼쪽 칸은 모두 1입니다.',
-    },
-    {
-      figure: {custom: true}, label: '여덟 자리', role: '해 보기',
-      title: '여덟 자리에도 0과 1이 들어갑니다',
-      body: '같은 로커 스위치를 여덟 칸에 나란히 놓습니다. 여기서는 오른쪽 끝과 오른쪽에서 세 번째만 켰습니다.',
-      takeaway: '왼쪽부터 0000 0101로 읽히는지 스위치 줄을 따라가 보세요.',
-      chips: chips('8개', splitBits(states.five), '?'), scene: {mode: 'bank', bits: states.five},
-      description: '여덟 로커 스위치 줄에 0, 0, 0, 0, 0, 1, 0, 1이 보입니다. 초록색으로 켜진 곳은 두 칸입니다.',
-    },
-    {
-      figure: {custom: true}, label: '켠 자리 더하기', role: '답',
-      title: '켜진 자리의 값을 더해 5를 읽습니다',
-      body: '오른쪽부터 자릿값은 1, 2, 4처럼 두 배씩 커집니다. 이진수 0000 0101은 켜진 자리의 4와 1을 더해 5로 읽습니다.',
-      takeaway: '초록 스위치 두 개 아래에 적힌 4와 1이 합쳐져 화면의 5가 되는지 보세요.',
-      chips: chips('8개', splitBits(states.five), '5'), scene: {mode: 'value', bits: states.five, carry: '4 + 1'},
-      description: '여덟 스위치 아래에 128, 64, 32, 16, 8, 4, 2, 1이 붙습니다. 켜진 4와 1이 합쳐져 화면의 5가 됩니다.',
-    },
-    {
-      figure: {custom: true}, label: '1 더하기', role: '사례',
-      title: '5에 1을 더하면 6이 됩니다',
-      body: '이미 1인 맨 끝 자리에 1을 더하면 그 자리는 0으로 돌아갑니다. 왼쪽의 2 자리에 1이 넘어가는 것을 올림이라고 합니다.',
-      takeaway: '오른쪽 두 자리의 0 → 1과 1 → 0을 보고, 4 자리는 여전히 켜져 있는지 보세요.',
-      chips: chips('8개', splitBits(states.six), '6'), scene: {mode: 'value', bits: states.six, carry: '4 + 2', change: true},
-      description: '1 자리는 1에서 0으로, 2 자리는 0에서 1로 바뀝니다. 4 자리는 그대로 켜져 있고 화면의 값은 6입니다.',
-    },
-    {
-      figure: {custom: true}, label: '모두 끄기', role: '사례',
-      title: '모두 끄면 0입니다',
-      body: '여덟 스위치를 모두 끕니다. 더할 값이 없으므로 결과는 0입니다.',
-      takeaway: '모두 0인 스위치 줄에서 화면의 0까지 따라가 보세요.',
-      chips: chips('8개', splitBits(states.zero), '0'), scene: {mode: 'value', bits: states.zero},
-      description: '여덟 스위치가 모두 회색 0이고 화면은 0을 보입니다.',
-    },
-    {
-      figure: {custom: true}, label: '모두 켜기', role: '사례',
-      title: '모두 켜면 가장 큰 수 255입니다',
-      body: '여덟 스위치를 모두 켜면 128부터 1까지 모든 자릿값을 더합니다. 켤 자리가 더 없으므로 그 합인 255가 가장 큰 수입니다.',
-      takeaway: '모든 자릿값이 초록이고 화면에 255가 나타나는지 보세요.',
-      chips: chips('8개', splitBits(states.max), '255'), scene: {mode: 'value', bits: states.max},
-      description: '같은 여덟 스위치가 모두 초록 1이고 화면은 255를 보입니다.',
-    },
-    {
-      figure: {custom: true}, label: '한 바이트', role: '정리',
-      title: '여덟 비트는 한 바이트입니다',
-      body: '비트 여덟 개를 묶어 한 바이트라고 부릅니다. 0도 한 가지이므로 0부터 255까지 모두 256가지를 표시할 수 있습니다.',
-      takeaway: '1바이트 이름이 스위치 줄 전체를 가리키는지 보고, 메모에서 0과 255를 찾아보세요.',
-      chips: chips('8개', splitBits(states.max), '256가지'),
-      scene: {mode: 'recap', bits: states.max, memo: ['0부터 255까지 → 256가지']},
-      description: '모두 켜진 여덟 스위치 줄 전체에 1바이트 이름이 붙습니다. 화면에는 255가 남아 있고 메모에는 0부터 255까지 256가지라고 적혀 있습니다.',
-    },
-  ],
+  {
+    figure: {custom: true},
+    label: '모두 켜기', role: '문제',
+    title: '스위치 8개를 모두 켰더니 255입니다',
+    body: '스위치 줄의 8칸을 모두 켰습니다. 켠 칸은 8개인데 화면에는 8이 아니라 255가 나왔습니다. 칸 앞에 찍힌 값은 아직 가려 두었습니다.',
+    takeaway: '초록 1이 여덟 칸인데, 오른쪽 위 화면은 255입니다.',
+    chips: chips(ALL_ON, '?', '255'),
+    scene: {bits: ALL_ON, places: false, carry: '1111 1111'},
+    description: '스위치 줄의 8칸이 모두 켜져 1이고, 칸 앞의 값은 회색 물음표로 가려져 있습니다. 줄의 오른쪽 위 끝에서 화면으로 1111 1111이 가고 화면에 255가 나옵니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '두 칸 켜기', role: '해 보기',
+    title: '두 칸만 켜도 9입니다',
+    body: '이번에는 오른쪽에서 첫째와 넷째 칸만 켭니다. 켠 칸은 둘인데 화면에는 9가 나옵니다. 몇 칸을 켰는지보다 어느 칸을 켰는지가 수를 정합니다.',
+    takeaway: '초록 1은 두 칸인데, 화면은 2가 아니라 9입니다.',
+    chips: chips(TWO_ON, '?', '9'),
+    scene: {bits: TWO_ON, places: false, carry: '0000 1001'},
+    description: '스위치 줄에서 오른쪽 첫째와 넷째 칸만 켜져 1이고 나머지는 0입니다. 칸 앞의 값은 가려져 있고, 화면으로 0000 1001이 가서 9가 나옵니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '자릿값 보기', role: '해 보기',
+    title: '켜진 칸의 값 8과 1을 더해 9입니다',
+    body: '가려 둔 값을 엽니다. 오른쪽 끝 칸이 1이고 왼쪽으로 한 칸마다 2, 4, 8로 두 배씩 커집니다. 이 값을 자릿값이라고 합니다. 화면은 켜진 칸의 자릿값 8과 1만 더해 9를 띄웁니다.',
+    takeaway: '초록 칸 앞에 찍힌 8과 1이 값 점 8 + 1이 되어 화면에 닿습니다.',
+    chips: chips(TWO_ON, '128 … 1', '9'),
+    scene: {bits: TWO_ON, places: true, carry: '8 + 1'},
+    description: '스위치 줄의 칸 앞에 왼쪽부터 128, 64, 32, 16, 8, 4, 2, 1이 찍혀 있습니다. 켜진 두 칸의 8과 1이 더해져 화면에 9가 나옵니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '모두 끄기', role: '해 보기',
+    title: '모두 끄면 0입니다',
+    body: '8칸을 모두 끕니다. 켜진 칸이 없으니 더할 자릿값도 없습니다. 화면에는 가장 작은 수 0이 나옵니다.',
+    takeaway: '초록 칸이 하나도 없고, 화면은 0입니다.',
+    chips: chips(ALL_OFF, '128 … 1', '0'),
+    scene: {bits: ALL_OFF, places: true, carry: '0'},
+    description: '스위치 줄의 8칸이 모두 꺼져 0이고, 자릿값 128부터 1까지는 그대로 찍혀 있습니다. 화면으로 0이 가서 0이 나옵니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '다시 모두 켜기', role: '답',
+    title: '여덟 자릿값을 모두 더하면 255입니다',
+    body: '처음 그림으로 돌아왔습니다. 이번에는 자릿값이 보입니다. 8칸을 모두 켜면 128부터 1까지 여덟 값을 모두 더해 255가 됩니다. 더 켤 칸이 없으니 255가 가장 큰 수입니다.',
+    takeaway: '계산 카드의 여덟 값이 줄에 찍힌 값과 같고, 합 255가 화면과 같습니다.',
+    chips: chips(ALL_ON, '128 … 1', '255'),
+    scene: {bits: ALL_ON, places: true, carry: '128 + … + 1',
+      memo: {title: '모두 켜면', lines: ['128 + 64 + 32 + 16 = 240', '8 + 4 + 2 + 1 = 15', '240 + 15 = 255']}},
+    description: '스위치 줄의 8칸이 모두 켜져 있고 칸 앞에 128부터 1까지 자릿값이 보입니다. 여덟 값을 더한 255가 화면에 나오고, 계산 카드는 240 더하기 15가 255라고 적습니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '글자로 읽기', role: '사례',
+    title: '같은 한 바이트가 글자 A가 됩니다',
+    body: '메시지에 영문 A를 쓰면 한 바이트로 담을 수 있습니다. 64와 1을 켜서 만든 값 65를 문자표로 읽으면 화면에 A가 나타납니다. 글자에 따라 여러 바이트를 쓰기도 합니다.',
+    takeaway: '초록 칸 앞의 64와 1이 65가 되어 화면에 닿고, 화면에는 글자 A가 뜹니다.',
+    chips: chips(LETTER, '128 … 1', 'A'),
+    scene: {bits: LETTER, places: true, carry: '65', show: 'A',
+      memo: {title: '글자 번호로 읽으면', lines: ['64 + 1 = 65', '65번 글자 = A', '메시지 속 A = 1바이트']}},
+    description: '스위치 줄에서 64와 1 칸만 켜져 있습니다. 두 자릿값을 더한 65가 화면으로 가고, 화면에는 65번 글자 A가 나옵니다. 계산 카드는 메시지 속 A에 한 바이트를 쓴다고 적습니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '이름 붙이기', role: '정리',
+    title: '한 바이트는 0부터 255까지 나타냅니다',
+    body: '0과 1 가운데 하나를 담는 칸 하나를 비트, 비트 8개를 묶은 한 줄을 바이트라고 합니다. 한 바이트는 모두 끈 0부터 모두 켠 255까지, 0을 포함해 256가지 수를 나타냅니다. 그 수 하나가 글자 하나가 되기도 합니다.',
+    takeaway: '비트는 칸 하나에, 바이트는 줄 전체에, 자릿값은 찍힌 값 줄에 붙은 이름입니다.',
+    chips: chips(LETTER, '128 … 1', 'A'),
+    scene: {bits: LETTER, places: true, carry: '65', show: 'A', names: true, memo: ['1바이트 = 8비트 · 0~255']},
+    description: '글자 A를 담은 스위치 줄의 칸 하나에 비트, 찍힌 값 줄에 자릿값, 줄 전체에 바이트 이름이 붙습니다. 메모는 1바이트가 8비트이고 0부터 255까지 나타낸다고 적습니다.'
+  }
+  ]
 };
 
-const {P, plus, block, boxOutline, faceMatrix, pill, result, make, INK} = Stage;
-const unitHeight = 27;
-const unitWidth = 2.24;
-const railHeight = 8;
-const spacing = 2.57;
+// ---- The figure ----------------------------------------------------------------------------------------------
+// Drawn on the shared stage (dist/shared/stage/stage.js; guide: docs/stage-lesson-guide.md). The switch row, the
+// screen and the names are all shared objects (Stage.objects).
+const {P, plus} = Stage;
+const {switches, screen, label} = Stage.objects;
+// The switch row's sizes (the board, a switch on it, where cell i stands), for the names placed beside it.
+const ROW = Stage.objects.size.switches, KEY = ROW.key, PLACES = [128, 64, 32, 16, 8, 4, 2, 1];
+const slot = i => ROW.slot(i);
+const types = {switches, screen, region: label};
 
-function numeral(g, x, y, text, size, color = INK, mark = 'digit') {
-  make('text', {x, y, fill: color, 'font-size': size, 'font-weight': 850, 'text-anchor': 'middle', 'data-answer': mark}, g).textContent = text;
-}
-
-function rocker(g, y, bit) {
-  const color = bit === '1' ? 'keyOn' : 'key';
-  const base = {w: unitWidth, d: 2.23, color, shadow: false};
-  block(g, 0, y, {...base, h: unitHeight, z: railHeight, r: 3});
-  block(g, -.1, y, {...base, w: 1.59, d: 1.62, h: 5, z: railHeight + unitHeight, r: 2});
-  const [x, v] = P(unitWidth / 2, y, railHeight + unitHeight / 2);
-  const face = make('g', {transform: `matrix(1 -.5 0 1 ${x} ${v})`}, g);
-  numeral(face, 0, 9, bit ?? '?', bit === null ? 33 : 30, bit === '1' ? '#154c39' : '#3c5047');
-}
-
-const paper = {w: 6.5, d: .42, z: 8, short: 76, long: 145};
-const notesTop = e => e.single ? paper.short : paper.long;
-const pairedVia = (a, b) => {
-  const split = a.y + 8;
-  return [[a.x, split], [b.x, split]];
-};
-const readoutVia = (a, b) => [[a.x, a.y + 14.2], [b.x, a.y + 14.2]];
-const sharedScreen = Stage.objects.screen;
-
-const types = {
-  switches: {
-    footprint: 3.6,
-    outlines: e => [boxOutline(e.x, e.y, 3.45, e.large ? 21.1 : 5.9, railHeight + unitHeight + 5)],
-    draw(g, e) {
-      const row = e.large ? [...e.bits] : e.bits === null ? [null] : [...e.bits];
-      const slot = i => e.large ? (i - 3.5) * spacing + (i > 3 ? .32 : -.32) : (i - row.length + .5) * spacing + spacing;
-      block(g, 0, 0, {w: 3.45, d: e.large ? 21.1 : 5.9, h: railHeight, color: 'frame', r: 5});
-      for (let i = row.length - 1; i >= 0; i--) {
-        const u = slot(i);
-        const bit = row[i];
-        rocker(g, u, bit);
-        if (e.weights) {
-          const value = String(places[i]);
-          numeral(g, ...plus(P(1.66, u), 8, 24), value, value.length === 1 ? 31 : 24, bit === '1' ? '#175c43' : '#4c5f58', 'place');
-        }
-      }
-      if (e.change) {
-        const [twoX, twoY] = plus(P(1.66, slot(6)), 8, 58);
-        const [oneX, oneY] = plus(P(1.66, slot(7)), 3, 50);
-        const leader = {fill: 'none', stroke: '#966024', 'stroke-width': 1.6, 'stroke-dasharray': '3 2'};
-        make('path', {...leader, d: `M${twoX} ${twoY - 32}V${twoY - 14}`}, g);
-        make('path', {...leader, d: `M${oneX + 4} ${oneY - 26}l11 12`}, g);
-        pill(g, twoX, twoY, '올림 0 → 1', {tone: 'amber', size: 16});
-        pill(g, oneX, oneY, '1 → 0', {tone: 'amber', align: 'left', size: 16});
-      }
-      pill(g, e.large ? 67 : 0, e.large ? 92 : 61, e.large ? '스위치 줄' : '스위치 판',
-           {tone: e.byte ? 'teal' : 'paper', sub: e.byte ? '1바이트' : e.bits === null ? '1비트' : e.weights ? '이진수 · 아래에 자릿값' : undefined, size: 17});
-    },
-  },
-  record: {
-    footprint: 5.9,
-    outlines: e => [boxOutline(e.x, e.y, paper.w + .55, 1.85, 8), boxOutline(e.x, e.y, paper.w, paper.d, notesTop(e), paper.z)],
-    draw(g, e) {
-      const height = notesTop(e);
-      block(g, 0, 0, {w: paper.w + .55, d: 1.85, h: 8, color: 'frame', r: 3});
-      block(g, 0, 0, {w: paper.w, d: paper.d, h: height, z: paper.z, color: 'paper', r: 3, shadow: false});
-      const face = make('g', {transform: faceMatrix(0, -paper.d / 2, paper.z + height / 2)}, g);
-      if (e.single) {
-        numeral(face, 0, 1, e.rows[0], 39, e.rows[0] === '1' ? '#175c43' : '#46574e');
-      } else {
-        e.rows.forEach((row, i) => {
-          const y = -49 + 28 * i;
-          if (row.length === 3) make('rect', {x: -34, y: y - 22, width: 22, height: 23, rx: 3, fill: row[0] === '1' ? '#cce8ca' : '#e3e8e4'}, face);
-          [...row].forEach((bit, j) => {
-            const x = 20 - (row.length - 1 - j) * 22;
-            numeral(face, x, y - 1, bit, 30, row.length === 3 && j === 0 && bit === '1' ? '#175c43' : INK);
-          });
-        });
-      }
-      make('text', {x: 0, y: height / 2 - 8, fill: e.tone === 'green' ? '#175c43' : INK, 'font-size': 15.2, 'font-weight': 750, 'text-anchor': 'middle'}, face).textContent = e.name;
-    },
-  },
-  readout: {
-    ...sharedScreen,
-    draw(g, e) {
-      sharedScreen.draw(g, {...e, result: null});
-      const face = make('g', {transform: faceMatrix(0, -.225, 46)}, result(g));
-      numeral(face, 0, 9, String(e.result), e.result > 99 ? 27 : 32, '#fff');
-      pill(g, 0, 40, '화면', {size: 17});
-    },
-  },
-};
+// One layout for every step: the row in the middle, the screen past its upper right end. The line runs straight
+// along y from the row's end to the screen's foot.
+const BANK = [0, -4], SCREEN = [0, 14];
 
 function sceneOf(step) {
-  const {mode, bits, carry, change, memo = null} = step.scene;
-  const ents = {};
-  const links = {};
-  if (mode === 'one' || mode === 'two') {
-    ents.panel = {type: 'switches', x: 0, y: -17, bits: mode === 'one' ? null : '01'};
+  const s = step.scene;
+  const value = [...s.bits].reduce((sum, bit, i) => sum + (bit === '1' ? PLACES[i] : 0), 0);
+  const ents = {
+    bank: {type: 'switches', x: BANK[0], y: BANK[1], bits: s.bits, places: s.places},
+    screen: {type: 'screen', x: SCREEN[0], y: SCREEN[1], result: s.show ?? value, name: '화면'},
+  };
+  const links = {read: {from: 'bank', to: 'screen', carry: {value: s.carry, tone: 'amber'}, phase: 0}};
+  if (s.names) {
+    const [bx, by] = BANK, len = ROW.length();
+    // The byte is the whole row, so its name is the second line of the row's own plate (guide 5.2: what an object is or
+    // does goes on its plate). A dashed zone around the row put its edge right next to every name by the board, and
+    // reviewers read the names as touching it or floating off it, so there is no zone. Bit: beside the leftmost
+    // switch's top. Place value: beside the middle of the printed values.
+    ents.bank.sub = '바이트 · 비트 8개';
+    ents.bank.tone = 'teal';
+    ents.nameBit = {type: 'region', x: 0, y: 0, at: plus(P(bx + KEY.x - KEY.w / 2, by + slot(0) - KEY.d / 2, ROW.h + KEY.h), -8, -12), text: '비트', align: 'right'};
+    ents.namePlace = {type: 'region', x: 0, y: 0, at: plus(P(bx + ROW.w / 2, by + (slot(3) + slot(4)) / 2), 11, 38), text: '자릿값'};
   }
-  if (mode === 'one') {
-    ents.off = {type: 'record', x: -4.4, y: 2, rows: ['0'], name: '꺼짐', single: true, tone: 'gray'};
-    ents.on = {type: 'record', x: 4.4, y: 2, rows: ['1'], name: '켜짐', single: true, tone: 'green'};
-    links.off = {from: 'panel', to: 'off', via: pairedVia, reference: true};
-    links.on = {from: 'panel', to: 'on', via: pairedVia, reference: true};
-  } else if (mode === 'two' || mode === 'three') {
-    ents.original = {type: 'record', x: 0, y: -4.3, rows: two, name: '두 자리 기록'};
-    if (mode === 'two') {
-      links.copy = {from: 'panel', to: 'original', reference: true};
-    } else {
-      ents.zero = {type: 'record', x: -4, y: 10.15, rows: two.map(bits => '0' + bits), name: '새 자리 0', tone: 'gray'};
-      ents.one = {type: 'record', x: 5.6, y: 10.15, rows: two.map(bits => '1' + bits), name: '새 자리 1', tone: 'green'};
-      links.zero = {from: 'original', to: 'zero', via: pairedVia, reference: true};
-      links.one = {from: 'original', to: 'one', via: pairedVia, reference: true};
-    }
-  } else {
-    ents.bank = {type: 'switches', x: 0, y: -7.2, large: true, bits, weights: mode !== 'bank', byte: mode === 'recap', change};
-    if (mode !== 'bank') {
-      const sum = total(bits);
-      ents.screen = {type: 'readout', x: 2.8, y: 12, result: sum};
-      links.output = {from: 'bank', to: 'screen', via: readoutVia,
-        ...(mode === 'recap' ? {reference: true} : {carry: {value: carry ?? String(sum), tone: 'amber'}})};
-    }
-  }
-  return {ents, links, memo};
+  return {ents, links, memo: s.memo ?? null};
 }
 
-Stage.create({steps: lesson.steps, scene: sceneOf, types});
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
 </script>
 </body>
 </html>

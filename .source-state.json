@@ -55,7 +55,7 @@
     "computer-architecture/hierarchy": "81221e50eb8e4e1a9465ddca0b0dfa707870659d",
     "computer-architecture/machine": "8af51aa9f533a585d105aae992626fffd15ca0af",
     "computer-architecture/memory": "ee58590e2010df438f78495e778379b0e65d60c5",
-    "computing-basics/bits": "ed8422ed9444af908372514d0035a765a21121d1",
+    "computing-basics/bits": "db917230b986a099bc2220667ed13ead738eb4d5",
     "computing-basics/compress": "690c5f316bbd7a3d2a74db105e42f50acf54971b",
     "computing-basics/computer": "70e49d1259a2bef7c584d6788c3ac20f6282e7d9",
     "computing-basics/computer-tasks": "3dd4e153326f7a2a511bc1eea3af64319750814b",
@@ -129,5 +129,5 @@
     "system-design/replication": "f39401f5d81e10e1580e0e538f4b87e359b1b888",
     "system-design/sharding": "66a1f45ad5f11020bd073f5afeb97dd8d08b3ae5"
   },
-  "source_tip": "2e41358c8aff1f3fb353b691e851466b4d239d31"
+  "source_tip": "db917230b986a099bc2220667ed13ead738eb4d5"
 }

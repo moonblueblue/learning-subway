@@ -484,7 +484,7 @@ const lessonFrame = (() => {
   });
   let reviewScroll = explanation;
   addEventListener('DOMContentLoaded', () => {
-    reviewScroll = explanation.querySelector('.course-explanation-body');
+    reviewScroll = explanation.querySelector('.course-explanation-body') || explanation;
     // The motion button stands on its own, left of the zoom controls (they are about the view, it is about time).
     // With the step guide it sits in the figure's top-right corner instead, with the lesson's replay button.
     if (toggle && guide) {

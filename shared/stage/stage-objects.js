@@ -15,13 +15,21 @@ Stage.objects = (() => {
   // switches: the board (w, h), a switch on it (key: x across the board, w, d, h), where the place values are printed
   // across the board (print), slot(i, n) as above and length(n), the board's length along y (from the first switch's
   // outer side to the last one's, and .6 more at each end).
-  const size = {keyboard: {w: 6.6, d: 4.2, h: 6}, photo: {half: 2.1}, computer: {half: 2.3, h: 44}, screen: {stand: 1.1}, person: {base: 1.8, h: 52},
+  // keyboard: the board (w, d, h), the key pitch across (key, floor units per key unit) and between rows (row), a key's
+  // height on the board (cap). person: step, how far apart two people stand along x or y so their name plates keep
+  // clear of each other (a plate is 23 tall; 4 units put the next plate 28 higher on the screen).
+  const size = {keyboard: {w: 10.9, d: 6.3, h: 6, key: 1.38, row: 1.45, cap: 5}, photo: {half: 2.1}, computer: {half: 2.3, h: 44}, screen: {stand: 1.1},
+    person: {base: 1.8, h: 52, step: 4},
     switches: {w: 5.6, h: 10, key: {x: -1.4, w: 2.2, d: 2, h: 12}, print: 1.4, slot: switchSlot,
       length: (n = 8) => switchSlot(n - 1, n) - switchSlot(0, n) + 2 + 1.2},
     box: {w: 2.8, h: 24},
-    tablet: {stand: {w: 4.2, d: 2.2}, w: 5.2, d: .45, h: 40, z: 5},
+    // tablet: the slab (w floor units across, d thick, h screen units tall, its top lean floor units back) and the stand
+    // behind it, which reaches the floor leg units behind the slab's foot.
+    tablet: {w: 3.6, d: .32, h: 64, lean: 1.05, leg: 3},
     router: {w: 5, d: 3.4, h: 15, antenna: 41},
-    printer: {w: 4.8, d: 3.6, h: 18, page: 26},
+    // printer: the body (w, d, h), the paper tray leaning back from its top (feed: how high it rises) and the output
+    // tray sticking out of its front (out: how far, floor units).
+    printer: {w: 5.4, d: 3.8, h: 20, feed: 28, out: 1.7},
     // layer: a plate (w along x, d along y, h tall); step: the height from one layer of a stack to the next; z(i): the
     // height of the i-th layer from the bottom. On the screen a plate's top reaches 14 d (70) above its back corner, so
     // two stacked plates stand step - h - 70 = 32 apart (29 across their slanted edges): about 25 px in a stack of three
@@ -61,8 +69,34 @@ Stage.objects = (() => {
   // slants with the board, so its cells read as one line. The face group is marked .cg-face for the checks.
   // w is the board's width on the screen; one floor unit along x is 14 screen units, so the board is w / 14 units long.
   Stage.palette.paper = [['#fffdf8', '#f6efe2'], ['#fffcf5', '#f4ecdd']];
-  const SHEET = {title: 30, head: 28, row: 24, pad: 10, depth: .5};
-  const sheetHeight = e => (e.title ? SHEET.title : 0) + (e.head ? SHEET.head : 0) + (e.rows?.length ?? 0) * SHEET.row + SHEET.pad;
+  const SHEET = {title: 30, row: 24, field: 27, pad: 10, depth: .5, cellPad: 10, edge: 3};
+  // A table on a board along x leans with it: a word half a board to the right stands a quarter of the board lower, more
+  // than a row (blind gate of 2026-12-02: the header '물' read as a row below '시간'). Upright the board keeps its lines,
+  // so a table is laid out with each of its rows as a column: the header runs down the left column and each row of the
+  // data stands in a column of its own, so the words that belong together stand one over the other, and a value's
+  // header is level with it along the board (a table read across, as in a textbook's table of two quantities).
+  const isTable = e => Array.isArray(e.rows?.[0]) || Boolean(e.head);
+  function tableColumns(e) {
+    const columns = [];
+    if (e.head) columns.push({cells: e.head, head: true});
+    (e.rows ?? []).forEach((row, i) => columns.push({cells: [].concat(row), record: i}));
+    for (const c of columns) c.width = Math.max(...c.cells.map(t => Stage.textWidth(String(t), c.head ? 13.5 : 14.5, c.head ? 800 : 750))) + SHEET.cellPad * 2;
+    return columns;
+  }
+  // The board's width and height: a table as wide as its columns (or w, when wider: the room left goes to the columns
+  // evenly); lines w wide (124 by default).
+  function sheetSize(e) {
+    const top = e.title ? SHEET.title : 0;
+    if (!isTable(e)) return {w: e.w ?? 124, h: top + (e.rows?.length ?? 0) * SHEET.row + SHEET.pad};
+    const columns = tableColumns(e), fields = Math.max(...columns.map(c => c.cells.length));
+    const need = columns.reduce((sum, c) => sum + c.width, 0) + SHEET.edge * 2;
+    return {w: Math.max(e.w ?? 0, need), h: top + fields * SHEET.field + SHEET.pad, columns, fields, spare: Math.max(0, (e.w ?? 0) - need) / columns.length};
+  }
+  // One name for a board (guide 5.2: a title on it and a plate outside do not name it twice).
+  function oneName(who, e, keys) {
+    const given = keys.filter(k => e[k]);
+    if (given.length > 1) throw new Error(`Stage.objects.${who}: ${given.join(' and ')} both name it (guide 5.2: name it once). Give it one of ${keys.join(', ')}.`);
+  }
   function standingSheet(g, width, height, dx) {
     const x = dx / 14;
     block(g, x, 0, {w: width / 14, d: SHEET.depth, h: height, color: 'paper', r: 6});
@@ -99,12 +133,20 @@ Stage.objects = (() => {
   }
 
   const KEYBOARD = size.keyboard, BASE = size.photo.half, HALF = size.computer.half, STAND = size.screen.stand;
-  const KEYS = [[1, 2, 3], [4, 5, 6]];  // back row, front row
+  // The keyboard's rows from the back: each key is [width in key units, the digit printed on it or none]. Every row
+  // is 7.5 units across; the wider keys at the ends (backspace, tab, caps lock, the space bar's neighbours) stagger the
+  // rows as on a real keyboard.
+  const KEYROWS = [
+    [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1.5]],
+    [[1.5], [1], [1], [1], [1], [1], [1]],
+    [[1.75], [1], [1], [1], [1], [1.75]],
+    [[1.25], [1], [4], [1.25]],
+  ];
 
   // The sample photo (two people in front of hills), centred on the origin, `height` screen units tall.
   function picture(parent, height, {gray = false} = {}) {
     const s = height / 56;
-    const g = make('g', {transform: `translate(${(-48 * s).toFixed(2)} ${(-28 * s).toFixed(2)}) scale(${s.toFixed(4)})`, style: gray ? 'filter: grayscale(1)' : null}, parent);
+    const g = make('g', {transform: `translate(${(-48 * s).toFixed(2)} ${(-28 * s).toFixed(2)}) scale(${s.toFixed(4)})`, style: gray ? 'filter: grayscale(1)' : null, 'data-answer': 'picture'}, parent);
     make('rect', {width: 96, height: 56, rx: 5, fill: '#bddff2'}, g);
     make('path', {d: 'M0 36 22 16 44 37 70 14 96 36V51Q96 56 91 56H5Q0 56 0 51Z', fill: '#4f875a'}, g);
     make('circle', {cx: 33, cy: 26, r: 6, fill: '#f6c9a1'}, g);
@@ -123,6 +165,7 @@ Stage.objects = (() => {
   Stage.palette.printer = [['#e9eef6', '#d6deea'], ['#b9c5d6', '#9fadc2']];
   Stage.palette.star = [['#ffd84d', '#f5c518'], ['#f0b90b', '#d9a406']];
   Stage.palette.lamp = [['#7fd18a', '#5fbf6c'], ['#3fa24e', '#2f8a3d']];
+  Stage.palette.holder = [['#e4e8e6', '#d5dbd8'], ['#bcc4c0', '#a7b0ab']];   // a stand that holds a device (neutral gray, guide 5.2)
   const BOX_FACE = {idle: 'crate', seen: 'orange', found: 'green', out: 'dropped', lost: 'lost'};
   const TABLET = size.tablet, ROUTER = size.router, PRINTER = size.printer, SWITCH = size.switches;
 
@@ -134,7 +177,7 @@ Stage.objects = (() => {
         const a = -Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? r * .45 : r;
         return `${(Math.cos(a) * d).toFixed(1)},${(Math.sin(a) * d).toFixed(1)}`;
       }).join(' ');
-      make('polygon', {points, fill: Stage.palette.star[0][1], stroke: INK, 'stroke-width': 1.4, 'stroke-linejoin': 'round'}, parent);
+      make('polygon', {points, fill: Stage.palette.star[0][1], stroke: INK, 'stroke-width': 1.4, 'stroke-linejoin': 'round', 'data-answer': 'picture'}, parent);
     },
   };
   function showPicture(parent, kind, r) {
@@ -452,24 +495,36 @@ Stage.objects = (() => {
       },
     },
 
-    // A number keyboard with keys 1–6. typed: the numbers typed (their keys are green and framed, the same height as the rest).
+    // A keyboard: a wide board with four rows of keys, the number keys 1–6 at the back, two rows of letter keys and a
+    // long space bar at the front, the rows staggered by their wider end keys as on a real keyboard (blind gate of
+    // 2026-12-02: two rows of three read as a keypad or a die). typed: the numbers typed (their keys are green and
+    // framed, the same height as the rest). The name plate stands off the front edge, clear of the board.
     keyboard: {
-      footprint: 7.6,
-      outlines: e => [boxOutline(e.x, e.y, KEYBOARD.w, KEYBOARD.d, KEYBOARD.h + 7)],
+      footprint: KEYBOARD.w + 1,
+      outlines: e => [boxOutline(e.x, e.y, KEYBOARD.w, KEYBOARD.d, KEYBOARD.h + KEYBOARD.cap)],
       draw(g, e) {
-        block(g, 0, 0, {...KEYBOARD, color: 'base', r: 6});
-        KEYS.forEach((row, r) => row.forEach((number, c) => {
-          const typed = (e.typed ?? []).includes(number);
-          const kx = (c - 1) * 2, ky = r ? -.98 : .98;
-          block(g, kx, ky, {w: 1.65, d: 1.5, h: 7, z: KEYBOARD.h, r: 5, color: typed ? 'keyOn' : 'key', shadow: false});
-          // The digit is printed on the key's top face, so it lies flat on the grid with the key.
-          const cap = make('g', {transform: topMatrix(kx, ky, KEYBOARD.h + 7)}, g);
-          make('text', {x: 0, y: 5, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 850, fill: typed ? '#24521c' : '#6b7a74'}, cap).textContent = number;
-          // A pressed key is green and framed (a ring on its top face around the digit): the state reads without colour
-          // too (guide 5.3). A ring, not an underline: on a top face 'under' runs aslant and a bar reads as a digit.
-          if (typed) make('rect', {x: -9, y: -9.5, width: 18, height: 18, rx: 4, fill: 'none', stroke: '#24521c', 'stroke-width': 2, class: 'cg-mark'}, cap);
-        }));
-        pill(g, ...plus(P(-KEYBOARD.w / 2, -KEYBOARD.d / 2), -4, 24), '키보드');
+        block(g, 0, 0, {w: KEYBOARD.w, d: KEYBOARD.d, h: KEYBOARD.h, color: 'base', r: 7});
+        const across = KEYROWS[0].reduce((sum, [u]) => sum + u, 0) * KEYBOARD.key;
+        // From the back row to the front, and left to right, so a nearer key is drawn over a farther one.
+        KEYROWS.forEach((row, r) => {
+          const ky = (1.5 - r) * KEYBOARD.row;
+          let left = -across / 2;
+          for (const [u, number] of row) {
+            const kx = left + u * KEYBOARD.key / 2;
+            left += u * KEYBOARD.key;
+            const typed = number != null && (e.typed ?? []).includes(number);
+            block(g, kx, ky, {w: u * KEYBOARD.key - .2, d: KEYBOARD.row - .2, h: KEYBOARD.cap, z: KEYBOARD.h, r: 4, color: typed ? 'keyOn' : 'key', shadow: false});
+            if (number == null) continue;
+            // The digit is printed on the key's top face, so it lies flat on the grid with the key.
+            const cap = make('g', {transform: topMatrix(kx, ky, KEYBOARD.h + KEYBOARD.cap)}, g);
+            make('text', {x: 0, y: 5, 'text-anchor': 'middle', 'font-size': 14.5, 'font-weight': 850, fill: typed ? '#24521c' : '#6b7a74', 'data-answer': 'key'}, cap).textContent = number;
+            // A pressed key is green and framed (a ring on its top face around the digit): the state reads without colour
+            // too (guide 5.3). A ring, not an underline: on a top face 'under' runs aslant and a bar reads as a digit.
+            if (typed) make('rect', {x: -7.5, y: -7.6, width: 15, height: 15, rx: 3.5, fill: 'none', stroke: '#24521c', 'stroke-width': 1.8, class: 'cg-mark'}, cap);
+          }
+        });
+        // The name plate right of the middle of the front edge, below it, its corner clear of the edge.
+        pill(g, ...plus(P(-KEYBOARD.w * .12, -KEYBOARD.d / 2), -6, 20), '키보드', {align: 'right'});
       },
     },
 
@@ -554,51 +609,49 @@ Stage.objects = (() => {
     },
 
     // A sheet of paper standing right on the floor as a thin board along the grid's x axis, its writing on the front
-    // face (guide 5.2). It holds a title, a header row and rows: plain lines or a
-    // table (each row an array of cells, as many columns as the header). w: width in screen units (default 124);
-    // dx: where the board stands along x from its floor point (screen units; -w / 2 puts the point at the board's right
-    // end, w / 2 at its left end, so a line can leave from an end); name: its name under the foot, or beside it with
-    // nameSide: 'left' | 'right' (when a line comes in from below); cols: relative column widths ([3, 2]: the first
-    // column takes three fifths), equal when left out; edge: the first column flush left and the last flush right, this
-    // many screen units in from the board's sides (centred when left out); reveal: what shows only when a flowing value arrives — a row
-    // index for the whole row, or [row, column] for one cell; tab: a name given to the board itself, on a plate over the
-    // left end of its top edge (tabTone: a pill tone, teal by default).
+    // face (guide 5.2). It holds a title or plain lines (rows of words, centred, w wide: 124 by default), or a table:
+    // head and rows (each row an array of cells), drawn with each row standing as a column (header column on the
+    // left, see tableColumns), as wide as its words need or w if wider. dx: where the board stands along x from its
+    // floor point (screen units; -w / 2 puts the point at the board's right end, w / 2 at its left end, so a line can
+    // leave from an end); reveal: what shows only when a flowing value arrives — a row index for the whole row (a
+    // table's column), or [row, cell] for one cell. Its one name (guide 5.2; two stop with an error): tab, on a plate
+    // over the left end of its top edge (tabTone: a pill tone, teal by default; the place of a standing object's name,
+    // docs/stage-objects.md 2.1 T3), name, under the foot or beside it with nameSide: 'left' | 'right' (when a line
+    // comes in from below), or title, its first line.
     sheet: {
       footprint: 5,
-      outlines: e => sheetOutline(e, e.w ?? 124, sheetHeight(e), e.dx ?? 0),
+      outlines: e => { const {w, h} = sheetSize(e); return sheetOutline(e, w, h, e.dx ?? 0); },
       draw(g, e) {
-        const w = e.w ?? 124, h = sheetHeight(e), dx = e.dx ?? 0, half = w / 2;
+        oneName('sheet', e, ['title', 'tab', 'name']);
+        for (const gone of ['cols', 'edge']) if (e[gone] != null) throw new Error(`Stage.objects.sheet: no ${gone} any more. A table sizes its columns by their words; give w for a wider board.`);
+        const {w, h, columns, fields, spare} = sheetSize(e), dx = e.dx ?? 0, half = w / 2;
         const board = standingSheet(g, w, h, dx), {face, words} = board;
         let y = -h / 2;
         if (e.title) {
           faceText(board, words, 0, y + 20, e.title, 14, 800, INK);
           y += SHEET.title;
         }
-        const columns = e.head?.length ?? (Array.isArray(e.rows?.[0]) ? e.rows[0].length : 1);
-        const shares = e.cols?.length === columns ? e.cols : Array(columns).fill(1);
-        const total = shares.reduce((a, b) => a + b, 0);
-        const cellX = c => -half + w * (shares.slice(0, c).reduce((a, b) => a + b, 0) + shares[c] / 2) / total;
-        // edge: the first column starts and the last column ends this far in from the board's sides (the rest stay
-        // centred), so the words keep the same margin to both sides whatever their width.
-        const edged = e.edge != null && columns > 1;
-        const anchor = c => !edged ? 'middle' : c === 0 ? 'start' : c === columns - 1 ? 'end' : 'middle';
-        const cellU = c => anchor(c) === 'start' ? -half + e.edge : anchor(c) === 'end' ? half - e.edge : cellX(c);
         const reveal = e.reveal ?? [];
         const hidden = (i, c) => reveal.includes(i) || reveal.some(r => Array.isArray(r) && r[0] === i && r[1] === c);
-        if (e.head) {
-          make('rect', {x: -half + 3, y: y + 3, width: w - 6, height: SHEET.head - 4, rx: 3, fill: '#fbe5bd'}, face);
-          e.head.forEach((cell, c) => faceText(board, words, cellU(c), y + 19, cell, 13.5, 800, '#6d4a0c', anchor(c)));
-          y += SHEET.head;
-        }
-        (e.rows ?? []).forEach((row, i) => {
-          // Every other table row lies on a band across the whole face, centred on its words: a row's cells step down
-          // with the board, and the band ties them into one line.
-          if (i % 2 && Array.isArray(row)) make('rect', {x: -half, y: y + i * SHEET.row + 2, width: w, height: SHEET.row, fill: '#efe3cb', class: 'cg-band'}, face);
-          [].concat(row).forEach((cell, c) => {
-            const holder = hidden(i, c) ? Stage.result(words) : words;
-            faceText(board, holder, Array.isArray(row) ? cellU(c) : 0, y + 18 + i * SHEET.row, cell, 14.5, 750, INK, Array.isArray(row) ? anchor(c) : 'middle');
+        if (!isTable(e)) {
+          (e.rows ?? []).forEach((line, i) => faceText(board, hidden(i, 0) ? Stage.result(words) : words, 0, y + 18 + i * SHEET.row, line, 14.5, 750, INK));
+        } else {
+          const body = fields * SHEET.field;
+          // Under the words: the header column's fill, every other data column on a band (it ties a row of the data,
+          // one word over the other), and a rule between the rows of the table across the data.
+          let left = -half + SHEET.edge;
+          const placed = columns.map(c => { const width = c.width + spare, at = {...c, left, width}; left += width; return at; });
+          for (const c of placed) {
+            if (c.head) make('rect', {x: c.left, y: y + 3, width: c.width, height: body - 2, rx: 3, fill: '#fbe5bd'}, face);
+            else if (c.record % 2) make('rect', {x: c.left, y: y + 1, width: c.width, height: body + 2, fill: '#efe3cb', class: 'cg-band'}, face);
+          }
+          const data = placed.find(c => !c.head)?.left ?? -half;
+          for (let k = 1; k < fields; k++) make('rect', {x: data, y: y + 1.5 + k * SHEET.field - .6, width: half - data, height: 1.2, fill: '#dccbaa', class: 'cg-band'}, face);
+          for (const c of placed) c.cells.forEach((cell, k) => {
+            const holder = !c.head && hidden(c.record, k) ? Stage.result(words) : words;
+            faceText(board, holder, c.left + c.width / 2, y + 1.5 + k * SHEET.field + 18.5, cell, c.head ? 13.5 : 14.5, c.head ? 800 : 750, c.head ? '#6d4a0c' : INK);
           });
-        });
+        }
         if (e.tab) sheetTag(g, w, h, dx, e.tab, e.tabTone);
         if (e.name) sheetName(g, e, w, dx);
       },
@@ -607,12 +660,13 @@ Stage.objects = (() => {
     // A small card standing on the floor: one big value and a caption under it (a price tag, a rule, a count).
     // Same paper and edges as a sheet. w: width (default: the value's width with room, at least 96); dx, name and
     // nameSide as for a sheet; reveal: the value shows only when a flowing value arrives; tab, tabTone: a name given
-    // to the card itself, on a plate over the left end of its top edge, as for a sheet. The caption is name-plate
+    // to the card itself, on a plate over the left end of its top edge, as for a sheet (tab or name, not both). The caption is name-plate
     // size (13.5), so it stays 11.5px on the screen wherever the plates do.
     card: {
       footprint: 4,
       outlines: e => sheetOutline(e, cardWidth(e), 66, e.dx ?? 0),
       draw(g, e) {
+        oneName('card', e, ['tab', 'name']);
         const w = cardWidth(e), dx = e.dx ?? 0;
         const board = standingSheet(g, w, 66, dx);
         const holder = e.reveal ? Stage.result(board.words) : board.words;
@@ -702,32 +756,54 @@ Stage.objects = (() => {
       },
     },
 
-    // A tablet leaning on its stand, its screen facing the reader. name: its name pill right of the stand ('태블릿' by
-    // default; false for none); picture: what its screen shows ('star'); tag: a pill over it (its state: '답 없음',
-    // '와이파이 꺼짐', a response that came back), tagTone: the pill's tone (gray by default; green for a result);
-    // reveal: 'picture', 'tag' or both in a list show only when a flowing value arrives. Its outline is the stand and
-    // the panel, two boxes.
+    // A tablet: a thin slab standing upright (taller than wide, as a tablet is held), leaning back on a stand behind it,
+    // with an even round bezel, the camera dot at the top and a round button at the bottom (blind gate of 2026-12-02:
+    // a wide panel on a long foot read as a monitor or a sign). It has no neck and no foot, unlike the screen. name:
+    // its name pill right of its foot ('태블릿' by default; false for none); picture: what its screen shows ('star');
+    // tag: a pill over it (its state: '답 없음', '와이파이 꺼짐', a response that came back), tagTone: the pill's tone (gray
+    // by default; green for a result); reveal: 'picture', 'tag' or both in a list show only when a flowing value
+    // arrives. Its outline is the slab and the stand, two boxes.
     tablet: {
-      footprint: 5.6,
-      outlines: e => [boxOutline(e.x, e.y, TABLET.stand.w, TABLET.stand.d, TABLET.z), boxOutline(e.x, e.y, TABLET.w, TABLET.d, TABLET.h, TABLET.z)],
+      footprint: 5,
+      outlines: e => [boxOutline(e.x, e.y + TABLET.lean / 2, TABLET.w, TABLET.d + TABLET.lean, TABLET.h),
+        boxOutline(e.x + TABLET.w / 2 - .35, e.y + TABLET.leg / 2, .3, TABLET.leg, TABLET.h * .6)],
       draw(g, e) {
-        block(g, 0, 0, {w: TABLET.stand.w, d: TABLET.stand.d, h: TABLET.z, color: 'stand', r: 4});
-        block(g, 0, 0, {w: TABLET.w, d: TABLET.d, h: TABLET.h, z: TABLET.z, color: 'screen', r: 5, shadow: false});
-        const face = make('g', {transform: faceMatrix(0, -TABLET.d / 2, TABLET.z + TABLET.h / 2)}, g);
-        make('rect', {x: -31, y: -15, width: 62, height: 30, rx: 3, fill: 'url(#cg-glass)'}, face);
-        make('circle', {cx: 0, cy: -17.5, r: 1.3, fill: Stage.palette.stand[0][0]}, face);   // the camera dot on the bezel
-        if (e.picture) showPicture(waits(e, 'picture') ? Stage.result(face) : face, e.picture, 11);
+        const W = TABLET.w * 14, H = TABLET.h, lean = TABLET.lean / H;
+        // The slab's plane: u across (along x), v down it (it leans back lean units over its height), in screen units,
+        // (0, 0) at the middle of its foot. Its back is d behind.
+        const plane = (dy = 0) => { const [ox, oy] = P(0, dy, 0); return `matrix(1 .5 ${(-14 * lean).toFixed(3)} ${(1 + 7 * lean).toFixed(3)} ${ox.toFixed(1)} ${oy.toFixed(1)})`; };
+        make('ellipse', {cx: (14 * TABLET.leg / 2).toFixed(1), cy: (-7 * TABLET.leg / 2 + 3).toFixed(1), rx: W / 2 + 14, ry: 12, fill: '#3d5248', opacity: .2, filter: 'url(#cg-shadow)'}, g);
+        // The stand behind it: a wedge in a plane along y near its right side, from the slab's back down to the floor
+        // behind it, as a tablet stand or a folded case holds one.
+        const sx = TABLET.w / 2 - .35, top = .6;
+        const wedge = [P(sx, TABLET.d + TABLET.lean * top, H * top), P(sx, TABLET.leg, 0), P(sx, TABLET.d + .05, 0)];
+        make('polygon', {points: wedge.map(c => c.map(n => n.toFixed(1)).join(',')).join(' '), fill: 'url(#cg-holder-side)', stroke: INK, 'stroke-width': 1.6, 'stroke-linejoin': 'round', class: 'cg-solid'}, g);
+        // The slab: its edge (the back, stepped forward to the front so the sides read as a thin edge), then its front.
+        const slab = make('g', {class: 'cg-solid'}, g);
+        const body = {x: -W / 2, y: -H, width: W, height: H, rx: 8};
+        for (let k = 4; k >= 1; k--) make('rect', {...body, fill: 'url(#cg-stand-side)', stroke: INK, 'stroke-width': 1.8, transform: plane(TABLET.d * k / 4)}, slab);
+        const front = make('g', {transform: plane()}, slab);
+        make('rect', {...body, fill: 'url(#cg-screen-side)', stroke: INK, 'stroke-width': 1.8, class: 'cg-outline'}, front);
+        const face = make('g', {transform: plane(), class: 'cg-face'}, g);
+        const glass = {x: -W / 2 + 5, y: -H + 7.5, width: W - 10, height: H - 17};
+        make('rect', {...glass, rx: 3, fill: 'url(#cg-glass)', class: 'cg-face-area'}, face);
+        make('circle', {cx: 0, cy: -H + 3.8, r: 1.4, fill: Stage.palette.stand[0][0]}, face);   // the camera dot
+        make('circle', {cx: 0, cy: -4.8, r: 2.6, fill: 'none', stroke: Stage.palette.stand[0][0], 'stroke-width': 1.2}, face);   // the button
+        if (e.picture) {
+          const at = make('g', {transform: `translate(0 ${(glass.y + glass.height / 2).toFixed(1)})`}, waits(e, 'picture') ? Stage.result(face) : face);
+          showPicture(at, e.picture, 12);
+        }
         const name = e.name ?? '태블릿';
-        if (name) pill(g, ...plus(P(TABLET.w / 2, 1), 12, 4), name, {align: 'left'});
+        if (name) pill(g, ...plus(P(TABLET.w / 2, 0), 14, 9), name, {align: 'left'});
         if (e.tag) {
-          const [tx, ty] = P(0, 0, TABLET.z + TABLET.h);
+          const [tx, ty] = P(0, TABLET.lean, H);
           pill(waits(e, 'tag') ? Stage.result(g) : g, tx, ty - 34, e.tag, {tone: e.tagTone ?? 'gray'});
         }
       },
     },
 
     // A router: a flat box with two antennas at the back and three lights on its front. name: its name pill left of
-    // it ('공유기' by default; false for none). Its outline is the box and the two antennas.
+    // it ('라우터' by default, the name in docs/glossary.md; false for none). Its outline is the box and the two antennas.
     router: {
       footprint: 6.6,
       outlines: e => [boxOutline(e.x, e.y, ROUTER.w, ROUTER.d, ROUTER.h), ...[-1.7, 1.7].map(x => boxOutline(e.x + x, e.y + 1, .5, .5, ROUTER.antenna))],
@@ -736,26 +812,51 @@ Stage.objects = (() => {
         block(g, 0, 0, {w: ROUTER.w, d: ROUTER.d, h: ROUTER.h, color: 'router', r: 6});
         const front = make('g', {transform: faceMatrix(0, -ROUTER.d / 2, ROUTER.h / 2)}, g);
         [-14, 0, 14].forEach(u => make('circle', {cx: u, cy: 0, r: 3, fill: Stage.palette.lamp[0][1], stroke: INK, 'stroke-width': 1}, front));
-        const name = e.name ?? '공유기';
+        const name = e.name ?? '라우터';
         if (name) pill(g, ...plus(P(-ROUTER.w / 2, 0), -30, -10), name, {align: 'right'});
       },
     },
 
-    // A printer: a box with a printed page rising from its top. page: what is printed on the page ('star'; leave it out
-    // for no page); reveal: true shows the page only when a flowing value arrives; name: its name pill right of it
-    // ('프린터' by default; false for none). Its outline is the box and, with a page, the page.
+    // A printer: a box with a tray of blank paper leaning back from its top, a slot across its front with an output
+    // tray under it, and buttons and a small display on its top (blind gate of 2026-12-02: a slab with a page standing
+    // on it read as a tray holding a card, a scale or an inbox). page: what is printed on the page that comes out
+    // onto the output tray ('star'; leave it out for none); reveal: true shows the page only when a flowing value
+    // arrives; name: its name pill right of it ('프린터' by default; false for none). Its outline is the box, the paper
+    // tray and the output tray.
     printer: {
-      footprint: 6,
-      outlines: e => [boxOutline(e.x, e.y, PRINTER.w, PRINTER.d, PRINTER.h), ...(e.page ? [boxOutline(e.x, e.y + .6, 3.2, .3, PRINTER.page, PRINTER.h)] : [])],
+      footprint: 6.4,
+      outlines: e => [boxOutline(e.x, e.y, PRINTER.w, PRINTER.d, PRINTER.h),
+        boxOutline(e.x, e.y + PRINTER.d / 2 - .2, 3.8, 1.2, PRINTER.feed, PRINTER.h),
+        boxOutline(e.x, e.y - PRINTER.d / 2 - PRINTER.out / 2, 3.9, PRINTER.out, 14)],
       draw(g, e) {
-        block(g, 0, 0, {w: PRINTER.w, d: PRINTER.d, h: PRINTER.h, color: 'printer', r: 6});
+        const {w, d, h, feed, out} = PRINTER, poly = (points, attrs, holder = g) =>
+          make('polygon', {points: points.map(c => c.map(n => n.toFixed(1)).join(',')).join(' '), stroke: INK, 'stroke-width': 1.6, 'stroke-linejoin': 'round', ...attrs}, holder);
+        // The paper tray at the back: a dark support leaning back, and the blank paper standing in it.
+        const back = d / 2 - .75, lean = .95;
+        poly([P(-1.9, back, h), P(1.9, back, h), P(1.9, back + lean, h + feed), P(-1.9, back + lean, h + feed)], {fill: 'url(#cg-stand-side)', class: 'cg-solid'});
+        block(g, 0, 0, {w, d, h, color: 'printer', r: 6});
+        poly([P(-1.55, back - .12, h), P(1.55, back - .12, h), P(1.55, back - .12 + lean * .8, h + feed * .8), P(-1.55, back - .12 + lean * .8, h + feed * .8)], {fill: '#fffdf8', class: 'cg-solid'});
+        // On the top, toward the front right: a small display and two buttons, lying flat.
+        const panel = make('g', {class: 'cg-solid', transform: topMatrix(1.35, -1.05, h)}, g);
+        make('rect', {x: -14, y: -5, width: 15, height: 10, rx: 2, fill: Stage.GLASS[0], stroke: INK, 'stroke-width': 1.2}, panel);
+        make('circle', {cx: 8, cy: -2.5, r: 3, fill: Stage.palette.lamp[0][1], stroke: INK, 'stroke-width': 1.2}, panel);
+        make('circle', {cx: 8, cy: 6, r: 3, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.2}, panel);
+        // The slot across the front, where the printed paper comes out, and the output tray under it.
+        const front = make('g', {class: 'cg-solid', transform: faceMatrix(0, -d / 2, 13)}, g);
+        make('rect', {x: -27, y: -2.2, width: 54, height: 4.4, rx: 2.2, fill: '#2f3a36'}, front);
+        block(g, 0, -d / 2 - out / 2, {w: 3.9, d: out, h: 2.5, z: 5, color: 'printer', r: 3, shadow: false});
         if (e.page) {
+          // The printed page comes out of the slot and lies on the tray, sloping down to its front edge; the picture is
+          // on it, facing up.
           const holder = e.reveal ? Stage.result(g) : g;
-          block(holder, 0, .6, {w: 3.2, d: .3, h: PRINTER.page, z: PRINTER.h, color: 'paper', r: 2, shadow: false});
-          showPicture(make('g', {transform: faceMatrix(0, .45, PRINTER.h + PRINTER.page / 2)}, holder), e.page, 9);
+          const from = 13, to = 8, y0 = -d / 2, y1 = -d / 2 - out + .1;
+          poly([P(-1.5, y0, from), P(1.5, y0, from), P(1.5, y1, to), P(-1.5, y1, to)], {fill: '#fffdf8', 'stroke-width': 1.4, class: 'cg-solid'}, holder);
+          const [ox, oy] = P(0, (y0 + y1) / 2, (from + to) / 2), [vx, vy] = P(0, -1, -(from - to) / (y0 - y1));
+          const len = Math.hypot(vx, vy);
+          showPicture(make('g', {transform: `matrix(1 .5 ${(vx / len).toFixed(3)} ${(vy / len).toFixed(3)} ${ox.toFixed(1)} ${oy.toFixed(1)})`}, holder), e.page, 9.5);
         }
         const name = e.name ?? '프린터';
-        if (name) pill(g, ...plus(P(PRINTER.w / 2, 1), 12, 4), name, {align: 'left'});
+        if (name) pill(g, ...plus(P(w / 2, d / 2), 12, 0), name, {align: 'left'});
       },
     },
 

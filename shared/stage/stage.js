@@ -152,7 +152,8 @@ const Stage = (() => {
   }
 
   // ---- Lines ------------------------------------------------------------------------------------------------
-  // The path through floor points with rounded bends.
+  // The path through floor points with rounded bends. A point is [x, y] on the floor or [x, y, z] at height z (a
+  // height line between objects that stand at different heights, guide 3.1 층 쌓기): the bends round the same way.
   function smooth(points) {
     const screen = points.map(point => P(...point));
     let d = 'M' + fmt(screen[0]);
@@ -177,6 +178,7 @@ const Stage = (() => {
         fill: 'none', stroke: CUT, 'stroke-width': 3, 'stroke-linecap': 'round', class: 'cg-cut-mark'}, parent);
       return;
     }
+    if (points.some(point => point[2])) return raisedRoute(parent, points, {waiting});
     const [ex, ey] = points.at(-1), [lx, ly] = points.at(-2);
     const length = Math.hypot(ex - lx, ey - ly) || 1;
     const dir = [(ex - lx) / length, (ey - ly) / length], side = [-dir[1], dir[0]];
@@ -190,6 +192,37 @@ const Stage = (() => {
     const color = waiting ? '#a5b3ad' : INK;
     make('path', {d, fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-dasharray': waiting ? '5 5' : null, 'stroke-linecap': 'round'}, parent);
     make('path', {d: `M${fmt(P(ex, ey))} L${fmt(corner(1))} L${fmt(corner(-1))} Z`, fill: color, 'stroke-linejoin': 'round'}, parent);
+  }
+  // A height line (some point off the floor) with its filled arrowhead. Ending on a level stretch, the head lies flat
+  // at that height, as on the floor. Ending on an upright stretch (only z changes), it stands in the wall the line runs
+  // in: its base runs along the line's last level stretch (the x axis when the line has none), so it leans with that
+  // wall like a board's writing. Same size as the floor head: 12 long, 11 wide.
+  const RISE = 12;  // screen units: the upright head's length
+  function raisedRoute(parent, points, {waiting} = {}) {
+    const LONG = .75, HALF = .36;
+    const [ex, ey, ez = 0] = points.at(-1), [lx, ly, lz = 0] = points.at(-2);
+    const level = Math.hypot(ex - lx, ey - ly);
+    let corners, stop;
+    if (level > 1e-6) {
+      const dir = [(ex - lx) / level, (ey - ly) / level], side = [-dir[1], dir[0]];
+      const back = [ex - dir[0] * LONG, ey - dir[1] * LONG];
+      corners = [1, -1].map(sign => P(back[0] + side[0] * HALF * sign, back[1] + side[1] * HALF * sign, ez));
+      stop = P(ex - dir[0] * LONG * .6, ey - dir[1] * LONG * .6, ez);
+    } else {
+      const up = Math.sign(ez - lz) || 1;
+      let across = [1, 0];
+      for (let i = points.length - 1; i > 0; i--) {
+        const dx = points[i][0] - points[i - 1][0], dy = points[i][1] - points[i - 1][1], run = Math.hypot(dx, dy);
+        if (run > 1e-6) { across = [dx / run, dy / run]; break; }
+      }
+      corners = [1, -1].map(sign => P(ex + across[0] * HALF * sign, ey + across[1] * HALF * sign, ez - up * RISE));
+      stop = P(ex, ey, ez - up * RISE * .6);
+    }
+    let d = smooth(points);
+    d = d.slice(0, d.lastIndexOf(' L')) + ' L' + fmt(stop);
+    const color = waiting ? '#a5b3ad' : INK;
+    make('path', {d, fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-dasharray': waiting ? '5 5' : null, 'stroke-linecap': 'round'}, parent);
+    make('path', {d: `M${fmt(P(ex, ey, ez))} L${fmt(corners[0])} L${fmt(corners[1])} Z`, fill: color, 'stroke-linejoin': 'round'}, parent);
   }
   const CUT = '#c2412d';
   // How far a cut line's words keep from the line's middle: more than the ✕ reaches (6 each way and its stroke).
@@ -233,15 +266,17 @@ const Stage = (() => {
       pill(g, mx + nx, my + ny, spec.label, {tone: 'paper'});
       left = mx + nx - width / 2;
     }
-    if (order) {
-      // The number sits on the line halfway, just before its words when it has some.
-      const cx = spec.label ? left - 14.5 : mx, cy = my + ny;
-      const badge = make('g', {class: 'cg-order'}, g);
-      make('circle', {cx, cy: cy + 1.5, r: 10.5, fill: INK}, badge);
-      make('circle', {cx, cy, r: 10.5, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.2, class: 'cg-pill-box'}, badge);
-      make('text', {x: cx, y: cy + 4.7, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 800, fill: INK}, badge).textContent = order;
-    }
+    // The number sits on the line halfway, just before its words when it has some.
+    if (order) orderMark(g, spec.label ? left - 14.5 : mx, my + ny, order);
     return g;
+  }
+  // An order number (1, 2, 3): the one mark for 'which comes first' in every figure, on a line or in a plot.
+  function orderMark(parent, cx, cy, n) {
+    const badge = make('g', {class: 'cg-order'}, parent);
+    make('circle', {cx, cy: cy + 1.5, r: 10.5, fill: INK}, badge);
+    make('circle', {cx, cy, r: 10.5, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.2, class: 'cg-pill-box'}, badge);
+    make('text', {x: cx, y: cy + 4.7, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 800, fill: INK}, badge).textContent = n;
+    return badge;
   }
   // The order number of each moving line, when the order does not show by itself (guide 5.4). A step whose moving
   // lines form chains (every later hop starts where an earlier hop arrived: keyboard → computer → screen) reads in
@@ -275,6 +310,38 @@ const Stage = (() => {
     t += GAP;
     return toFloor([a[0] + dir[0] * t, a[1] + dir[1] * t]);
   }
+  // The same walk for a height line: from an object's point [x, y, z] toward the next point [x, y, z], on the screen,
+  // until clear of the outlines and then the gap. The answer is the point that far along the line in space.
+  function leaveAt(from, to, outlines) {
+    const a = P(...from), b = P(...to);
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const at = t => [a[0] + (b[0] - a[0]) * t / length, a[1] + (b[1] - a[1]) * t / length];
+    let t = 0;
+    while (t < length && outlines.some(outline => inside(at(t), outline))) t += 1;
+    t += GAP;
+    return from.map((value, i) => value + (to[i] - value) * t / length);
+  }
+  // Via points for a height line between two objects that stand one above the other (a stack of layers): out of the
+  // first object's side, up or down beside it, and back into the second. side: '+x' (the lower-right face, the default),
+  // '-y' (the lower-left face), '-x' or '+y' (faces turned away from the reader: their lines pass behind); out: how far
+  // from the objects' floor point the upright stretch stands, in floor units. Use it as a line's via:
+  //   {from: 'app', to: 'os', via: Stage.vertical('+x', 8), carry: {...}}
+  // When the two objects do not share a floor point, the line goes out beside the first, up or down there, and then
+  // level to beside the second: keep that last stretch on one floor axis.
+  function vertical(side = '+x', out = 8) {
+    const unit = {'+x': [1, 0], '-x': [-1, 0], '+y': [0, 1], '-y': [0, -1]}[side];
+    if (!unit) throw new Error(`Stage.vertical: no side "${side}". Use '+x', '-x', '+y' or '-y'.`);
+    return (a, b) => {
+      const ax = a.x + unit[0] * out, ay = a.y + unit[1] * out, bx = b.x + unit[0] * out, by = b.y + unit[1] * out;
+      const points = [[ax, ay, a.level], [ax, ay, b.level]];
+      if (Math.hypot(bx - ax, by - ay) > 1e-6) points.push([bx, by, b.level]);
+      return points;
+    };
+  }
+  // The floor point under a place on the screen (X right, Y down, screen units from the scene's origin): for objects
+  // placed by the screen rather than the grid (a tree's nodes: the same depth on the same row, docs/stage-objects.md
+  // 2.1 T5). Spread it into a scene entry: {type: 'node', ...Stage.place(-98, 49), name: '사진'}.
+  const place = (X, Y) => { const [x, y] = toFloor([X, Y]); return {x, y}; };
 
   // ---- Motion -----------------------------------------------------------------------------------------------
   // Leaving objects fade and rise, staying objects move, new objects drop in one after another, new lines draw in
@@ -303,7 +370,15 @@ const Stage = (() => {
     let viewHeight = viewport.viewBox.baseVal.height || 280;
     const stage = {ents: new Map(), links: new Map(), anim: null, holder: null, layers: null, camera: null, scene: null, index: null};
     const type = e => types[e.type] ?? (() => { throw new Error(`Stage: no type "${e.type}". Add it to the types given to Stage.create.`); })();
-    const outlines = e => type(e).outlines?.(e) ?? [];
+    // An object may stand at a height z (screen units, like block's z): on a layer of a stack. Its type draws it and
+    // gives its outline on the floor as always; the stage lifts both.
+    const outlines = e => {
+      const shapes = type(e).outlines?.(e) ?? [];
+      return e.z ? shapes.map(shape => shape.map(([X, Y]) => [X, Y - e.z])) : shapes;
+    };
+    // The height where an object's lines meet it: its z, and the height on it that its type gives (lineZ: the middle of
+    // a layer plate's side), 0 for objects on the floor.
+    const level = e => (e.z ?? 0) + (type(e).lineZ?.(e) ?? 0);
     const wantsMotion = () => {
       const toggle = document.querySelector('.lesson-play');
       return toggle ? toggle.getAttribute('aria-pressed') === 'true' : !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -316,10 +391,11 @@ const Stage = (() => {
     // ---- Objects ----
     // An object is drawn once at the floor origin and moved by a transform: the projection is linear, so moving
     // it on the floor is moving its drawing on the screen. It is drawn again only when what it shows changes.
-    const signature = ({x, y, opacity, lift, ...rest}) => JSON.stringify(rest);
+    const signature = ({x, y, z, opacity, lift, ...rest}) => JSON.stringify(rest);
     const drawBody = (g, e) => type(e).draw(g, e);
-    // Back to front on the floor: larger x - y is nearer the reader. Overlay types (labels) go on top.
-    const depth = e => type(e).overlay ? 1e4 : (e.x - e.y) * 10 + (type(e).layer ?? 0);
+    // Back to front on the floor: larger x - y is nearer the reader; of objects stacked on one floor point, the higher
+    // one is in front. Overlay types (labels) go on top.
+    const depth = e => type(e).overlay ? 1e4 : (e.x - e.y) * 10 + (type(e).layer ?? 0) + (e.z ?? 0) / 1000;
     function layers() {
       // The lesson frame empties the figure before every draw; the stage keeps its scene and puts it back, so the
       // objects of the previous step are still there to move from.
@@ -346,8 +422,8 @@ const Stage = (() => {
         drawBody(entity.body, entity.cur);
         entity.sig = sig;
       }
-      const {x, y, opacity = 1, lift = 0} = entity.cur;
-      const [X, Y] = P(x, y);
+      const {x, y, z = 0, opacity = 1, lift = 0} = entity.cur;
+      const [X, Y] = P(x, y, z);
       entity.el.setAttribute('transform', `translate(${X.toFixed(2)} ${(Y - lift).toFixed(2)})`);
       entity.el.setAttribute('opacity', opacity.toFixed(3));
     }
@@ -368,9 +444,17 @@ const Stage = (() => {
     // ---- Lines ----
     // The floor points of a line, from where its two objects stand now: it leaves the first and arrives at the
     // second with the same gap, and bends at the points `via` gives (fixed points, or a function of both objects).
+    // A height line: an end stands off the floor (z, or a type's lineZ) or a via point is [x, y, z]. A via function
+    // gets both objects with `level`, the height where their lines meet them (Stage.vertical uses it). Via points
+    // without a z are on the floor. Lines on the floor keep the floor points they always had.
     function linePoints(spec, ents) {
       const a = ents[spec.from], b = ents[spec.to];
-      const via = typeof spec.via === 'function' ? spec.via(a, b) : spec.via ?? [];
+      const la = level(a), lb = level(b);
+      const via = typeof spec.via === 'function' ? spec.via({...a, level: la}, {...b, level: lb}) : spec.via ?? [];
+      if (la || lb || via.some(point => point[2])) {
+        const points = via.map(([x, y, z = 0]) => [x, y, z]), A = [a.x, a.y, la], B = [b.x, b.y, lb];
+        return [leaveAt(A, points[0] ?? B, outlines(a)), ...points, leaveAt(B, points.at(-1) ?? A, outlines(b))];
+      }
       const first = via[0] ?? [b.x, b.y], last = via.at(-1) ?? [a.x, a.y];
       return [leave([a.x, a.y], first, outlines(a)), ...via, leave([b.x, b.y], last, outlines(b))];
     }
@@ -383,6 +467,9 @@ const Stage = (() => {
       link.el.dataset.from = link.spec.from;
       link.el.dataset.to = link.spec.to;
       link.el.dataset.phase = link.spec.phase ?? 0;
+      // A height line says so, for the checks: its upright stretches run along z, not across the floor.
+      if (link.points.some(point => point[2])) link.el.dataset.height = 'true';
+      else delete link.el.dataset.height;
       const [line, head] = link.el.children;
       // Drawing in: the line grows from its start; the arrowhead appears once it is nearly there.
       if (link.draw < 1) {
@@ -406,8 +493,8 @@ const Stage = (() => {
       const footprint = type(entity.cur).footprint;
       const size = typeof footprint === 'function' ? footprint(entity.cur) : footprint;
       if (!size) return;
-      const {x, y} = entity.cur, h = size / 2;
-      const points = [P(x - h, y + h), P(x + h, y + h), P(x + h, y - h), P(x - h, y - h)].map(p => p.map(n => n.toFixed(1)).join(',')).join(' ');
+      const {x, y, z = 0} = entity.cur, h = size / 2;
+      const points = [P(x - h, y + h, z), P(x + h, y + h, z), P(x + h, y - h, z), P(x - h, y - h, z)].map(p => p.map(n => n.toFixed(1)).join(',')).join(' ');
       const spot = make('polygon', {points, class: 'cg-spot'}, stage.layers.spots);
       setTimeout(() => spot.remove(), 1600);
     }
@@ -419,7 +506,7 @@ const Stage = (() => {
     function measure(scene, parts) {
       const probe = make('g', {opacity: 0}, stage.holder);
       for (const e of Object.values(scene.ents)) {
-        const [ex, ey] = P(e.x, e.y);
+        const [ex, ey] = P(e.x, e.y, e.z ?? 0);
         const holder = make('g', {transform: `translate(${ex.toFixed(2)} ${ey.toFixed(2)})`}, probe);
         drawBody(holder, e);
         if (parts) { const b = holder.getBBox(); if (b.width || b.height) parts.push({x: b.x + ex, y: b.y + ey, width: b.width, height: b.height}); }
@@ -614,7 +701,7 @@ const Stage = (() => {
       const camera = keepClear(cameraFor(box, scale, instant ? null : stage.camera), box, parts, scene);
       const now = performance.now();
       const target = scene.ents;
-      const differs = (a, b) => signature(a) !== signature(b) || Math.abs(a.x - b.x) > 1e-6 || Math.abs(a.y - b.y) > 1e-6;
+      const differs = (a, b) => signature(a) !== signature(b) || Math.abs(a.x - b.x) > 1e-6 || Math.abs(a.y - b.y) > 1e-6 || Math.abs((a.z ?? 0) - (b.z ?? 0)) > 1e-6;
       const leaving = [...stage.ents.keys()].filter(key => !target[key]);
       const moving = Object.keys(target).filter(key => stage.ents.has(key) && differs(stage.ents.get(key).cur, target[key]));
       const entering = Object.keys(target).filter(key => !stage.ents.has(key)).sort((a, b) => depth(target[a]) - depth(target[b]));
@@ -719,7 +806,7 @@ const Stage = (() => {
         const t = clamp01(raw), e = tween.ease(t);
         // Before halfway it still shows what it showed; after, the new content. Numbers move all the way.
         const state = tween.remove || t >= .5 ? {...tween.to} : {...tween.from};
-        for (const name of ['x', 'y', 'opacity', 'lift']) {
+        for (const name of ['x', 'y', 'z', 'opacity', 'lift']) {
           const a = tween.from[name] ?? 0, b = tween.to[name] ?? 0;
           state[name] = lerp(a, b, name === 'lift' && tween.liftEase ? tween.liftEase(t) : e);
         }
@@ -846,6 +933,7 @@ const Stage = (() => {
     return {draw, replay, get index() { return stage.index; }};
   }
 
-  const Stage = {create, make, P, plus, block, boxOutline, faceMatrix, topMatrix, icon, pill, result, palette, tones, say, textWidth, INK, GAP, TIME, page: null};
+  const Stage = {create, make, P, plus, block, boxOutline, faceMatrix, topMatrix, icon, pill, orderMark, result, palette, tones, say, textWidth,
+    vertical, place, INK, GAP, TIME, page: null};
   return Stage;
 })();

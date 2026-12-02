@@ -64,6 +64,9 @@ const Stage = (() => {
     purple: [['#f2eaf9', '#e6dbf4'], ['#d9cbef', '#cbbae6']],
     orange: [['#fee6cc', '#fcd4ad'], ['#f9c697', '#f3b47f']],
   };
+  // A screen's glass (monitor, tablet): near black, no tint, as a switched-on monitor looks. A green glass read as a
+  // blackboard in the blind gate of 2026-12-02.
+  const GLASS = ['#2c3135', '#15181b'];
   function defs(root) {
     if (root.querySelector('#cg-defs')) return;
     const holder = make('defs', {id: 'cg-defs'});
@@ -76,8 +79,8 @@ const Stage = (() => {
       }
     }
     const glass = make('linearGradient', {id: 'cg-glass', x1: 0, y1: 0, x2: 1, y2: 1}, holder);
-    make('stop', {offset: 0, 'stop-color': '#264a40'}, glass);
-    make('stop', {offset: 1, 'stop-color': '#16302a'}, glass);
+    make('stop', {offset: 0, 'stop-color': GLASS[0]}, glass);
+    make('stop', {offset: 1, 'stop-color': GLASS[1]}, glass);
     const shadow = make('filter', {id: 'cg-shadow', x: '-30%', y: '-30%', width: '160%', height: '160%'}, holder);
     make('feGaussianBlur', {stdDeviation: 5.5}, shadow);
     // The floor grid is strongest in the middle of the panel and fades out towards its edges.
@@ -321,16 +324,59 @@ const Stage = (() => {
     t += GAP;
     return from.map((value, i) => value + (to[i] - value) * t / length);
   }
+  // A height line at an object whose type gives its solid (a layer plate, solid(e) → {w, d, h}): the line leaves the
+  // box in space where it crosses the face, then the gap along the line on the screen. So it starts at the middle of
+  // the side it leaves. The walk on the screen ends under the plate's lower edge instead (the side runs down to the
+  // right as the line does), in the gap between two layers, and a line there was read as leaving the gap
+  // (blind gate, 2026-12-02).
+  // The point the gap away from `from` toward `to`, measured on the screen: where a line starts at a point it meets.
+  function beyond(from, to) {
+    const a = P(...from), b = P(...to), k = GAP / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1);
+    return from.map((value, i) => value + (to[i] - value) * k);
+  }
+  function leaveSolid(from, to, [x0, x1, y0, y1, z0, z1]) {
+    const d = to.map((value, i) => value - from[i]);
+    const s = Math.min(...[[x0, x1], [y0, y1], [z0, z1]].map(([lo, hi], i) =>
+      d[i] > 1e-9 ? (hi - from[i]) / d[i] : d[i] < -1e-9 ? (lo - from[i]) / d[i] : Infinity));
+    const a = P(...from), b = P(...to), length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const k = Math.min(isFinite(s) ? s : 0, 1) + GAP / length;
+    return from.map((value, i) => value + d[i] * k);
+  }
   // Via points for a height line between two objects that stand one above the other (a stack of layers): out of the
-  // first object's side, up or down beside it, and back into the second. side: '+x' (the lower-right face, the default),
-  // '-y' (the lower-left face), '-x' or '+y' (faces turned away from the reader: their lines pass behind); out: how far
-  // from the objects' floor point the upright stretch stands, in floor units. Use it as a line's via:
-  //   {from: 'app', to: 'os', via: Stage.vertical('+x', 8), carry: {...}}
-  // When the two objects do not share a floor point, the line goes out beside the first, up or down there, and then
-  // level to beside the second: keep that last stretch on one floor axis.
-  function vertical(side = '+x', out = 8) {
+  // first object, up or down beside it, and back into the second. Use it as a line's via:
+  //   {from: 'app', to: 'os', via: Stage.vertical('left'), carry: {...}}
+  //
+  // side 'left' (the default) or 'right': level on the screen. The line leaves the first object's left (right) corner
+  // edge, the outermost edge of its outline, which is always in view, at a height in its thickness (leave, 0 its
+  // bottom to 1 its top, .5 by default), runs level to the left (right) along the floor's diagonal, which is level on
+  // the screen, goes straight up or down, and comes back level to the second object's same corner (at enter). Its last
+  // stretch is level, so its arrowhead points level at the layer it reaches. out: how far out the upright stretch
+  // stands, in floor units along the diagonal (28 screen units each; 2 by default). Two lines at one corner (one in,
+  // one out) keep apart by entering high and leaving low: {enter: .82} on the first, {leave: .18} on the second.
+  // side '+x', '-y' (the faces turned to the reader), '-x', '+y' (turned away: their lines pass behind): along the
+  // floor axes, out of that side face, up or down, and back into the second object's same face; out: how far from the
+  // objects' floor point the upright stretch stands, in floor units (8 by default). On the screen it leaves going
+  // down-right or down-left and its last stretch climbs back up to the layer: in a stack that read as a flow going
+  // up, with its start hidden under the plate (blind gate, 2026-12-02), so stacks use 'left' and 'right'. When the
+  // two objects do not share a floor point, the line goes out beside the first, up or down there, and then level to
+  // beside the second: keep that last stretch on one floor axis (on the diagonal for 'left' and 'right').
+  function vertical(side = 'left', out, {leave = .5, enter = .5} = {}) {
+    const k = {left: -1, right: 1}[side];
+    if (k) return (a, b) => {
+      const reach = out ?? 2;
+      const corner = e => e.solid ? [e.x + k * e.solid.w / 2, e.y + k * e.solid.d / 2] : [e.x, e.y];
+      const height = (e, share) => e.solid ? (e.z ?? 0) + e.solid.h * share : e.level;
+      const [ax, ay] = corner(a), [bx, by] = corner(b), za = height(a, leave), zb = height(b, enter);
+      const oa = [ax + k * reach, ay + k * reach], ob = [bx + k * reach, by + k * reach];
+      const points = a.solid ? [[ax, ay, za]] : [];
+      points.push([...oa, za], [...oa, zb]);
+      if (Math.hypot(ob[0] - oa[0], ob[1] - oa[1]) > 1e-6) points.push([...ob, zb]);
+      if (b.solid) points.push([bx, by, zb]);
+      return points;
+    };
     const unit = {'+x': [1, 0], '-x': [-1, 0], '+y': [0, 1], '-y': [0, -1]}[side];
-    if (!unit) throw new Error(`Stage.vertical: no side "${side}". Use '+x', '-x', '+y' or '-y'.`);
+    if (!unit) throw new Error(`Stage.vertical: no side "${side}". Use 'left', 'right', '+x', '-x', '+y' or '-y'.`);
+    out ??= 8;
     return (a, b) => {
       const ax = a.x + unit[0] * out, ay = a.y + unit[1] * out, bx = b.x + unit[0] * out, by = b.y + unit[1] * out;
       const points = [[ax, ay, a.level], [ax, ay, b.level]];
@@ -449,11 +495,20 @@ const Stage = (() => {
     // without a z are on the floor. Lines on the floor keep the floor points they always had.
     function linePoints(spec, ents) {
       const a = ents[spec.from], b = ents[spec.to];
-      const la = level(a), lb = level(b);
-      const via = typeof spec.via === 'function' ? spec.via({...a, level: la}, {...b, level: lb}) : spec.via ?? [];
+      const la = level(a), lb = level(b), sa = type(a).solid?.(a) ?? null, sb = type(b).solid?.(b) ?? null;
+      const via = typeof spec.via === 'function' ? spec.via({...a, level: la, solid: sa}, {...b, level: lb, solid: sb}) : spec.via ?? [];
       if (la || lb || via.some(point => point[2])) {
         const points = via.map(([x, y, z = 0]) => [x, y, z]), A = [a.x, a.y, la], B = [b.x, b.y, lb];
-        return [leaveAt(A, points[0] ?? B, outlines(a)), ...points, leaveAt(B, points.at(-1) ?? A, outlines(b))];
+        const boxOf = (e, s) => s && [e.x - s.w / 2, e.x + s.w / 2, e.y - s.d / 2, e.y + s.d / 2, e.z ?? 0, (e.z ?? 0) + s.h];
+        const ba = boxOf(a, sa), bb = boxOf(b, sb);
+        const end = (e, box, at, toward) => box ? leaveSolid(at, toward, box) : leaveAt(at, toward, outlines(e));
+        // A first (last) via point on the object's solid is where the line meets it (Stage.vertical's corner): the
+        // line starts (ends) the gap away from it, toward the next point.
+        const on = (p, box) => box && p.every((v, i) => v >= box[2 * i] - 1e-6 && v <= box[2 * i + 1] + 1e-6);
+        const from = points.length && on(points[0], ba) ? points.shift() : null;
+        const to = points.length && on(points.at(-1), bb) ? points.pop() : null;
+        const first = points[0] ?? to ?? B, last = points.at(-1) ?? from ?? A;
+        return [from ? beyond(from, first) : end(a, ba, A, first), ...points, to ? beyond(to, last) : end(b, bb, B, last)];
       }
       const first = via[0] ?? [b.x, b.y], last = via.at(-1) ?? [a.x, a.y];
       return [leave([a.x, a.y], first, outlines(a)), ...via, leave([b.x, b.y], last, outlines(b))];
@@ -934,6 +989,6 @@ const Stage = (() => {
   }
 
   const Stage = {create, make, P, plus, block, boxOutline, faceMatrix, topMatrix, icon, pill, orderMark, result, palette, tones, say, textWidth,
-    vertical, place, INK, GAP, TIME, page: null};
+    vertical, place, INK, GLASS, GAP, TIME, page: null};
   return Stage;
 })();

@@ -10,7 +10,7 @@ Stage.objects = (() => {
   // Where cell i of a switch row of n cells stands along y, in floor units from the row's middle: 2.3 apart, with a
   // small gap between groups of four counted from the right (the 1 end), as bytes are written ('0000 1001').
   const switchSlot = (i, n = 8) => (i - (n - 1) / 2) * 2.3 + ((Math.ceil(n / 4) - 1) / 2 - Math.floor((n - 1 - i) / 4)) * .5;
-  const LAYER_STEP = 80;
+  const LAYER_STEP = 126;
   // Sizes in floor units (heights in screen units), for lessons that place labels beside these objects.
   // switches: the board (w, h), a switch on it (key: x across the board, w, d, h), where the place values are printed
   // across the board (print), slot(i, n) as above and length(n), the board's length along y (from the first switch's
@@ -22,15 +22,19 @@ Stage.objects = (() => {
     tablet: {stand: {w: 4.2, d: 2.2}, w: 5.2, d: .45, h: 40, z: 5},
     router: {w: 5, d: 3.4, h: 15, antenna: 41},
     printer: {w: 4.8, d: 3.6, h: 18, page: 26},
-    // layer: a plate (w along x, d along y, h tall); step: the height from one layer of a stack to the next, so a line
-    // leaving a layer's side starts clear of the layer under it (30 px at the side's middle); z(i): the height of the
-    // i-th layer from the bottom.
-    layer: {w: 8, d: 5, h: 14, step: LAYER_STEP, z: i => i * LAYER_STEP},
-    // node: a disc of radius r floor units (42 by 21 on the screen) and h tall.
-    node: {r: 1.06, h: 9},
-    // A screen turned to face the reader: its glass (w, h, screen units), the frame round it, the neck under it and its
-    // base (half its width, half its depth, its height), all in screen units.
-    facing: {w: 340, h: 190, bezel: 9, rim: 6, neck: 26, base: {half: 32, depth: 13, h: 6}}};
+    // layer: a plate (w along x, d along y, h tall); step: the height from one layer of a stack to the next; z(i): the
+    // height of the i-th layer from the bottom. On the screen a plate's top reaches 14 d (70) above its back corner, so
+    // two stacked plates stand step - h - 70 = 32 apart (29 across their slanted edges): about 25 px in a stack of three
+    // at a lesson's size (656 by 404), over the 20 px every two objects keep (check-measure gap_min). h holds two lines
+    // at one corner 15 apart, 14 px on the screen, over the 12 px two line ends keep (Stage.vertical: enter .82,
+    // leave .18).
+    layer: {w: 8, d: 5, h: 24, step: LAYER_STEP, z: i => i * LAYER_STEP},
+    // node: a disc of radius r floor units (42 by 21 on the screen), as low as a coin (h), so it reads as the circle of
+    // a textbook graph and not as a cylinder (a database, a disk).
+    node: {r: 1.06, h: 3},
+    // A screen turned to face the reader: its glass (w, h), the frame round it, the height of the neck under it, and its
+    // foot (half its depth, its height, the neck's width), all in screen units. The foot's width follows the frame's.
+    facing: {w: 340, h: 190, bezel: 9, rim: 6, neck: 26, foot: {depth: 11, h: 5, neck: 10}}};
 
   // Person colours (block faces, like Stage.palette). Registered here, before any figure is drawn, as palette
   // 'person-<key>'. The Korean name is for a lesson that labels the colours.
@@ -183,7 +187,8 @@ Stage.objects = (() => {
   // on the glass of a screen turned to the reader, so axes and curves do not lean. Everything is in screen units on the
   // glass; every word is name-plate size (13.5), so it keeps 11.5px on the screen wherever the plates do.
   const FACING = size.facing;
-  const GLASS = {ink: '#dbe7e2', zero: '#7f9c91', title: '#f4f1ea'};
+  // Words and lines on the glass (Stage.GLASS, near black): light grey, the zero line a dimmer grey.
+  const ON_GLASS = {ink: '#e2e6e9', zero: '#8a9399', title: '#f4f1ea'};
   // Series look different in shape and colour (and in grey): the first a solid line with round marks, the second a
   // dashed line with square marks, the third a dotted line with diamond marks. tone: the colour of a series' marks
   // and line, from the site's tones (guide 5.3) or 'sky', a colour with no meaning kept for telling series apart.
@@ -248,7 +253,7 @@ Stage.objects = (() => {
     else make('circle', {cx: X.toFixed(1), cy: Y.toFixed(1), r: half.toFixed(1), ...style}, g);
     if (words) make('text', {x: X.toFixed(1), y: (Y + 4.7).toFixed(1), 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 800, fill: ink}, g).textContent = words;
   }
-  const words = (g, x, y, text, {anchor = 'middle', weight = 700, fill = GLASS.ink} = {}) =>
+  const words = (g, x, y, text, {anchor = 'middle', weight = 700, fill = ON_GLASS.ink} = {}) =>
     (make('text', {x: x.toFixed(1), y: y.toFixed(1), 'text-anchor': anchor, 'font-size': 13.5, 'font-weight': weight, fill}, g).textContent = text);
 
   // The plot on the glass (gx, gy, gw, gh). spec: {title, titleTone, x, y, series, gaps, reveal} (see the screen).
@@ -264,8 +269,9 @@ Stage.objects = (() => {
     [...xWords, ...yWords].forEach(t => t != null && plain(t, 'tick'));
     const gaps = spec.gaps ?? [];
     // Rows from the top: the title and the series' names, the y axis's name; from the bottom: the x ticks' words, and
-    // a row for the gaps along x only when their words would meet a tick's words. Columns: the y ticks' words on the
-    // left, the x axis's name on the right.
+    // under them a row for the gaps along x (never the ticks' row: words there read as a place on the axis, as
+    // '0.001초' did in the blind gate of 2026-12-02). Columns: the y ticks' words on the left, the x axis's name on the
+    // right.
     let top = gy + PAD;
     const head = spec.title || named.length;
     if (head) top += ROW;
@@ -279,28 +285,22 @@ Stage.objects = (() => {
     const [x0, x1] = bars.length ? [x.min - step / 2, x.max + step / 2] : [x.min, x.max];
     const X = v => left + 6 + (v - x0) / ((x1 - x0) || 1) * (right - left - 12);
     const labelled = xWords.some(t => t != null);
-    const spans = xTicks.map((v, i) => xWords[i] == null ? null : [X(v) - Stage.textWidth(xWords[i], 13.5, 700) / 2, X(v) + Stage.textWidth(xWords[i], 13.5, 700) / 2]).filter(Boolean);
-    const gapRow = gaps.some(gap => {
-      if ((gap.axis ?? 'x') !== 'x') return false;
-      if (!labelled) return true;
-      const mid = (X(gap.from) + X(gap.to)) / 2, half = Stage.textWidth(gap.text ?? '', 13.5, 800) / 2;
-      return spans.some(([a, b]) => mid - half < b + 8 && mid + half > a - 8);
-    });
+    const gapRow = gaps.some(gap => (gap.axis ?? 'x') === 'x');
     let bottom = gy + gh - PAD;
-    if (gapRow) bottom -= 24;
+    if (gapRow) bottom -= 34;
     if (labelled) bottom -= 21;
     const plotTop = top + 8;
     const Y = v => bottom - (v - y.min) / ((y.max - y.min) || 1) * (bottom - plotTop);
     const g = make('g', {class: 'cg-solid cg-plot'}, face);
     // Axes, the zero line, ticks and their words.
-    make('path', {d: `M${left} ${plotTop}V${bottom}H${right}`, fill: 'none', stroke: GLASS.ink, 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, g);
-    if (y.min < 0 && y.max > 0 && y.zero !== false) make('path', {d: `M${left} ${Y(0).toFixed(1)}H${right}`, fill: 'none', stroke: GLASS.zero, 'stroke-width': 1.2, 'stroke-dasharray': '4 4'}, g);
+    make('path', {d: `M${left} ${plotTop}V${bottom}H${right}`, fill: 'none', stroke: ON_GLASS.ink, 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, g);
+    if (y.min < 0 && y.max > 0 && y.zero !== false) make('path', {d: `M${left} ${Y(0).toFixed(1)}H${right}`, fill: 'none', stroke: ON_GLASS.zero, 'stroke-width': 1.2, 'stroke-dasharray': '4 4'}, g);
     yTicks.forEach((v, i) => {
-      make('path', {d: `M${left - 5} ${Y(v).toFixed(1)}H${left}`, fill: 'none', stroke: GLASS.ink, 'stroke-width': 1.4}, g);
+      make('path', {d: `M${left - 5} ${Y(v).toFixed(1)}H${left}`, fill: 'none', stroke: ON_GLASS.ink, 'stroke-width': 1.4}, g);
       if (yWords[i] != null) words(g, left - 8, Y(v) + 4.7, yWords[i], {anchor: 'end'});
     });
     xTicks.forEach((v, i) => {
-      make('path', {d: `M${X(v).toFixed(1)} ${bottom}V${bottom + 5}`, fill: 'none', stroke: GLASS.ink, 'stroke-width': 1.4}, g);
+      make('path', {d: `M${X(v).toFixed(1)} ${bottom}V${bottom + 5}`, fill: 'none', stroke: ON_GLASS.ink, 'stroke-width': 1.4}, g);
       if (xWords[i] != null) words(g, X(v), bottom + 19, xWords[i]);
     });
     if (yName) words(g, gx + PAD, top - 7, yName, {anchor: 'start', weight: 750});
@@ -309,7 +309,7 @@ Stage.objects = (() => {
     if (spec.title) {
       const title = plain(spec.title, 'title');
       if (spec.titleTone) pill(g, gx + PAD, gy + PAD + 10, title, {tone: spec.titleTone, align: 'left'});
-      else words(g, gx + PAD, gy + PAD + 15, title, {anchor: 'start', weight: 800, fill: GLASS.title});
+      else words(g, gx + PAD, gy + PAD + 15, title, {anchor: 'start', weight: 800, fill: ON_GLASS.title});
     }
     let legend = gx + gw - PAD;
     for (const s of [...named].reverse()) {
@@ -353,15 +353,20 @@ Stage.objects = (() => {
         if (s.order) orderMark(holder, mx, my - out - 15, i + 1);
       });
     }
-    // Gaps: a bracket between two places on an axis, with its words (along x under the axis, along y beside x = at).
+    // Gaps: a bracket between two places on an axis, with its words (along x under the ticks' words, along y beside
+    // x = at). Along x the bracket stands in its own row with its words right under it, and faint lines join its ends
+    // to the axis where no tick's words stand in the way, like the lines of a measurement on a drawing.
     for (const gap of gaps) {
       const holder = holderOf(gap), color = LINE[gap.tone ?? 'amber'], said = plain(gap.text ?? '', 'gap');
       const line = {fill: 'none', stroke: color, 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'};
       if ((gap.axis ?? 'x') === 'x') {
-        // In the tick row (just under the axis's ticks), or in its own row under the ticks' words.
-        const at = bottom + (gapRow && labelled ? 30 : 9), a = X(gap.from), b = X(gap.to);
-        make('path', {d: `M${a.toFixed(1)} ${at - 3}V${at}H${b.toFixed(1)}V${at - 3}`, ...line}, holder);
-        if (said) words(holder, (a + b) / 2, at + 11, said, {weight: 800, fill: color});
+        const at = bottom + (labelled ? 21 : 0) + 10, a = X(gap.from), b = X(gap.to);
+        for (const [v, end] of [[gap.from, a], [gap.to, b]]) {
+          const named = xTicks.some((t, i) => xWords[i] != null && Math.abs(t - v) < 1e-9);
+          if (!named && at - 4 - (bottom + 6) > 2) make('path', {d: `M${end.toFixed(1)} ${bottom + 6}V${at - 4}`, fill: 'none', stroke: color, 'stroke-width': 1.2, 'stroke-dasharray': '2 3', opacity: .8}, holder);
+        }
+        make('path', {d: `M${a.toFixed(1)} ${at - 4}V${at}H${b.toFixed(1)}V${at - 4}`, ...line}, holder);
+        if (said) words(holder, (a + b) / 2, at + 16, said, {weight: 800, fill: color});
       } else {
         const bx = X(gap.at ?? x.max) + 10, a = Y(gap.from), b = Y(gap.to);
         make('path', {d: `M${bx - 4} ${a.toFixed(1)}H${bx}V${b.toFixed(1)}H${bx - 4}`, ...line}, holder);
@@ -371,28 +376,32 @@ Stage.objects = (() => {
     return g;
   }
 
-  // The screen turned to the reader: base, neck and frame in the materials of the shared screen, its glass a level
-  // rectangle. It stands along the floor's diagonal, so its front face and the tops of its base and frame are
-  // rectangles on the screen, and nothing on it leans.
+  // The screen turned to the reader: the shared screen's parts in its materials, a flat foot, a thin neck and the
+  // frame, its glass a level rectangle. It stands along the floor's diagonal, so its front face and the tops of its
+  // foot and frame are rectangles on the screen, and nothing on it leans. The foot is a low plate under the neck, as on
+  // the shared screen and on a real monitor: a taller box there read as a separate machine (a speaker, a recorder) in
+  // the blind gate of 2026-12-02, and a line reaching it as sound coming out of it.
   function facingSize(e) {
-    const w = e.w ?? FACING.w, h = e.h ?? FACING.h;
-    return {w, h, W: w + FACING.bezel * 2, H: h + FACING.bezel * 2, top: -FACING.neck - h - FACING.bezel * 2};
+    const w = e.w ?? FACING.w, h = e.h ?? FACING.h, W = w + FACING.bezel * 2;
+    // The foot is about a third of the frame's width, as a monitor's foot is.
+    const foot = Math.round(Math.min(130, Math.max(60, W * .3)) / 2);
+    return {w, h, W, H: h + FACING.bezel * 2, top: -FACING.neck - h - FACING.bezel * 2, foot};
   }
   function facingOutlines(e) {
-    const [X, Y] = P(e.x, e.y), {W, top} = facingSize(e), B = FACING.base;
+    const [X, Y] = P(e.x, e.y), {W, top, foot} = facingSize(e), F = FACING.foot;
     const rect = (l, t, r, b) => [[X + l, Y + t], [X + r, Y + t], [X + r, Y + b], [X + l, Y + b]];
-    return [rect(-B.half, -B.depth - B.h, B.half, B.depth), rect(-4.5, -FACING.neck - 4, 4.5, -B.h), rect(-W / 2, top - FACING.rim, W / 2, -FACING.neck)];
+    return [rect(-foot, -F.depth - F.h, foot, F.depth), rect(-F.neck / 2, -FACING.neck - 2, F.neck / 2, -F.h), rect(-W / 2, top - FACING.rim, W / 2, -FACING.neck)];
   }
   function facingScreen(g, e) {
-    const {w, h, W, H, top} = facingSize(e), B = FACING.base, rim = FACING.rim;
-    make('rect', {x: -B.half - 2, y: -B.depth + 4, width: B.half * 2 + 4, height: B.depth * 2, rx: 10, fill: '#3d5248', opacity: .22, filter: 'url(#cg-shadow)'}, g);
-    // The stand: the base (its top and its front) and the neck, in the stand colour of the shared screen.
+    const {w, h, W, H, top, foot} = facingSize(e), F = FACING.foot, rim = FACING.rim;
+    make('rect', {x: -foot - 2, y: -F.depth + 3, width: foot * 2 + 4, height: F.depth * 2, rx: 10, fill: '#3d5248', opacity: .22, filter: 'url(#cg-shadow)'}, g);
+    // The stand, in the stand colour of the shared screen: the foot (its top and its front edge), then the neck on it.
     const stand = make('g', {class: 'cg-solid'}, g);
-    make('rect', {x: -4.5, y: -FACING.neck - 4, width: 9, height: FACING.neck - B.h + 4, fill: 'url(#cg-stand-side)', stroke: INK, 'stroke-width': 1.6, class: 'cg-outline'}, stand);
-    make('rect', {x: -B.half, y: -B.depth - B.h, width: B.half * 2, height: B.depth * 2 + B.h, rx: 6, fill: 'url(#cg-stand-side)', class: 'cg-outline'}, stand);
-    make('rect', {x: -B.half + .9, y: -B.depth - B.h + .9, width: B.half * 2 - 1.8, height: B.depth * 2 - 1.8, rx: 5, fill: 'url(#cg-stand-top)'}, stand);
-    make('path', {d: `M${-B.half + 5} ${B.depth - B.h + .4}H${B.half - 5}`, fill: 'none', stroke: '#fff', 'stroke-opacity': .5, 'stroke-width': 1.2, 'stroke-linecap': 'round'}, stand);
-    make('rect', {x: -B.half, y: -B.depth - B.h, width: B.half * 2, height: B.depth * 2 + B.h, rx: 6, fill: 'none', stroke: INK, 'stroke-width': 1.8}, stand);
+    make('rect', {x: -foot, y: -F.depth - F.h, width: foot * 2, height: F.depth * 2 + F.h, rx: 8, fill: 'url(#cg-stand-side)', class: 'cg-outline'}, stand);
+    make('rect', {x: -foot + .9, y: -F.depth - F.h + .9, width: foot * 2 - 1.8, height: F.depth * 2 - 1.8, rx: 7, fill: 'url(#cg-stand-top)'}, stand);
+    make('path', {d: `M${-foot + 6} ${F.depth - F.h + .4}H${foot - 6}`, fill: 'none', stroke: '#fff', 'stroke-opacity': .5, 'stroke-width': 1.2, 'stroke-linecap': 'round'}, stand);
+    make('rect', {x: -foot, y: -F.depth - F.h, width: foot * 2, height: F.depth * 2 + F.h, rx: 8, fill: 'none', stroke: INK, 'stroke-width': 1.8}, stand);
+    make('rect', {x: -F.neck / 2, y: -FACING.neck - 2, width: F.neck, height: FACING.neck - F.h + 2, rx: 2, fill: 'url(#cg-stand-side)', stroke: INK, 'stroke-width': 1.6, class: 'cg-outline'}, stand);
     // The frame: its top (a light band) and its front, in the screen colour; the glass inside the bezel.
     const frame = make('g', {class: 'cg-solid'}, g);
     make('rect', {x: -W / 2, y: top - rim, width: W, height: H + rim, rx: 8, fill: 'url(#cg-screen-side)', class: 'cg-outline'}, frame);
@@ -407,10 +416,10 @@ Stage.objects = (() => {
       const holder = e.revealOnArrival === false ? face : Stage.result(face);
       make('text', {x: 0, y: gy + h / 2 + 11, 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 850, fill: '#fff'}, holder).textContent = plain(e.result, 'result');
     }
-    // Its name beside the base, as on the shared screen (not on the glass: the glass holds the plot's own name).
+    // Its name beside the foot, as on the shared screen (not on the glass: the glass holds the plot's own name).
     if (e.name) {
-      if (e.nameSide === 'left') pill(g, -B.half - 12, -3, e.name, {align: 'right'});
-      else pill(g, B.half + 12, -3, e.name, {align: 'left'});
+      if (e.nameSide === 'left') pill(g, -foot - 12, -3, e.name, {align: 'right'});
+      else pill(g, foot + 12, -3, e.name, {align: 'left'});
     }
   }
 
@@ -495,11 +504,11 @@ Stage.objects = (() => {
     // A monitor on a stand. result: the text it shows; photo: {scale, gray} shows the sample photo instead.
     // Shown content waits for the flowing value. A source screen sets revealOnArrival: false to keep its copy visible.
     // name: its name pill right of the stand's right corner ('화면'); a lone screen is named (guide 5.2).
-    // facing: 'viewer' turns it to face the reader (docs/stage-objects.md 2.1 T4, guide 3.1 좌표 평면): the same stand
-    // and frame, a level glass w by h (screen units, 300 by 168), and on it a plot drawn face on, or result in big
-    // words. Its name is beside its base (nameSide: 'left' for the other side). A screen is where a flow arrives:
-    // values come to it, its lines meet its base from the front (the -y or +x side; behind it a line would pass
-    // under the glass).
+    // facing: 'viewer' turns it to face the reader (docs/stage-objects.md 2.1 T4, guide 3.1 좌표 평면): the same flat
+    // foot, thin neck and frame, a level glass w by h (screen units, 340 by 190), and on it a plot drawn face on, or
+    // result in big words. Its name is beside its foot (nameSide: 'left' for the other side). A screen is where a flow
+    // arrives: values come to it, its lines meet its foot from the front (the -y or +x side; behind it a line would
+    // pass under the glass).
     // plot: {title, titleTone, x, y, series, gaps, reveal}
     //   title: the plot's name, top left on the glass (a level word; titleTone puts it on a pill of that tone).
     //   x, y: the axes, {name, unit, min, max, ticks, labels, step, zero}: name and unit are written 'name (unit)';
@@ -513,12 +522,13 @@ Stage.objects = (() => {
     //     label: write each mark's value in it (or each bar's over it); drop: 'x' (or true), 'y' or 'both', a dashed
     //     line from each mark to that axis; order: number the marks 1, 2, 3 in the order given (only when the axis
     //     does not show the order); tone: its colour; name: its name, top right with a sample of its line and mark.
-    //   gaps: brackets with words: {from, to, text} under the x axis, or {axis: 'y', from, to, at, text} beside x = at;
-    //     tone (amber).
+    //   gaps: brackets with words: {from, to, text} in a row of their own under the x ticks' words, the words right
+    //     under the bracket (say what it is: '간격 0.001초'), or {axis: 'y', from, to, at, text} beside x = at; tone
+    //     (amber).
     //   reveal: true on the plot, a series or a gap makes it wait for the flowing value (Stage.result).
     // No word in a plot has a superscript or subscript letter: the screen stops with an error naming it.
     screen: {
-      footprint: e => e.facing === 'viewer' ? 3.6 : STAND * 2 + 1.4,
+      footprint: e => e.facing === 'viewer' ? 4.6 : STAND * 2 + 1.4,
       outlines: e => e.facing === 'viewer' ? facingOutlines(e) : [boxOutline(e.x, e.y + .5, STAND * 2, STAND * 2, 5), boxOutline(e.x, e.y, 5, .45, 40, 26)],
       draw(g, e) {
         if (e.facing === 'viewer') return facingScreen(g, e);
@@ -751,31 +761,35 @@ Stage.objects = (() => {
 
     // A layer of a stack (network layers, software layers, storage tiers; guide 3.1 층 쌓기): a wide flat plate. Stack
     // layers by giving each one its height z in the scene entry (size.layer.z(i): the i-th from the bottom; the top is
-    // the layer nearest the user). The stage lifts it and its outline; its lines meet it at the middle of its side
-    // (lineZ), and a line between two layers goes up or down beside them (via: Stage.vertical('+x', 8)).
+    // the layer nearest the user). The stage lifts it and its outline. A line between two layers leaves one corner edge
+    // level on the screen, goes up or down beside the stack and comes back level to the other layer's same corner
+    // (via: Stage.vertical('left') or ('right')); other lines meet it at the middle of its side (lineZ, solid).
     // name: its name; icon: an icon's name (icons). Both lie level on the top face, the icon over the name, when the
-    // name fits there with room round it; a longer name stands on a plate beside the plate's left corner instead (T3),
-    // nameSide: 'right' for its right corner. w, d: its size in floor units (8 by 5). Every layer has the same face
+    // name fits there with room round it; a longer name (English, often) goes on a name plate lying level on the top
+    // instead, clear of both corners, where the lines between layers leave (Stage.vertical). nameSide: 'left' or
+    // 'right' puts the plate beside that corner instead. w, d: its size in floor units (8 by 5). Every layer has the same face
     // colour (T1).
     layer: {
       footprint: e => Math.max(e.w ?? LAYER.w, e.d ?? LAYER.d) + 1.2,
       lineZ: () => LAYER.h / 2,
+      // Its box in space, so a height line starts at the middle of the side it leaves (Stage: leaveSolid).
+      solid: e => ({w: e.w ?? LAYER.w, d: e.d ?? LAYER.d, h: LAYER.h}),
       outlines: e => [boxOutline(e.x, e.y, e.w ?? LAYER.w, e.d ?? LAYER.d, LAYER.h)],
       draw(g, e) {
         const w = e.w ?? LAYER.w, d = e.d ?? LAYER.d, h = LAYER.h;
         block(g, 0, 0, {w, d, h, color: 'layer', r: 9});
-        // The top is a slanted band along x: the icon stands toward its upper-left end and the name below it, toward
-        // the lower-right end, both level. The icon's place is kept whether or not it has one, so the name stays put
-        // when icons come.
+        // The top is a slanted band along x: with an icon, the icon stands toward its upper-left end and the name below
+        // it, toward the lower-right end, both level; without one, the name is in the middle.
         if (e.icon) icon(g, ...P(-w * .28, 0, h), iconOf(e.icon, 'layer'), .72);
         if (!e.name) return;
         // Does the name fit on the top with 6 round it? Its box: the name's width, from 10 over to 4 under its baseline.
         const top = [P(-w / 2, d / 2, h), P(w / 2, d / 2, h), P(w / 2, -d / 2, h), P(-w / 2, -d / 2, h)];
-        const [nx, ny] = P(w * .15, 0, h), base = ny + 5, half = Stage.textWidth(e.name, 13.5, 850) / 2 + 6;
+        const [nx, ny] = P(e.icon ? w * .15 : 0, 0, h), base = ny + 5, half = Stage.textWidth(e.name, 13.5, 850) / 2 + 6;
         const fits = [[-half, -16], [half, -16], [half, 10], [-half, 10]].every(([dx, dy]) => inPolygon([nx + dx, base + dy], top));
         if (fits) make('text', {x: nx.toFixed(1), y: base.toFixed(1), 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 850, fill: INK}, g).textContent = e.name;
+        else if (e.nameSide === 'left') pill(g, ...plus(P(-w / 2, -d / 2, h / 2), -12, 0), e.name, {align: 'right'});
         else if (e.nameSide === 'right') pill(g, ...plus(P(w / 2, d / 2, h / 2), 12, 0), e.name, {align: 'left'});
-        else pill(g, ...plus(P(-w / 2, -d / 2, h / 2), -12, 0), e.name, {align: 'right'});
+        else pill(g, nx, ny, e.name);
       },
     },
 
@@ -785,28 +799,31 @@ Stage.objects = (() => {
     // layered graph's same layer in one column with the input on the left. A tree whose children sit on the floor axes
     // from their parent (one along x, one along -y) has straight edges. Several of the same node count as one object,
     // like a zone (guide 5.1).
-    // icon: an icon's name on its top (icons); name: its name plate beside it (T3: the top is too small for words),
-    // nameSide: 'right' (the default), 'left', or 'below' (a row of leaves). Every node has the same face colour (T1).
+    // icon: an icon's name on its top (icons); name: its name plate beside it (T3: the top is too small for words).
+    // Names stand on one side, the right, for every node of a figure, so each name is found the same way; nameSide
+    // ('left', or 'below' for a row of leaves) only where the right side meets something (blind gate, 2026-12-02: names
+    // on three different sides sent the reader back to check which node each belonged to). The right plate stands
+    // 16 off the disc, centred between the two edges a tree node has on its right: the edge in from a
+    // parent up-right and the edge out to a child down-right. Every node has the same face colour (T1).
     node: {
       footprint: 3,
       outlines: e => [discOutline(...P(e.x, e.y))],
       draw(g, e) {
         const rx = NODE_RX, ry = NODE_RY, h = NODE.h;
-        make('ellipse', {cx: 0, cy: 3, rx: rx + 3, ry: ry + 2, fill: '#3d5248', opacity: .22, filter: 'url(#cg-shadow)'}, g);
+        make('ellipse', {cx: 0, cy: 2, rx: rx + 2, ry: ry + 1, fill: '#3d5248', opacity: .16, filter: 'url(#cg-shadow)'}, g);
         const body = make('g', {class: 'cg-solid'}, g);
         const rim = `M${-rx.toFixed(1)} ${-h}A${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 1 ${rx.toFixed(1)} ${-h}`;
         const silhouette = `${rim}L${rx.toFixed(1)} 0A${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 1 ${-rx.toFixed(1)} 0Z`;
         make('path', {d: silhouette, fill: 'url(#cg-node-side)', class: 'cg-outline'}, body);
         make('ellipse', {cx: 0, cy: -h, rx, ry, fill: 'url(#cg-node-top)'}, body);
         const front = `M${-rx.toFixed(1)} ${-h}A${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 0 ${rx.toFixed(1)} ${-h}`;
-        make('path', {d: front, transform: 'translate(0 1.4)', fill: 'none', stroke: '#fff', 'stroke-opacity': .7, 'stroke-width': 1.5, 'stroke-linecap': 'round'}, body);
-        make('path', {d: front, fill: 'none', stroke: INK, 'stroke-width': 1.4}, body);
+        make('path', {d: front, fill: 'none', stroke: INK, 'stroke-width': 1.2, 'stroke-opacity': .7}, body);
         make('path', {d: silhouette, fill: 'none', stroke: INK, 'stroke-width': 1.8, 'stroke-linejoin': 'round'}, body);
         if (e.icon) icon(g, 0, -h, iconOf(e.icon, 'node'), .5);
         if (!e.name) return;
-        if (e.nameSide === 'below') pill(g, 0, ry + 18, e.name);
-        else if (e.nameSide === 'left') pill(g, -rx - 9, -h / 2 - 2, e.name, {align: 'right'});
-        else pill(g, rx + 9, -h / 2 - 2, e.name, {align: 'left'});
+        if (e.nameSide === 'below') pill(g, 0, ry + 16, e.name);
+        else if (e.nameSide === 'left') pill(g, -rx - 16, -1, e.name, {align: 'right'});
+        else pill(g, rx + 16, -1, e.name, {align: 'left'});
       },
     },
   };

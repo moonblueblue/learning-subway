@@ -1,9 +1,9 @@
 // The stage: a 2.5D scene whose objects keep their names from step to step, so a step change is shown as
 // movement (objects leave, move and drop in, lines draw in, then values flow) instead of a redraw.
-// A lesson supplies three things: how each kind of object is drawn, what each step's scene contains, and what
-// flows along its lines. Everything else (projection, blocks, pills, lines and arrowheads, the camera, the
+// A lesson supplies three things: which objects it uses (picked from Stage.objects in stage-objects.js, never drawn
+// in the lesson: docs/stage-objects.md), what each step's scene contains, and what flows along its lines. Everything else (projection, blocks, pills, lines and arrowheads, the camera, the
 // transition, the flow, the replay button) is here, so every lesson moves the same way and one fix reaches all.
-// How to use it: docs/stage-lesson-guide.md. Reference lesson: dist/computing-basics/computer-tasks.html.
+// How to use it: docs/stage-lesson-guide.md. Start from the template docs/templates/stage-lesson.html.
 // Timings and behaviour follow the survey of the reference course in docs/redesign/reference-engine.md.
 const Stage = (() => {
   const NS = 'http://www.w3.org/2000/svg';

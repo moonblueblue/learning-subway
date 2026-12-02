@@ -1,6 +1,7 @@
 // Objects shared by stage lessons (guide: docs/stage-lesson-guide.md, 7절). A lesson picks the ones it needs:
 //   const {keyboard, computer, screen} = Stage.objects;
-//   Stage.create({steps: lesson.steps, scene: sceneOf, types: {keyboard, computer, screen, /* its own */}});
+//   Stage.create({steps: lesson.steps, scene: sceneOf, types: {keyboard, computer, screen}});
+// Every object a lesson uses is here; a lesson never draws its own (docs/stage-objects.md).
 // One drawing per object, so the same thing looks the same in every lesson. Changing a shape here changes every
 // lesson that uses it: say so before you do, and check those lessons again.
 // What each object reads from its scene entry (besides type, x, y) is listed above it.

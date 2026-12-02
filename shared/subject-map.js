@@ -360,22 +360,29 @@ const subjectMapScript = document.currentScript?.src;
         event.target.closest?.('input, textarea, select, [role="textbox"], [role="slider"], [role="listbox"], [role="dialog"], dialog')) return;
     const onTabs = Boolean(event.target.closest?.('[role="tablist"]'));
     if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
-      // Left/Right anywhere on the page show the previous/next tab without wrapping (Left on the first
-      // tab and Right on the last do nothing). Home/End work inside the tab list. Only the list changes; the page stays.
+      // Left/Right anywhere on the page show the previous/next tab and wrap around (Right on the last tab shows the
+      // first, Left on the first shows the last), as the WAI-ARIA tabs pattern does. Home/End work inside the tab
+      // list. Only the list changes; the page stays.
       if (!onTabs && ['Home', 'End'].includes(event.key)) return;
       event.preventDefault();
-      const ids = subjectTabs.map(tab => tab.id);
-      const step = {ArrowLeft: -1, ArrowRight: 1, Home: -ids.length, End: ids.length}[event.key];
-      showTab(ids[Math.max(0, Math.min(ids.length - 1, ids.indexOf(shownTab) + step))], {focus: onTabs});
+      const ids = subjectTabs.map(tab => tab.id), at = ids.indexOf(shownTab);
+      const next = {ArrowLeft: (at - 1 + ids.length) % ids.length, ArrowRight: (at + 1) % ids.length, Home: 0, End: ids.length - 1}[event.key];
+      showTab(ids[next], {focus: onTabs});
       return;
     }
-    const links = [...document.querySelectorAll('.subject-list a')];
-    const index = links.findIndex(link => link.hasAttribute('aria-current'));
-    if (index < 0) return;
+    // Up/Down open the previous/next subject of the shown tab only, and stop at its first and last subject (they
+    // never cross into another tab). In a tab that does not hold this map, Down opens its first subject, Up its last.
+    const tab = document.getElementById('subject-tab-' + shownTab);
+    const panel = tab && document.getElementById(tab.getAttribute('aria-controls'));
+    const links = [...(panel?.querySelectorAll('a[href]') ?? [])];
+    if (!links.length) return;
     event.preventDefault();
     if (event.repeat) return;
     const direction = event.key === 'ArrowDown' ? 1 : -1;
-    location.assign(links[(index + direction + links.length) % links.length].href);
+    const index = links.findIndex(link => link.hasAttribute('aria-current'));
+    const next = index < 0 ? (direction > 0 ? 0 : links.length - 1) : index + direction;
+    if (next < 0 || next >= links.length) return;
+    location.assign(links[next].href);
   });
   addEventListener('course:lang', draw);
   if (trip) addEventListener('pageshow', event => {

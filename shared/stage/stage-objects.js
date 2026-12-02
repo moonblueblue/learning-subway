@@ -110,17 +110,32 @@ Stage.objects = (() => {
   // end of the board's top edge like a tab, so a longer name (English) grows over the board, not toward its
   // neighbours. The edge rises to the left (half a unit up per unit across), so the plate keeps 8 clear of the edge
   // under its left end, where the edge is highest.
-  function sheetTag(g, width, height, dx, text, tone = 'teal') {
+  // icon: an icon's name drawn at the front of the plate (docs/stage-objects.md 2.1 T3), or alone on a round plate when
+  // the board has no tab (its name is under its foot).
+  function sheetTag(g, width, height, dx, text, tone = 'teal', iconName, who = 'sheet') {
     const [cx, cy] = P(dx / 14, SHEET.depth / 2, height), left = cx - width / 2 + 8;
     const edge = cy + .5 * (left - cx);
+    if (iconName) return iconPill(g, left, edge - 8 - (text ? 11.5 : 13.5), text, iconName, who, {tone: Stage.tones[tone] ? tone : 'teal', size: 14.5, align: 'left'});
     pill(g, left, edge - 8 - 11.5, text, {tone: Stage.tones[tone] ? tone : 'teal', size: 14.5, align: 'left'});
   }
   // A word at (u, v) on a face (anchor: where u is on the word, its middle by default).
   const faceText = (sheet, holder, u, v, text, size, weight, fill, anchor = 'middle') => {
     make('text', {x: u.toFixed(1), y: v.toFixed(1), 'text-anchor': anchor, 'font-size': size, 'font-weight': weight, fill}, holder).textContent = text;
   };
-  // A card is as wide as its value needs, at least 96, with room on both sides of the number.
-  const cardWidth = e => e.w ?? Math.max(96, Stage.textWidth(e.value ?? '', 24, 850) + 32);
+  // A card's big icon on its face, left of its value (docs/stage-objects.md 2.3; blind gate 2 of 2026-12-02: cards told
+  // apart only by the small icon in their tab read as the same card). scale: the icon's (a 26 box), gap: between it and
+  // the words. The icon is the card's icon, or a padlock when the card is locked (a ciphertext, D8).
+  const CARD_ICON = {scale: 1.25, gap: 8};
+  const cardIcon = e => e.locked ? 'lock' : e.icon;
+  const cardIconRoom = e => cardIcon(e) ? 26 * CARD_ICON.scale + CARD_ICON.gap : 0;
+  // The width of the words under the value's middle: the value, and, beside an icon, the caption as well (it stands
+  // under the value, off the card's middle, so it is measured; with no icon it is centred and left out as before).
+  const cardWords = e => Math.max(Stage.textWidth(e.value ?? '', 24, 850), cardIcon(e) && e.caption ? Stage.textWidth(e.caption, 13.5, 700) : 0);
+  // A card is as wide as its value needs (and its icon), at least 96, with room on both sides of the number.
+  const cardWidth = e => e.w ?? Math.max(96, cardWords(e) + cardIconRoom(e) + 32, e.head ? Stage.textWidth(e.head, 13.5, 800) + 32 : 0);
+  // A card with a header cell (head, D22) is that much taller.
+  const CARD_HEAD = 28;
+  const cardHeight = e => e.head ? 66 + CARD_HEAD : 66;
   // A standing sheet's outline on the screen, for lines to keep clear of it.
   const sheetOutline = (e, width, height, dx) => [boxOutline(e.x + dx / 14, e.y, width / 14, SHEET.depth, height)];
   // Where a sheet's name stands: under the middle of its foot, or beside its left or right foot corner. Under the
@@ -165,6 +180,9 @@ Stage.objects = (() => {
   Stage.palette.printer = [['#e9eef6', '#d6deea'], ['#b9c5d6', '#9fadc2']];
   Stage.palette.star = [['#ffd84d', '#f5c518'], ['#f0b90b', '#d9a406']];
   Stage.palette.lamp = [['#7fd18a', '#5fbf6c'], ['#3fa24e', '#2f8a3d']];
+  // A folder's manila, as file managers and office folders have it (docs/stage-objects.md 2.2 D1).
+  // Its saturation is the other things' (docs/stage-objects.md 2.3: the darkest face at most .35 HSV saturation).
+  Stage.palette.folder = [['#f5e6c2', '#eedcb0'], ['#ddc89a', '#cdb88a']];
   Stage.palette.holder = [['#e4e8e6', '#d5dbd8'], ['#bcc4c0', '#a7b0ab']];   // a stand that holds a device (neutral gray, guide 5.2)
   const BOX_FACE = {idle: 'crate', seen: 'orange', found: 'green', out: 'dropped', lost: 'lost'};
   const TABLET = size.tablet, ROUTER = size.router, PRINTER = size.printer, SWITCH = size.switches;
@@ -190,8 +208,11 @@ Stage.objects = (() => {
   // ---- Icons --------------------------------------------------------------------------------------------------
   // Outline icons for the tops of objects made from one template (docs/stage-objects.md 2.1 T2, T3): drawn in a
   // 26-unit box centred on (0, 0), ink strokes with round ends, as Stage.icon draws them. A lesson names one (icon:
-  // 'chip'); it never draws its own. The icon set is not chosen yet: icons are added here, with their licence, when
-  // it is.
+  // 'server'); it never draws its own. The set is Lucide (2026-12-02 decision): only the icons the pairing table
+  // (docs/stage-objects/pairs.tsv, its Lucide column) gives to the concepts of the subject bundles made so far.
+  // 'chip' is the stage's own chip icon, drawn before the set was chosen. The shared computer wears Lucide 'computer'
+  // (2026-12-02), so it is told apart from the CPU's 'cpu' in the same scene. 'recycle' is no concept's icon: it is the
+  // mark printed on the e-waste collection bin (a real thing, docs/stage-objects.md 2.3).
   const icons = {
     chip(g) {
       make('rect', {x: -9, y: -9, width: 18, height: 18, rx: 3, fill: '#f7fbff'}, g);
@@ -199,6 +220,76 @@ Stage.objects = (() => {
       make('path', {d: 'M-4.5 -9V-13M0 -9V-13M4.5 -9V-13M-4.5 9V13M0 9V13M4.5 9V13M-9 -4.5H-13M-9 0H-13M-9 4.5H-13M9 -4.5H13M9 0H13M9 4.5H13'}, g);
     },
   };
+  // Lucide icons, from the package lucide-static 1.86.0 (https://lucide.dev), ISC licence: its copyright and
+  // permission notice are in LICENSE-lucide.txt beside this file. Each is the icon's own drawing in Lucide's 24 box
+  // (circle, rect, line, polyline and polygon written as paths, nothing else changed), scaled by 26/24 into the
+  // stage's 26 box with the stroke at 1.66, so it is 1.8 wide like the stage's own icons, with round ends and joins.
+  // Each element of the icon is its own path ('|' between them); one starting with '*' is filled as well, as Lucide
+  // fills it (a dot). Icons in no set (the pairing table's 'Lucide 판정' 없음) are drawn here in the same box and
+  // stroke, and say so; subject 1 needs none.
+  const LUCIDE = {
+    'app-window': 'M4 4H20A2 2 0 0 1 22 6V18A2 2 0 0 1 20 20H4A2 2 0 0 1 2 18V6A2 2 0 0 1 4 4Z|M14 4v4|M18 4v4|M2 8h20',
+    'archive': 'M3 3H21A1 1 0 0 1 22 4V7A1 1 0 0 1 21 8H3A1 1 0 0 1 2 7V4A1 1 0 0 1 3 3Z|M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8|M10 12h4',
+    'arrow-down': 'M12 5v14|m19 12-7 7-7-7',
+    'arrow-up': 'm5 12 7-7 7 7|M12 19V5',
+    'binary': 'M16 14H16A2 2 0 0 1 18 16V18A2 2 0 0 1 16 20H16A2 2 0 0 1 14 18V16A2 2 0 0 1 16 14Z|M8 4H8A2 2 0 0 1 10 6V8A2 2 0 0 1 8 10H8A2 2 0 0 1 6 8V6A2 2 0 0 1 8 4Z|M6 20h4|M14 10h4|M6 14h2v6|M14 4h2v6',
+    'bug': 'M12 20v-9|M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z|M14.12 3.88 16 2|M21 21a4 4 0 0 0-3.81-4|M21 5a4 4 0 0 1-3.55 3.97|M22 13h-4|M3 21a4 4 0 0 1 3.81-4|M3 5a4 4 0 0 0 3.55 3.97|M6 13H2|m8 2 1.88 1.88|M9 7.13V6a3 3 0 1 1 6 0v1.13',
+    'clipboard-check': 'M9 2H15A1 1 0 0 1 16 3V5A1 1 0 0 1 15 6H9A1 1 0 0 1 8 5V3A1 1 0 0 1 9 2Z|M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2|m9 14 2 2 4-4',
+    'clipboard-list': 'M9 2H15A1 1 0 0 1 16 3V5A1 1 0 0 1 15 6H9A1 1 0 0 1 8 5V3A1 1 0 0 1 9 2Z|M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2|M12 11h4|M12 16h4|M8 11h.01|M8 16h.01',
+    'code': 'm16 18 6-6-6-6|m8 6-6 6 6 6',
+    'cog': 'M11 10.27 7 3.34|m11 13.73-4 6.93|M12 22v-2|M12 2v2|M14 12h8|m17 20.66-1-1.73|m17 3.34-1 1.73|M2 12h2|m20.66 17-1.73-1|m20.66 7-1.73 1|m3.34 17 1.73-1|m3.34 7 1.73 1|M10 12A2 2 0 1 0 14 12A2 2 0 1 0 10 12Z|M4 12A8 8 0 1 0 20 12A8 8 0 1 0 4 12Z',
+    'computer': 'M12 18h6|M6 18h.01|M8 6h1|M4 14H20A2 2 0 0 1 22 16V20A2 2 0 0 1 20 22H4A2 2 0 0 1 2 20V16A2 2 0 0 1 4 14Z|M6 2H18A2 2 0 0 1 20 4V12A2 2 0 0 1 18 14H6A2 2 0 0 1 4 12V4A2 2 0 0 1 6 2Z',
+    'cpu': 'M12 20v2|M12 2v2|M17 20v2|M17 2v2|M2 12h2|M2 17h2|M2 7h2|M20 12h2|M20 17h2|M20 7h2|M7 20v2|M7 2v2|M6 4H18A2 2 0 0 1 20 6V18A2 2 0 0 1 18 20H6A2 2 0 0 1 4 18V6A2 2 0 0 1 6 4Z|M9 8H15A1 1 0 0 1 16 9V15A1 1 0 0 1 15 16H9A1 1 0 0 1 8 15V9A1 1 0 0 1 9 8Z',
+    'file': 'M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z|M14 2v5a1 1 0 0 0 1 1h5',
+    'file-code': 'M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z|M14 2v5a1 1 0 0 0 1 1h5|M10 12.5 8 15l2 2.5|m14 12.5 2 2.5-2 2.5',
+    'file-lock': 'M4 9.8V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3|M14 2v5a1 1 0 0 0 1 1h5|M9 17v-2a2 2 0 0 0-4 0v2|M4 17H10A1 1 0 0 1 11 18V21A1 1 0 0 1 10 22H4A1 1 0 0 1 3 21V18A1 1 0 0 1 4 17Z',
+    'file-text': 'M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z|M14 2v5a1 1 0 0 0 1 1h5|M10 9H8|M16 13H8|M16 17H8',
+    'files': 'M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8|M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z|M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1',
+    'film': 'M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3Z|M7 3v18|M3 7.5h4|M3 12h18|M3 16.5h4|M17 3v18|M17 7.5h4|M17 16.5h4',
+    'folder': 'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z',
+    'globe': 'M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12Z|M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20|M2 12h20',
+    'grid': 'M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3Z|M3 9h18|M3 15h18|M9 3v18|M15 3v18',
+    'handshake': 'm11 17 2 2a1 1 0 1 0 3-3|m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4|m21 3 1 11h-2|M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3|M3 4h8',
+    'hard-drive': 'M10 16h.01|M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z|M21.946 12.013H2.054|M6 16h.01',
+    'help-circle': 'M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12Z|M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5|M12 17h.01',
+    'id-card': 'M13 19a4 4 0 00-8 0|M16 10h2|M16 14h2|M6 12A3 3 0 1 0 12 12A3 3 0 1 0 6 12Z|M4 5H20A2 2 0 0 1 22 7V17A2 2 0 0 1 20 19H4A2 2 0 0 1 2 17V7A2 2 0 0 1 4 5Z',
+    'image': 'M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3Z|M7 9A2 2 0 1 0 11 9A2 2 0 1 0 7 9Z|m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21',
+    'key': 'm2 21 9.6-9.6|m7.5 15.5 2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19|M10 7.5A5.5 5.5 0 1 0 21 7.5A5.5 5.5 0 1 0 10 7.5Z',
+    'key-round': 'M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z|*M16 7.5A0.5 0.5 0 1 0 17 7.5A0.5 0.5 0 1 0 16 7.5Z',
+    'languages': 'm5 8 6 6|m4 14 6-6 2-3|M2 5h12|M7 2h1|m22 22-5-10-5 10|M14 18h6',
+    'layout-grid': 'M4 3H9A1 1 0 0 1 10 4V9A1 1 0 0 1 9 10H4A1 1 0 0 1 3 9V4A1 1 0 0 1 4 3Z|M15 3H20A1 1 0 0 1 21 4V9A1 1 0 0 1 20 10H15A1 1 0 0 1 14 9V4A1 1 0 0 1 15 3Z|M15 14H20A1 1 0 0 1 21 15V20A1 1 0 0 1 20 21H15A1 1 0 0 1 14 20V15A1 1 0 0 1 15 14Z|M4 14H9A1 1 0 0 1 10 15V20A1 1 0 0 1 9 21H4A1 1 0 0 1 3 20V15A1 1 0 0 1 4 14Z',
+    'list': 'M3 5h.01|M3 12h.01|M3 19h.01|M8 5h13|M8 12h13|M8 19h13',
+    'lock': 'M5 11H19A2 2 0 0 1 21 13V20A2 2 0 0 1 19 22H5A2 2 0 0 1 3 20V13A2 2 0 0 1 5 11Z|M7 11V7a5 5 0 0 1 10 0v4',
+    'mail': 'm22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7|M4 4H20A2 2 0 0 1 22 6V18A2 2 0 0 1 20 20H4A2 2 0 0 1 2 18V6A2 2 0 0 1 4 4Z',
+    'map-pin': 'M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0|M9 10A3 3 0 1 0 15 10A3 3 0 1 0 9 10Z',
+    'memory-stick': 'M12 12v-2|M12 18v-2|M16 12v-2|M16 18v-2|M2 11h1.5|M20 18v-2|M20.5 11H22|M4 18v-2|M8 12v-2|M8 18v-2|M4 6H20A2 2 0 0 1 22 8V14A2 2 0 0 1 20 16H4A2 2 0 0 1 2 14V8A2 2 0 0 1 4 6Z',
+    'message-square-text': 'M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z|M7 11h10|M7 15h6|M7 7h8',
+    'monitor-smartphone': 'M10 14v4|M18 5a2 2 0 00-2-2H4a2 2 0 00-2 2v7a2 2 0 002 2h7|M7 18h4|M17 9H20A2 2 0 0 1 22 11V19A2 2 0 0 1 20 21H17A2 2 0 0 1 15 19V11A2 2 0 0 1 17 9Z',
+    'network': 'M17 16H21A1 1 0 0 1 22 17V21A1 1 0 0 1 21 22H17A1 1 0 0 1 16 21V17A1 1 0 0 1 17 16Z|M3 16H7A1 1 0 0 1 8 17V21A1 1 0 0 1 7 22H3A1 1 0 0 1 2 21V17A1 1 0 0 1 3 16Z|M10 2H14A1 1 0 0 1 15 3V7A1 1 0 0 1 14 8H10A1 1 0 0 1 9 7V3A1 1 0 0 1 10 2Z|M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3|M12 12V8',
+    'package': 'M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z|M12 22V12|M3.29 7L12 12L20.71 7|m7.5 4.27 9 5.15',
+    'puzzle': 'M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z',
+    'rectangle-ellipsis': 'M4 6H20A2 2 0 0 1 22 8V16A2 2 0 0 1 20 18H4A2 2 0 0 1 2 16V8A2 2 0 0 1 4 6Z|M12 12h.01|M17 12h.01|M7 12h.01',
+    'recycle': 'M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5|M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12|m14 16-3 3 3 3|M8.293 13.596 7.196 9.5 3.1 10.598|m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843|m13.378 9.633 4.096 1.098 1.097-4.096',
+    'scroll-text': 'M15 12h-5|M15 8h-5|M19 17V5a2 2 0 0 0-2-2H4|M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3',
+    'server': 'M4 2H20A2 2 0 0 1 22 4V8A2 2 0 0 1 20 10H4A2 2 0 0 1 2 8V4A2 2 0 0 1 4 2Z|M4 14H20A2 2 0 0 1 22 16V20A2 2 0 0 1 20 22H4A2 2 0 0 1 2 20V16A2 2 0 0 1 4 14Z|M6 6L6.01 6|M6 18L6.01 18',
+    'shapes': 'M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z|M4 14H9A1 1 0 0 1 10 15V20A1 1 0 0 1 9 21H4A1 1 0 0 1 3 20V15A1 1 0 0 1 4 14Z|M14 17.5A3.5 3.5 0 1 0 21 17.5A3.5 3.5 0 1 0 14 17.5Z',
+    'square-dashed': 'M5 3a2 2 0 0 0-2 2|M19 3a2 2 0 0 1 2 2|M21 19a2 2 0 0 1-2 2|M5 21a2 2 0 0 1-2-2|M9 3h1|M9 21h1|M14 3h1|M14 21h1|M3 9v1|M21 9v1|M3 14v1|M21 14v1',
+    'table': 'M12 3v18|M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3Z|M3 9h18|M3 15h18',
+    'tag': 'M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z|*M7 7.5A0.5 0.5 0 1 0 8 7.5A0.5 0.5 0 1 0 7 7.5Z',
+    'text-cursor-input': 'M12 20h-1a2 2 0 0 1-2-2 2 2 0 0 1-2 2H6|M13 8h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7|M5 16H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1|M6 4h1a2 2 0 0 1 2 2 2 2 0 0 1 2-2h1|M9 6v12',
+    'toggle-left': 'M6 12A3 3 0 1 0 12 12A3 3 0 1 0 6 12Z|M9 5H15A7 7 0 0 1 22 12V12A7 7 0 0 1 15 19H9A7 7 0 0 1 2 12V12A7 7 0 0 1 9 5Z',
+    'type': 'M12 4v16|M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2|M9 20h6',
+    'user-round': 'M7 8A5 5 0 1 0 17 8A5 5 0 1 0 7 8Z|M20 21a8 8 0 0 0-16 0',
+    'user-round-key': 'M19 11v6|M19 13h2|M2 21a8 8 0 0 1 12.868-6.349|M5 8A5 5 0 1 0 15 8A5 5 0 1 0 5 8Z|M17 19A2 2 0 1 0 21 19A2 2 0 1 0 17 19Z',
+  };
+  const LUCIDE_BOX = {transform: 'translate(-13 -13) scale(1.0833333)', 'stroke-width': 1.66, 'stroke-linejoin': 'round'};
+  for (const [name, paths] of Object.entries(LUCIDE)) {
+    icons[name] = g => {
+      // A filled dot takes the colour of the lines (the stroke of the group the icon is drawn in).
+      const art = make('g', {...LUCIDE_BOX, color: g.getAttribute('stroke') || INK}, g);
+      for (const d of paths.split('|')) make('path', d.startsWith('*') ? {d: d.slice(1), fill: 'currentColor'} : {d}, art);
+    };
+  }
   function iconOf(name, who) {
     if (!icons[name]) throw new Error(`Stage.objects.${who}: no icon "${name}". Use one of ${Object.keys(icons).join(', ')}.`);
     return icons[name];
@@ -466,8 +557,198 @@ Stage.objects = (() => {
     }
   }
 
+  // ---- Name plates with an icon -------------------------------------------------------------------------------
+  // A standing object's icon is at the front of its tab (docs/stage-objects.md 2.1 T3): the plate of Stage.pill with
+  // room on its left for the icon, 17 across. With no words, a round plate with the icon alone. The icon is drawn in
+  // the plate's own group (not .cg-solid), so the checks read it as part of the plate.
+  const PLATE_ICON = 17;
+  function iconPill(parent, x, y, text, name, who, {tone = 'paper', size = 13.5, align = 'center'} = {}) {
+    const [bg, fg] = Stage.tones[tone], draw = iconOf(name, who);
+    const width = text ? Stage.textWidth(text, size, 750) + 22 + PLATE_ICON + 5 : 27, height = text ? 23 : 27;
+    if (align === 'left') x += width / 2;
+    if (align === 'right') x -= width / 2;
+    const g = make('g', {class: 'cg-pill'}, parent);
+    make('rect', {x: x - width / 2, y: y - height / 2 + 2, width, height, rx: height / 2, fill: INK}, g);
+    make('rect', {x: x - width / 2, y: y - height / 2, width, height, rx: height / 2, fill: bg, stroke: INK, 'stroke-width': 1.2, class: 'cg-pill-box'}, g);
+    const ix = text ? x - width / 2 + 7 + PLATE_ICON / 2 : x;
+    const art = make('g', {transform: `translate(${ix.toFixed(1)} ${y.toFixed(1)}) scale(${(PLATE_ICON / 26).toFixed(3)})`, fill: 'none', stroke: fg, 'stroke-width': 1.8, 'stroke-linecap': 'round'}, g);
+    draw(art);
+    if (text) make('text', {x: x + (PLATE_ICON + 5) / 2, y: y + size * .36, 'text-anchor': 'middle', 'font-size': size, 'font-weight': 750, fill: fg}, g).textContent = text;
+    return g;
+  }
+
+  // ---- Device boxes (the template of the shared computer) ---------------------------------------------------------
+  // docs/stage-objects.md 2 장치 상자: the computer's block, in its colour (T1), its icon and name lying level on the
+  // top (T3). small: the small box of a thing that works (an app, a function, D6), its top too small for words, so its
+  // name is a plate beside it.
+  // Three sizes, one per kind of thing (docs/stage-objects.md 2.3): normal, a whole machine (the computer, a server, a
+  // computing device); part, a part inside a machine (a CPU, storage), its height 29 to the machine's 44 (1.5 times,
+  // guide 5.6-12), so it reads as a part and not as a second machine (blind gate of 2026-12-02: a CPU as big as the
+  // computer); small, a thing that works (an app, a function, D6). base: where the name's baseline lies under the top's
+  // middle when it lies on the top, lift: how far the icon stands over the middle then (centred when the name is on a
+  // plate).
+  // icon: the icon's scale, as large as the top allows (docs/stage-objects.md 2.3; blind gate 2 of 2026-12-02: the icons
+  // of .8, .72 and .62 were too small to tell a computer, a server and an app apart at lesson size). The top is a
+  // diamond as tall as half its width: on the normal top the icon stands over the name, and its upper corners keep 4
+  // clear of the top's edges; a part's and a small box's name is always a plate (T3), so the icon fills the top's middle.
+  const DEVICE = {normal: {half: HALF, h: size.computer.h, r: 10, icon: 1.15, base: 18, lift: 11.5},
+    part: {half: 1.75, h: 29, r: 8, icon: 1.3, base: 0, lift: 0}, small: {half: 1.5, h: 26, r: 7, icon: 1.1, base: 0, lift: 0}};
+  const deviceSize = e => {
+    if (e.size != null && !['part', 'small'].includes(e.size)) throw new Error(`Stage.objects.device: no size "${e.size}". Use 'part' or 'small', or leave it out.`);
+    return DEVICE[e.size ?? 'normal'];
+  };
+  size.device = DEVICE;
+  // Does a level word fit on a box's top (corners: the top's four corners on the screen) with 3 round its letters
+  // (from 11 over its baseline to 3 under it)? '컴퓨터' fits where the shared computer writes it.
+  const fitsOn = (corners, x, base, text) => {
+    const half = Stage.textWidth(text, 13.5, 850) / 2 + 3;
+    return [[-half, -14], [half, -14], [half, 3], [-half, 3]].every(([dx, dy]) => inPolygon([x + dx, base + dy], corners));
+  };
+
+  // The plates over a device box (the computer's too), at y: its role in the name plates' paper colour (D3: a role is
+  // a name, docs/stage-objects.md 2.3), and over that its tag in a tone of guide 5.3 (a task amber, a state gray,
+  // green or red). A tag alone stands where the role would.
+  function rolePlates(g, e, x, y) {
+    if (e.role) pill(g, x, y, e.role);
+    if (e.tag) pill(g, x, y - (e.role ? 28 : 0), e.tag, {tone: e.tagTone ?? 'amber'});
+  }
+
+  // ---- Slot boards (the template of the shared switch row) --------------------------------------------------------
+  // docs/stage-objects.md 2 칸 판: a low board in the switch row's colour with cells on it (T1: the same face colours as
+  // switches, a cell white, green when marked). A value lies on its cell's top as a switch's digit does. Its icon lies
+  // level at the board's front end (the lower left), on a cap of the board; its name is a plate past that end, as the
+  // switch row's.
+  const SLOT = {w: 2.6, d: 2.4, h: 7, pitch: 2.9, board: {h: 8, pad: .5, cap: 2.6}, label: 1.75};
+  // A grid whose cells carry written values (a pixel's number) has wider cells (wide), so three digits fit.
+  const GRID = {pitch: 2.1, tile: 1.85, wide: {pitch: 2.9, tile: 2.6}, board: {h: 7, pad: .45, cap: 2.4}};
+  const gridCells = e => e.cells.some(row => row.some(cell => cell && typeof cell === 'object' && cell.value != null)) ? GRID.wide : GRID;
+  size.slots = {row: SLOT, grid: GRID};
+  // What a cell of a picture can be filled with (a pixel's colour is the value it holds, not a state).
+  const PIXEL = {black: '#2b2f2e', white: '#fbfbf8', gray: '#9aa3a0', silver: '#d9dedb', red: '#e0604f', orange: '#f0a04b', yellow: '#f5d04e',
+    green: '#6fbf73', blue: '#4f86c6', sky: '#a9d4f0', brown: '#a0703f', skin: '#f3c9a5', pink: '#f2a7b8', purple: '#9b7ad1'};
+  // A flat square on a top face (topMatrix plane), u along x and v along -y, both in screen units.
+  const tile = (holder, u, v, side, attrs) => make('rect', {x: (u - side / 2).toFixed(1), y: (v - side / 2).toFixed(1), width: side.toFixed(1), height: side.toFixed(1), rx: 3, ...attrs}, holder);
+  // The cap at the board's front end with the icon on it, and the name plate past it.
+  function boardIcon(g, e, who, x, y, z) { if (e.icon) icon(g, ...P(x, y, z), iconOf(e.icon, who), .66); }
+
+  // ---- Real things (docs/stage-objects.md 2 실물) ------------------------------------------------------------------
+  // Each is drawn after the thing itself, its parts as the thing has them, so it reads with its name hidden. They take
+  // name (their name plate, the default name when left out, false for none), and those with a state show it in colour
+  // and a mark (guide 5.3). tag, tagTone: a plate over the thing (its state, what it holds), reveal: true makes the tag
+  // wait for the flowing value.
+  // Their face colours are toned as the other things' (docs/stage-objects.md 2.3, blind gate of 2026-12-02: the wood,
+  // brass and circuit green stood out): a colour that tells what the thing is (wood, brass, a board's green, a network
+  // cable's blue) keeps its hue, at most .35 HSV saturation on its darkest face.
+  Stage.palette.appliance = [['#ffffff', '#f1f3f2'], ['#e3e8e6', '#cfd6d3']];
+  Stage.palette.charcoal = [['#66706c', '#555e5a'], ['#454d4a', '#363d3a']];
+  Stage.palette.silver = [['#f2f4f6', '#dfe5e9'], ['#cbd3d9', '#b4bec6']];
+  Stage.palette.wood = [['#ebdcc4', '#e2d0b3'], ['#c9b08c', '#b59c78']];
+  Stage.palette.brass = [['#f0e5c4', '#e7d9b0'], ['#d4c194', '#c2ad80']];
+  Stage.palette.wall = [['#f3f1ec', '#e9e5dc'], ['#d9d3c7', '#cbc3b4']];
+  Stage.palette.circuit = [['#a9cdb7', '#98c0a8'], ['#7fa892', '#6e9783']];
+  Stage.palette.bin = [['#b7c6be', '#a5b5ac'], ['#8a9c93', '#778a80']];
+  // A recycling collection bin's green (e-waste).
+  Stage.palette.recycling = [['#cfe3d3', '#bcd8c2'], ['#93bc9e', '#7eab8b']];
+  // A network cable's blue (its boot), and the clear plastic of its plug.
+  Stage.palette.lan = [['#d6e4f0', '#c6d9ea'], ['#a6c0d8', '#8fb0cd']];
+  Stage.palette.clear = [['#f6fafc', '#eaf2f7'], ['#d8e6ee', '#c6d8e3']];
+  function thingName(g, e, fallback, at, align = 'left') {
+    const name = e.name ?? fallback;
+    if (name) pill(g, ...at, name, {align});
+  }
+  function thingTag(g, e, at) {
+    if (e.tag) pill(e.reveal ? Stage.result(g) : g, ...at, e.tag, {tone: e.tagTone ?? 'gray'});
+  }
+  // A flat shape on a front face (faceMatrix plane): ink outline, then fill.
+  const onFace = (x, y, z, parent) => make('g', {class: 'cg-solid', transform: faceMatrix(x, y, z)}, parent);
+  // A cable through floor points ([x, y], or [x, y, z] off the floor), drawn as a tube: an ink line and the cable's
+  // colour in it.
+  // stripe: a lighter colour dashed along the middle, the twist of a network cable's pairs.
+  function cable(g, points, colour, width = 4.6, stripe = null) {
+    const d = (() => { const screen = points.map(p => P(...p)); let path = `M${screen[0].map(n => n.toFixed(1)).join(' ')}`;
+      for (let i = 1; i < screen.length; i++) {
+        const [a, b] = [screen[i - 1], screen[i]], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        path += i === 1 ? ` L${m.map(n => n.toFixed(1)).join(' ')}` : ` Q${a.map(n => n.toFixed(1)).join(' ')} ${m.map(n => n.toFixed(1)).join(' ')}`;
+      }
+      return path + ` L${screen.at(-1).map(n => n.toFixed(1)).join(' ')}`; })();
+    const tube = make('g', {class: 'cg-solid', fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, g);
+    make('path', {d, stroke: '#3d5248', opacity: .18, 'stroke-width': width + 6, transform: 'translate(0 3)', filter: 'url(#cg-shadow)'}, tube);
+    make('path', {d, stroke: INK, 'stroke-width': width + 3.4, class: 'cg-outline'}, tube);
+    make('path', {d, stroke: colour, 'stroke-width': width}, tube);
+    if (stripe) make('path', {d, stroke: stripe, 'stroke-width': width * .42, 'stroke-dasharray': '3.2 3.6'}, tube);
+  }
+  // A dial on a stand (thermometers): a base, a neck and, level with the screen, a round face at height top.
+  function standFoot(g, neck) {
+    block(g, 0, 0, {w: 2.4, d: 2.4, h: 5, color: 'holder', r: 5});
+    block(g, 0, 0, {w: .45, d: .45, h: neck, z: 5, color: 'stand', r: 1, shadow: false});
+  }
+  // A small red thermometer (bulb and tube), what tells a gauge is for temperature; (x, y) is the bulb's middle.
+  function bulb(g, x, y, s = 1) {
+    const t = make('g', {transform: `translate(${x} ${y}) scale(${s})`}, g);
+    make('path', {d: 'M-3 -3V-17A3 3 0 0 1 3 -17V-3A5 5 0 1 1 -3 -3Z', fill: '#fff', stroke: INK, 'stroke-width': 1.4, 'stroke-linejoin': 'round'}, t);
+    make('path', {d: 'M-1.2 -1V-11H1.2V-1A3.3 3.3 0 1 1 -1.2 -1Z', fill: '#d9493a'}, t);
+  }
+  // A phone on its stand (the tablet's way of standing, slimmer and shorter).
+  const PHONE = {w: 2.5, d: .26, h: 58, lean: .85, leg: 2.4};
+  size.smartphone = PHONE;
+  // A camera's body (w, d, h; its lower band charcoal, the top silver) and its viewfinder hump (x: along the body).
+  const CAMERA = {w: 4.4, d: 1.9, h: 36, band: 25, lens: .75, hump: {x: .75, w: 1.8, d: 1.3, h: 9}};
+  size.camera = CAMERA;
+  // The e-waste bin (w, d, h) and how far its heap stands over the rim.
+  const EWASTE = {w: 4.4, d: 3.4, h: 40, over: 24, lid: {back: 1.4, up: 26}};
+  size.ewaste = EWASTE;
+  // A cable and the plug at its end, the plug standing on the floor with its tip up and the cable curling away from
+  // under it to the right (docs/stage-objects.md 2.3: two plugs lying flat were too small to read, blind gate of
+  // 2026-12-02). kind: 'power' (a white plug, its two round pins up), 'display' (HDMI: a black housing on a boot and
+  // the wide metal tip, its trapezoid opening on top), 'network' (LAN: a clear plug on a blue boot, the eight coloured
+  // wires seen through it, the gold contacts at its tip and the latch standing off its back; a thick cable with the
+  // stripes of its twisted pairs). The plug stands at PLUG.at, so plug and cable together sit round (0, 0).
+  const PLUG = {
+    at: [-1.7, -.5],
+    power: {cable: '#f4f5f2', width: 6, body: 'appliance', w: 2.6, d: 2.6, h: 36, r: 9, boot: 0, tip: 15},
+    display: {cable: '#3b4340', width: 6.4, body: 'charcoal', w: 2.4, d: 1.2, h: 32, r: 4, boot: 14, tip: 12},
+    network: {cable: '#8fb0cd', width: 7.6, body: 'clear', w: 2.2, d: 1.6, h: 44, r: 4, boot: 14, tip: 0},
+  };
+  size.plug = PLUG;
+  const plugOutlines = (e, kind) => { const p = PLUG[kind]; return [boxOutline(e.x + PLUG.at[0], e.y + PLUG.at[1], p.w, p.d, p.boot + p.h + p.tip)]; };
+  // The wires of a network plug, in the T568B order, light and dark of each pair.
+  const WIRES = ['#efcfae', '#d99f72', '#c6e0bf', '#86a5cf', '#c4d3ec', '#85b690', '#dfcdb9', '#9d7f63'];
+  function plugCable(g, e, kind, fallback) {
+    const p = PLUG[kind], top = p.boot + p.h, at = make('g', {transform: `translate(${P(...PLUG.at).map(n => n.toFixed(1)).join(' ')})`}, g);
+    const path = [[0, .4], [.7, 2.4], [2.7, 1.3], [3.8, 2.7], [5.2, 2]];
+    cable(at, path, p.cable, p.width, kind === 'network' ? '#c3d5e5' : null);
+    if (p.boot) block(at, 0, 0, {w: p.w * .72, d: p.d * .8, h: p.boot, color: kind === 'network' ? 'lan' : p.body, r: 4});
+    if (kind === 'network') {
+      // The latch on its back, seen past the plug's right side: a thin lever from near the tip down and away.
+      const latch = make('g', {class: 'cg-solid', transform: `matrix(1 -.5 0 1 ${P(p.w / 2, 0, p.boot).map(n => n.toFixed(1)).join(' ')})`}, at);
+      const back = p.d * 7;
+      make('path', {d: `M${back - 1} ${-p.h + 4}L${back + 12} ${-12}L${back + 9} ${-8}L${back - 1} ${-p.h + 16}Z`, fill: Stage.palette.clear[1][0], stroke: INK, 'stroke-width': 1.4, 'stroke-linejoin': 'round'}, latch);
+    }
+    block(at, 0, 0, {w: p.w, d: p.d, h: p.h, z: p.boot, color: p.body, r: p.r, shadow: !p.boot});
+    if (kind === 'power') {
+      for (const dx of [-.7, .7]) block(at, dx, 0, {w: .44, d: .44, h: p.tip, z: top, color: 'silver', r: 2, shadow: false});
+    } else if (kind === 'display') {
+      block(at, 0, 0, {w: 1.95, d: .75, h: p.tip, z: top, color: 'silver', r: 1.5, shadow: false});
+      const mouth = make('g', {class: 'cg-solid', transform: topMatrix(0, 0, top + p.tip)}, at);
+      make('path', {d: 'M-11.5 -2.8H11.5L8.8 2.8H-8.8Z', fill: '#2f3a36', stroke: INK, 'stroke-width': .8, 'stroke-linejoin': 'round'}, mouth);
+    } else {
+      // Through the clear front: the eight wires up to the gold contacts at the tip; the tip's eight slots on top.
+      const front = onFace(0, -p.d / 2, p.boot + p.h / 2, at), W = p.w * 14, half = p.h / 2;
+      make('rect', {x: -W / 2 + 3.5, y: -half + 3, width: W - 7, height: p.h - 6, rx: 2, fill: 'none', stroke: '#b4c8d5', 'stroke-width': 1}, front);
+      WIRES.forEach((colour, i) => {
+        const u = (i - 3.5) * 2.9;
+        make('path', {d: `M${u.toFixed(1)} ${half - 4}V${-half + 12}`, stroke: colour, 'stroke-width': 2, 'stroke-linecap': 'round'}, front);
+        make('rect', {x: (u - 1).toFixed(1), y: -half + 2.5, width: 2, height: 8, rx: .6, fill: '#d6bd72', stroke: '#8a7438', 'stroke-width': .5}, front);
+      });
+      const tip = make('g', {class: 'cg-solid', transform: topMatrix(0, 0, top)}, at);
+      for (let i = 0; i < 8; i++) make('path', {d: `M${((i - 3.5) * 2.9).toFixed(1)} 6.5V10.5`, stroke: '#8a7438', 'stroke-width': 1.1, 'stroke-linecap': 'round'}, tip);
+    }
+    thingName(at, e, fallback, plus(P(-p.w / 2, -p.d / 2), -8, 16), 'right');
+    thingTag(at, e, plus(P(0, 0, top + p.tip), 0, -24));
+  }
+
   return {
-    size, picture, personColors, randomPersonColor, pickPersonColors, icons,
+    size, picture, personColors, randomPersonColor, pickPersonColors, icons, pixels: PIXEL,
 
     // A person: the common person icon (a round head over rounded shoulders) on a small light base, facing the
     // reader, with the gradient, ink outline and top highlight of the blocks. color: one of personColors' keys
@@ -540,19 +821,21 @@ Stage.objects = (() => {
       },
     },
 
-    // A computer: a large block with a chip and its name on top. tag: a short word on the pill just above it (what
-    // it was asked to do); hidden: show '?' in gray instead. Leave tag out for a computer with no pill.
+    // A computer: a large block with a computer icon and its name on top. tag: a short word on the pill just above it (what
+    // it was asked to do); hidden: show '?' in gray instead. Leave tag out for a computer with no pill. role: what it is
+    // to the others (D3: '클라이언트'), a paper plate over it, under the tag (docs/stage-objects.md 2.3).
     computer: {
       footprint: HALF * 2 + 1.2,
       outlines: e => [boxOutline(e.x, e.y, HALF * 2, HALF * 2, size.computer.h)],
       draw(g, e) {
         const {top: [cx, cy]} = block(g, 0, 0, {w: HALF * 2, d: HALF * 2, h: size.computer.h, color: 'computer', r: 10});
-        // The chip and the name sit level on the block, like a label on it (as on the reference site); only writing on
+        // The icon and the name sit level on the block, like a label on it (as on the reference site); only writing on
         // a surface (a key's digit, a board's rows) follows the grid.
-        icon(g, cx, cy - 7, icons.chip);
-        make('text', {x: cx, y: cy + 19, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 850, fill: INK}, g).textContent = '컴퓨터';
+        // The same icon size and places as a device box's (docs/stage-objects.md 2.3).
+        icon(g, cx, cy - DEVICE.normal.lift, icons.computer, DEVICE.normal.icon).classList.add('cg-icon');
+        make('text', {x: cx, y: cy + DEVICE.normal.base, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 850, fill: INK}, g).textContent = '컴퓨터';
         // The pill has one colour in every step (gray while hidden), so colour carries one meaning.
-        if (e.hidden || e.tag) pill(g, cx, P(-HALF, HALF, size.computer.h)[1] - 20, e.hidden ? '?' : e.tag, {tone: e.hidden ? 'gray' : 'amber'});
+        rolePlates(g, {role: e.role, tag: e.hidden ? '?' : e.tag, tagTone: e.hidden ? 'gray' : 'amber'}, cx, P(-HALF, HALF, size.computer.h)[1] - 20);
       },
     },
 
@@ -652,7 +935,7 @@ Stage.objects = (() => {
             faceText(board, holder, c.left + c.width / 2, y + 1.5 + k * SHEET.field + 18.5, cell, c.head ? 13.5 : 14.5, c.head ? 800 : 750, c.head ? '#6d4a0c' : INK);
           });
         }
-        if (e.tab) sheetTag(g, w, h, dx, e.tab, e.tabTone);
+        if (e.tab || e.icon) sheetTag(g, w, h, dx, e.tab, e.tabTone, e.icon, 'sheet');
         if (e.name) sheetName(g, e, w, dx);
       },
     },
@@ -661,25 +944,40 @@ Stage.objects = (() => {
     // Same paper and edges as a sheet. w: width (default: the value's width with room, at least 96); dx, name and
     // nameSide as for a sheet; reveal: the value shows only when a flowing value arrives; tab, tabTone: a name given
     // to the card itself, on a plate over the left end of its top edge, as for a sheet (tab or name, not both). The caption is name-plate
-    // size (13.5), so it stays 11.5px on the screen wherever the plates do.
+    // size (13.5), so it stays 11.5px on the screen wherever the plates do. icon: an icon's name (icons), small at the
+    // front of the tab and big on the face left of the value (CARD_ICON), so cards are told apart by a picture too;
+    // locked: true draws a padlock in the face icon's place (a locked note, a ciphertext).
     card: {
       footprint: 4,
-      outlines: e => sheetOutline(e, cardWidth(e), 66, e.dx ?? 0),
+      outlines: e => sheetOutline(e, cardWidth(e), cardHeight(e), e.dx ?? 0),
       draw(g, e) {
         oneName('card', e, ['tab', 'name']);
-        const w = cardWidth(e), dx = e.dx ?? 0;
-        const board = standingSheet(g, w, 66, dx);
+        const w = cardWidth(e), h = cardHeight(e), dx = e.dx ?? 0;
+        const board = standingSheet(g, w, h, dx);
+        // The header cell (D22): a band across the top with its words ('IP 머리글', '받는 곳: 서버'), the value under it.
+        const down = e.head ? CARD_HEAD / 2 : 0;
+        if (e.head) {
+          make('rect', {x: -w / 2 + 6, y: -h / 2 + 6, width: w - 12, height: CARD_HEAD - 4, rx: 3, fill: '#fbe5bd'}, board.face);
+          faceText(board, board.words, 0, -h / 2 + 6 + (CARD_HEAD - 4) / 2 + 4.8, e.head, 13.5, 800, '#6d4a0c');
+        }
         const holder = e.reveal ? Stage.result(board.words) : board.words;
-        faceText(board, holder, 0, e.caption ? 4 : 9, e.value ?? '', 24, 850, INK);
-        if (e.caption) faceText(board, board.words, 0, 24, e.caption, 13.5, 700, '#5b6f66');
-        if (e.tab) sheetTag(g, w, 66, dx, e.tab, e.tabTone);
+        // With an icon, the icon and the words stand side by side in the card's middle, the icon on the left.
+        const room = cardIconRoom(e), words = cardWords(e), mid = room ? (room - CARD_ICON.gap) / 2 - (room + words) / 2 : 0;
+        const u = room ? mid + room - (room - CARD_ICON.gap) / 2 + words / 2 : 0;
+        if (room) icon(board.face, mid, down + (e.caption ? 5 : 0), iconOf(cardIcon(e), 'card'), CARD_ICON.scale).classList.add('cg-icon');
+        faceText(board, holder, u, down + (e.caption ? 4 : 9), e.value ?? '', 24, 850, INK);
+        if (e.caption) faceText(board, board.words, u, down + 24, e.caption, 13.5, 700, '#5b6f66');
+        if (e.tab || e.icon) sheetTag(g, w, h, dx, e.tab, e.tabTone, e.icon, 'card');
         if (e.name) sheetName(g, e, w, dx);
       },
     },
 
     // A named floor zone that groups several of the same object (guide 5.1 개수: '웹 계층 · 서버 10대'). It lies flat
     // under everything; the objects in it are separate entities placed inside its area. w, d: its size in floor
-    // units around (x, y); name: the zone's one name, beside its right corner. Lines pass over it.
+    // units around (x, y); name: the zone's one name, beside its right corner; icon: an icon's name (icons) at the front
+    // of that name plate, as a standing object's tab (2.1 T3), so two zones in one scene are told apart by more than
+    // their words (blind gate of 2026-12-02: a network and the Internet read the same; the pairing table gives each its
+    // icon, and the Internet, a network of networks, is drawn larger). Lines pass over it.
     zone: {
       layer: -1e5,
       outlines: () => [],
@@ -688,7 +986,8 @@ Stage.objects = (() => {
         const corners = [P(-w / 2, -d / 2), P(w / 2, -d / 2), P(w / 2, d / 2), P(-w / 2, d / 2)];
         make('polygon', {points: corners.map(c => c.map(n => n.toFixed(1)).join(',')).join(' '), fill: 'rgba(15, 118, 110, .06)',
           stroke: '#5b8f86', 'stroke-width': 1.6, 'stroke-dasharray': '7 5', 'stroke-linejoin': 'round', class: 'cg-zone'}, g);
-        if (e.name) pill(g, ...plus(P(w / 2, 0), 14, 6), e.name, {align: 'left', tone: 'paper'});
+        if (e.name && e.icon) iconPill(g, ...plus(P(w / 2, 0), 14, 6), e.name, e.icon, 'zone', {align: 'left'});
+        else if (e.name) pill(g, ...plus(P(w / 2, 0), 14, 6), e.name, {align: 'left', tone: 'paper'});
       },
     },
 
@@ -925,6 +1224,518 @@ Stage.objects = (() => {
         if (e.nameSide === 'below') pill(g, 0, ry + 16, e.name);
         else if (e.nameSide === 'left') pill(g, -rx - 16, -1, e.name, {align: 'right'});
         else pill(g, rx + 16, -1, e.name, {align: 'left'});
+      },
+    },
+
+    // ---- Subject 1 bundle (docs/stage-objects.md 4절 3단계, 2026-12-02) ----------------------------------------
+
+    // A device box (docs/stage-objects.md 2 장치 상자): the shared computer's block and colour, with the icon and name
+    // the pairing table gives the concept (a server, storage, a CPU, a computing device, an app). icon: its icon's
+    // name (icons), as large as the top allows (DEVICE); name: its name, level on the top under the icon when it fits
+    // there with room round it, else on a plate beside its right side (T3; always a plate on a part or a small box); size: 'part' for a part inside a machine (a CPU, storage), 'small' for the
+    // small box of a thing that works (an app, D6), left out for a whole machine (docs/stage-objects.md 2.3); role: the
+    // plate of what it is to the others (D3: '클라이언트', '서버 역할'), in the name plates' paper colour over it; tag:
+    // a plate of its task or state over that (guide 5.3: '더하기' amber, '고장' red), tagTone (amber by default, as the
+    // computer's). Two of the same device look the same, and only their role or tag differs (guide 5.2).
+    device: {
+      footprint: e => deviceSize(e).half * 2 + 1.2,
+      outlines: e => { const D = deviceSize(e); return [boxOutline(e.x, e.y, D.half * 2, D.half * 2, D.h)]; },
+      draw(g, e) {
+        const D = deviceSize(e), half = D.half;
+        const {top: [cx, cy]} = block(g, 0, 0, {w: half * 2, d: half * 2, h: D.h, color: 'computer', r: D.r});
+        const top = [P(-half, half, D.h), P(half, half, D.h), P(half, -half, D.h), P(-half, -half, D.h)];
+        const base = cy + (e.icon ? D.base : 5), onTop = e.name && !e.size && fitsOn(top, cx, base, e.name);
+        if (e.icon) icon(g, cx, cy - (onTop ? D.lift : 0), iconOf(e.icon, 'device'), D.icon).classList.add('cg-icon');
+        if (onTop) make('text', {x: cx, y: base, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 850, fill: INK}, g).textContent = e.name;
+        else if (e.name) pill(g, ...plus(P(half, half, D.h * .5), 10, 0), e.name, {align: 'left'});
+        rolePlates(g, e, cx, P(-half, half, D.h)[1] - 20);
+      },
+    },
+
+    // A row of slots (docs/stage-objects.md 2 칸 판): cells along the floor's y axis on a low board, the first at the
+    // lower left, as the switch row's. Each cell holds a value on its top (memory, a row of readings). cells: the values,
+    // one per cell (a number or a short word; '' an empty cell; null a missing value: no cell, a dashed square on the
+    // board where it should be, the 결측값 of a table); marked: the indexes of cells marked green with a frame (the one
+    // read or written, guide 5.3); labels: true numbers the cells 0, 1, 2 … in front of them (their place, an address),
+    // or a list of the words to print there; reveal: the indexes of cells whose value waits for the flowing value; icon,
+    // name: its icon on the board's front end and its name plate past that end; sub, tone: the plate's second line and
+    // tone, as for a person. Still to make for later subjects: the window (D15), the head mark (D19), the lock (D4).
+    'slots-row': {
+      footprint: 7,
+      outlines: e => {
+        const n = e.cells.length, cap = e.icon ? SLOT.board.cap : 0, length = n * SLOT.pitch + SLOT.board.pad * 2 + cap;
+        const bw = SLOT.w + SLOT.board.pad * 2 + (e.labels ? SLOT.label : 0);
+        return [boxOutline(e.x, e.y - cap / 2, bw, length, SLOT.board.h),
+          boxOutline(e.x - (e.labels ? SLOT.label / 2 : 0), e.y, SLOT.w, n * SLOT.pitch, SLOT.board.h + SLOT.h)];
+      },
+      draw(g, e) {
+        const n = e.cells.length;
+        if (!n || n > 12) throw new Error(`Stage.objects.slots-row: ${n} cells. Give 1 to 12.`);
+        const cap = e.icon ? SLOT.board.cap : 0, length = n * SLOT.pitch + SLOT.board.pad * 2 + cap;
+        const bw = SLOT.w + SLOT.board.pad * 2 + (e.labels ? SLOT.label : 0), cx = e.labels ? -SLOT.label / 2 : 0;
+        block(g, 0, -cap / 2, {w: bw, d: length, h: SLOT.board.h, color: 'frame', r: 6});
+        const at = i => (i - (n - 1) / 2) * SLOT.pitch;
+        const marked = [].concat(e.marked ?? []), waits = [].concat(e.reveal ?? []);
+        for (let i = n - 1; i >= 0; i--) {
+          const value = e.cells[i], y = at(i);
+          if (value === null) {
+            const hole = make('g', {class: 'cg-solid', transform: topMatrix(cx, y, SLOT.board.h)}, g);
+            tile(hole, 0, 0, SLOT.w * 14 * .82, {fill: '#f7f1e4', stroke: Stage.tones.gray[1], 'stroke-width': 1.6, 'stroke-dasharray': '4 3', 'data-answer': 'missing'});
+          } else {
+            const on = marked.includes(i);
+            block(g, cx, y, {w: SLOT.w, d: SLOT.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: on ? 'keyOn' : 'key', shadow: false});
+            const top = make('g', {transform: topMatrix(cx, y, SLOT.board.h + SLOT.h)}, waits.includes(i) ? Stage.result(g) : g);
+            if (value !== '') make('text', {x: 0, y: 6.5, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 850, fill: on ? Stage.tones.green[1] : INK, 'data-answer': 'value'}, top).textContent = String(value);
+            if (on) make('rect', {x: -15, y: -14, width: 30, height: 28, rx: 4, fill: 'none', stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, top);
+          }
+          if (e.labels) {
+            const word = e.labels === true ? String(i) : e.labels[i];
+            const print = make('g', {transform: topMatrix(cx + SLOT.w / 2 + SLOT.label / 2 + .05, y, SLOT.board.h)}, g);
+            if (word != null) make('text', {x: 0, y: 5.5, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: Stage.tones.gray[1]}, print).textContent = word;
+          }
+        }
+        boardIcon(g, e, 'slots-row', 0, -n * SLOT.pitch / 2 - SLOT.board.pad - cap / 2 + .1, SLOT.board.h);
+        if (e.name) pill(g, ...plus(P(-bw / 2, -length / 2 - cap / 2), -6, e.sub ? 30 : 22), e.name, {align: 'right', sub: e.sub, tone: e.tone ?? 'paper'});
+      },
+    },
+
+    // A grid of slots (docs/stage-objects.md 2 칸 판): cells in rows and columns lying flat on a low board, row 0 at the
+    // back and column 0 on the left, as a picture lying on a table is seen (a digital image's pixels, a pattern). cells:
+    // the rows, each a list of its cells; a cell is a colour of the picture (a name in Stage.objects.pixels: 'black',
+    // 'white', 'red' …), or {colour, value} with a value written on it (a pixel's number), or '' for a blank one;
+    // marked: [[row, column], …] cells framed (the one pixel pointed at); reveal: true makes the colours wait for the
+    // flowing value; icon, name, sub, tone as for the slot row (its icon on the board's front edge, its name past the
+    // lower left corner). Still to make: the window (D15) and hidden empty cells (D19).
+    'slots-grid': {
+      footprint: e => Math.max(e.cells.length, e.cells[0].length) * gridCells(e).pitch + 1.6,
+      outlines: e => {
+        const rows = e.cells.length, cols = e.cells[0].length, cap = e.icon ? GRID.board.cap : 0, {pitch} = gridCells(e);
+        return [boxOutline(e.x, e.y - cap / 2, cols * pitch + GRID.board.pad * 2, rows * pitch + GRID.board.pad * 2 + cap, GRID.board.h)];
+      },
+      draw(g, e) {
+        const rows = e.cells.length, cols = e.cells[0].length;
+        if (rows > 8 || cols > 8 || e.cells.some(r => r.length !== cols)) throw new Error('Stage.objects.slots-grid: give up to 8 rows of the same number of cells, up to 8.');
+        const {pitch, tile: side} = gridCells(e);
+        const cap = e.icon ? GRID.board.cap : 0, W = cols * pitch + GRID.board.pad * 2, D = rows * pitch + GRID.board.pad * 2 + cap;
+        block(g, 0, -cap / 2, {w: W, d: D, h: GRID.board.h, color: 'frame', r: 6});
+        const marked = (e.marked ?? []).map(([r, c]) => `${r},${c}`);
+        const face = make('g', {class: 'cg-solid', transform: topMatrix(0, 0, GRID.board.h)}, g);
+        const paint = e.reveal ? Stage.result(face) : face;
+        // The top face's plane: u along x (a column to the right), v along -y (a row toward the front).
+        const u = c => (c - (cols - 1) / 2) * pitch * 14, v = r => (r - (rows - 1) / 2) * pitch * 14;
+        e.cells.forEach((row, r) => row.forEach((cell, c) => {
+          const {colour, value} = typeof cell === 'object' && cell ? cell : {colour: cell};
+          if (colour && !PIXEL[colour]) throw new Error(`Stage.objects.slots-grid: no colour "${colour}". Use one of ${Object.keys(PIXEL).join(', ')}.`);
+          tile(face, u(c), v(r), side * 14, {fill: '#ffffff', stroke: INK, 'stroke-width': 1.1});
+          if (colour) tile(paint, u(c), v(r), side * 14, {fill: PIXEL[colour], stroke: INK, 'stroke-width': 1.1, 'data-answer': 'pixel'});
+          if (value != null) {
+            const dark = ['black', 'blue', 'purple', 'brown', 'gray'].includes(colour);
+            make('text', {x: u(c).toFixed(1), y: (v(r) + 5).toFixed(1), 'text-anchor': 'middle', 'font-size': 14.5, 'font-weight': 850, fill: dark ? '#fff' : INK, 'data-answer': 'value'}, paint).textContent = String(value);
+          }
+          if (marked.includes(`${r},${c}`)) {
+            const s = side * 14 + 7;
+            make('rect', {x: (u(c) - s / 2).toFixed(1), y: (v(r) - s / 2).toFixed(1), width: s.toFixed(1), height: s.toFixed(1), rx: 5, fill: 'none', stroke: Stage.tones.green[1], 'stroke-width': 2.6, class: 'cg-mark'}, face);
+          }
+        }));
+        boardIcon(g, e, 'slots-grid', -W / 2 + 1.5, -D / 2 - cap / 2 + cap / 2 + .1, GRID.board.h);
+        if (e.name) pill(g, ...plus(P(-W / 2, -D / 2 - cap / 2), -6, e.sub ? 30 : 22), e.name, {align: 'right', sub: e.sub, tone: e.tone ?? 'paper'});
+      },
+    },
+
+    // A folder (docs/stage-objects.md 2.2 D1): a standing folder board, its tab up at the left of the back, a sheet
+    // peeking out over the front, in the manila of a folder as file managers draw it. w, h: its size on the screen (110
+    // by 74). Its name as a sheet's: tab (the plate over its left end, with icon at its front) or name (under its foot,
+    // nameSide). A file tree places folders and sheets as a tree (T5, D1) and joins them with the stage's lines.
+    folder: {
+      footprint: 5,
+      outlines: e => [boxOutline(e.x, e.y, (e.w ?? 110) / 14, .6, (e.h ?? 74) + 10)],
+      draw(g, e) {
+        oneName('folder', e, ['tab', 'name']);
+        const w = e.w ?? 110, h = e.h ?? 74, W = w / 14, tab = Math.min(48, w * .4) / 14;
+        // The back: its tab, then the back board over the tab's foot.
+        block(g, -W / 2 + tab / 2 + .25, .15, {w: tab, d: .25, h: 12, z: h - 4, color: 'folder', r: 4, shadow: false});
+        block(g, 0, .15, {w: W, d: .25, h, color: 'folder', r: 6});
+        // A sheet of paper standing in it, over the front.
+        block(g, .3, 0, {w: W - 1.4, d: .12, h: h - 4, color: 'paper', r: 3, shadow: false});
+        const lines = make('g', {class: 'cg-solid', transform: faceMatrix(.3, -.06, h - 10)}, g);
+        for (const k of [0, 1]) make('path', {d: `M${-(w - 40) / 2} ${k * 5}H${(w - 40) / 2 - k * 14}`, stroke: '#cfc6b4', 'stroke-width': 1.6, 'stroke-linecap': 'round'}, lines);
+        // The front board, lower than the back.
+        block(g, 0, -.15, {w: W, d: .25, h: h - 14, color: 'folder', r: 6, shadow: false});
+        if (e.tab || e.icon) sheetTag(g, w, h + 12, 0, e.tab, e.tabTone, e.icon, 'folder');
+        if (e.name) sheetName(g, e, w, 0);
+      },
+    },
+
+    // A smartphone: a slim phone standing upright on a small stand, its glass showing the home screen's grid of apps,
+    // the camera dot at the top, the home bar at the bottom. Smaller and slimmer than the tablet, which shows a plain
+    // glass. name ('휴대폰'), tag, tagTone, reveal.
+    smartphone: {
+      footprint: 3.6,
+      outlines: e => [boxOutline(e.x, e.y + PHONE.lean / 2, PHONE.w, PHONE.d + PHONE.lean, PHONE.h), boxOutline(e.x + PHONE.w / 2 - .3, e.y + PHONE.leg / 2, .3, PHONE.leg, PHONE.h * .55)],
+      draw(g, e) {
+        const W = PHONE.w * 14, H = PHONE.h, lean = PHONE.lean / H;
+        const plane = (dy = 0) => { const [ox, oy] = P(0, dy, 0); return `matrix(1 .5 ${(-14 * lean).toFixed(3)} ${(1 + 7 * lean).toFixed(3)} ${ox.toFixed(1)} ${oy.toFixed(1)})`; };
+        make('ellipse', {cx: (14 * PHONE.leg / 2).toFixed(1), cy: (-7 * PHONE.leg / 2 + 3).toFixed(1), rx: W / 2 + 10, ry: 9, fill: '#3d5248', opacity: .2, filter: 'url(#cg-shadow)'}, g);
+        const sx = PHONE.w / 2 - .3, top = .55;
+        const wedge = [P(sx, PHONE.d + PHONE.lean * top, H * top), P(sx, PHONE.leg, 0), P(sx, PHONE.d + .05, 0)];
+        make('polygon', {points: wedge.map(c => c.map(n => n.toFixed(1)).join(',')).join(' '), fill: 'url(#cg-holder-side)', stroke: INK, 'stroke-width': 1.6, 'stroke-linejoin': 'round', class: 'cg-solid'}, g);
+        const slab = make('g', {class: 'cg-solid'}, g), body = {x: -W / 2, y: -H, width: W, height: H, rx: 7};
+        for (let k = 4; k >= 1; k--) make('rect', {...body, fill: 'url(#cg-stand-side)', stroke: INK, 'stroke-width': 1.8, transform: plane(PHONE.d * k / 4)}, slab);
+        make('rect', {...body, fill: 'url(#cg-screen-side)', stroke: INK, 'stroke-width': 1.8, class: 'cg-outline', transform: plane()}, slab);
+        const face = make('g', {transform: plane(), class: 'cg-face'}, g);
+        const glass = {x: -W / 2 + 3, y: -H + 7, width: W - 6, height: H - 13};
+        make('rect', {...glass, rx: 4, fill: 'url(#cg-glass)', class: 'cg-face-area'}, face);
+        make('circle', {cx: 0, cy: -H + 3.6, r: 1.3, fill: Stage.palette.stand[0][0]}, face);
+        make('path', {d: `M-6 ${-3.2} H6`, stroke: Stage.palette.stand[0][0], 'stroke-width': 1.6, 'stroke-linecap': 'round'}, face);
+        // The home screen: three columns of app squares in four rows, in the colours of apps.
+        const apps = ['#f5b83d', '#7fd18a', '#7fb6ee', '#f39a8a', '#c7a8f5', '#7fd6c9', '#f5d04e', '#b9c2be', '#f2a7b8', '#9ec3f0', '#93d886', '#f0a04b'];
+        apps.forEach((fill, i) => {
+          const c = i % 3, r = Math.floor(i / 3), s = 6.4;
+          make('rect', {x: (-W / 2 + 6.4 + c * (s + 2.6)).toFixed(1), y: (-H + 12 + r * (s + 3.2)).toFixed(1), width: s, height: s, rx: 1.8, fill}, face);
+        });
+        thingName(g, e, '휴대폰', plus(P(PHONE.w / 2, 0), 12, 8));
+        thingTag(g, e, plus(P(0, PHONE.lean, H), 0, -30));
+      },
+    },
+
+    // A camera: a dark body with a silver top band, the big lens standing out of the middle of its front, the
+    // viewfinder hump over the lens with the flash window on its front, the shutter button on the top over the grip at
+    // the left of its front (blind gate 2 of 2026-12-02: a flat body with its lens low at one side and no
+    // shutter button read as a projector). name ('카메라'), tag, tagTone, reveal.
+    camera: {
+      footprint: 5.6,
+      outlines: e => [boxOutline(e.x, e.y, CAMERA.w, CAMERA.d, CAMERA.h), boxOutline(e.x + CAMERA.hump.x, e.y + .15, CAMERA.hump.w, CAMERA.hump.d, CAMERA.hump.h, CAMERA.h)],
+      draw(g, e) {
+        const {w: W, d: D, h: H, band, hump} = CAMERA;
+        block(g, 0, 0, {w: W, d: D, h: band, color: 'charcoal', r: 6});
+        block(g, 0, 0, {w: W, d: D, h: H - band, z: band, color: 'silver', r: 5, shadow: false});
+        // The viewfinder hump over the lens, its flash window on its front.
+        block(g, hump.x, .15, {w: hump.w, d: hump.d, h: hump.h, z: H, color: 'charcoal', r: 3, shadow: false});
+        const flash = onFace(hump.x, .15 - hump.d / 2, H + hump.h / 2, g);
+        make('rect', {x: -9.5, y: -3.5, width: 19, height: 7, rx: 1.5, fill: '#fbfbf6', stroke: INK, 'stroke-width': 1.1}, flash);
+        // The shutter button on the top, at the grip's end (the left as the camera faces us), on a low collar.
+        block(g, -1.4, -.1, {w: 1.1, d: 1.1, h: 2, z: H, color: 'charcoal', r: 3, shadow: false});
+        block(g, -1.4, -.1, {w: .8, d: .8, h: 3.5, z: H + 2, color: 'silver', r: 2, shadow: false});
+        // The grip on the front, at the left.
+        block(g, -1.55, -D / 2 - .14, {w: .8, d: .28, h: band - 3, z: 1.5, color: 'charcoal', r: 3, shadow: false});
+        // The lens stands out of the front, under the hump: its barrel (the far ring, then the near ring), the dark
+        // glass in it, a light on the glass.
+        const z = H * .45, lens = (dy, r, attrs) => make('circle', {cx: 0, cy: 0, r, ...attrs}, onFace(CAMERA.lens, -D / 2 - dy, z, g));
+        lens(0, 14.5, {fill: 'url(#cg-silver-side)', stroke: INK, 'stroke-width': 1.6});
+        lens(.45, 14.5, {fill: 'url(#cg-silver-side)', stroke: INK, 'stroke-width': 1.6});
+        lens(.9, 14.5, {fill: 'url(#cg-silver-top)', stroke: INK, 'stroke-width': 1.6});
+        lens(.9, 10, {fill: '#2a3134', stroke: INK, 'stroke-width': 1.2});
+        lens(.9, 5.6, {fill: '#3e6681'});
+        make('path', {d: 'M-4 -1.5A4.5 4.5 0 0 1 -.5 -4.6', fill: 'none', stroke: '#fff', 'stroke-opacity': .8, 'stroke-width': 1.4, 'stroke-linecap': 'round'}, onFace(CAMERA.lens, -D / 2 - .9, z, g));
+        thingName(g, e, '카메라', plus(P(W / 2, D / 2), 12, -2));
+        thingTag(g, e, plus(P(hump.x, .15, H + hump.h), 0, -24));
+      },
+    },
+
+    // A microphone on a desk stand: a round foot, a thin stem, a U holder and the capsule with its grille, level with
+    // the screen as a microphone is drawn everywhere. name ('마이크'), tag, tagTone, reveal.
+    microphone: {
+      footprint: 3.4,
+      outlines: e => [boxOutline(e.x, e.y, 2.6, 2.6, 6), boxOutline(e.x, e.y, 1.6, .4, 78, 6)],
+      draw(g, e) {
+        block(g, 0, 0, {w: 2.6, d: 2.6, h: 5, color: 'charcoal', r: 6});
+        block(g, 0, 0, {w: .4, d: .4, h: 26, z: 5, color: 'stand', r: 1, shadow: false});
+        const [x, y] = P(0, 0, 31), head = make('g', {class: 'cg-solid'}, g);
+        make('path', {d: `M${x} ${y}V${y - 8}`, stroke: INK, 'stroke-width': 3.2, 'stroke-linecap': 'round'}, head);
+        make('path', {d: `M${x - 14} ${y - 30}V${y - 22}A14 14 0 0 0 ${x + 14} ${y - 22}V${y - 30}`, fill: 'none', stroke: INK, 'stroke-width': 5, 'stroke-linecap': 'round'}, head);
+        make('path', {d: `M${x - 14} ${y - 30}V${y - 22}A14 14 0 0 0 ${x + 14} ${y - 22}V${y - 30}`, fill: 'none', stroke: '#8a9893', 'stroke-width': 2.2, 'stroke-linecap': 'round'}, head);
+        make('rect', {x: x - 9, y: y - 50, width: 18, height: 34, rx: 9, fill: 'url(#cg-silver-side)', stroke: INK, 'stroke-width': 1.8, class: 'cg-outline'}, head);
+        for (const k of [0, 1, 2, 3]) make('path', {d: `M${x - 6.5} ${y - 42 + k * 5}H${x + 6.5}`, stroke: '#7e8c95', 'stroke-width': 1.3, 'stroke-linecap': 'round'}, head);
+        make('path', {d: `M${x - 5} ${y - 46}A6 6 0 0 1 ${x + 1} ${y - 48.5}`, fill: 'none', stroke: '#fff', 'stroke-opacity': .8, 'stroke-width': 1.4, 'stroke-linecap': 'round'}, head);
+        thingName(g, e, '마이크', plus(P(1.3, 1.3), 12, -4));
+        thingTag(g, e, [x, y - 68]);
+      },
+    },
+
+    // A speaker: a tall wooden cabinet with a big round woofer (its cone and centre cap) and a small tweeter above it on
+    // the front. name ('스피커'), tag, tagTone, reveal.
+    speaker: {
+      footprint: 4,
+      outlines: e => [boxOutline(e.x, e.y, 3.2, 2.6, 54)],
+      draw(g, e) {
+        block(g, 0, 0, {w: 3.2, d: 2.6, h: 54, color: 'wood', r: 6});
+        const front = onFace(0, -1.3, 27, g);
+        const driver = (v, r) => {
+          make('circle', {cx: 0, cy: v, r, fill: '#2f3634', stroke: INK, 'stroke-width': 1.4}, front);
+          make('circle', {cx: 0, cy: v, r: r * .78, fill: '#4a524f'}, front);
+          make('circle', {cx: 0, cy: v, r: r * .3, fill: '#6b7571', stroke: '#2f3634', 'stroke-width': 1}, front);
+        };
+        driver(9, 13);
+        driver(-15, 6.5);
+        thingName(g, e, '스피커', plus(P(1.6, 1.3), 12, -2));
+        thingTag(g, e, plus(P(0, 1.3, 54), 0, -22));
+      },
+    },
+
+    // A washing machine: a white front loader, its round door with the glass and the washing in it, the control strip
+    // above it with a display and a dial. name ('세탁기'), tag, tagTone, reveal.
+    'washing-machine': {
+      footprint: 5.6,
+      outlines: e => [boxOutline(e.x, e.y, 4.6, 4.2, 58)],
+      draw(g, e) {
+        block(g, 0, 0, {w: 4.6, d: 4.2, h: 58, color: 'appliance', r: 7});
+        const front = onFace(0, -2.1, 29, g);
+        make('path', {d: 'M-30 -16H30', stroke: '#b8c2bd', 'stroke-width': 1.4}, front);
+        make('rect', {x: -24, y: -25, width: 18, height: 7, rx: 1.5, fill: '#2f3a36', stroke: INK, 'stroke-width': 1}, front);
+        make('circle', {cx: 19, cy: -21.5, r: 4.2, fill: '#e3e8e6', stroke: INK, 'stroke-width': 1.3}, front);
+        make('path', {d: 'M19 -21.5V-25', stroke: INK, 'stroke-width': 1.3, 'stroke-linecap': 'round'}, front);
+        make('circle', {cx: 0, cy: 7, r: 18, fill: 'url(#cg-silver-side)', stroke: INK, 'stroke-width': 1.6}, front);
+        make('circle', {cx: 0, cy: 7, r: 13, fill: '#9cc3d8', stroke: INK, 'stroke-width': 1.3}, front);
+        make('path', {d: 'M-13 9Q-6 4 0 9T13 9V10A13 13 0 0 1 -13 10Z', fill: '#5f93b5'}, front);
+        make('path', {d: 'M-8 1A9 9 0 0 1 -1 -4', fill: 'none', stroke: '#fff', 'stroke-opacity': .85, 'stroke-width': 1.6, 'stroke-linecap': 'round'}, front);
+        thingName(g, e, '세탁기', plus(P(2.3, 2.1), 12, -2));
+        thingTag(g, e, plus(P(0, 2.1, 58), 0, -22));
+      },
+    },
+
+    // A light switch: a white switch plate with its rocker, on a piece of wall, the rocker large enough to see which
+    // half is pressed (docs/stage-objects.md 2.3). on: true presses the rocker's top in and turns it green (guide 5.3),
+    // false (the default) leaves it off, gray. name ('전등 스위치'), tag, tagTone, reveal.
+    'light-switch': {
+      footprint: 5.2,
+      outlines: e => [boxOutline(e.x, e.y, 4.4, .5, 74)],
+      draw(g, e) {
+        block(g, 0, 0, {w: 4.4, d: .5, h: 74, color: 'wall', r: 4});
+        block(g, 0, -.4, {w: 2.9, d: .3, h: 44, z: 15, color: 'appliance', r: 4, shadow: false});
+        const plate = onFace(0, -.55, 37, g), on = Boolean(e.on);
+        const rocker = {x: -10, y: -15, width: 20, height: 30, rx: 3.5};
+        make('rect', {...rocker, fill: on ? Stage.palette.keyOn[1][0] : '#eef0ee', stroke: INK, 'stroke-width': 1.4, 'data-answer': 'switch'}, plate);
+        // The pressed half is in shade: the top when on, the bottom when off.
+        make('rect', {x: -8.5, y: on ? -13.5 : 0, width: 17, height: 13.5, rx: 2.5, fill: on ? Stage.palette.keyOn[1][1] : '#d3d9d5'}, plate);
+        make('path', {d: 'M-10 0H10', stroke: INK, 'stroke-width': 1, 'stroke-opacity': .5}, plate);
+        thingName(g, e, '전등 스위치', plus(P(2.2, .25), 12, -6));
+        thingTag(g, e, plus(P(0, .25, 74), 0, -22));
+      },
+    },
+
+    // A mechanical calculator (계산 기계): a dark metal case with its number keys on top, laid out as on every
+    // calculator (7 8 9 at the back, 1 2 3 at the front, − + = beside them), and a brass result carriage at the back
+    // showing its number in little windows. No crank: with a lever on its side it read as a slot machine (blind gate of
+    // 2026-12-02). value: the number in the windows (up to 4 digits, '0' by default). name ('계산 기계'), tag, tagTone,
+    // reveal.
+    'mechanical-calculator': {
+      footprint: 6.6,
+      outlines: e => [boxOutline(e.x, e.y, 5.8, 4.8, 17), boxOutline(e.x, e.y + 1.85, 5.6, 1.1, 26, 14)],
+      draw(g, e) {
+        const value = String(e.value ?? 0);
+        if (value.length > 4) throw new Error('Stage.objects.mechanical-calculator: up to 4 digits.');
+        block(g, 0, 0, {w: 5.8, d: 4.8, h: 14, color: 'charcoal', r: 6});
+        block(g, 0, 1.85, {w: 5.6, d: 1.1, h: 26, z: 14, color: 'brass', r: 4, shadow: false});
+        const windows = onFace(0, 1.3, 28.5, g);
+        value.padStart(4, '0').split('').forEach((digit, i) => {
+          const u = (i - 1.5) * 17;
+          make('rect', {x: u - 7.5, y: -9.5, width: 15, height: 19, rx: 2, fill: '#fffdf6', stroke: INK, 'stroke-width': 1.1}, windows);
+          make('text', {x: u, y: 5.2, 'text-anchor': 'middle', 'font-size': 14.5, 'font-weight': 850, fill: INK, 'data-answer': 'value'}, windows).textContent = digit;
+        });
+        // The keys, from the back row to the front and left to right, so a nearer key is drawn over a farther one.
+        [['7', '8', '9', '−'], ['4', '5', '6', '+'], ['1', '2', '3', '=']].forEach((row, r) => row.forEach((key, c) => {
+          const kx = -2.05 + c * 1.3, ky = .7 - r * 1.2;
+          block(g, kx, ky, {w: 1.15, d: 1.1, h: 3, z: 14, color: 'key', r: 3, shadow: false});
+          const cap = make('g', {transform: topMatrix(kx, ky, 17)}, g);
+          make('text', {x: 0, y: 4.3, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 850, fill: '#3d4a45'}, cap).textContent = key;
+        }));
+        thingName(g, e, '계산 기계', plus(P(-2.9, -2.4), -8, 16), 'right');
+        thingTag(g, e, plus(P(0, 1.85, 40), 0, -22));
+      },
+    },
+
+    // An abacus (a soroban): a wooden frame standing upright on two little feet, the beam across it, and on each of its
+    // five rods one bead above the beam and four below, large enough that the beads read one by one (docs/stage-objects.md
+    // 2.3). name ('주판'), tag, tagTone, reveal.
+    abacus: {
+      footprint: 7,
+      outlines: e => [boxOutline(e.x, e.y, 7.6, .9, 72)],
+      draw(g, e) {
+        for (const x of [-3.2, 3.2]) block(g, x, 0, {w: .9, d: 1.4, h: 4, color: 'wood', r: 3});
+        block(g, 0, 0, {w: 7.6, d: .5, h: 68, z: 4, color: 'wood', r: 5, shadow: false});
+        const face = onFace(0, -.25, 38, g), W = 7.6 * 14 - 14, H = 68 - 14;
+        // The open frame: the inside of the board, lighter, with the rods across it and the beads on them.
+        make('rect', {x: -W / 2, y: -H / 2, width: W, height: H, rx: 3, fill: '#f4eee3', stroke: INK, 'stroke-width': 1.3}, face);
+        const rods = 5, gap = W / rods, beam = -H / 2 + 15;
+        for (let i = 0; i < rods; i++) {
+          const u = -W / 2 + gap * (i + .5);
+          make('path', {d: `M${u} ${-H / 2}V${H / 2}`, stroke: '#9b8b74', 'stroke-width': 1.4}, face);
+          const bead = v => make('path', {d: `M${u - 7.5} ${v}L${u - 3.6} ${v - 3.6}H${u + 3.6}L${u + 7.5} ${v}L${u + 3.6} ${v + 3.6}H${u - 3.6}Z`, fill: '#6f5a4a', stroke: INK, 'stroke-width': 1, 'stroke-linejoin': 'round'}, face);
+          bead(beam - 8.5);
+          for (let k = 0; k < 4; k++) bead(H / 2 - 5 - k * 8);
+        }
+        make('rect', {x: -W / 2, y: beam - 1.8, width: W, height: 3.6, fill: '#b59c78', stroke: INK, 'stroke-width': 1}, face);
+        thingName(g, e, '주판', plus(P(3.8, .45), 12, -6));
+        thingTag(g, e, plus(P(0, .45, 72), 0, -22));
+      },
+    },
+
+    // A dial thermometer (바늘 온도계): a round dial on a stand, its scale of ticks from -20 to 40 round the white face
+    // and the numbers on the silver ring round it (out of the needle's way, wherever it points), °C at the bottom of the
+    // ring, a small red thermometer under the hub, and a red needle. value: the temperature the needle points at (23 by
+    // default; it reads anywhere along the scale, the dial's point in the analog-digital lesson). name ('바늘 온도계'),
+    // tag, tagTone, reveal.
+    'analog-thermometer': {
+      footprint: 3.4,
+      outlines: e => [boxOutline(e.x, e.y, 2.4, 2.4, 6), boxOutline(e.x, e.y, 7.6, .4, 132, 20)],
+      draw(g, e) {
+        standFoot(g, 16);
+        const [x, y0] = P(0, 0, 21), R = 28, RIM = 54, y = y0 - RIM + 2, face = make('g', {class: 'cg-solid'}, g);
+        make('circle', {cx: x, cy: y, r: RIM, fill: 'url(#cg-silver-top)', stroke: INK, 'stroke-width': 1.8, class: 'cg-outline'}, face);
+        make('circle', {cx: x, cy: y, r: R, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.2}, face);
+        const min = -20, max = 40, from = 210, sweep = 240;
+        const angle = t => (from - (t - min) / (max - min) * sweep) * Math.PI / 180;
+        const at = (t, r) => [x + Math.cos(angle(t)) * r, y - Math.sin(angle(t)) * r];
+        for (let t = min; t <= max; t += 5) {
+          const [a, b] = [at(t, R - 2), at(t, t % 20 === 0 ? R - 8 : R - 5)];
+          make('path', {d: `M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}`, stroke: INK, 'stroke-width': t % 20 === 0 ? 1.6 : 1, 'stroke-linecap': 'round'}, face);
+        }
+        for (const t of [-20, 0, 20, 40]) {
+          const [tx, ty] = at(t, (R + RIM) / 2);
+          make('text', {x: tx.toFixed(1), y: (ty + 4.7).toFixed(1), 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 800, fill: INK}, face).textContent = String(t).replace('-', '−');
+        }
+        make('text', {x, y: y + (R + RIM) / 2 + 4.7, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 800, fill: INK}, face).textContent = '°C';
+        bulb(face, x, y + 17, .55);
+        const value = Math.max(min, Math.min(max, e.value ?? 23)), [nx, ny] = at(value, R - 4);
+        make('path', {d: `M${x} ${y}L${nx.toFixed(1)} ${ny.toFixed(1)}`, stroke: '#c2412d', 'stroke-width': 2.6, 'stroke-linecap': 'round', 'data-answer': 'needle'}, face);
+        make('circle', {cx: x, cy: y, r: 3.4, fill: INK}, face);
+        thingName(g, e, '바늘 온도계', plus(P(1.2, 1.2), 12, -2));
+        thingTag(g, e, [x, y - RIM - 20]);
+      },
+    },
+
+    // A digital thermometer (숫자 온도계): the same stand, and on it a white body with a liquid crystal display showing
+    // the temperature in digits and °C, a small red thermometer beside it. value: the number shown ('23.5' by default).
+    // name ('숫자 온도계'), tag, tagTone, reveal.
+    'digital-thermometer': {
+      footprint: 3.4,
+      outlines: e => [boxOutline(e.x, e.y, 2.4, 2.4, 6), boxOutline(e.x, e.y, 7.4, .4, 74, 20)],
+      draw(g, e) {
+        standFoot(g, 18);
+        const [x, y0] = P(0, 0, 23), body = make('g', {class: 'cg-solid'}, g);
+        const W = 112, H = 50, top = y0 - H;
+        make('rect', {x: x - W / 2, y: top, width: W, height: H, rx: 10, fill: 'url(#cg-appliance-side)', stroke: INK, 'stroke-width': 1.8, class: 'cg-outline'}, body);
+        bulb(body, x - W / 2 + 14, top + H / 2 + 9, .9);
+        make('rect', {x: x - W / 2 + 26, y: top + 9, width: W - 34, height: H - 18, rx: 4, fill: '#c9d8c5', stroke: '#4f6a5d', 'stroke-width': 1.4}, body);
+        const value = String(e.value ?? '23.5');
+        make('text', {x: x + 13, y: top + H / 2 + 7, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 850, fill: '#1f2b27', 'data-answer': 'value'}, body).textContent = `${value}°C`;
+        thingName(g, e, '숫자 온도계', plus(P(1.2, 1.2), 12, -2));
+        thingTag(g, e, [x, top - 20]);
+      },
+    },
+
+    // A power cable (전원 코드): a white cord lying on the floor and the wall plug at its end, standing with its two
+    // round metal pins up, as a plug is drawn everywhere (plugCable). name ('전원 코드'), tag, tagTone, reveal.
+    'power-cable': {
+      footprint: 7,
+      outlines: e => plugOutlines(e, 'power'),
+      draw(g, e) { plugCable(g, e, 'power', '전원 코드'); },
+    },
+
+    // A display cable (화면 케이블, HDMI): a black cable on the floor and its plug standing up, a black housing and the
+    // wide metal tip with the trapezoid opening of a display plug (plugCable). name ('화면 케이블'), tag, tagTone,
+    // reveal.
+    'display-cable': {
+      footprint: 7,
+      outlines: e => plugOutlines(e, 'display'),
+      draw(g, e) { plugCable(g, e, 'display', '화면 케이블'); },
+    },
+
+    // A network cable (네트워크 선, LAN): a thick blue cable with the stripes of its twisted pairs and its clear plug
+    // standing up, the coloured wires inside, the gold contacts at the tip and the latch on its back (plugCable).
+    // name ('네트워크 선'), tag, tagTone, reveal.
+    'network-cable': {
+      footprint: 7,
+      outlines: e => plugOutlines(e, 'network'),
+      draw(g, e) { plugCable(g, e, 'network', '네트워크 선'); },
+    },
+
+    // A padlock: a brass body with its keyhole on the front and the steel shackle over it. open: true lifts the shackle
+    // out of the body on one side (unlocked). name ('자물쇠'), tag, tagTone, reveal.
+    padlock: {
+      footprint: 4,
+      outlines: e => [boxOutline(e.x, e.y, 3.3, 1.6, 62)],
+      draw(g, e) {
+        const lift = e.open ? 14 : 0, shackle = onFace(0, 0, 32 + lift, g);
+        const loop = `M-13 ${e.open ? -7 : 12}V-15A13 13 0 0 1 13 -15V12`;
+        make('path', {d: loop, fill: 'none', stroke: INK, 'stroke-width': 10, 'stroke-linecap': 'round', class: 'cg-outline'}, shackle);
+        make('path', {d: loop, fill: 'none', stroke: '#cbd3d9', 'stroke-width': 6.2, 'stroke-linecap': 'round'}, shackle);
+        block(g, 0, 0, {w: 3.3, d: 1.6, h: 32, color: 'brass', r: 6});
+        const front = onFace(0, -.8, 15, g);
+        make('circle', {cx: 0, cy: -2.5, r: 4, fill: '#3e3424'}, front);
+        make('path', {d: 'M-2.1 0L-3.1 8.5H3.1L2.1 0Z', fill: '#3e3424'}, front);
+        thingName(g, e, '자물쇠', plus(P(1.65, .8), 12, -2));
+        thingTag(g, e, plus(P(0, .8, 62 + lift), 0, -20));
+      },
+    },
+
+    // A trash bin: an open round bin, wider at the top, with ribs down its side, its rim, and crumpled paper inside.
+    // name ('쓰레기통'), tag, tagTone, reveal.
+    'trash-bin': {
+      footprint: 4,
+      outlines: e => [boxOutline(e.x, e.y, 3, 3, 52)],
+      draw(g, e) {
+        const T = -50, rt = [25, 12.5], rb = [19, 9.5], bin = make('g', {class: 'cg-solid'}, g);
+        make('ellipse', {cx: 0, cy: 3, rx: 23, ry: 10, fill: '#3d5248', opacity: .22, filter: 'url(#cg-shadow)'}, bin);
+        const side = `M${-rt[0]} ${T}L${-rb[0]} 0A${rb[0]} ${rb[1]} 0 0 0 ${rb[0]} 0L${rt[0]} ${T}A${rt[0]} ${rt[1]} 0 0 1 ${-rt[0]} ${T}Z`;
+        make('path', {d: side, fill: 'url(#cg-bin-side)', class: 'cg-outline'}, bin);
+        for (const k of [-.6, -.2, .2, .6]) {
+          const xt = k * rt[0], xb = k * rb[0], yt = T + Math.sqrt(1 - k * k) * rt[1], yb = Math.sqrt(1 - k * k) * rb[1];
+          make('path', {d: `M${xt.toFixed(1)} ${(yt + 4).toFixed(1)}L${xb.toFixed(1)} ${(yb - 4).toFixed(1)}`, stroke: '#6c7e77', 'stroke-width': 1.4, 'stroke-linecap': 'round'}, bin);
+        }
+        make('ellipse', {cx: 0, cy: T, rx: rt[0], ry: rt[1], fill: '#56645e'}, bin);
+        // Crumpled paper in the bin, its top over the rim.
+        make('path', {d: `M-12 ${T + 3}L-14 ${T - 6}L-8 ${T - 13}L0 ${T - 11}L6 ${T - 16}L13 ${T - 9}L11 ${T + 2}Z`, fill: '#fbfaf5', stroke: INK, 'stroke-width': 1.3, 'stroke-linejoin': 'round'}, bin);
+        make('path', {d: `M-8 ${T - 6}L-2 ${T - 3}L4 ${T - 9}M2 ${T - 3}L7 ${T - 1}`, fill: 'none', stroke: '#b9b2a2', 'stroke-width': 1.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, bin);
+        make('path', {d: `M${-rt[0]} ${T}A${rt[0]} ${rt[1]} 0 0 0 ${rt[0]} ${T}`, fill: 'none', stroke: '#a5b5ac', 'stroke-width': 3}, bin);
+        make('path', {d: side, fill: 'none', stroke: INK, 'stroke-width': 1.8, 'stroke-linejoin': 'round'}, bin);
+        make('ellipse', {cx: 0, cy: T, rx: rt[0], ry: rt[1], fill: 'none', stroke: INK, 'stroke-width': 1.8}, bin);
+        thingName(g, e, '쓰레기통', [rt[0] + 10, -10]);
+        thingTag(g, e, [0, T - 36]);
+      },
+    },
+
+    // E-waste (전자 폐기물): a tall collection bin in a recycling bin's green with a big recycling mark on a white label on
+    // its front, full to overflowing with thrown-away electronics standing out over its rim: an old phone with a cracked
+    // glass, a circuit board with its chips, a piece of a keyboard, and a cable hanging over the rim to the floor (blind
+    // gate 1 of 2026-12-02: a board, a phone and a cable lying apart read as a touchpad; gate 2: a low tray with a small
+    // mark read as a toolbox or a parts box). The bin is the main thing, so it reads as one thing; its front and right
+    // walls are drawn after what is in it, so the heap stands inside. name ('전자 폐기물'), tag, tagTone, reveal.
+    'e-waste': {
+      footprint: 6.4,
+      outlines: e => [boxOutline(e.x, e.y, EWASTE.w, EWASTE.d, EWASTE.h), boxOutline(e.x, e.y + EWASTE.d / 2 + EWASTE.lid.back / 2, EWASTE.w, EWASTE.lid.back, EWASTE.lid.up, EWASTE.h)],
+      draw(g, e) {
+        const {w: W, d: D, h: H, over, lid: LID} = EWASTE, wall = .3;
+        block(g, 0, 0, {w: W, d: D, h: H, color: 'recycling', r: 6});
+        // The opening: the inside of the bin, in shade, inside the rim.
+        const rim = [P(-W / 2 + wall, -D / 2 + wall, H), P(W / 2 - wall, -D / 2 + wall, H), P(W / 2 - wall, D / 2 - wall, H), P(-W / 2 + wall, D / 2 - wall, H)];
+        make('polygon', {points: rim.map(c => c.map(n => n.toFixed(1)).join(',')).join(' '), fill: '#4f5d57', stroke: INK, 'stroke-width': 1.2, class: 'cg-solid'}, g);
+        // Its lid, swung open on its back edge and leaning back: we see its underside.
+        const lid = [P(-W / 2, D / 2, H), P(W / 2, D / 2, H), P(W / 2, D / 2 + LID.back, H + LID.up), P(-W / 2, D / 2 + LID.back, H + LID.up)];
+        make('polygon', {points: lid.map(c => c.map(n => n.toFixed(1)).join(',')).join(' '), fill: Stage.palette.recycling[1][1], stroke: INK, 'stroke-width': 1.8, 'stroke-linejoin': 'round', class: 'cg-solid'}, g);
+        // What is in it, from the back: the circuit board, the keyboard piece, the phone, each standing over the rim.
+        block(g, -.75, .95, {w: 2.5, d: .22, h: H + 17, z: 4, color: 'circuit', r: 3, shadow: false});
+        const board = onFace(-.75, .84, H + 9, g);
+        for (const [u, v, w, h] of [[-15, -12, 12, 10], [3, -12, 10, 9]]) make('rect', {x: u, y: v, width: w, height: h, rx: 1.5, fill: '#2e3735', stroke: INK, 'stroke-width': 1}, board);
+        make('path', {d: 'M-16 -15H-6M8 -3V2M-17 1H-12M13 1H17', stroke: '#e5d8a8', 'stroke-width': 1.4, 'stroke-linecap': 'round', fill: 'none'}, board);
+        block(g, 1.05, .35, {w: 2.2, d: .3, h: H + 12, z: 4, color: 'base', r: 3, shadow: false});
+        const keys = onFace(1.05, .2, H + 5, g);
+        for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) make('rect', {x: -14 + c * 9.6 + (r ? 2 : 0), y: -6 + r * 8.6, width: 7.6, height: 7, rx: 1.4, fill: '#fffdf8', stroke: INK, 'stroke-width': .9}, keys);
+        block(g, -.2, -.6, {w: 1.4, d: .24, h: H + over - 4, z: 4, color: 'charcoal', r: 3, shadow: false});
+        const glass = onFace(-.2, -.72, H + 6, g);
+        make('rect', {x: -7.5, y: -14, width: 15, height: 30, rx: 2, fill: '#2c3135'}, glass);
+        make('path', {d: 'M-4.5 -12L0 -2L-4 6M0 -2L5.5 -7', fill: 'none', stroke: '#e9eef0', 'stroke-width': 1.3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, glass);
+        // The bin's front and right walls over the lower part of the heap, and the recycling mark on a white label on
+        // the front, as large as the front allows.
+        block(g, 0, -D / 2 + wall / 2, {w: W, d: wall, h: H, color: 'recycling', r: 3, shadow: false});
+        block(g, W / 2 - wall / 2, 0, {w: wall, d: D, h: H, color: 'recycling', r: 3, shadow: false});
+        const label = onFace(-.35, -D / 2, H * .47, g);
+        make('rect', {x: -20, y: -18, width: 40, height: 36, rx: 5, fill: '#fbfbf6', stroke: INK, 'stroke-width': 1.3}, label);
+        const mark = make('g', {class: 'cg-solid', transform: `${faceMatrix(-.35, -D / 2, H * .47)} scale(1.2)`, fill: 'none', stroke: '#2f6a45'}, g);
+        icons.recycle(mark);
+        cable(g, [[1.35, -.5, H + 4], [1.9, -1.5, H + 1], [2.05, -1.95, H - 8], [2.5, -2.3, 2]], '#3b4340', 3.8);
+        thingName(g, e, '전자 폐기물', plus(P(-W / 2, -D / 2), -8, 16), 'right');
+        thingTag(g, e, plus(P(-.2, -.6, H + over), 0, -24));
       },
     },
   };

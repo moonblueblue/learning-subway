@@ -370,8 +370,9 @@ const subjectMapScript = document.currentScript?.src;
       showTab(ids[next], {focus: onTabs});
       return;
     }
-    // Up/Down open the previous/next subject of the shown tab only, and stop at its first and last subject (they
-    // never cross into another tab). In a tab that does not hold this map, Down opens its first subject, Up its last.
+    // Up/Down open the previous/next subject of the shown tab only and wrap around inside it (Down on its last
+    // subject opens its first, Up on its first opens its last); they never cross into another tab. In a tab that
+    // does not hold this map, Down opens its first subject, Up its last.
     const tab = document.getElementById('subject-tab-' + shownTab);
     const panel = tab && document.getElementById(tab.getAttribute('aria-controls'));
     const links = [...(panel?.querySelectorAll('a[href]') ?? [])];
@@ -380,8 +381,8 @@ const subjectMapScript = document.currentScript?.src;
     if (event.repeat) return;
     const direction = event.key === 'ArrowDown' ? 1 : -1;
     const index = links.findIndex(link => link.hasAttribute('aria-current'));
-    const next = index < 0 ? (direction > 0 ? 0 : links.length - 1) : index + direction;
-    if (next < 0 || next >= links.length) return;
+    const next = index < 0 ? (direction > 0 ? 0 : links.length - 1) : (index + direction + links.length) % links.length;
+    if (next === index) return;
     location.assign(links[next].href);
   });
   addEventListener('course:lang', draw);

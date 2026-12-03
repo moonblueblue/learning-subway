@@ -50,6 +50,20 @@
 .course-shell .timeline .steps { grid-template-columns: repeat(var(--step-count), minmax(0, 1fr)); }
 .course-shell .timeline .steps button { justify-content: center; padding-inline: 0; white-space: nowrap; }
 .course-shell .timeline #count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Finished lesson: a green chip and an undo button beside the step count (2026-12-03). */
+.lesson-done { display: inline-flex; align-items: center; gap: 6px; margin-inline: auto 10px; white-space: nowrap; }
+.lesson-done[hidden] { display: none; }
+.lesson-done-chip { padding: 1px 8px; border-radius: 999px; background: #dff1e6; color: #1f6b43; font-size: .75rem; font-weight: 700; }
+.lesson-undo { min-height: 24px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--muted); font-size: .75rem; font-weight: 600; cursor: pointer; }
+.lesson-undo:hover { border-color: #a24c14; color: #a24c14; }
+.reset-dialog { max-width: min(380px, calc(100vw - 32px)); padding: 16px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); color: var(--ink); }
+.reset-dialog::backdrop { background: rgb(20 38 32 / .35); }
+.reset-dialog h2 { margin: 0 0 6px; font-size: 1rem; line-height: 1.35; }
+.reset-dialog p { margin: 0; color: var(--muted); font-size: .875rem; }
+.reset-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.reset-actions button { min-height: 34px; padding: 0 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); font-weight: 650; cursor: pointer; }
+.reset-actions .danger { border-color: #c9483f; color: #a12d26; }
+.reset-actions .danger:hover { background: #fbe9e7; }
 .course-shell .timeline .review-step { white-space: nowrap; }
 .navigation { display: flex; gap: 8px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -73,6 +73,42 @@ const lessonFrame = (() => {
     catch { /* Private browsing or disabled storage must not stop a lesson. */ }
   }
 
+  // A finished lesson says so beside the step count, with a reset button like the map's (2026-12-03). The map
+  // then loses this station's check; reaching the last step again finishes it again.
+  const finishedMark = create('span', '', 'lesson-done');
+  function showFinished() {
+    const done = read('learning-subway:done', [], 'localStorage');
+    const finished = Array.isArray(done) && done.includes(ref);
+    finishedMark.hidden = !finished;
+    if (!finished) return finishedMark.replaceChildren();
+    const undo = Object.assign(create('button', '초기화', 'lesson-undo'), {type: 'button'});
+    undo.addEventListener('click', confirmUndo);
+    finishedMark.replaceChildren(create('span', '완료', 'lesson-done-chip'), undo);
+  }
+  function confirmUndo() {
+    const dialog = create('dialog', '', 'reset-dialog');
+    const title = create('h2', '이 레슨 진도를 지울까요?');
+    title.id = 'lesson-undo-title';
+    dialog.setAttribute('aria-labelledby', title.id);
+    const cancel = Object.assign(create('button', '취소'), {type: 'button'});
+    const clear = Object.assign(create('button', '1개 지우기', 'danger'), {type: 'button'});
+    const actions = create('div', '', 'reset-actions');
+    actions.append(cancel, clear);
+    dialog.append(title, create('p', '지도에서 이 역의 체크가 사라집니다. 마지막 단계에 다시 닿으면 다시 완료됩니다.'), actions);
+    cancel.addEventListener('click', () => dialog.close());
+    clear.addEventListener('click', () => {
+      const done = read('learning-subway:done', [], 'localStorage');
+      if (Array.isArray(done)) save('learning-subway:done', done.filter(item => item !== ref), 'localStorage');
+      dialog.close();
+      showFinished();
+      document.getElementById('count').focus?.();
+    });
+    dialog.addEventListener('close', () => dialog.remove());
+    document.body.append(dialog);
+    dialog.showModal();
+    cancel.focus();
+  }
+
   function questionCard(question, record, key, prediction, onAnswer, {label, showPrompt = !prediction} = {}) {
     const card = create('section');
     card.dataset.question = question.id ?? '';
@@ -197,6 +233,7 @@ const lessonFrame = (() => {
     workspace.classList.add('lesson-review-open');
     const done = read('learning-subway:done', [], 'localStorage');
     if (Array.isArray(done) && !done.includes(ref)) save('learning-subway:done', [...done, ref], 'localStorage');
+    showFinished();
 
     function renderItem(container, item, label, focus) {
       const record = review[item.id] ||= {};
@@ -363,6 +400,7 @@ const lessonFrame = (() => {
       const done = read('learning-subway:done', [], 'localStorage');
       if (Array.isArray(done) && !done.includes(ref)) save('learning-subway:done', [...done, ref], 'localStorage');
     }
+    showFinished();
     next.disabled = !step || index === lessonSteps.length - 1;
     workspace.classList.toggle('lesson-review-open', !step);
     reviewScroll.tabIndex = step ? -1 : 0;
@@ -382,7 +420,8 @@ const lessonFrame = (() => {
       next.hidden = !step;
       hint.hidden = !step;
       // The step's text slides in from the side it comes from.
-      if (lastIndex !== null && lastIndex !== index) {
+      // A page without the course shell (docs/samples) has no body to slide.
+      if (guideBody && lastIndex !== null && lastIndex !== index) {
         guideBody.style.setProperty('--slide', (index > lastIndex ? 28 : -28) + 'px');
         guideBody.classList.remove('is-in');
         void guideBody.offsetWidth;
@@ -545,6 +584,7 @@ const lessonFrame = (() => {
   });
   addEventListener('course:lang', refreshPart);
 
+  document.getElementById('count')?.before(finishedMark);
   body.after(terms);
   practice?.prepend(practiceQuestions);
   previous.addEventListener('click', () => move(index - 1, true));
@@ -552,7 +592,7 @@ const lessonFrame = (() => {
   for (const event of ['popstate', 'hashchange']) window.addEventListener(event, () => move(fromLocation()));
   window.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
-        event.target.closest?.('input, textarea, select, [contenteditable], [role="dialog"]')) return;
+        event.target.closest?.('input, textarea, select, [contenteditable], [role="dialog"], dialog')) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
     move(index + (event.key === 'ArrowRight' ? 1 : -1), true);

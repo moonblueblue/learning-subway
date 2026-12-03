@@ -545,8 +545,7 @@ const subjectMapScript = document.currentScript?.src;
         const item = html('span', {}, swatch);
         item.append(html('b', {textContent: index + 1}));
         item.append(flat(line));
-        const stations = subject.stations.filter(station => station.line === index);
-        item.append(...count(seenIn(stations), stations.length));
+        // No per-chapter count: the sidebar and the legend total already show progress (2026-12-03).
         key.append(item);
       }
     }

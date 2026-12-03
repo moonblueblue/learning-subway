@@ -396,8 +396,10 @@ const subjectMapScript = document.currentScript?.src;
     bar.setAttribute('aria-hidden', 'true');
     document.querySelector('.course-progress').replaceChildren(
       html('span', {className: 'progress-head'}, html('span', {className: 'total-name', textContent: text('전체 진도표', 'All progress')}), ...count(finished, total),
-        ...(done.size ? resetButton([...done], text('전체 진도 초기화', 'Reset all progress'), text('전체 진도를 지울까요?', 'Clear all your progress?'),
-          text(`모든 주제에서 완료한 역 ${done.size}개를 지웁니다. 되돌릴 수 없습니다.`, `This clears ${done.size} finished stations in every subject. You can't undo it.`)) : [])), bar);
+        // Only stations on the maps count, as in the total beside it: a saved lesson that no map holds any more
+        // (a retired page) would otherwise show a reset beside 0.
+        ...resetButton(finishedRefs(allStations), text('전체 진도 초기화', 'Reset all progress'), text('전체 진도를 지울까요?', 'Clear all your progress?'),
+          text(`모든 주제에서 완료한 역 ${finished}개를 지웁니다. 되돌릴 수 없습니다.`, `This clears ${finished} finished stations in every subject. You can't undo it.`))), bar);
     nav.querySelector('[aria-current=page]')?.scrollIntoView({block: 'nearest'});
     // One short line of key hints. The keys and short words are hidden from screen readers, which read the full wording.
     const shortcut = (keys, word, full) => {

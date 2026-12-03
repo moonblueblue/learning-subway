@@ -27,8 +27,9 @@ h1, h2, p, ol { margin: 0; }
 .lang-switch button[aria-pressed=true] { background: #d5efeb; }
 .lang-short { display: none; }
 
-.map-workspace { display: grid; grid-template-columns: clamp(158px, 15vw, 230px) minmax(0, 1fr); gap: clamp(10px, 1.2vw, 18px); min-height: 0; }
-.map-sidebar { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; border-inline-end: 1px solid var(--border); padding-inline-end: 8px; }
+/* 18vw (was 15vw): the sidebar holds each subject's progress count beside its name on one line, English included, at 1280. */
+.map-workspace { display: grid; grid-template-columns: clamp(158px, 18vw, 230px) minmax(0, 1fr); gap: clamp(10px, 1.2vw, 18px); min-height: 0; }
+.map-sidebar { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; border-inline-end: 1px solid var(--border); padding-inline-end: 8px; }
 .subject-nav { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
 /* Three tabs above the list in exactly equal thirds, drawn like the language switch: the selected one is filled. */
 .subject-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: white; }
@@ -56,6 +57,17 @@ h1, h2, p, ol { margin: 0; }
 .subject-list a:hover { background: #e5f1eb; }
 .subject-list a[aria-current=page] { background: #d5efeb; color: #124f47; font-weight: 750; }
 .subject-list a:focus-visible { outline-offset: -3px; }
+/* Progress counts (2026-12-03): finished / all stations, planned ones included. */
+.subject-list a { display: flex; align-items: baseline; gap: 6px; }
+.subject-list .subject-name { min-width: 0; flex: 1; }
+.count { flex: none; margin-inline-start: auto; color: #5b6f66; font: 600 .72rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.count.complete { color: #1f7a4d; }
+.subject-list a[aria-current=page] .count { color: #124f47; }
+.trip-key .count { margin-inline-start: 2px; font-size: .9em; }
+.course-progress { display: grid; gap: 6px; margin: 8px 6px 0; padding: 8px 0 2px; border-top: 1px solid var(--border); color: #334c42; font: 600 .8rem/1.3 system-ui, sans-serif; }
+.course-progress .progress-head { display: flex; align-items: baseline; gap: 6px; }
+.progress-bar { display: block; height: 6px; border-radius: 3px; background: #dfe9e2; overflow: hidden; }
+.progress-bar > span { display: block; height: 100%; border-radius: 3px; background: #1f7a4d; }
 
 main { min-width: 0; min-height: 0; }
 .sheet { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); border: 1px solid var(--border); border-radius: 12px; background: var(--map); overflow: hidden; }
@@ -79,7 +91,7 @@ main { min-width: 0; min-height: 0; }
 }
 .trip-key { min-width: 0; display: grid; grid-template-columns: repeat(var(--key-columns), minmax(min-content, max-content)); gap: 6px 12px; }
 .trip-key span, .trip-key b { display: inline-flex; align-items: center; }
-.trip-key span { gap: 5px; word-break: keep-all; }
+.trip-key span { gap: 5px; word-break: keep-all; white-space: nowrap; }
 .map-legend {
   flex: none; display: grid; grid-template-columns: repeat(2, max-content); gap: 6px 12px;
   align-content: center; padding-inline-start: 12px; border-inline-start: 1px solid var(--border); color: #43574f;

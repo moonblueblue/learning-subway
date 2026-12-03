@@ -38,6 +38,16 @@ const subjectMapScript = document.currentScript?.src;
   }
   let done = new Set();
   try { done = new Set(JSON.parse(localStorage.getItem('learning-subway:done') || '[]')); } catch { /* storage unavailable */ }
+  // Progress counts (2026-12-03): every station of a map counts, planned ones too, so a subject reads 0/50 before its
+  // first lesson opens. A station is done when its lesson reached its last step (lesson-frame.js saves the ref).
+  const seenIn = stations => stations.filter(station => station.ref && done.has(station.ref)).length;
+  const count = (finished, total) => {
+    const shown = html('span', {className: 'count' + (total && finished === total ? ' complete' : ''),
+      textContent: finished.toLocaleString() + '/' + total.toLocaleString()});
+    shown.setAttribute('aria-hidden', 'true');
+    return [shown, html('span', {className: 'visually-hidden',
+      textContent: text(` · 완료 ${finished}개 / 전체 ${total}개`, ` · ${finished} of ${total} done`)})];
+  };
 
   function svg(tag, attrs, label) {
     const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -56,6 +66,12 @@ const subjectMapScript = document.currentScript?.src;
     const planned = kind === 'planned';
     const dash = planned ? {'stroke-dasharray': '3 3'} : {};
     const seen = station.ref && done.has(station.ref);
+    if (trip && seen) {
+      // A finished station: filled with its line colour and a white check, like the reference course's done lessons.
+      return [svg('circle', {cx: x, cy: y, r: 6.2, fill: color, stroke: color, 'stroke-width': TRIP_RING_WIDTH}),
+        svg('path', {d: `M${x - 3} ${y} L${x - .8} ${y + 2.4} L${x + 3.2} ${y - 2.6}`, fill: 'none', stroke: '#fff',
+          'stroke-width': 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'})];
+    }
     if (station.capsule) {
       return [svg('rect', {x: x - 14, y: y - 8.5, width: 28, height: 17, rx: 8.5, fill: seen ? '#d5efeb' : '#fff', stroke: INK, 'stroke-width': 2.5, ...dash})];
     }
@@ -206,11 +222,32 @@ const subjectMapScript = document.currentScript?.src;
       for (const mark of station.transfers ? transferMarks(station) : []) parts.push(trip ? onRow(mark, station.y) : mark);
     }
     network.replaceChildren(...parts);
-    fit();
+    fit(true);
   }
 
-  function fit() {
-    const width = scroll.clientWidth, height = scroll.clientHeight;
+  // Fitting sets the legend's font size, and that can change the map's own box by a pixel, which would fit again,
+  // forever (a 1-2px loop seen at 1280×680, 2026-12-03). So a fit settles itself in at most two more passes and
+  // remembers the box it left; the observer then refits only when something else changes that box.
+  const boxSize = () => {
+    const outer = scroll.getBoundingClientRect();
+    return [Math.floor(outer.width), Math.floor(outer.height)];
+  };
+  let fittedTo = '';
+  function fit(force) {
+    if (!force && boxSize().join() === fittedTo) return;
+    for (let pass = 0; pass < 3; pass++) {
+      const size = boxSize().join();
+      if (pass && size === fittedTo) break;
+      layout();
+      fittedTo = size;
+    }
+    fittedTo = boxSize().join();
+  }
+
+  function layout() {
+    // The outer box, not clientWidth/Height: those shrink when 'fits' turns the scrollbars back on, and the map then
+    // re-fitted to the smaller size, which turned them off again (a 2px loop seen at 1280×680, 2026-12-03).
+    const [width, height] = boxSize();
     if (!width || !height || !network.hasChildNodes()) return;
     const paddedBounds = () => {
       const box = network.getBBox();
@@ -280,7 +317,9 @@ const subjectMapScript = document.currentScript?.src;
           if (entry.map) {
             const query = new URLSearchParams({subject: entry.id});
             if (new URLSearchParams(location.search).has('lang')) query.set('lang', courseI18n.lang);
-            item = html('a', {href: './map.html?' + query, textContent: name(entry)});
+            item = html('a', {href: './map.html?' + query}, html('span', {className: 'subject-name', textContent: name(entry)}));
+            const map = subjectMaps.find(other => other.id === entry.id);
+            if (map) item.append(...count(seenIn(map.stations), map.stations.length));
             if (entry.id === subject.id) item.setAttribute('aria-current', 'page');
           } else {
             item = html('span', {className: 'pending', title: waiting()}, name(entry),
@@ -298,6 +337,14 @@ const subjectMapScript = document.currentScript?.src;
     tablist.replaceChildren(...tabs);
     nav.querySelector('.subject-list').replaceChildren(...panels);
     showTab(shownTab);
+    // The whole course below the list: finished stations of every map over all their stations, and a bar.
+    const allStations = subjectMaps.flatMap(map => map.stations);
+    const finished = seenIn(allStations), total = allStations.length;
+    const bar = html('span', {className: 'progress-bar'}, html('span', {}));
+    bar.firstChild.style.width = Math.max(total ? finished / total * 100 : 0, finished ? 2 : 0) + '%';
+    bar.setAttribute('aria-hidden', 'true');
+    document.querySelector('.course-progress').replaceChildren(
+      html('span', {className: 'progress-head'}, html('span', {textContent: text('내 진행', 'Your progress')}), ...count(finished, total)), bar);
     nav.querySelector('[aria-current=page]')?.scrollIntoView({block: 'nearest'});
     // One short line of key hints. The keys and short words are hidden from screen readers, which read the full wording.
     const shortcut = (keys, word, full) => {
@@ -322,6 +369,8 @@ const subjectMapScript = document.currentScript?.src;
         const item = html('span', {}, swatch);
         item.append(html('b', {textContent: index + 1}));
         item.append(flat(line));
+        const stations = subject.stations.filter(station => station.line === index);
+        item.append(...count(seenIn(stations), stations.length));
         key.append(item);
       }
     }
@@ -391,7 +440,7 @@ const subjectMapScript = document.currentScript?.src;
     currentStation = lastLesson() || subject.stations[0];
     drawMap();
   });
-  new ResizeObserver(fit).observe(scroll);
+  new ResizeObserver(() => fit()).observe(scroll);
   draw();
 })();
 

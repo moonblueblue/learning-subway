@@ -555,13 +555,12 @@ const subjectMapScript = document.currentScript?.src;
     const icon = (children, box = '0 0 30 18') => { const picture = svg('svg', {width: 30, height: 18, viewBox: box, 'aria-hidden': 'true'}); picture.append(...children); return picture; };
     const legend = [
       [[svg('circle', {cx: 15, cy: 9, r: 6, fill: '#fff', stroke: INK, 'stroke-width': 3})], text('공개 레슨', 'Available lessons')],
-      [[svg('circle', {cx: 15, cy: 9, r: 6, fill: '#fff', stroke: MUTED, 'stroke-width': 3, 'stroke-dasharray': '3 3'})], text('준비 중인 레슨', 'Planned lessons')],
+      // Planned and transfer fill the same 18px square as the pin, so they read at a glance (2026-12-03).
+      [[svg('circle', {cx: 9, cy: 9, r: 6.6, fill: '#fff', stroke: MUTED, 'stroke-width': 2.6, 'stroke-dasharray': '2.9 2.3'})], text('준비 중인 레슨', 'Planned lessons'), '0 0 18 18'],
       [[svg('rect', {x: 2, y: 1.5, width: 26, height: 15, rx: 7.5, fill: '#fff', stroke: INK, 'stroke-width': 2.5})], text('노선이 갈라지는 역', 'A line leaves here')],
-      [[svg('circle', {cx: 8, cy: 9, r: 6.6, fill: '#fff', stroke: INK, 'stroke-width': 2}),
-        svg('circle', {cx: 8, cy: 9, r: 2.8, fill: '#fff', stroke: MUTED, 'stroke-width': 1.6}),
-        svg('rect', {x: 17, y: 3.5, width: 12, height: 11, rx: 2.5, fill: '#fff', stroke: INK, 'stroke-width': 1.4}),
-        svg('path', {d: 'M19.8 9 H26 M23.6 6.6 L26 9 L23.6 11.4', fill: 'none', stroke: INK, 'stroke-width': 1.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'})],
-        text('다른 주제로 환승', 'Transfer to map')],
+      [[svg('rect', {x: 1.6, y: 2.1, width: 14.8, height: 13.8, rx: 3.2, fill: '#fff', stroke: INK, 'stroke-width': 1.7}),
+        svg('path', {d: 'M5 9 H12.8 M9.9 6.1 L12.8 9 L9.9 11.9', fill: 'none', stroke: INK, 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'})],
+        text('다른 주제로 환승 (선택사항)', 'Transfer to map (optional)'), '0 0 18 18'],
     ];
     // Only the marks this map uses.
     const used = [subject.stations.some(station => station.kind === 'lesson'), subject.stations.some(station => station.kind === 'planned'), subject.stations.some(station => station.capsule),

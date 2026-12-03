@@ -22,7 +22,7 @@ Stage.objects = (() => {
     person: {base: 1.8, h: 52, step: 4},
     switches: {w: 5.6, h: 10, key: {x: -1.4, w: 2.2, d: 2, h: 12}, print: 1.4, slot: switchSlot,
       length: (n = 8) => switchSlot(n - 1, n) - switchSlot(0, n) + 2 + 1.2},
-    box: {w: 2.8, h: 24},
+    box: {w: 2.8, h: 40},
     // tablet: the slab (w floor units across, d thick, h screen units tall, its top lean floor units back) and the stand
     // behind it, which reaches the floor leg units behind the slab's foot.
     tablet: {w: 3.6, d: .32, h: 64, lean: 1.05, leg: 3},
@@ -202,9 +202,12 @@ Stage.objects = (() => {
   }
 
   // Face colours of the numbered box's states, and of the devices (Stage.palette, like every block colour).
-  Stage.palette.crate = [['#d9b98a', '#cfaa76'], ['#b88a52', '#a37743']];
-  Stage.palette.dropped = [['#d3d8d5', '#c6ccc9'], ['#a9b1ad', '#98a09c']];
-  Stage.palette.lost = [['#f6beb4', '#f0a698'], ['#dc7a69', '#c96453']];
+  // The idle kraft brown sits darker and yellower than the seen apricot, so the two part by hue as well as
+  // lightness (gate, 2026-12-03: a lighter brown read as a dim apricot). Darkest faces: seen-idle 27, lost-idle 24.
+  Stage.palette.crate = [['#b7a887', '#ac9b74'], ['#9a8b66', '#8a7c5b']];
+  Stage.palette.crateSeen = [['#ffead3', '#ffdbb7'], ['#fbd3af', '#f8cda6']];
+  Stage.palette.dropped = [['#c1cad0', '#aeb9c1'], ['#8e9aa2', '#727e87']];
+  Stage.palette.lost = [['#e6b3b4', '#d5989b'], ['#b87d80', '#98656a']];
   Stage.palette.router = [['#f7f9f8', '#e6ece9'], ['#d3dcd8', '#bcc7c2']];
   Stage.palette.printer = [['#e9eef6', '#d6deea'], ['#b9c5d6', '#9fadc2']];
   Stage.palette.star = [['#ffd84d', '#f5c518'], ['#f0b90b', '#d9a406']];
@@ -213,7 +216,7 @@ Stage.objects = (() => {
   // Its saturation is the other things' (docs/stage-objects.md 2.3: the darkest face at most .35 HSV saturation).
   Stage.palette.folder = [['#f5e6c2', '#eedcb0'], ['#ddc89a', '#cdb88a']];
   Stage.palette.holder = [['#e4e8e6', '#d5dbd8'], ['#bcc4c0', '#a7b0ab']];   // a stand that holds a device (neutral gray, guide 5.2)
-  const BOX_FACE = {idle: 'crate', seen: 'orange', found: 'green', out: 'dropped', lost: 'lost'};
+  const BOX_FACE = {idle: 'crate', seen: 'crateSeen', found: 'green', out: 'dropped', lost: 'lost'};
   const TABLET = size.tablet, ROUTER = size.router, PRINTER = size.printer, SWITCH = size.switches;
 
   // What a device's screen or printed page shows, centred on (0, 0) of a face, r screen units to its edge. 'star': a
@@ -1860,7 +1863,7 @@ Stage.objects = (() => {
     // the number; state: 'idle' brown (not looked at yet), 'seen' orange (compared), 'found' green, 'out' gray (dropped
     // without a look, with a gray '✕ 버림' pill by its front corner), 'lost' red (dropped by mistake; flag: the words
     // of a red pill by its front corner, '84도 버려짐'); reveal: true shows the state only when a flowing value arrives
-    // (brown until then); w: its width and depth in floor units (2.8), h: its height (24). The state never covers the
+    // (brown until then); w: its width and depth in floor units (2.8), h: its height (40). The state never covers the
     // number (guide 5.3).
     box: {
       footprint: e => (e.w ?? size.box.w) + 1.2,
@@ -1868,9 +1871,29 @@ Stage.objects = (() => {
       draw(g, e) {
         const w = e.w ?? size.box.w, h = e.h ?? size.box.h;
         const drawBox = (holder, state) => {
-          block(holder, 0, 0, {w, d: w, h, color: BOX_FACE[state], r: 8});
-          const lid = make('g', {transform: topMatrix(0, 0, h)}, holder);
-          make('text', {x: 0, y: 8, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 850, fill: INK, 'data-answer': 'value'}, lid).textContent = String(e.value);
+          block(holder, 0, 0, {w, d: w, h, color: BOX_FACE[state], r: 3});
+          const half = w * 7, tape = Math.min(7, half / 2);
+          const lid = make('g', {class: 'cg-solid', transform: topMatrix(0, 0, h)}, holder);
+          // Clear packing tape over the joint between the lid flaps, folded over the front edge.
+          make('rect', {class: 'cg-band', x: -tape, y: -half + 1, width: 2 * tape, height: 2 * half - 1, fill: '#ede1c5'}, lid);
+          make('path', {d: `M0 ${1 - half} V${half}`, stroke: '#857965', 'stroke-width': 1.5}, lid);
+          const front = make('g', {class: 'cg-solid', transform: faceMatrix(0, -w / 2, h)}, holder);
+          const end = Math.min(17, h * .55);
+          make('path', {d: `M${-tape} 0 H${tape} V${end} l${-tape / 2} -1.4 l${-tape / 2} 1.4 l${-tape / 2} -1.4 L${-tape} ${end} Z`, fill: '#cbbfa5'}, front);
+          // An opaque shipping sticker keeps the digits clear and leaves the seal visible at both ends.
+          const value = String(e.value);
+          const font = Math.min(20, (half * 2 - 11) * 20 / Stage.textWidth(value, 20, 850), half);
+          // A number that reads as another one upside down (6, 9, 69 ...) gets an underline as wide as its digits and a
+          // little more, like pool balls. A short one read as a bar beside a lone 9 on the slanted lid (gate, 2026-12-03).
+          const needsUnderline = /^[69]+$/.test(value);
+          const digits = Stage.textWidth(value, font, 850), line = Math.max(digits + 6, font * 1.3);
+          const labelWidth = Math.min(half * 2 - 3, Math.max(digits + 8, needsUnderline ? line + 6 : 0));
+          const label = make('g', {class: 'cg-face'}, lid);
+          make('rect', {x: -labelWidth / 2, y: -font / 2 - 2, width: labelWidth, height: font + 4, rx: 1.8, fill: '#fffdf6'}, label);
+          make('text', {x: 0, y: font * (needsUnderline ? .24 : .35), 'text-anchor': 'middle', 'font-size': font, 'font-weight': 850, fill: INK, 'data-answer': 'value'}, label).textContent = value;
+          if (needsUnderline) {
+            make('path', {d: `M${-line / 2} ${font * .47} h${line}`, fill: 'none', stroke: INK, 'stroke-width': Math.max(1.4, font * .07), 'stroke-linecap': 'round'}, label);
+          }
           if (state === 'out') pill(holder, ...plus(P(w / 2, -w / 2), 4, 20), '✕ 버림', {tone: 'gray', align: 'left'});
           if (state === 'lost' && e.flag) pill(holder, ...plus(P(w / 2, -w / 2), 10, 22), e.flag, {tone: 'red', align: 'left'});
         };

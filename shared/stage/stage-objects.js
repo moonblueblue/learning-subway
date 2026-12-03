@@ -3002,7 +3002,7 @@ Stage.objects = (() => {
       physicalEllipse(top,-24,0,7,8,'#65726b');
       physicalPath(top,'M-6 0H24m-21 0v-6h9m-4 6v6h9m7-6l-5-4m5 4l-5 4','none','#455a50',2.4);
     }, 62),
-    // A cylindrical store, open at the top with a recessed inner rim. Its height separates it from a graph node.
+    // A closed three-tier storage cylinder, taller than a graph node.
     store: {
       footprint: 7,
       outlines: e => [boxOutline(e.x, e.y, 5.5, 5.5, 65)],
@@ -3011,10 +3011,14 @@ Stage.objects = (() => {
         physicalEllipse(g, 0, 4, rx + 1, ry, '#c1c9c3', 'none');
         physicalPath(g, `M-${rx} ${top}a${rx} ${ry} 0 0 1 ${2*rx} 0V-3a${rx} ${ry} 0 0 1 -${2*rx} 0Z`, '#a8b8b5');
         physicalPath(g, 'M-37-52V-9C-34 0-15 9 7 9V-44Z', '#bac7c3', 'none');
+        for (const y of [-38, -21]) {
+          physicalPath(g, `M${-rx} ${y}a${rx} ${ry} 0 0 0 ${2 * rx} 0`, 'none', '#596e68');
+        }
         physicalEllipse(g, 0, top, rx, ry, '#c8d4cf');
-        physicalEllipse(g, 0, top, 36.5, 13.5, '#819691', '#465b55');
-        physicalPath(g, 'M-30-51Q0-65 30-51Q0-38-30-51Z', '#adc0b7', 'none');
-        if (e.icon) icon(g, 0, -23, iconOf(e.icon, 'store'), 1.13);
+        if (e.icon) {
+          const lid = make('g', {transform: `translate(0 ${top}) scale(1.42 1)`}, g);
+          icon(lid, 0, 0, iconOf(e.icon, 'store'), 1.13).classList.add('cg-icon');
+        }
         thingName(g, e, null, [rx + 17, -23]);
       },
     },

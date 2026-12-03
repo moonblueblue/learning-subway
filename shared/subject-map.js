@@ -45,7 +45,7 @@ const subjectMapScript = document.currentScript?.src;
     const maps = tab.groups.flatMap(group => group.subjects).map(entry => subjectMaps.find(map => map.id === entry.id)).filter(Boolean);
     const stations = maps.flatMap(map => map.stations), refs = finishedRefs(stations);
     holder.replaceChildren(html('span', {className: 'progress-head'},
-      html('span', {className: 'total-name', textContent: text(`${name(tab)} 진도표`, `${name(tab)} progress`)}),
+      html('span', {className: 'total-name', textContent: text(`${name(tab)} 학습 진도`, `${name(tab)} progress`)}),
       html('span', {className: 'visually-hidden', textContent: text(` · 주제 ${maps.length}개`, ` · ${maps.length} subjects`)}),
       ...count(seenIn(stations), stations.length),
       ...resetButton(refs, text(`${name(tab)} 탭 진도 초기화`, `Reset ${name(tab)} progress`),
@@ -507,7 +507,7 @@ const subjectMapScript = document.currentScript?.src;
     const finished = seenIn(allStations), total = allStations.length;
     const bar = progressBar(finished, total);
     document.querySelector('.course-progress').replaceChildren(
-      html('span', {className: 'progress-head'}, html('span', {className: 'total-name', textContent: text('전체 진도표', 'All progress')}), ...count(finished, total),
+      html('span', {className: 'progress-head'}, html('span', {className: 'total-name', textContent: text('전체 학습 진도', 'All progress')}), ...count(finished, total),
         // Only stations on the maps count, as in the total beside it: a saved lesson that no map holds any more
         // (a retired page) would otherwise show a reset beside 0.
         ...resetButton(finishedRefs(allStations), text('전체 진도 초기화', 'Reset all progress'), text('전체 진도를 지울까요?', 'Clear all your progress?'),
@@ -573,7 +573,7 @@ const subjectMapScript = document.currentScript?.src;
     }
     // This subject's total and its reset, a full row under the symbols.
     const mine = finishedRefs(subject.stations);
-    const own = html('span', {className: 'subject-total'}, html('span', {className: 'total-name', textContent: text('이 주제', 'This map')}),
+    const own = html('span', {className: 'subject-total'}, html('span', {className: 'total-name', textContent: text('현재 학습 진도', 'Map progress')}),
       html('span', {className: 'visually-hidden', textContent: ' · ' + flat(subject)}), ...count(seenIn(subject.stations), subject.stations.length),
       ...resetButton(mine, text(`${flat(subject)} 진도 초기화`, `Reset ${flat(subject)} progress`),
         text(`${flat(subject)} 진도를 지울까요?`, `Clear your ${flat(subject)} progress?`),

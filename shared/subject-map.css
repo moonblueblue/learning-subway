@@ -91,7 +91,8 @@ button.reset:hover { border-color: #a24c14; color: #a24c14; }
 .progress-bar > span { display: block; height: 100%; border-radius: 3px; background: #1f7a4d; }
 
 main { min-width: 0; min-height: 0; }
-.sheet { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); border: 1px solid var(--border); border-radius: 12px; background: var(--map); overflow: hidden; }
+/* One column no wider than the sheet: a wide legend once pushed the map past the window's edge (English, 1280, 2026-12-03). */
+.sheet { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); border: 1px solid var(--border); border-radius: 12px; background: var(--map); overflow: hidden; }
 .map-scroll { min-height: 0; overflow: auto; display: grid; place-items: safe center; scrollbar-width: thin; }
 .map-scroll.fits { overflow: hidden; }
 .network { display: block; font-family: system-ui, sans-serif; }

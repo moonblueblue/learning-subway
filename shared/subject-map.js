@@ -183,68 +183,92 @@ const subjectMapScript = document.currentScript?.src;
     transferGroups.push({station, holder, links});
     return links;
   }
-  // A tag stands over or under its station, first on the side away from the station's own name, then past that name;
-  // centred on the ring, or slid a little along the row; last, beside the name. The first place clear of every name, station, rail, the pin
-  // and the other tags, inside the art, wins (2026-12-03: one fixed place ran into a neighbour's name on some maps),
-  // measured at the scale the map is about to take.
-  function placeTags(scale) {
-    if (!transferGroups.length) return;
+  // A tag stands on the side away from the station's own name, centred on the ring; several tags side by side
+  // (2026-12-03). One rule on every map, so a reader finds it in the same place. Room for it is made in the map source
+  // (a neighbour's "side" or spacing), never by moving the tag; check-subject-map.py fails a tag that touches anything.
+  // The pin is the one exception, since it moves as a reader goes: where the pin, its word or a name it moved (its
+  // station's, or one beside its word) lands on a tag, the tag goes to the first of these clear of everything and
+  // inside the art and nearest the station: slid left along the row, slid right, or past its station's name.
+  function placeTags() {
     const size = parseFloat(getComputedStyle(network).getPropertyValue('--station-name-size')) || 12.5;
-    // Clearances on screen: 4.5px to names, stations and tags, 3.5px to rails (the checker asks 4 and 3).
-    const height = Math.round(size * 1.5), gap = 4.5 / scale, railGap = 3.5 / scale, pad = size * .6;
-    const grow = (box, by) => ({x: box.x - by, y: box.y - by, width: box.width + by * 2, height: box.height + by * 2});
-    const meets = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-    const boxes = [...network.querySelectorAll(':scope > :is(a,g):not(.transfer-mark) > :is(text, circle)')]
-      .map(shape => ({holder: shape.parentNode, name: shape.matches('.name'),
-                      box: grow(shape.getBBox(), (parseFloat(shape.getAttribute('stroke-width')) || 0) / 2)}));
-    const rails = [];
-    for (const path of network.querySelectorAll(':scope > path[stroke]')) {
-      const length = path.getTotalLength(), half = (parseFloat(getComputedStyle(path).strokeWidth) || 0) / 2;
-      for (let at = 0; at <= length; at += 3) {
-        const point = path.getPointAtLength(at);
-        rails.push({x: point.x - half, y: point.y - half, width: half * 2, height: half * 2});
-      }
-    }
-    // The art without tags: a tag that grows it makes the whole map smaller, so of the places clear of everything the
-    // one that grows it least wins.
-    const all = [...boxes.map(entry => entry.box), ...rails];
-    const art = {x: Math.min(...all.map(b => b.x)), y: Math.min(...all.map(b => b.y))};
-    art.width = Math.max(...all.map(b => b.x + b.width)) - art.x;
-    art.height = Math.max(...all.map(b => b.y + b.height)) - art.y;
-    const outside = band => Math.max(0, art.x - band.x) + Math.max(0, art.y - band.y) +
-      Math.max(0, band.x + band.width - art.x - art.width) + Math.max(0, band.y + band.height - art.y - art.height);
+    const height = Math.round(size * 1.5), gap = size * .5, pad = size * .6;
+    const word = network.querySelector('.trip-here');
+    // Boxes in the map's units, through any transform of their own (the pin has one).
+    const toMap = network.getScreenCTM().inverse();
+    const mapBox = shape => {
+      const box = shape.getBBox(), m = toMap.multiply(shape.getScreenCTM());
+      const [a, b] = [[box.x, box.y], [box.x + box.width, box.y + box.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+      return {x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y};
+    };
+    const meets = (band, box, by) => box.x < band.x + band.width + by && box.x + box.width + by > band.x &&
+                                     box.y < band.y + band.height + by && box.y + box.height + by > band.y;
+    const pinMoved = () => word ? [word, word.previousElementSibling, ...word.parentNode.querySelectorAll('.name'),
+                                   ...network.querySelectorAll('.beside-pin')].map(mapBox) : [];
+    let moved = pinMoved();
+    let others = null;  // everything else, measured only when the pin is in a tag's way
     const placed = [];
     for (const {station, holder, links} of transferGroups) {
-      const own = boxes.filter(entry => entry.holder === holder && entry.name).map(entry => entry.box);
-      const nameBelow = !own.length || own[0].y + own[0].height / 2 > station.y;
-      const ownTop = Math.min(...own.map(box => box.y)), ownBottom = Math.max(...own.map(box => box.y + box.height));
-      const away = nameBelow ? station.y - RING - 2 - gap - height : station.y + RING + 2 + gap;
-      const past = !own.length ? away : nameBelow ? ownBottom + gap : ownTop - gap - height;
+      const name = holder.querySelector('.name')?.getBBox();
+      const nameBelow = !name || name.y + name.height / 2 > station.y;
       const widths = links.map(link => link.querySelector('text').getBBox().width + pad * 2);
       const total = widths.reduce((sum, w) => sum + w, 0) + (links.length - 1) * gap;
-      const blocked = band => 1000 * ([...boxes.filter(entry => entry.holder !== holder || entry.name).map(entry => entry.box), ...placed]
-        .filter(box => meets(grow(band, gap), box)).length + rails.filter(box => meets(grow(band, railGap), box)).length) +
-        outside(band);
-      const tries = [];
-      for (const top of [away, past])
-        for (const shift of [0, -10, 10, -20, 20, -30, 30, -40, 40]) tries.push({x: station.x - total / 2 + shift, y: top});
-      // Last, beside the name's row nearest the ring, where the rows above and below leave no room (2026-12-03).
-      const row = own.length ? (nameBelow ? own[0] : own[own.length - 1]) : null;
-      if (row) for (const y of [row.y + row.height - height, row.y])
-        for (const x of [row.x - gap * 2 - total, row.x + row.width + gap * 2]) tries.push({x, y});
-      let best = null;
-      for (const {x, y} of tries) {
-        const band = {x, y, width: total, height};
-        const hits = blocked(band);
-        if (!best || hits < best.hits) best = {band, hits};
-        if (!hits) break;
+      let band = {x: station.x - total / 2, y: nameBelow ? station.y - RING - 2 - gap - height : station.y + RING + 2 + gap,
+                  width: total, height};
+      if (moved.some(box => meets(band, box, gap))) {
+        others ||= {
+          shapes: [...network.querySelectorAll(':scope > :is(a,g):not(.transfer-mark) > :is(.name, circle[stroke])')].map(mapBox),
+          rails: [...network.querySelectorAll(':scope > path[stroke]')].flatMap(path => {
+            const length = path.getTotalLength(), half = (parseFloat(getComputedStyle(path).strokeWidth) || 0) / 2, points = [];
+            for (let at = 0; at <= length; at += 3) {
+              const point = path.getPointAtLength(at);
+              points.push({x: point.x - half, y: point.y - half, width: half * 2, height: half * 2});
+            }
+            return points;
+          })
+        };
+        const own = mapBox(holder.querySelector(':scope > circle[stroke]'));
+        // Out past the art counts too: it would make the whole map smaller.
+        const all = [...others.shapes, ...others.rails];
+        const art = {x: Math.min(...all.map(b => b.x)), y: Math.min(...all.map(b => b.y)),
+                     right: Math.max(...all.map(b => b.x + b.width)), bottom: Math.max(...all.map(b => b.y + b.height))};
+        // The tag's own place belongs to the art (a tag over the first row stands above every name).
+        const home = {...band};
+        const outside = spot => spot.x < Math.min(art.x, home.x) || spot.y < Math.min(art.y, home.y) ||
+          spot.x + spot.width > Math.max(art.right, home.x + home.width) || spot.y + spot.height > Math.max(art.bottom, home.y + home.height);
+        const hits = spot => others.shapes.filter(box => box.x !== own.x || box.y !== own.y).concat(placed, moved.slice(0, 2))
+          .filter(box => meets(spot, box, gap)).length + others.rails.filter(box => meets(spot, box, gap * .7)).length +
+          (outside(spot) ? 1 : 0);
+        const slide = way => {
+          const spot = {...band};
+          for (let pass = 0; pass < moved.length; pass++) {
+            const hit = moved.find(box => meets(spot, box, gap));
+            if (!hit) break;
+            spot.x = way > 0 ? hit.x + hit.width + gap : hit.x - gap - total;
+          }
+          return spot;
+        };
+        // First, the pin's word may turn to the pin's left, where the tag then keeps its own place.
+        if (meets(band, moved[0], gap) && word.getAttribute('text-anchor') === 'start') {
+          const x = +word.getAttribute('x');
+          word.setAttribute('text-anchor', 'end');
+          word.setAttribute('x', x - 29);
+          const turned = pinMoved();
+          if (!hits(band) && !turned.some(box => meets(band, box, gap)) &&
+              !others.shapes.concat(placed).some(box => meets(turned[0], box, gap)) && !outside(turned[0])) moved = turned;
+          else { word.setAttribute('text-anchor', 'start'); word.setAttribute('x', x); }
+        }
+        const tries = moved.some(box => meets(band, box, gap)) ? [slide(-1), slide(1)] : [band];
+        if (name && tries.length > 1) tries.push({...band, y: nameBelow ? name.y + name.height + gap : name.y - gap - height});
+        // Fewest hits first; of equals, the nearest to the station.
+        const cost = spot => hits(spot) * 1e4 + Math.abs(spot.x - band.x) + Math.abs(spot.y - band.y);
+        band = tries.reduce((best, spot) => cost(spot) < cost(best) ? spot : best);
       }
-      let left = best.band.x;
-      placed.push(best.band);
+      placed.push(band);
+      let left = band.x;
       links.forEach((link, i) => {
         const box = link.querySelector('rect'), tag = link.querySelector('text');
-        box.setAttribute('x', left); box.setAttribute('y', best.band.y); box.setAttribute('width', widths[i]); box.setAttribute('height', height);
-        tag.setAttribute('x', left + widths[i] / 2); tag.setAttribute('y', best.band.y + height / 2 + size * .36);
+        box.setAttribute('x', left); box.setAttribute('y', band.y); box.setAttribute('width', widths[i]); box.setAttribute('height', height);
+        tag.setAttribute('x', left + widths[i] / 2); tag.setAttribute('y', band.y + height / 2 + size * .36);
         left += widths[i] + gap;
       });
     }
@@ -401,7 +425,7 @@ const subjectMapScript = document.currentScript?.src;
         label.setAttribute('y', currentStation.y + (near ? 31 : -20));
       }
     }
-    placeTags(Math.max(MIN_SCALE, natural));
+    placeTags();
     let box = paddedBounds();
     if (trip && rowYs.length > 1) {
       const widthScale = Math.max(MIN_SCALE, Math.min(width / box.w, MAX_SCALE));
@@ -418,6 +442,15 @@ const subjectMapScript = document.currentScript?.src;
     network.setAttribute('width', Math.floor(box.w * scale));
     network.setAttribute('height', Math.floor(box.h * scale));
     document.querySelector('.map-index').style.fontSize = (nameSize * network.getScreenCTM().a).toFixed(2) + 'px';
+    // The chapter key takes two rows; where those do not fit beside the legend (long English names), three or more.
+    const key = document.querySelector('.trip-key');
+    if (key) {
+      const lines = subject.lines.length;
+      for (let rows = 2; rows <= lines; rows++) {
+        key.style.setProperty('--key-columns', Math.ceil(lines / rows));
+        if (key.scrollWidth <= key.clientWidth + 1) break;
+      }
+    }
   }
 
   function drawChrome() {
@@ -506,7 +539,6 @@ const subjectMapScript = document.currentScript?.src;
     if (trip) {
       const key = document.querySelector('.trip-key');
       key.replaceChildren();
-      key.style.setProperty('--key-columns', Math.ceil(subject.lines.length / 2));
       for (const [index, line] of subject.lines.entries()) {
         const swatch = html('i', {});
         swatch.style.backgroundColor = line.color;

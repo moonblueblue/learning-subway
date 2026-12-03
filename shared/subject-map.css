@@ -29,7 +29,7 @@ h1, h2, p, ol { margin: 0; }
 
 /* 18vw (was 15vw): the sidebar holds each subject's progress count beside its name on one line, English included, at 1280. */
 .map-workspace { display: grid; grid-template-columns: clamp(158px, 18vw, 230px) minmax(0, 1fr); gap: clamp(10px, 1.2vw, 18px); min-height: 0; }
-.map-sidebar { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; border-inline-end: 1px solid var(--border); padding-inline-end: 8px; }
+.map-sidebar { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto; border-inline-end: 1px solid var(--border); padding-inline-end: 8px; }
 .subject-nav { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
 /* Three tabs above the list in exactly equal thirds, drawn like the language switch: the selected one is filled. */
 .subject-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: white; }
@@ -49,7 +49,7 @@ h1, h2, p, ol { margin: 0; }
 .topic-keys kbd { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border: 1px solid var(--border); border-radius: 4px; background: white; font: inherit; line-height: 1; }
 .subject-list hr { margin: 12px 10px; border: 0; border-block-start: 1px solid #abbfb3; }
 .subject-list a, .subject-list .pending {
-  display: block; margin-block: 2px; padding: 6px 10px; border-radius: 7px; color: #334c42;
+  display: block; margin-block: 2px; padding: 5px 10px; border-radius: 7px; color: #334c42;
   font: 550 14px/1.4 system-ui, sans-serif; word-break: keep-all; overflow-wrap: anywhere;
 }
 /* A subject without a map yet (준비 중): lighter and plain, not a link. */
@@ -64,8 +64,25 @@ h1, h2, p, ol { margin: 0; }
 .count.complete { color: #1f7a4d; }
 .subject-list a[aria-current=page] .count { color: #124f47; }
 .trip-key .count { margin-inline-start: 2px; font-size: .9em; }
-.course-progress { display: grid; gap: 6px; margin: 8px 6px 0; padding: 8px 0 2px; border-top: 1px solid var(--border); color: #334c42; font: 600 .8rem/1.3 system-ui, sans-serif; }
-.course-progress .progress-head { display: flex; align-items: baseline; gap: 6px; }
+.course-progress { display: grid; gap: 5px; margin: 4px 6px 0; padding: 5px 0 2px; border-top: 1px solid var(--border); color: #334c42; font: 600 .8rem/1.3 system-ui, sans-serif; }
+/* The shown tab's total under its list (2026-12-03). List rows are 1px slimmer each so CS still fits at 1280×680. */
+.tab-total { display: flex; align-items: center; gap: 6px; min-height: 23px; margin: 4px 6px 0; padding: 3px 0 0; border-top: 1px solid var(--border); color: #334c42; font: 650 .8rem/1.3 system-ui, sans-serif; }
+.course-progress .progress-head { display: flex; align-items: center; gap: 6px; }
+.total-name { flex: 1; min-width: 0; }
+.tab-total .count, .course-progress .count { margin-inline-start: 0; }
+.subject-total { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; padding-top: 6px; border-top: 1px solid var(--border); color: #334c42; }
+.subject-total .total-name { flex: none; }
+/* Reset: a small quiet button beside a count, shown only when there is something to clear. */
+button.reset { flex: none; min-height: 19px; padding: 0 6px; border: 1px solid var(--border); border-radius: 6px; background: white; color: #5b6f66; font: 600 .72rem/1 system-ui, sans-serif; }
+button.reset:hover { border-color: #a24c14; color: #a24c14; }
+.reset-dialog { max-width: min(360px, calc(100vw - 32px)); padding: 16px 18px; border: 1px solid var(--border); border-radius: 12px; background: white; color: var(--ink); }
+.reset-dialog::backdrop { background: rgb(20 38 32 / .35); }
+.reset-dialog h2 { font: 750 1rem/1.35 system-ui, sans-serif; margin-bottom: 6px; }
+.reset-dialog p { color: var(--muted); font-size: .875rem; word-break: keep-all; }
+.reset-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.reset-actions button { min-height: 34px; padding: 0 14px; border: 1px solid var(--border); border-radius: 8px; background: white; font-weight: 650; }
+.reset-actions .danger { border-color: #c9483f; color: #a12d26; }
+.reset-actions .danger:hover { background: #fbe9e7; }
 .progress-bar { display: block; height: 6px; border-radius: 3px; background: #dfe9e2; overflow: hidden; }
 .progress-bar > span { display: block; height: 100%; border-radius: 3px; background: #1f7a4d; }
 

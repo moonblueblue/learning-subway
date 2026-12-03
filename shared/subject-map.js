@@ -35,9 +35,26 @@ const subjectMapScript = document.currentScript?.src;
       if (selected) selectedTab = tab;
     }
     if (focus) selectedTab?.focus();
+    drawTabTotal();
   }
+  // The shown tab's total, under its list: finished stations of its subjects over all their stations.
+  function drawTabTotal() {
+    const holder = document.querySelector('.tab-total');
+    const tab = subjectTabs.find(other => other.id === shownTab);
+    if (!holder || !tab) return;
+    const maps = tab.groups.flatMap(group => group.subjects).map(entry => subjectMaps.find(map => map.id === entry.id)).filter(Boolean);
+    const stations = maps.flatMap(map => map.stations), refs = finishedRefs(stations);
+    holder.replaceChildren(html('span', {className: 'total-name', textContent: text(`${name(tab)} 합계`, `${name(tab)} total`)}),
+      html('span', {className: 'visually-hidden', textContent: text(` · 주제 ${maps.length}개`, ` · ${maps.length} subjects`)}),
+      ...count(seenIn(stations), stations.length),
+      ...resetButton(refs, text(`${name(tab)} 탭 진도 초기화`, `Reset ${name(tab)} progress`),
+        text(`${name(tab)} 탭 진도를 지울까요?`, `Clear your ${name(tab)} progress?`),
+        text(`주제 ${maps.length}개에서 완료한 역 ${refs.length}개를 지웁니다. 되돌릴 수 없습니다.`,
+          `This clears ${refs.length} finished stations in ${maps.length} subjects. You can't undo it.`)));
+  }
+  const DONE = 'learning-subway:done';
   let done = new Set();
-  try { done = new Set(JSON.parse(localStorage.getItem('learning-subway:done') || '[]')); } catch { /* storage unavailable */ }
+  try { done = new Set(JSON.parse(localStorage.getItem(DONE) || '[]')); } catch { /* storage unavailable */ }
   // Progress counts (2026-12-03): every station of a map counts, planned ones too, so a subject reads 0/50 before its
   // first lesson opens. A station is done when its lesson reached its last step (lesson-frame.js saves the ref).
   const seenIn = stations => stations.filter(station => station.ref && done.has(station.ref)).length;
@@ -48,6 +65,40 @@ const subjectMapScript = document.currentScript?.src;
     return [shown, html('span', {className: 'visually-hidden',
       textContent: text(` · 완료 ${finished}개 / 전체 ${total}개`, ` · ${finished} of ${total} done`)})];
   };
+
+  // Resetting progress (2026-12-03): a tab, this subject or everything, each behind one confirmation that names what
+  // goes and how many. A lesson undoes itself from its own page (lesson-frame.js). Nothing to clear, no button.
+  const finishedRefs = stations => [...new Set(stations.filter(station => station.ref && done.has(station.ref)).map(station => station.ref))];
+  function resetButton(refs, label, title, body) {
+    if (!refs.length) return [];
+    const button = html('button', {type: 'button', className: 'reset', textContent: text('초기화', 'Reset')});
+    button.setAttribute('aria-label', label);
+    button.addEventListener('click', () => confirmReset(refs, title, body));
+    return [button];
+  }
+  function confirmReset(refs, title, body) {
+    const dialog = html('dialog', {className: 'reset-dialog'},
+      html('h2', {textContent: title}), html('p', {textContent: body}));
+    dialog.setAttribute('aria-labelledby', 'reset-title');
+    dialog.firstChild.id = 'reset-title';
+    const cancel = html('button', {type: 'button', textContent: text('취소', 'Cancel')});
+    const clear = html('button', {type: 'button', className: 'danger',
+      textContent: text(`${refs.length.toLocaleString()}개 지우기`, `Clear ${refs.length.toLocaleString()}`)});
+    cancel.addEventListener('click', () => dialog.close());
+    clear.addEventListener('click', () => {
+      const gone = new Set(refs);
+      done = new Set([...done].filter(ref => !gone.has(ref)));
+      try { localStorage.setItem(DONE, JSON.stringify([...done])); } catch { /* storage unavailable */ }
+      dialog.close();
+      draw();
+      document.querySelector('.subject-tabs [aria-selected=true]')?.focus();
+    });
+    dialog.append(html('div', {className: 'reset-actions'}, cancel, clear));
+    dialog.addEventListener('close', () => dialog.remove());
+    document.body.append(dialog);
+    dialog.showModal();
+    cancel.focus();
+  }
 
   function svg(tag, attrs, label) {
     const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -344,7 +395,9 @@ const subjectMapScript = document.currentScript?.src;
     bar.firstChild.style.width = Math.max(total ? finished / total * 100 : 0, finished ? 2 : 0) + '%';
     bar.setAttribute('aria-hidden', 'true');
     document.querySelector('.course-progress').replaceChildren(
-      html('span', {className: 'progress-head'}, html('span', {textContent: text('내 진행', 'Your progress')}), ...count(finished, total)), bar);
+      html('span', {className: 'progress-head'}, html('span', {className: 'total-name', textContent: text('내 진행', 'Your progress')}), ...count(finished, total),
+        ...(done.size ? resetButton([...done], text('전체 진도 초기화', 'Reset all progress'), text('전체 진도를 지울까요?', 'Clear all your progress?'),
+          text(`모든 주제에서 완료한 역 ${done.size}개를 지웁니다. 되돌릴 수 없습니다.`, `This clears ${done.size} finished stations in every subject. You can't undo it.`)) : [])), bar);
     nav.querySelector('[aria-current=page]')?.scrollIntoView({block: 'nearest'});
     // One short line of key hints. The keys and short words are hidden from screen readers, which read the full wording.
     const shortcut = (keys, word, full) => {
@@ -395,7 +448,14 @@ const subjectMapScript = document.currentScript?.src;
       here.append(pin());
       items.unshift(html('span', {}, here, text('현재 위치', 'You are here')));
     }
-    document.querySelector('.map-legend').replaceChildren(...items);
+    // This subject's total and its reset, a full row under the symbols.
+    const mine = finishedRefs(subject.stations);
+    const own = html('span', {className: 'subject-total'}, html('span', {className: 'total-name', textContent: text('이 주제', 'This map')}),
+      html('span', {className: 'visually-hidden', textContent: ' · ' + flat(subject)}), ...count(seenIn(subject.stations), subject.stations.length),
+      ...resetButton(mine, text(`${flat(subject)} 진도 초기화`, `Reset ${flat(subject)} progress`),
+        text(`${flat(subject)} 진도를 지울까요?`, `Clear your ${flat(subject)} progress?`),
+        text(`완료한 역 ${mine.length}개를 지웁니다. 되돌릴 수 없습니다.`, `This clears ${mine.length} finished stations. You can't undo it.`)));
+    document.querySelector('.map-legend').replaceChildren(...items, own);
   }
 
   function draw() {

@@ -565,12 +565,9 @@ const subjectMapScript = document.currentScript?.src;
     // Only the marks this map uses.
     const used = [subject.stations.some(station => station.kind === 'lesson'), subject.stations.some(station => station.kind === 'planned'), subject.stations.some(station => station.capsule),
       subject.stations.some(station => station.transfers)];
-    let items = legend.filter((entry, i) => used[i]).map(([shapes, words, box]) => html('span', {}, icon(shapes, box), words));
-    if (trip) {
-      const here = svg('svg', {width: 18, height: 18, viewBox: '-14 -28 28 28', 'aria-hidden': 'true'});
-      here.append(pin());
-      items.unshift(html('span', {}, here, text('현재 위치', 'You are here')));
-    }
+    // Transfer comes before planned, so both sit on one row. The pin needs no entry: the map already labels it (2026-12-03).
+    const order = [0, 3, 1, 2];
+    let items = order.filter(i => used[i]).map(i => legend[i]).map(([shapes, words, box]) => html('span', {}, icon(shapes, box), words));
     // This subject's total and its reset, a full row under the symbols.
     const mine = finishedRefs(subject.stations);
     const own = html('span', {className: 'subject-total'}, html('span', {className: 'total-name', textContent: text('현재 학습 진도', 'Map progress')}),

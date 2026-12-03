@@ -12,8 +12,10 @@ button { cursor: pointer; }
 :focus-visible { outline: 3px solid #a24c14; outline-offset: 2px; }
 h1, h2, p, ol { margin: 0; }
 
-/* The masthead shares the workspace's columns, so the subject's name starts where the map does, past the sidebar's rule. */
-.subject-map { --side: clamp(158px, 18vw, 230px); --side-gap: clamp(10px, 1.2vw, 18px); }
+/* The masthead shares the workspace's columns, and the subject's name starts where the content inside the map sheet does:
+   past the sheet's border and its inset, the legend box's left edge (2026-12-03). Both come from these values only. */
+.subject-map { --side: clamp(158px, 18vw, 230px); --side-gap: clamp(10px, 1.2vw, 18px); --sheet-border: 1px; --sheet-inset: clamp(10px, 1.2vw, 22px); }
+.mast-center { padding-inline-start: calc(var(--sheet-border) + var(--sheet-inset)); min-width: 0; }
 .map-mast {
   display: grid; grid-template-columns: var(--side) minmax(0, 1fr) auto; align-items: center; gap: 14px; column-gap: var(--side-gap);
   height: 56px; padding: 0 0 4px; margin-bottom: 8px; border-bottom: 2px solid var(--ink);
@@ -92,7 +94,7 @@ button.reset:hover { border-color: #a24c14; color: #a24c14; }
 
 main { min-width: 0; min-height: 0; }
 /* One column no wider than the sheet: a wide legend once pushed the map past the window's edge (English, 1280, 2026-12-03). */
-.sheet { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); border: 1px solid var(--border); border-radius: 12px; background: var(--map); overflow: hidden; }
+.sheet { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); border: var(--sheet-border) solid var(--border); border-radius: 12px; background: var(--map); overflow: hidden; }
 .map-scroll { min-height: 0; overflow: auto; display: grid; place-items: safe center; scrollbar-width: thin; }
 .map-scroll.fits { overflow: hidden; }
 .network { display: block; font-family: system-ui, sans-serif; }
@@ -110,7 +112,7 @@ main { min-width: 0; min-height: 0; }
 
 .map-index {
   display: flex; align-items: center; justify-content: space-between; gap: 10px 18px;
-  margin: 10px clamp(10px, 1.2vw, 22px) 0; padding: 8px 12px;
+  margin: 10px var(--sheet-inset) 0; padding: 8px 12px;
   border: 1px solid #c1d4c6; border-radius: 9px; background: #fafcf7; font: 600 12px/1.4 system-ui, sans-serif;
 }
 .trip-key { min-width: 0; display: grid; grid-template-columns: repeat(var(--key-columns), minmax(min-content, max-content)); gap: 6px 12px; }

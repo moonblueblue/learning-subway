@@ -286,7 +286,19 @@
     }
   }
 
-  window.courseI18n = { get lang() { return lang; }, setLang, translate: (text) => (lang === 'en' ? translate(text) ?? text : text), buildSwitch, register };
+  // Option+L (Alt+L off a Mac) switches the language on every page (2026-12-03). Not a lone letter, which would fire while
+  // typing (WCAG 2.1.4), and not Command/Ctrl+L, the browsers' address bar. The key's place (code), not its letter, so it
+  // works with a Korean input method or Caps Lock on. Not inside fields or an open dialog.
+  const mac = /mac|iphone|ipad|ipod/i.test(navigator.userAgentData?.platform || navigator.platform || '');
+  const langKey = mac ? 'Option' : 'Alt';
+  addEventListener('keydown', (event) => {
+    if (event.code !== 'KeyL' || !event.altKey || event.shiftKey || event.ctrlKey || event.metaKey || event.repeat || event.defaultPrevented) return;
+    if (event.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
+    event.preventDefault();
+    setLang(lang === 'ko' ? 'en' : 'ko');
+  });
+
+  window.courseI18n = { get lang() { return lang; }, setLang, langKey, translate: (text) => (lang === 'en' ? translate(text) ?? text : text), buildSwitch, register };
   document.querySelectorAll('[data-lang-switch]').forEach(buildSwitch);
   apply();
 })();

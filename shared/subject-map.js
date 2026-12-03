@@ -44,13 +44,22 @@ const subjectMapScript = document.currentScript?.src;
     if (!holder || !tab) return;
     const maps = tab.groups.flatMap(group => group.subjects).map(entry => subjectMaps.find(map => map.id === entry.id)).filter(Boolean);
     const stations = maps.flatMap(map => map.stations), refs = finishedRefs(stations);
-    holder.replaceChildren(html('span', {className: 'total-name', textContent: text(`${name(tab)} 진도표`, `${name(tab)} progress`)}),
+    holder.replaceChildren(html('span', {className: 'progress-head'},
+      html('span', {className: 'total-name', textContent: text(`${name(tab)} 진도표`, `${name(tab)} progress`)}),
       html('span', {className: 'visually-hidden', textContent: text(` · 주제 ${maps.length}개`, ` · ${maps.length} subjects`)}),
       ...count(seenIn(stations), stations.length),
       ...resetButton(refs, text(`${name(tab)} 탭 진도 초기화`, `Reset ${name(tab)} progress`),
         text(`${name(tab)} 탭 진도를 지울까요?`, `Clear your ${name(tab)} progress?`),
         text(`주제 ${maps.length}개에서 완료한 역 ${refs.length}개를 지웁니다. 되돌릴 수 없습니다.`,
-          `This clears ${refs.length} finished stations in ${maps.length} subjects. You can't undo it.`)));
+          `This clears ${refs.length} finished stations in ${maps.length} subjects. You can't undo it.`))),
+      progressBar(seenIn(stations), stations.length));
+  }
+  // A thin bar under a total (the shown tab's and the whole course's); the count beside the name says it in words.
+  function progressBar(finished, total) {
+    const bar = html('span', {className: 'progress-bar'}, html('span', {}));
+    bar.firstChild.style.width = Math.max(total ? finished / total * 100 : 0, finished ? 2 : 0) + '%';
+    bar.setAttribute('aria-hidden', 'true');
+    return bar;
   }
   const DONE = 'learning-subway:done';
   let done = new Set();
@@ -391,9 +400,7 @@ const subjectMapScript = document.currentScript?.src;
     // The whole course below the list: finished stations of every map over all their stations, and a bar.
     const allStations = subjectMaps.flatMap(map => map.stations);
     const finished = seenIn(allStations), total = allStations.length;
-    const bar = html('span', {className: 'progress-bar'}, html('span', {}));
-    bar.firstChild.style.width = Math.max(total ? finished / total * 100 : 0, finished ? 2 : 0) + '%';
-    bar.setAttribute('aria-hidden', 'true');
+    const bar = progressBar(finished, total);
     document.querySelector('.course-progress').replaceChildren(
       html('span', {className: 'progress-head'}, html('span', {className: 'total-name', textContent: text('전체 진도표', 'All progress')}), ...count(finished, total),
         // Only stations on the maps count, as in the total beside it: a saved lesson that no map holds any more
@@ -410,9 +417,19 @@ const subjectMapScript = document.currentScript?.src;
     const separator = html('span', {className: 'key-sep', textContent: '·'});
     separator.setAttribute('aria-hidden', 'true');
     document.querySelector('.topic-keys').replaceChildren(
-      shortcut(['↑', '↓'], text('주제', 'subject'), text('위·아래 화살표: 이전·다음 주제', 'Up and Down arrows: previous or next subject')),
+      shortcut(['←', '→'], text('탭', 'tab'), text('왼쪽·오른쪽 화살표: 탭 이동', 'Left and Right arrows: switch tab')),
       separator,
-      shortcut(['←', '→'], text('탭', 'tab'), text('왼쪽·오른쪽 화살표: 탭 이동', 'Left and Right arrows: switch tab')));
+      shortcut(['↑', '↓'], text('주제', 'subject'), text('위·아래 화살표: 이전·다음 주제', 'Up and Down arrows: previous or next subject')));
+    // The language key (i18n.js) is told beside the language switch, where one looks to change it, in one box.
+    const langHint = document.querySelector('.lang-key');
+    if (langHint && window.courseI18n?.langKey) {
+      const key = window.courseI18n.langKey, keyName = key === 'Option' ? 'Option(Alt)' : 'Alt';
+      const shown = html('span', {textContent: `${key} + L`});
+      shown.setAttribute('aria-hidden', 'true');
+      langHint.replaceChildren(shown, html('span', {className: 'visually-hidden', textContent: text(`${key}+L: 한국어와 English 전환`, `${key}+L: switch between Korean and English`)}));
+      langHint.title = text(`${keyName} + L: 한국어/English 전환`, `${keyName} + L: switch Korean/English`);
+      langHint.hidden = false;
+    }
 
     if (trip) {
       const key = document.querySelector('.trip-key');

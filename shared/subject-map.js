@@ -44,7 +44,7 @@ const subjectMapScript = document.currentScript?.src;
     if (!holder || !tab) return;
     const maps = tab.groups.flatMap(group => group.subjects).map(entry => subjectMaps.find(map => map.id === entry.id)).filter(Boolean);
     const stations = maps.flatMap(map => map.stations), refs = finishedRefs(stations);
-    holder.replaceChildren(html('span', {className: 'total-name', textContent: text(`${name(tab)} 합계`, `${name(tab)} total`)}),
+    holder.replaceChildren(html('span', {className: 'total-name', textContent: text(`${name(tab)} 진도표`, `${name(tab)} progress`)}),
       html('span', {className: 'visually-hidden', textContent: text(` · 주제 ${maps.length}개`, ` · ${maps.length} subjects`)}),
       ...count(seenIn(stations), stations.length),
       ...resetButton(refs, text(`${name(tab)} 탭 진도 초기화`, `Reset ${name(tab)} progress`),
@@ -395,7 +395,7 @@ const subjectMapScript = document.currentScript?.src;
     bar.firstChild.style.width = Math.max(total ? finished / total * 100 : 0, finished ? 2 : 0) + '%';
     bar.setAttribute('aria-hidden', 'true');
     document.querySelector('.course-progress').replaceChildren(
-      html('span', {className: 'progress-head'}, html('span', {className: 'total-name', textContent: text('내 진행', 'Your progress')}), ...count(finished, total),
+      html('span', {className: 'progress-head'}, html('span', {className: 'total-name', textContent: text('전체 진도표', 'All progress')}), ...count(finished, total),
         ...(done.size ? resetButton([...done], text('전체 진도 초기화', 'Reset all progress'), text('전체 진도를 지울까요?', 'Clear all your progress?'),
           text(`모든 주제에서 완료한 역 ${done.size}개를 지웁니다. 되돌릴 수 없습니다.`, `This clears ${done.size} finished stations in every subject. You can't undo it.`)) : [])), bar);
     nav.querySelector('[aria-current=page]')?.scrollIntoView({block: 'nearest'});

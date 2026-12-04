@@ -408,10 +408,19 @@ const Stage = (() => {
   // A group for what an object shows as the outcome of the flow (a screen's number, a lamp turning on).
   const result = parent => make('g', {class: 'cg-result', style: resultsShown ? null : 'opacity: 0'}, parent);
 
+  // The lesson's term names (lesson.terms). A name plate or a tab given no tone is teal when its text is one of them
+  // and paper otherwise: teal means the name of a term, from the step it is first given on (guide 5.3, 2026-12-04).
+  let termNames = new Set();
+  const nameTone = (text, sub) => [text, String(sub ?? '').split(' · ')[0]]
+    .some(part => termNames.has(String(part ?? '').trim())) ? 'teal' : 'paper';
+
   // Stage.create({steps, scene, types}) → {draw, replay}. `steps` are the lesson's steps, `scene(step)` returns
   // what a step's figure contains, `types` says how each kind of object is drawn. The page parts come from
   // stage-page.js (Stage.page). It also sets the global drawFigure the lesson frame calls for every step.
-  function create({steps, scene: sceneOf, types, numbers = false, pad = 36, maxScale = 1.15, viewport = Stage.page.viewport, drawing = Stage.page.drawing, onResize = Stage.page.onResize}) {
+  function create({steps, scene: sceneOf, types, terms, numbers = false, pad = 36, maxScale = 1.15, viewport = Stage.page.viewport, drawing = Stage.page.drawing, onResize = Stage.page.onResize}) {
+    // terms: the lesson's terms; by default the page's lesson.terms (the lesson frame's global).
+    const given = terms ?? (typeof lesson !== 'undefined' ? lesson.terms : null) ?? [];
+    termNames = new Set(given.map(term => String(term?.term ?? term).trim()));
     const viewWidth = viewport.viewBox.baseVal.width || 620;
     let viewHeight = viewport.viewBox.baseVal.height || 280;
     const stage = {ents: new Map(), links: new Map(), anim: null, holder: null, layers: null, camera: null, scene: null, index: null};
@@ -988,7 +997,7 @@ const Stage = (() => {
     return {draw, replay, get index() { return stage.index; }};
   }
 
-  const Stage = {create, make, P, plus, block, boxOutline, faceMatrix, topMatrix, icon, pill, orderMark, result, palette, tones, say, textWidth,
+  const Stage = {create, nameTone, make, P, plus, block, boxOutline, faceMatrix, topMatrix, icon, pill, orderMark, result, palette, tones, say, textWidth,
     vertical, place, INK, GLASS, GAP, TIME, page: null};
   return Stage;
 })();

@@ -15,6 +15,35 @@ const courseCatalog = {
           "format": "단계 그림",
           "requires": [],
           "page": "computing-basics/computer-tasks.html"
+        },
+        {
+          "id": "repeatable-instructions",
+          "title": "따라 할 수 있는 지시",
+          "titleEn": "Instructions anyone can follow",
+          "question": "다른 사람이 받아서 같은 무늬를 만들 수 있으려면 지시에 무엇을 적어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/computer-tasks"
+          ],
+          "page": "computing-basics/repeatable-instructions.html"
+        },
+        {
+          "id": "bits",
+          "title": "스위치 8개로 나타내는 수",
+          "titleEn": "What eight switches can show",
+          "question": "스위치 8개로 0부터 몇까지 나타낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [],
+          "page": "computing-basics/bits.html"
+        },
+        {
+          "id": "client-server",
+          "title": "웹사이트를 열면 두 컴퓨터는 무엇을 할까?",
+          "titleEn": "What do two computers do when a website opens?",
+          "question": "웹사이트를 열 때 내 컴퓨터와 저쪽 컴퓨터는 각각 무슨 일을 할까요?",
+          "format": "단계 그림",
+          "requires": [],
+          "page": "computing-basics/client-server.html"
         }
       ]
     },
@@ -116,6 +145,9 @@ const courseCatalog = {
     }
   ],
   "subjectOf": {
-    "computing-basics/computer-tasks": "computing-intro"
+    "computing-basics/computer-tasks": "computing-intro",
+    "computing-basics/repeatable-instructions": "computing-intro",
+    "computing-basics/bits": "computing-intro",
+    "computing-basics/client-server": "computing-intro"
   }
 };

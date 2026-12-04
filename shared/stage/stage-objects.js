@@ -112,21 +112,23 @@ Stage.objects = (() => {
   // under its left end, where the edge is highest.
   // icon: an icon's name drawn at the front of the plate (docs/stage-objects.md 2.1 T3), or alone on a round plate when
   // the board has no tab (its name is under its foot).
-  function sheetTag(g, width, height, dx, text, tone = 'teal', iconName, who = 'sheet') {
+  // tone: a pill tone; given none, teal when the tab is one of the lesson's terms and paper otherwise (guide 5.3).
+  function sheetTag(g, width, height, dx, text, tone, iconName, who = 'sheet') {
+    tone = Stage.tones[tone] ? tone : Stage.nameTone(text);
     const [cx, cy] = P(dx / 14, SHEET.depth / 2, height), left = cx - width / 2 + 8;
     const edge = cy + .5 * (left - cx);
-    if (iconName) return iconPill(g, left, edge - 8 - (text ? 11.5 : 13.5), text, iconName, who, {tone: Stage.tones[tone] ? tone : 'teal', size: 14.5, align: 'left'});
-    pill(g, left, edge - 8 - 11.5, text, {tone: Stage.tones[tone] ? tone : 'teal', size: 14.5, align: 'left'});
+    if (iconName) return iconPill(g, left, edge - 8 - (text ? 11.5 : 13.5), text, iconName, who, {tone, size: 14.5, align: 'left'});
+    pill(g, left, edge - 8 - 11.5, text, {tone, size: 14.5, align: 'left'});
   }
   // A word at (u, v) on a face (anchor: where u is on the word, its middle by default).
   const faceText = (sheet, holder, u, v, text, size, weight, fill, anchor = 'middle') => {
     make('text', {x: u.toFixed(1), y: v.toFixed(1), 'text-anchor': anchor, 'font-size': size, 'font-weight': weight, fill}, holder).textContent = text;
   };
-  // A card's big icon on its face, left of its value (docs/stage-objects.md 2.3; blind gate 2 of 2026-12-02: cards told
-  // apart only by the small icon in their tab read as the same card). scale: the icon's (a 26 box), gap: between it and
-  // the words. The icon is the card's icon, or a padlock when the card is locked (a ciphertext, D8).
+  // A locked card's big padlock on its face, left of its value (a ciphertext, D8; docs/stage-objects.md 2.3). scale: the
+  // padlock's (a 26 box), gap: between it and the words. A card's own icon stands only at the front of its tab: on the
+  // face, a big icon beside the value read as one more letter of it (a letter card's T beside 'A' read 'T A', 2026-12-04).
   const CARD_ICON = {scale: 1.25, gap: 8};
-  const cardIcon = e => e.locked ? 'lock' : e.icon;
+  const cardIcon = e => e.locked ? 'lock' : null;
   const cardIconRoom = e => cardIcon(e) ? 26 * CARD_ICON.scale + CARD_ICON.gap : 0;
   // The width of the words under the value's middle: the value, and, beside an icon, the caption as well (it stands
   // under the value, off the card's middle, so it is measured; with no icon it is centred and left out as before).
@@ -137,7 +139,7 @@ Stage.objects = (() => {
   const CARD_HEAD = 28;
   const cardHeight = e => e.headers ? packetHeight(e) : e.head ? 66 + CARD_HEAD : 66;
   // A packet card may contain additional header cards (D22). Its size leaves the written headers,
-  // the payload and the outer face icon at the same size as they have on ordinary cards.
+  // the payload and a locked card's padlock at the same size as they have on ordinary cards.
   const PACKET_ROW = 34;
   const packetWidth = e => Math.max(106, cardWords(e) + cardIconRoom(e) + 32,
     ...[e.head, ...e.headers].map((head, i) => Stage.textWidth(head, 15, 800) + 43 + i * 20 + cardIconRoom(e)));
@@ -1736,7 +1738,11 @@ Stage.objects = (() => {
     'boiler': {w: 110.0, h: 172.5, ax: 67.0, ay: 173.0, body: [[0,42,4,38,8,36,12,34,16,32,20,30,24,28,28,26,32,24,36,22,40,20,44,18,48,16,52,14,56,12,60,10,64,8,68,6,72,4,76,3,80,2,84,4,88,32,92,35,96,37,100,39,104,41,108,47,110,47,110,116,108,116,104,122,100,124,96,126,92,128,88,130,84,151,80,152,76,154,72,156,68,156,64,161,60,162,56,165,52,166,48,166,44,163,40,154,36,156,32,158,28,160,24,162,20,164,16,166,12,168,8,170,4,169,0,166]]},
     'bolt': {w: 86.5, h: 141.0, ax: 29.2, ay: 102.6, body: [[0,82,4,78,8,76,12,7,16,4,20,4,24,3,28,2,32,3,36,4,40,6,44,11,48,76,52,79,56,102,60,102,64,103,68,104,72,104,76,109,80,109,80,132,76,132,72,134,68,136,64,138,60,138,56,138,52,138,48,136,44,136,40,136,36,132,32,124,28,116,24,115,20,114,16,114,12,113,8,112,4,106,0,93]]},
     'book': {w: 210.0, h: 134.0, ax: 100.2, ay: 79.8, body: [[0,56,4,54,8,52,12,50,16,48,20,46,24,44,28,42,32,40,36,38,40,36,44,34,48,32,52,30,56,28,60,26,64,24,68,22,72,20,76,18,80,16,84,14,88,12,92,10,96,8,100,6,104,4,108,2,112,2,116,3,120,5,124,7,128,9,132,11,136,13,140,15,144,17,148,19,152,21,156,23,160,25,164,27,168,29,172,31,176,33,180,35,184,37,188,39,192,41,196,45,200,45,200,72,196,72,192,76,188,78,184,80,180,82,176,84,172,86,168,88,164,90,160,92,156,94,152,96,148,98,144,100,140,102,136,104,132,106,128,108,124,110,120,112,116,114,112,116,108,118,104,120,100,122,96,124,92,126,88,128,84,128,80,128,76,126,72,124,68,122,64,120,60,118,56,116,52,114,48,112,44,110,40,108,36,106,32,104,28,102,24,100,20,98,16,96,12,94,8,92,4,90,0,86]]},
-    'box': {w: 111.0, h: 103.0, ax: 53.4, ay: 73.5, body: [[0,29,4,26,8,24,12,22,16,20,20,18,24,16,28,14,32,12,36,10,40,8,44,6,48,4,52,2,56,2,60,4,64,6,68,8,72,10,76,10,80,12,84,14,88,18,92,20,96,22,100,24,104,24,104,74,100,74,96,76,92,78,88,80,84,82,80,84,76,86,72,88,68,90,64,92,60,94,56,96,52,98,48,100,44,99,40,97,36,95,32,93,28,91,24,89,20,87,16,85,12,83,8,81,4,79,0,76]]},
+    'box': {w: 111.0, h: 103.0, ax: 53.4, ay: 73.5, spots: {'lid': {face: 'top', x: 0.0, y: -46.6, w: 44.7, h: 52.2}}, body: [[0,29,4,26,8,24,12,22,16,20,20,18,24,16,28,14,32,12,36,10,40,8,44,6,48,4,52,2,56,2,60,4,64,6,68,8,72,10,76,10,80,12,84,14,88,18,92,20,96,22,100,24,104,24,104,74,100,74,96,76,92,78,88,80,84,82,80,84,76,86,72,88,68,90,64,92,60,94,56,96,52,98,48,100,44,99,40,97,36,95,32,93,28,91,24,89,20,87,16,85,12,83,8,81,4,79,0,76]]},
+    'box.found': {w: 111.0, h: 103.0, ax: 53.4, ay: 73.5, spots: {'lid': {face: 'top', x: 0.0, y: -46.6, w: 44.7, h: 52.2}}, body: [[0,29,4,26,8,24,12,22,16,20,20,18,24,16,28,14,32,12,36,10,40,8,44,6,48,4,52,2,56,2,60,4,64,6,68,8,72,10,76,10,80,12,84,14,88,18,92,20,96,22,100,24,104,24,104,74,100,74,96,76,92,78,88,80,84,82,80,84,76,86,72,88,68,90,64,92,60,94,56,96,52,98,48,100,44,99,40,97,36,95,32,93,28,91,24,89,20,87,16,85,12,83,8,81,4,79,0,76]]},
+    'box.lost': {w: 111.0, h: 103.0, ax: 53.4, ay: 73.5, spots: {'lid': {face: 'top', x: 0.0, y: -46.6, w: 44.7, h: 52.2}}, body: [[0,29,4,26,8,24,12,22,16,20,20,18,24,16,28,14,32,12,36,10,40,8,44,6,48,4,52,2,56,2,60,4,64,6,68,8,72,10,76,10,80,12,84,14,88,18,92,20,96,22,100,24,104,24,104,74,100,74,96,76,92,78,88,80,84,82,80,84,76,86,72,88,68,90,64,92,60,94,56,96,52,98,48,100,44,99,40,97,36,95,32,93,28,91,24,89,20,87,16,85,12,83,8,81,4,79,0,76]]},
+    'box.out': {w: 110.0, h: 103.0, ax: 52.4, ay: 73.5, spots: {'lid': {face: 'top', x: 0.0, y: -46.6, w: 44.7, h: 52.2}}, body: [[0,28,4,26,8,24,12,22,16,20,20,18,24,16,28,14,32,12,36,10,40,8,44,6,48,4,52,2,56,2,60,4,64,6,68,8,72,10,76,10,80,12,84,14,88,18,92,20,96,22,100,24,104,24,104,74,100,74,96,76,92,78,88,80,84,82,80,84,76,86,72,88,68,90,64,92,60,94,56,96,52,98,48,100,44,99,40,98,36,96,32,94,28,92,24,90,20,88,16,86,12,84,8,82,4,80,0,77]]},
+    'box.seen': {w: 111.0, h: 103.0, ax: 53.4, ay: 73.5, spots: {'lid': {face: 'top', x: 0.0, y: -46.6, w: 44.7, h: 52.2}}, body: [[0,29,4,26,8,24,12,22,16,20,20,18,24,16,28,14,32,12,36,10,40,8,44,6,48,4,52,2,56,2,60,4,64,6,68,8,72,10,76,10,80,12,84,14,88,18,92,20,96,22,100,24,104,24,104,74,100,74,96,76,92,78,88,80,84,82,80,84,76,86,72,88,68,90,64,92,60,94,56,96,52,98,48,100,44,99,40,97,36,95,32,93,28,91,24,89,20,87,16,85,12,83,8,81,4,79,0,76]]},
     'bridge': {w: 215.0, h: 137.0, ax: 105.5, ay: 81.5, body: [[4,80,8,77,12,75,16,73,20,71,24,66,28,64,32,62,36,60,40,58,44,56,48,54,52,52,56,50,60,48,64,46,68,44,72,42,76,40,80,38,84,36,88,34,92,32,96,30,100,28,104,26,108,24,112,22,116,20,120,18,124,16,128,14,132,12,136,10,140,8,144,6,148,4,152,2,156,2,160,14,164,16,168,18,172,18,176,16,180,14,184,16,188,28,192,30,196,32,200,34,204,38,208,38,208,58,204,58,200,62,196,64,192,66,188,68,184,70,180,72,176,74,172,76,168,78,164,80,160,82,156,84,152,86,148,88,144,90,140,92,136,94,132,96,128,98,124,100,120,102,116,104,112,106,108,108,104,110,100,112,96,114,92,116,88,118,84,120,80,122,76,124,72,126,68,128,64,130,60,131,56,131,52,129,48,127,44,125,40,123,36,121,32,119,28,117,24,115,20,113,16,111,12,109,8,107,4,104]]},
     'calculator': {w: 223.0, h: 123.5, ax: 105.8, ay: 65.9, body: [[0,45,4,40,8,38,12,36,16,34,20,32,24,30,28,28,32,26,36,24,40,22,44,20,48,18,52,16,56,14,60,12,64,10,68,8,72,6,76,4,80,2,84,2,88,4,92,6,96,8,100,10,104,12,108,14,112,16,116,18,120,20,124,22,128,24,132,26,136,28,140,30,144,32,148,34,152,36,156,38,160,40,164,42,168,44,172,46,176,48,180,50,184,52,188,54,192,56,196,58,200,60,204,62,208,62,208,78,204,78,200,80,196,82,192,84,188,86,184,88,180,90,176,92,172,94,168,96,164,98,160,100,156,102,152,104,148,106,144,108,140,110,136,112,132,114,128,116,124,116,120,115,116,113,112,111,108,109,104,107,100,105,96,103,92,101,88,99,84,97,80,95,76,93,72,91,68,89,64,87,60,85,56,83,52,81,48,79,44,77,40,75,36,73,32,71,28,69,24,67,20,65,16,63,12,61,8,59,4,57,0,52]]},
     'camera': {w: 98.0, h: 101.5, ax: 47.0, ay: 74.5, body: [[0,14,4,12,8,10,12,8,16,6,20,4,24,2,28,2,32,4,36,6,40,4,44,4,48,5,52,7,56,9,60,11,64,13,68,18,72,24,76,26,80,28,84,30,88,32,92,32,92,86,88,86,84,88,80,90,76,92,72,94,68,96,64,96,60,96,56,96,52,94,48,92,44,88,40,86,36,84,32,82,28,84,24,84,20,84,16,83,12,80,8,76,4,70,0,66]]},
@@ -1766,6 +1772,8 @@ Stage.objects = (() => {
     'digital-thermometer': {w: 174.0, h: 99.5, ax: 67.8, ay: 46.4, spots: {'lcd': {face: 'top', x: -16.0, y: -22.7, w: 37.3, h: 16.0}}, body: [[0,15,4,10,8,8,12,6,16,4,20,3,24,2,28,2,32,4,36,6,40,8,44,10,48,12,52,14,56,16,60,18,64,20,68,22,72,24,76,26,80,28,84,30,88,32,92,34,96,36,100,38,104,40,108,42,112,44,116,46,120,48,124,50,128,52,132,58,136,64,140,66,144,68,148,70,152,75,156,77,160,79,164,79,164,90,160,90,156,91,152,91,148,89,144,87,140,87,136,86,132,84,128,82,124,80,120,78,116,76,112,77,108,78,104,78,100,76,96,74,92,72,88,70,84,68,80,66,76,64,72,62,68,60,64,58,60,56,56,54,52,52,48,50,44,48,40,46,36,44,32,42,28,40,24,38,20,36,16,34,12,32,8,30,4,28,0,24]]},
     'dirt': {w: 184.0, h: 98.5, ax: 88.8, ay: 50.4, body: [[4,42,8,40,12,38,16,36,20,34,24,32,28,30,32,28,36,26,40,24,44,22,48,20,52,18,56,16,60,14,64,12,68,10,72,8,76,6,80,4,84,2,88,2,92,4,96,6,100,8,104,10,108,12,112,14,116,16,120,18,124,20,128,22,132,24,136,26,140,28,144,30,148,32,152,34,156,36,160,38,164,40,168,42,172,44,176,44,176,52,172,52,168,54,164,56,160,58,156,60,152,62,148,64,144,66,140,68,136,70,132,72,128,74,124,76,120,78,116,80,112,82,108,84,104,86,100,88,96,90,92,92,88,94,84,94,80,92,76,90,72,88,68,86,64,84,60,82,56,80,52,78,48,76,44,74,40,72,36,70,32,68,28,66,24,64,20,62,16,60,12,58,8,56,4,54]]},
     'display-cable': {w: 174.0, h: 99.0, ax: 86.2, ay: 59.3, body: [[0,77,4,75,8,73,12,66,16,64,20,62,24,60,28,58,32,56,36,47,40,41,44,38,48,37,52,36,56,36,60,36,64,36,68,36,72,36,76,38,80,38,84,40,88,40,92,41,96,41,100,40,104,23,108,18,112,16,116,14,120,12,124,10,128,8,132,6,136,5,140,5,144,5,148,3,152,2,156,2,160,4,164,6,168,8,172,8,172,22,168,22,164,24,160,26,156,34,152,36,148,38,144,40,140,42,136,44,132,46,128,47,124,48,120,46,116,52,112,54,108,56,104,56,100,57,96,57,92,57,88,56,84,56,80,56,76,54,72,54,68,52,64,78,60,82,56,84,52,86,48,88,44,90,40,92,36,94,32,94,28,94,24,94,20,96,16,97,12,96,8,94,4,92,0,90]]},
+    'display-cable.plugged': {w: 202.0, h: 131.5, ax: 87.8, ay: 90.0, body: [[0,109,4,106,8,104,12,102,16,95,20,93,24,91,28,89,32,87,36,85,40,74,44,70,48,68,52,67,56,66,60,66,64,66,68,66,72,67,76,68,80,69,84,70,88,70,92,72,96,72,100,72,104,70,108,50,112,48,116,46,120,44,124,10,128,8,132,6,136,4,140,2,144,2,148,2,152,4,156,6,160,8,164,10,168,12,172,14,176,16,180,18,184,20,188,23,192,23,192,63,188,63,184,65,180,67,176,69,172,70,168,71,164,70,160,68,156,66,152,67,148,69,144,71,140,73,136,75,132,77,128,78,124,78,120,80,116,84,112,86,108,86,104,88,100,88,96,88,92,88,88,88,84,86,80,86,76,85,72,84,68,83,64,110,60,113,56,115,52,117,48,119,44,121,40,123,36,124,32,125,28,124,24,126,20,128,16,128,12,126,8,124,4,122,0,120]]},
+    'display-cable.unplugged': {w: 197.0, h: 131.0, ax: 87.7, ay: 90.3, body: [[0,109,4,106,8,104,12,101,16,96,20,94,24,92,28,90,32,78,36,74,40,72,44,72,48,72,52,72,56,72,60,73,64,75,68,77,72,78,76,80,80,66,84,62,88,60,92,58,96,56,100,54,104,52,108,50,112,49,116,49,120,48,124,11,128,8,132,6,136,4,140,2,144,2,148,3,152,5,156,7,160,9,164,11,168,13,172,15,176,17,180,19,184,21,188,23,192,23,192,63,188,63,184,66,180,68,176,70,172,71,168,71,164,70,160,68,156,66,152,64,148,62,144,66,140,68,136,70,132,77,128,79,124,81,120,83,116,85,112,87,108,89,104,91,100,92,96,93,92,96,88,97,84,98,80,98,76,98,72,96,68,96,64,111,60,113,56,115,52,117,48,119,44,121,40,123,36,125,32,125,28,124,24,126,20,128,16,128,12,126,8,124,4,122,0,120]]},
     'dog': {w: 117.0, h: 115.5, ax: 48.9, ay: 91.8, body: [[0,4,4,2,8,2,12,3,16,10,20,21,24,24,28,24,32,24,36,24,40,24,44,26,48,26,52,28,56,30,60,32,64,32,68,28,72,26,76,25,80,24,84,24,88,24,92,25,96,26,100,29,104,33,108,40,112,56,116,56,116,72,112,72,108,74,104,75,100,75,96,74,92,72,88,94,84,100,80,102,76,102,72,101,68,108,64,110,60,110,56,110,52,107,48,78,44,78,40,78,36,80,32,80,28,79,24,86,20,88,16,88,12,88,8,85,4,26,0,16]]},
     'domino': {w: 165.0, h: 137.0, ax: 85.2, ay: 96.0, body: [[0,60,4,50,8,46,12,38,16,32,20,24,24,18,28,16,32,14,36,12,40,10,44,8,48,6,52,4,56,2,60,2,64,4,68,8,72,24,76,22,80,20,84,18,88,17,92,18,96,20,100,39,104,37,108,35,112,33,116,32,120,32,124,34,128,39,132,53,136,51,140,49,144,48,148,47,152,48,156,50,160,50,160,120,156,120,152,122,148,124,144,126,140,128,136,130,132,132,128,132,124,132,120,130,116,114,112,112,108,114,104,116,100,118,96,118,92,116,88,113,84,96,80,98,76,100,72,102,68,103,64,102,60,100,56,84,52,82,48,84,44,86,40,88,36,88,32,86,28,83,24,68,20,70,16,72,12,74,8,74,4,74,0,70]]},
     'door.closed': {w: 91.5, h: 196.5, ax: 43.2, ay: 172.4, body: [[0,8,4,5,8,3,12,2,16,3,20,5,24,7,28,9,32,11,36,13,40,15,44,17,48,19,52,21,56,23,60,25,64,27,68,29,72,31,76,33,80,35,84,35,84,190,80,190,76,192,72,193,68,193,64,192,60,188,56,184,52,182,48,180,44,178,40,176,36,174,32,172,28,170,24,168,20,166,16,164,12,163,8,163,4,162,0,159]]},
@@ -1835,6 +1843,8 @@ Stage.objects = (() => {
     'pinhole-camera': {w: 136.0, h: 113.0, ax: 51.7, ay: 75.2, body: [[0,21,4,19,8,17,12,15,16,13,20,11,24,9,28,7,32,5,36,3,40,2,44,3,48,5,52,7,56,9,60,11,64,13,68,15,72,17,76,19,80,21,84,23,88,25,92,27,96,29,100,31,104,52,108,50,112,50,116,50,120,50,124,52,128,54,132,60,136,60,136,74,132,74,128,79,124,82,120,106,116,106,112,106,108,101,104,97,100,92,96,88,92,86,88,88,84,90,80,92,76,94,72,96,68,98,64,100,60,101,56,100,52,98,48,96,44,94,40,92,36,90,32,88,28,86,24,84,20,82,16,80,12,78,8,76,4,74,0,72]]},
     'plant-watering-machine': {w: 142.0, h: 153.5, ax: 64.7, ay: 119.0, body: [[0,88,4,86,8,86,12,86,16,86,20,88,24,46,28,40,32,36,36,32,40,28,44,26,48,22,52,20,56,18,60,16,64,14,68,12,72,11,76,10,80,9,84,7,88,5,92,3,96,2,100,2,104,4,108,6,112,8,116,10,120,12,124,14,128,28,132,32,136,32,136,102,132,102,128,104,124,106,120,108,116,110,112,112,108,114,104,116,100,116,96,116,92,114,88,112,84,110,80,108,76,106,72,104,68,102,64,26,60,28,56,31,52,138,48,144,44,146,40,148,36,150,32,150,28,150,24,150,20,150,16,150,12,148,8,147,4,144,0,140]]},
     'power-cable': {w: 269.0, h: 96.0, ax: 114.4, ay: 47.6, body: [[0,56,4,54,8,52,12,50,16,48,20,32,24,24,28,20,32,17,36,15,40,13,44,11,48,9,52,7,56,6,60,4,64,4,68,4,72,5,76,6,80,8,84,10,88,11,92,11,96,12,100,14,104,18,108,22,112,22,116,12,120,8,124,6,128,5,132,4,136,4,140,3,144,2,148,2,152,2,156,2,160,2,164,2,168,2,172,3,176,4,180,4,184,4,188,4,192,5,196,6,200,6,204,6,208,7,212,8,216,8,220,10,224,10,228,12,232,12,236,14,240,14,244,16,248,17,252,18,256,18,256,33,252,33,248,34,244,34,240,32,236,32,232,30,228,30,224,28,220,27,216,26,212,25,208,24,204,24,200,23,196,22,192,22,188,22,184,21,180,20,176,20,172,20,168,20,164,19,160,19,156,18,152,18,148,19,144,20,140,20,136,21,132,30,128,36,124,38,120,39,116,39,112,39,108,39,104,41,100,56,96,64,92,68,88,70,84,72,80,74,76,76,72,78,68,80,64,82,60,83,56,83,52,83,48,82,44,81,40,79,36,76,32,75,28,76,24,76,20,74,16,64,12,66,8,67,4,67,0,64]]},
+    'power-cable.plugged': {w: 185.0, h: 200.0, ax: 63.2, ay: 124.7, body: [[0,156,4,147,8,142,12,138,16,134,20,132,24,128,28,125,32,122,36,118,40,113,44,108,48,102,52,82,56,78,60,60,64,54,68,50,72,48,76,46,80,44,84,14,88,10,92,8,96,6,100,4,104,2,108,2,112,3,116,5,120,7,124,9,128,11,132,13,136,15,140,17,144,19,148,21,152,23,156,25,160,27,164,29,168,31,172,34,176,34,176,102,172,102,168,104,164,106,160,108,156,110,152,112,148,112,144,111,140,109,136,107,132,105,128,103,124,104,120,106,116,108,112,110,108,112,104,114,100,115,96,116,92,116,88,115,84,114,80,112,76,110,72,108,68,108,64,113,60,118,56,124,52,128,48,132,44,136,40,188,36,192,32,194,28,194,24,192,20,188,16,186,12,183,8,180,4,176,0,168]]},
+    'power-cable.unplugged': {w: 189.5, h: 199.5, ax: 69.0, ay: 124.6, body: [[0,138,4,128,8,122,12,105,16,100,20,83,24,77,28,74,32,71,36,69,40,67,44,65,48,63,52,61,56,60,60,59,64,59,68,59,72,60,76,62,80,64,84,66,88,66,92,11,96,8,100,6,104,4,108,3,112,2,116,2,120,4,124,6,128,8,132,10,136,12,140,14,144,16,148,18,152,20,156,22,160,24,164,26,168,28,172,30,176,32,180,32,180,103,176,103,172,105,168,107,164,109,160,111,156,112,152,112,148,110,144,108,140,106,136,104,132,102,128,100,124,98,120,96,116,94,112,92,108,92,104,94,100,105,96,117,92,122,88,125,84,127,80,129,76,131,72,133,68,135,64,136,60,138,56,138,52,138,48,138,44,191,40,193,36,194,32,193,28,190,24,186,20,183,16,180,12,175,8,170,4,162,0,152]]},
     'power-plug': {w: 168.0, h: 99.0, ax: 66.2, ay: 76.9, body: [[0,59,4,56,8,54,12,52,16,50,20,48,24,26,28,21,32,18,36,16,40,14,44,12,48,10,52,8,56,6,60,4,64,3,68,2,72,2,76,3,80,4,84,6,88,8,92,10,96,10,100,10,104,12,108,14,112,20,116,22,120,22,124,23,128,24,132,24,136,24,140,24,144,24,148,24,152,25,156,27,160,27,160,41,156,41,152,42,148,43,144,43,140,42,136,42,132,42,128,42,124,42,120,41,116,40,112,40,108,50,104,64,100,68,96,72,92,74,88,76,84,78,80,80,76,82,72,84,68,86,64,86,60,87,56,87,52,86,48,85,44,84,40,81,36,78,32,79,28,80,24,80,20,75,16,66,12,68,8,70,4,70,0,66]]},
     'printer': {w: 136.0, h: 126.5, ax: 65.3, ay: 90.4, spots: {'tray': {face: 'top', x: 31.5, y: 3.2, w: 19.9, h: 49.8}}, body: [[0,65,4,29,8,26,12,24,16,22,20,20,24,18,28,16,32,14,36,12,40,10,44,8,48,6,52,4,56,2,60,2,64,10,68,26,72,28,76,27,80,28,84,30,88,32,92,34,96,36,100,38,104,40,108,42,112,44,116,46,120,48,124,50,128,82,132,85,136,85,136,90,132,90,128,92,124,94,120,96,116,98,112,100,108,102,104,104,100,106,96,108,92,110,88,112,84,114,80,115,76,114,72,112,68,114,64,116,60,118,56,120,52,121,48,121,44,119,40,117,36,115,32,113,28,111,24,109,20,107,16,105,12,103,8,101,4,99,0,95]]},
     'proprioceptive-sensor': {w: 80.0, h: 139.0, ax: 33.9, ay: 119.5, body: [[0,108,4,102,8,26,12,21,16,19,20,17,24,15,28,13,32,12,36,12,40,13,44,15,48,12,52,8,56,5,60,3,64,2,68,2,72,4,76,8,80,8,80,18,76,18,72,22,68,24,64,122,60,128,56,130,52,132,48,134,44,134,40,136,36,136,32,136,28,136,24,136,20,134,16,134,12,132,8,130,4,128,0,123]]},
@@ -1911,6 +1921,13 @@ Stage.objects = (() => {
     'food-bowl': e => (e.dish ?? 'rice') === 'rice' ? 'rice' : e.dish === 'dark-noodles' ? 'dark-noodles' : 'noodles',
     'range-sensor': e => e.force ? 'force' : 'laser',
     'robot-arm': e => e.joints ? null : 'rest',
+    // A cable's plug in its socket (plugged: true) or pulled out of it (plugged: false), the socket drawn with it; left
+    // out, the cable alone.
+    'power-cable': e => e.plugged === true ? 'plugged' : e.plugged === false ? 'unplugged' : undefined,
+    'display-cable': e => e.plugged === true ? 'plugged' : e.plugged === false ? 'unplugged' : undefined,
+    // A box's carton is the colour of its state ('box' is idle brown). With reveal it is brown until the value lands,
+    // and OVERLAYS.box lays the state's picture over it in the result layer.
+    box: e => { const state = e.reveal ? 'idle' : e.state ?? 'idle'; return state === 'idle' ? undefined : state; },
     screen: e => e.facing === 'viewer' ? null : 'side',
   };
   // An object that shows a value (a number, a needle, typed keys, a picture on a screen) has one picture without it,
@@ -2002,10 +2019,37 @@ Stage.objects = (() => {
     'mechanical-calculator'(g, e, spots) {
       String(e.value ?? 0).padStart(4, '0').split('').forEach((digit, i) => spotText(g, spots[`digit${i}`], digit, {size: 14.5, answer: 'value'}));
     },
+    // The number on a sticker over the lid's tape. With reveal the carton is brown (idle) until the value lands: the
+    // state's picture lies over it in the result layer, and the number stays on top of both.
+    box(g, e, {lid}) {
+      const state = e.state ?? 'idle';
+      if (e.reveal && state !== 'idle') {
+        const p = PICTURES[`box.${state}`];
+        make('image', {href: `${PICTURE_DIR}box.${state}.png`, x: -p.ax, y: -p.ay, width: p.w, height: p.h, class: 'cg-picture'}, Stage.result(g));
+      }
+      boxSticker(onSpot(g, lid), e.value, lid.w / 2);
+    },
     thermostat(g, e, {display}) {
       spotText(g, display, String(e.temperature ?? '23°C'), {size: 14.5, fill: '#eef3ee', answer: 'temperature'});
     },
   };
+  // A box's number on an opaque shipping sticker over the lid's tape (the lid's top face, `half` its half width): the
+  // sticker keeps the digits clear and leaves the seal visible at both ends.
+  function boxSticker(lid, number, half) {
+    const value = String(number);
+    const font = Math.min(20, (half * 2 - 11) * 20 / Stage.textWidth(value, 20, 850), half);
+    // A number that reads as another one upside down (6, 9, 69 ...) gets an underline as wide as its digits and a
+    // little more, like pool balls. A short one read as a bar beside a lone 9 on the slanted lid (gate, 2026-12-03).
+    const needsUnderline = /^[69]+$/.test(value);
+    const digits = Stage.textWidth(value, font, 850), line = Math.max(digits + 6, font * 1.3);
+    const labelWidth = Math.min(half * 2 - 3, Math.max(digits + 8, needsUnderline ? line + 6 : 0));
+    const label = make('g', {class: 'cg-face'}, lid);
+    make('rect', {x: -labelWidth / 2, y: -font / 2 - 2, width: labelWidth, height: font + 4, rx: 1.8, fill: '#fffdf6'}, label);
+    make('text', {x: 0, y: font * (needsUnderline ? .24 : .35), 'text-anchor': 'middle', 'font-size': font, 'font-weight': 850, fill: INK, 'data-answer': 'value'}, label).textContent = value;
+    if (needsUnderline) {
+      make('path', {d: `M${-line / 2} ${font * .47} h${line}`, fill: 'none', stroke: INK, 'stroke-width': Math.max(1.4, font * .07), 'stroke-linecap': 'round'}, label);
+    }
+  }
   // Remove everything a drawing made except its name and tag plates (and the groups that hold them).
   function keepPlates(node) {
     for (const child of [...node.children]) {
@@ -2217,10 +2261,11 @@ Stage.objects = (() => {
     },
 
     // A name laid over the scene (a region's name in a recap step). at: [X, Y] on the screen, text, sub (a second
-    // line), align: which edge of the pill sits on X ('left' | 'right' | 'center'), tone (default teal).
+    // line), align: which edge of the pill sits on X ('left' | 'right' | 'center'), tone (default: teal when the text,
+    // or the first part of sub, is one of the lesson's terms, paper otherwise; guide 5.3).
     label: {
       overlay: true,
-      draw: (g, e) => pill(g, e.at[0], e.at[1], e.text, {tone: e.tone ?? 'teal', sub: e.sub, size: 14.5, align: e.align}),
+      draw: (g, e) => pill(g, e.at[0], e.at[1], e.text, {tone: e.tone ?? Stage.nameTone(e.text, e.sub), sub: e.sub, size: 14.5, align: e.align}),
     },
 
     // A sheet of paper standing right on the floor as a thin board along the grid's x axis, its writing on the front
@@ -2230,7 +2275,7 @@ Stage.objects = (() => {
     // floor point (screen units; -w / 2 puts the point at the board's right end, w / 2 at its left end, so a line can
     // leave from an end); reveal: what shows only when a flowing value arrives — a row index for the whole row (a
     // table's column), or [row, cell] for one cell. Its one name (guide 5.2; two stop with an error): tab, on a plate
-    // over the left end of its top edge (tabTone: a pill tone, teal by default; the place of a standing object's name,
+    // over the left end of its top edge (tabTone: a pill tone; by default teal for a term's name, paper otherwise; the place of a standing object's name,
     // docs/stage-objects.md 2.1 T3), name, under the foot or beside it with nameSide: 'left' | 'right' (when a line
     // comes in from below), or title, its first line.
     sheet: {
@@ -2276,10 +2321,10 @@ Stage.objects = (() => {
     // Same paper and edges as a sheet. w: width (default: the value's width with room, at least 96); dx, name and
     // nameSide as for a sheet; reveal: the value shows only when a flowing value arrives; tab, tabTone: a name given
     // to the card itself, on a plate over the left end of its top edge, as for a sheet (tab or name, not both). The caption is name-plate
-    // size (13.5), so it stays 11.5px on the screen wherever the plates do. icon: an icon's name (icons), small at the
-    // front of the tab and big on the face left of the value (CARD_ICON), so cards are told apart by a picture too;
-    // headers: inner packet header labels from outside to inside (D22).
-    // locked: true draws a padlock in the face icon's place (a locked note, a ciphertext).
+    // size (13.5), so it stays 11.5px on the screen wherever the plates do. icon: an icon's name (icons) at the front of
+    // the tab only, never on the face (a big icon beside the value read as part of it, 'T A'); headers: inner packet
+    // header labels from outside to inside (D22).
+    // locked: true draws a big padlock on the face left of the value (a locked note, a ciphertext, CARD_ICON).
     card: {
       footprint: 4,
       outlines: e => sheetOutline(e, cardWidth(e), cardHeight(e), e.dx ?? 0),
@@ -2295,7 +2340,7 @@ Stage.objects = (() => {
           faceText(board, board.words, 0, -h / 2 + 6 + (CARD_HEAD - 4) / 2 + 4.8, e.head, 13.5, 800, '#6d4a0c');
         }
         const holder = e.reveal ? Stage.result(board.words) : board.words;
-        // With an icon, the icon and the words stand side by side in the card's middle, the icon on the left.
+        // A locked card's padlock and the words stand side by side in the card's middle, the padlock on the left.
         const room = cardIconRoom(e), words = cardWords(e), mid = room ? (room - CARD_ICON.gap) / 2 - (room + words) / 2 : 0;
         const u = room ? mid + room - (room - CARD_ICON.gap) / 2 + words / 2 : 0;
         if (room) icon(board.face, mid, down + (e.caption ? 5 : 0), iconOf(cardIcon(e), 'card'), CARD_ICON.scale).classList.add('cg-icon');
@@ -2384,20 +2429,7 @@ Stage.objects = (() => {
           const front = make('g', {class: 'cg-solid', transform: faceMatrix(0, -w / 2, h)}, holder);
           const end = Math.min(17, h * .55);
           make('path', {d: `M${-tape} 0 H${tape} V${end} l${-tape / 2} -1.4 l${-tape / 2} 1.4 l${-tape / 2} -1.4 L${-tape} ${end} Z`, fill: '#cbbfa5'}, front);
-          // An opaque shipping sticker keeps the digits clear and leaves the seal visible at both ends.
-          const value = String(e.value);
-          const font = Math.min(20, (half * 2 - 11) * 20 / Stage.textWidth(value, 20, 850), half);
-          // A number that reads as another one upside down (6, 9, 69 ...) gets an underline as wide as its digits and a
-          // little more, like pool balls. A short one read as a bar beside a lone 9 on the slanted lid (gate, 2026-12-03).
-          const needsUnderline = /^[69]+$/.test(value);
-          const digits = Stage.textWidth(value, font, 850), line = Math.max(digits + 6, font * 1.3);
-          const labelWidth = Math.min(half * 2 - 3, Math.max(digits + 8, needsUnderline ? line + 6 : 0));
-          const label = make('g', {class: 'cg-face'}, lid);
-          make('rect', {x: -labelWidth / 2, y: -font / 2 - 2, width: labelWidth, height: font + 4, rx: 1.8, fill: '#fffdf6'}, label);
-          make('text', {x: 0, y: font * (needsUnderline ? .24 : .35), 'text-anchor': 'middle', 'font-size': font, 'font-weight': 850, fill: INK, 'data-answer': 'value'}, label).textContent = value;
-          if (needsUnderline) {
-            make('path', {d: `M${-line / 2} ${font * .47} h${line}`, fill: 'none', stroke: INK, 'stroke-width': Math.max(1.4, font * .07), 'stroke-linecap': 'round'}, label);
-          }
+          boxSticker(lid, e.value, half);
           if (state === 'out') pill(holder, ...plus(P(w / 2, -w / 2), 4, 20), '✕ 버림', {tone: 'gray', align: 'left'});
           if (state === 'lost' && e.flag) pill(holder, ...plus(P(w / 2, -w / 2), 10, 22), e.flag, {tone: 'red', align: 'left'});
         };
@@ -2701,6 +2733,10 @@ Stage.objects = (() => {
         block(g, 0, -cap / 2, {w: W, d: D, h: GRID.board.h, color: 'frame', r: 6});
         const marked = (e.marked ?? []).map(([r, c]) => `${r},${c}`);
         const face = make('g', {class: 'cg-solid', transform: topMatrix(0, 0, GRID.board.h)}, g);
+        // reveal: the white cells first, in a layer of their own, and the colours and numbers in the result layer over
+        // them, so the colours show as the value lands (white until then) and stay in a still figure. Drawn the other
+        // way round, each white cell covered the colour under it.
+        const blank = e.reveal ? make('g', {}, face) : face;
         const paint = e.reveal ? Stage.result(face) : face;
         // The top face's plane: u along x (a column to the right), v along -y (a row toward the front).
         const u = c => (c - (cols - 1) / 2) * pitch * 14, v = r => (r - (rows - 1) / 2) * pitch * 14;
@@ -2708,7 +2744,7 @@ Stage.objects = (() => {
           if (e.hideEmpty && (cell == null || cell === '')) return;
           const {colour, value} = typeof cell === 'object' && cell ? cell : {colour: cell};
           if (colour && !PIXEL[colour]) throw new Error(`Stage.objects.slots-grid: no colour "${colour}". Use one of ${Object.keys(PIXEL).join(', ')}.`);
-          tile(face, u(c), v(r), side * 14, {fill: '#ffffff', stroke: INK, 'stroke-width': 1.1});
+          tile(blank, u(c), v(r), side * 14, {fill: '#ffffff', stroke: INK, 'stroke-width': 1.1});
           if (colour) tile(paint, u(c), v(r), side * 14, {fill: PIXEL[colour], stroke: INK, 'stroke-width': 1.1, 'data-answer': 'pixel'});
           if (value != null) {
             const dark = ['black', 'blue', 'purple', 'brown', 'gray'].includes(colour);

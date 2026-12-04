@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="스위치 8개로 0부터 몇까지 나타낼 수 있을까요?">
+<title>스위치 8개로 나타내는 수</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=54d9fabe668064b1"></script>
+<script src="../shared/stage/stage-objects.js?v=1fa1bfbc618b3c33"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=785a24ca055cfbd4">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=2efcb5a7a094b904">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=5f27dab0b772850e"></script>
+<script defer blocking="render" src="./bits.en.js?v=063c478094854341"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=fb040951a024d8f1"></script>
+<script defer blocking="render" src="../shared/course.js?v=e581165e3a81e5fa"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 정보를 비트로 나타내기</p>
+    <h1>스위치 8개로 나타내는 수</h1>
+    <p>스위치 8개로 0부터 몇까지 나타낼 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">스위치 줄을 읽는 법</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">스위치 줄에서 화면까지</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 스위치 줄 하나: 맨 왼쪽 칸이 128, 맨 오른쪽 칸이 1. 단계마다 어느 칸이 켜졌는지(bits), 칸 앞에 찍힌 값이
+// 보이는지(places), 같은 줄을 문자로도 읽는지(letter), 어느 이름이 붙었는지(names)를 정한다.
+const ALL_ON = '11111111', TWO_ON = '00001001', ALL_OFF = '00000000', SIXTY_FIVE = '01000001';
+const spaced = bits => bits.slice(0, 4) + ' ' + bits.slice(4);
+// 칩 셋: 스위치 줄(켜짐·꺼짐), 찍힌 값, 결과. 정리 단계에서 앞의 둘이 바이트와 자릿값이 된다.
+const chips = (bits, places, result, names = ['스위치 줄', '찍힌 값']) => [[names[0], spaced(bits)], [names[1], places], ['결과', result]];
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'switches',
+  question: '스위치 8개로 0부터 몇까지 나타낼 수 있을까요?',
+  terms: [
+    {term: '비트', meaning: '0 또는 1 하나를 나타내는 정보의 가장 작은 단위. 여기서는 스위치 하나이고, 켜진 스위치가 1을 나타낸다', step: 1},
+    {term: '자릿값', meaning: '칸이 놓인 자리마다 정해 둔 값. 여기서는 오른쪽 끝 칸이 1이고 왼쪽으로 한 칸 갈 때마다 두 배', step: 3},
+    {term: '바이트', meaning: '비트 8개를 묶은 단위. 여기서는 스위치 8개가 놓인 한 줄', step: 2}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: '모두 켜기', role: '문제',
+    title: '스위치 8개를 모두 켰더니 255입니다',
+    body: '스위치 줄의 8칸을 모두 켜고, 칸 앞에 찍힌 값은 가린 채 화면이 이 줄을 수로 읽게 했습니다. 0 또는 1을 나타내는 스위치 하나를 비트라고 합니다. 켠 비트는 8개인데 화면에는 8이 아니라 255가 나왔습니다.',
+    takeaway: '초록 1이 여덟 칸인데, 오른쪽 위 화면의 수를 보세요.',
+    chips: chips(ALL_ON, '?', '255'),
+    scene: {bits: ALL_ON, places: false, names: ['bit']},
+    description: '왼쪽 아래에서 오른쪽 위로 놓인 스위치 줄의 8칸이 모두 켜져 1이고, 칸 앞에 찍힌 값은 회색 물음표로 가려져 있습니다. 맨 왼쪽 스위치 옆에 비트 이름표가 있습니다. 줄 끝에서 수로 읽기 선을 따라 1111 1111이 화면으로 가고, 화면에 255가 나옵니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '두 칸 켜기', role: '해 보기',
+    title: '두 칸만 켜도 9입니다',
+    body: '이번에는 오른쪽에서 첫째와 넷째 비트만 켜고 나머지는 꺼서 0으로 두었습니다. 비트 8개를 묶은 이 한 줄을 바이트라고 합니다. 켠 비트는 둘인데 화면은 2가 아니라 9입니다.',
+    takeaway: '초록 1 두 칸 사이의 0 두 칸과 화면의 9, 그리고 줄 이름표의 둘째 줄을 보세요.',
+    chips: chips(TWO_ON, '?', '9'),
+    scene: {bits: TWO_ON, places: false, names: ['bit', 'byte']},
+    description: '스위치 줄에서 오른쪽 첫째와 넷째 칸만 켜져 1이고 나머지는 0입니다. 줄 이름표의 둘째 줄은 바이트 · 비트 8개이고, 칸 앞의 값은 가려져 있습니다. 화면으로 0000 1001이 가서 9가 나옵니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '값 열어 보기', role: '해 보기',
+    title: '켜진 칸의 값 8과 1을 더해 9입니다',
+    body: '가려 둔 값을 열었습니다. 오른쪽 끝 칸이 1이고 왼쪽으로 한 칸 갈 때마다 2, 4, 8로 두 배가 되는데, 칸마다 정해 둔 이 값을 자릿값이라고 합니다. 화면은 켜진 칸의 자릿값 8과 1만 더해 9를 띄웁니다.',
+    takeaway: '초록 칸 앞에 찍힌 8과 1, 그리고 계산 카드의 합을 보세요.',
+    chips: chips(TWO_ON, '128 … 1', '9'),
+    scene: {bits: TWO_ON, places: true, names: ['bit', 'byte', 'place'],
+      memo: {title: '켜진 칸만 더하면', lines: ['켜진 칸: 8, 1', '8 + 1 = 9']}},
+    description: '스위치 줄의 칸 앞에 왼쪽부터 128, 64, 32, 16, 8, 4, 2, 1이 찍혀 있고 그 줄에 자릿값 이름표가 있습니다. 켜진 두 칸의 8과 1을 더한 9가 화면에 나옵니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '모두 끄기', role: '해 보기',
+    title: '모두 끄면 0입니다',
+    body: '8칸을 모두 껐습니다. 켜진 칸이 없으니 더할 자릿값도 없습니다. 화면에는 가장 작은 수 0이 나옵니다.',
+    takeaway: '초록 칸이 하나도 없을 때 화면의 수를 보세요.',
+    chips: chips(ALL_OFF, '128 … 1', '0'),
+    scene: {bits: ALL_OFF, places: true, names: ['bit', 'byte', 'place']},
+    description: '스위치 줄의 8칸이 모두 꺼져 0이고, 자릿값 128부터 1까지는 그대로 찍혀 있습니다. 화면으로 0000 0000이 가서 0이 나옵니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '다시 모두 켜기', role: '답',
+    title: '여덟 자릿값을 모두 더하면 255입니다',
+    body: '처음 그림으로 돌아왔고, 이번에는 자릿값이 보입니다. 8칸을 모두 켜면 128부터 1까지 여덟 값을 모두 더해 255가 됩니다. 더 켤 칸이 없으니 스위치 8개로는 0부터 255까지, 256가지 수를 나타냅니다.',
+    takeaway: '계산 카드의 여덟 값이 줄에 찍힌 값과 같고, 그 합이 화면의 수와 같은지 보세요.',
+    chips: chips(ALL_ON, '128 … 1', '255'),
+    scene: {bits: ALL_ON, places: true, names: ['bit', 'byte', 'place'],
+      memo: {title: '모두 켜면', lines: ['128 + 64 + 32 + 16 = 240', '8 + 4 + 2 + 1 = 15', '240 + 15 = 255']}},
+    description: '스위치 줄의 8칸이 모두 켜져 있고 칸 앞에 128부터 1까지 자릿값이 보입니다. 여덟 값을 더한 255가 화면에 나오고, 계산 카드는 240 더하기 15가 255라고 적습니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '다른 칸 켜기', role: '사례',
+    title: '64와 1을 켜면 65입니다',
+    body: '이번에는 64와 1 칸만 켰습니다. 화면은 켜진 칸의 자릿값 64와 1을 더해 65를 띄웁니다. 켜는 칸을 바꾸면 0부터 255 사이의 어느 수든 만들 수 있습니다.',
+    takeaway: '초록 칸 앞에 찍힌 64와 1, 그리고 화면의 수를 보세요.',
+    chips: chips(SIXTY_FIVE, '128 … 1', '65'),
+    scene: {bits: SIXTY_FIVE, places: true, names: ['bit', 'byte', 'place'],
+      memo: {title: '켜진 칸만 더하면', lines: ['켜진 칸: 64, 1', '64 + 1 = 65']}},
+    description: '스위치 줄에서 64와 1 칸만 켜져 있습니다. 두 자릿값을 더한 65가 화면에 나옵니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '문자로 읽기', role: '사례',
+    title: '같은 바이트를 문자로 읽으면 A입니다',
+    body: '같은 줄에서 선을 하나 더 내어 문자 카드로 보냈습니다. 같은 바이트를 화면은 수로 읽어 65를, 문자 카드는 65번 문자로 읽어 A를 띄웁니다. 메시지에 쓴 영문 A 하나가 이렇게 한 바이트에 담깁니다.',
+    takeaway: '한 줄에서 나간 두 선의 같은 값과, 두 선 끝의 65와 A를 견주어 보세요.',
+    chips: chips(SIXTY_FIVE, '128 … 1', '65 · A'),
+    scene: {bits: SIXTY_FIVE, places: true, letter: {value: 'A', caption: '65번'}, names: ['bit', 'byte', 'place'],
+      memo: {title: '같은 한 바이트', lines: ['수로 읽으면 65', '문자로 읽으면 A', '메시지 속 A = 1바이트']}},
+    description: '64와 1 칸이 켜진 스위치 줄에서 두 선이 나갑니다. 수로 읽기 선 끝의 화면에는 65가, 문자로 읽기 선 끝의 문자 카드에는 A가 나옵니다. 두 선의 값은 같은 0100 0001입니다.'
+  },
+  {
+    figure: {custom: true},
+    label: '이름 붙이기', role: '정리',
+    title: '비트 8개, 한 바이트는 0부터 255까지 나타냅니다',
+    body: '0 또는 1을 담는 스위치 하나가 비트, 칸마다 정해 둔 값이 자릿값, 비트 8개를 묶은 한 줄이 바이트입니다. 한 바이트는 모두 끈 0부터 모두 켠 255까지 256가지 수를 나타냅니다. 같은 바이트가 어떻게 읽느냐에 따라 수도 되고 문자도 됩니다.',
+    takeaway: '비트는 스위치 하나에, 자릿값은 찍힌 값 줄에, 바이트는 줄 이름표에 붙어 있습니다.',
+    chips: chips(ALL_ON, '128 … 1', '255', ['바이트', '자릿값']),
+    scene: {bits: ALL_ON, places: true, names: ['bit', 'byte', 'place'], memo: ['1바이트 = 8비트 · 0~255']},
+    description: '모두 켠 스위치 줄의 스위치 하나에 비트, 찍힌 값 줄에 자릿값, 줄 이름표의 둘째 줄에 바이트 이름이 붙어 있습니다. 화면은 255이고, 메모는 1바이트가 8비트이며 0부터 255까지 나타낸다고 적습니다.'
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 공용 무대에 넘기는 것은 고른 공용 물체(types)와 단계별 장면(sceneOf)뿐이다. 물체는 그리지 않는다.
+const {P, plus} = Stage;
+const {switches, screen, card, label} = Stage.objects;
+const types = {switches, screen, card, name: label};
+// 스위치 줄의 크기(판, 판 위 스위치, 칸 i 의 y 자리): 옆에 놓는 이름표의 자리를 잡는 데 쓴다.
+const ROW = Stage.objects.size.switches, KEY = ROW.key, PLACES = [128, 64, 32, 16, 8, 4, 2, 1];
+const slot = i => ROW.slot(i);
+
+// 배치는 한 벌이다(바닥 단위). 줄은 가운데에서 바닥 y축을 따라 왼쪽 아래 → 오른쪽 위로 놓이고, 화면은 줄의 오른쪽
+// 위 끝 너머에 선다: 선은 y 로 곧게 간다. 문자 카드(7단계)는 줄의 앞(+x) 오른쪽에 서고, 그 선은 줄의 앞 면
+// 가운데에서 x 로 나가 한 번 꺾여 y 로 들어간다. 화면 선(줄 끝 면)과 다른 면에서 나간다(가이드 5.4).
+const BANK = [0, -4], SCREEN = [0, 20], LETTER = [17, 3];
+// 문자 카드의 폭(공용 card 의 가장 좁은 폭, 화면 단위). 선이 카드의 오른쪽 끝 발치에 아래에서 닿게 dx 로 옮긴다:
+// 카드 가운데 발치에 닿으면 도착한 값 알약이 오른쪽으로 내려가는 카드 발에 걸린다(가이드 5.4, check-flow).
+const CARD_W = 96;
+
+// 단계의 장면: 이름 붙은 물체(ents)와 이름 붙은 선(links), 오른쪽 아래 메모(memo).
+function sceneOf(step) {
+  const s = step.scene, names = s.names ?? [];
+  const [bx, by] = BANK;
+  const value = [...s.bits].reduce((sum, bit, i) => sum + (bit === '1' ? PLACES[i] : 0), 0);
+  const ents = {
+    bank: {type: 'switches', x: bx, y: by, bits: s.bits, places: s.places},
+    screen: {type: 'screen', x: SCREEN[0], y: SCREEN[1], result: value, name: '화면'},
+  };
+  // 화면은 줄을 수로 읽는다. 값 점은 모든 단계에서 그 줄의 켜짐·꺼짐 그대로다(같은 읽기를 같은 모양으로).
+  const links = {read: {from: 'bank', to: 'screen', carry: {value: spaced(s.bits), tone: 'amber'}, phase: 0, label: '수로 읽기'}};
+  if (s.letter) {
+    ents.letter = {type: 'card', x: LETTER[0], y: LETTER[1], dx: -CARD_W / 2, value: s.letter.value, caption: s.letter.caption, icon: 'type', tab: '문자', reveal: true};
+    links.letter = {from: 'bank', to: 'letter', via: (a, b) => [[b.x, a.y]], carry: {value: spaced(s.bits), tone: 'amber'}, phase: 0, label: '문자로 읽기'};
+  }
+  // 이름은 그것이 가리키는 것에 붙는다(가이드 5.2). 비트: 맨 왼쪽 스위치 윗면 바로 왼쪽. 자릿값: 찍힌 값 줄의
+  // 왼쪽 앞. 바이트: 줄 전체의 이름이라 줄 이름표의 둘째 줄.
+  if (names.includes('bit')) {
+    ents.nameBit = {type: 'name', x: 0, y: 0, at: plus(P(bx + KEY.x - KEY.w / 2, by + slot(0) - KEY.d / 2, ROW.h + KEY.h), -8, -12),
+      text: '비트', sub: '0 또는 1', align: 'right'};
+  }
+  if (names.includes('place')) {
+    ents.namePlace = {type: 'name', x: 0, y: 0, at: plus(P(bx + ROW.w / 2, by + slot(2)), 4, 16), text: '자릿값', align: 'left'};
+  }
+  // 공용 switches 는 이름표 색을 용어와 스스로 대조하지 않아, 엔진의 대조(Stage.nameTone)가 정한 색을 넘긴다
+  // (label 과 같은 판정: 둘째 줄 첫머리가 용어면 청록, 아니면 종이색. 가이드 5.3).
+  if (names.includes('byte')) ents.bank.sub = '바이트 · 비트 8개';
+  ents.bank.tone = Stage.nameTone('스위치 줄', ents.bank.sub);
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>

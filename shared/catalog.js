@@ -99,6 +99,17 @@ const courseCatalog = {
           "format": "단계 그림",
           "requires": [],
           "page": "computing-basics/client-server.html"
+        },
+        {
+          "id": "impact",
+          "title": "기술은 누구에게나 같은 효과일까?",
+          "titleEn": "Does a technology affect everyone alike?",
+          "question": "같은 기술이 누구에게는 이익이고 누구에게는 해가 될 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/computing-history"
+          ],
+          "page": "computing-basics/impact.html"
         }
       ]
     },
@@ -208,6 +219,7 @@ const courseCatalog = {
     "computing-basics/media": "computing-intro",
     "computing-basics/compress-lossless": "computing-intro",
     "computing-basics/compress": "computing-intro",
-    "computing-basics/client-server": "computing-intro"
+    "computing-basics/client-server": "computing-intro",
+    "computing-basics/impact": "computing-intro"
   }
 };

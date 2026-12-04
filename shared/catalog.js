@@ -17,6 +17,17 @@ const courseCatalog = {
           "page": "computing-basics/computer-tasks.html"
         },
         {
+          "id": "computing-devices",
+          "title": "세탁기와 스위치는 무엇이 다를까?",
+          "titleEn": "How is a washing machine unlike a light switch?",
+          "question": "세탁기와 전등 스위치는 버튼을 누를 때 하는 일이 어떻게 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/computer-tasks"
+          ],
+          "page": "computing-basics/computing-devices.html"
+        },
+        {
           "id": "repeatable-instructions",
           "title": "따라 할 수 있는 지시",
           "titleEn": "Instructions anyone can follow",
@@ -146,6 +157,7 @@ const courseCatalog = {
   ],
   "subjectOf": {
     "computing-basics/computer-tasks": "computing-intro",
+    "computing-basics/computing-devices": "computing-intro",
     "computing-basics/repeatable-instructions": "computing-intro",
     "computing-basics/bits": "computing-intro",
     "computing-basics/client-server": "computing-intro"

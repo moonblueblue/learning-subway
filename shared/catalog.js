@@ -70,6 +70,17 @@ const courseCatalog = {
           "page": "computing-basics/media.html"
         },
         {
+          "id": "compress-lossless",
+          "title": "같은 색을 짧게 적는 압축",
+          "titleEn": "Writing runs of one colour short",
+          "question": "같은 색이 길게 이어진 그림을 더 짧게 적으려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/media"
+          ],
+          "page": "computing-basics/compress-lossless.html"
+        },
+        {
           "id": "client-server",
           "title": "웹사이트를 열면 두 컴퓨터는 무엇을 할까?",
           "titleEn": "What do two computers do when a website opens?",
@@ -184,6 +195,7 @@ const courseCatalog = {
     "computing-basics/repeatable-instructions": "computing-intro",
     "computing-basics/bits": "computing-intro",
     "computing-basics/media": "computing-intro",
+    "computing-basics/compress-lossless": "computing-intro",
     "computing-basics/client-server": "computing-intro"
   }
 };

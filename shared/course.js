@@ -825,12 +825,16 @@
       location.href = brand.href;
     } else if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && !event.shiftKey && !scrolls(event.target)) {
       const direction = event.key === 'ArrowDown' ? 1 : -1;
-      let next = at + direction;
-      while (ordered[next] && !isOpen(ordered[next])) next += direction;
-      const lesson = ordered[next];
-      if (at < 0 || !lesson) return;
+      const neighbour = () => {
+        let next = at + direction;
+        while (ordered[next] && !isOpen(ordered[next])) next += direction;
+        return ordered[next];
+      };
+      if (at < 0 || !neighbour()) return;
       event.preventDefault();
-      location.href = lesson.page;
+      // Choose again once the public list has arrived: a key pressed right after loading must not open a lesson
+      // that is not public yet.
+      publicPages.then(() => { const lesson = neighbour(); if (lesson) location.href = lesson.page; });
     }
   });
   publicPages.then((pages) => {

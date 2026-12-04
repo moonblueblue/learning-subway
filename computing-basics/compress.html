@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="평균 하나로 줄여 저장한 그림은 펼치면 어떻게 될까요?">
+<title>평균으로 더 줄이는 압축</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=54d9fabe668064b1"></script>
+<script src="../shared/stage/stage-objects.js?v=1fa1bfbc618b3c33"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=785a24ca055cfbd4">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=2efcb5a7a094b904">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=5a46efc8c6b4c068"></script>
+<script defer blocking="render" src="./compress.en.js?v=ab65bb149d9e3ea8"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=fb040951a024d8f1"></script>
+<script defer blocking="render" src="../shared/course.js?v=e581165e3a81e5fa"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 압축</p>
+    <h1>평균으로 더 줄이는 압축</h1>
+    <p>평균 하나로 줄여 저장한 그림은 펼치면 어떻게 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">두 방법으로 줄이고 펼치기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">그림에서 갈라진 두 길로 되살린 그림과 펼친 그림까지</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 그림 하나(2줄 4칸)에서 두 길이 갈라진다. 아래 길은 6.1 처럼 같은 색이 이어진 칸을 묶어 적고 되살린다(무손실 압축).
+// 위 길은 2×2 칸 넷마다 평균 색 하나만 적고 펼친다(손실 압축). 단계마다 어느 그림인지(pic), 어느 길이 열렸는지
+// (open: 'avg' 평균 길, 'run' 묶는 길), 어느 판이 값을 기다리는지(wait), 펼친 그림 이름표 둘째 줄(lossy)을 정한다.
+const PICTURES = {
+  // 왼쪽 2×2 는 검정과 흰 칸이 엇갈린 글자 무늬, 오른쪽 2×2 는 하늘. 0번 줄이 뒤, 0번 열이 왼쪽이다.
+  letter: [['black', 'white', 'sky', 'sky'], ['white', 'black', 'sky', 'sky']],
+  // 흰 구름과 옅은 회색 구름이 엇갈린 하늘 사진. 이웃한 칸의 색이 비슷하다.
+  photo: [['white', 'silver', 'sky', 'sky'], ['silver', 'white', 'sky', 'sky']]
+};
+// 2×2 칸 넷의 평균 색(이 레슨에 나오는 짝만): 검정·흰 → 회색, 흰·옅은 회색 → 옅은 회색, 하늘 → 하늘.
+const AVERAGE = {letter: ['gray', 'sky'], photo: ['silver', 'sky']};
+const spread = pic => PICTURES[pic].map(row => row.map((_, c) => AVERAGE[pic][c < 2 ? 0 : 1]));
+// 칩 셋: 그림의 칸 수, 묶어 적은 칸 수(같은 색이 이어진 묶음마다 한 칸), 평균으로 적은 칸 수.
+const chips = (run, avg) => [['그림', '8칸'], ['묶어 적기', run ? '6칸' : '?'], ['평균 적기', avg ? '2칸' : '?']];
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'grid',
+  question: '평균 하나로 줄여 저장한 그림은 펼치면 어떻게 될까요?',
+  terms: [
+    {term: '손실 압축', meaning: '데이터의 일부를 버려 더 많이 줄이는 압축. 펼치면 원래와 조금 달라진다. 여기서는 2×2 칸 넷을 평균 색 하나로 적어 8칸을 2칸으로 줄이는 일', step: 4}
+  ],
+  steps: [
+  {
+    label: '두 길', role: '문제',
+    figure: {custom: true},
+    title: '같은 그림을 두 방법으로 줄입니다',
+    body: '글자 그림은 왼쪽에 검정과 흰 칸이 엇갈린 글자 무늬, 오른쪽에 하늘 칸이 있는 8칸입니다. 아래 길은 앞 레슨처럼 같은 색이 이어진 칸을 묶어 적고 되살립니다. 위 길은 2×2 칸 넷마다 평균 색 하나만 적어 두었다가 펼칩니다. 두 길로 줄인 그림을 펼치면 어떻게 될까요?',
+    takeaway: '그림에서 갈라진 두 점선이 위의 펼친 그림과 아래의 되살린 그림으로 가는 것을 보세요.',
+    chips: chips(false, false),
+    scene: {pic: 'letter', open: [], wait: []},
+    description: '왼쪽 글자 그림은 왼쪽 2×2 에 검정과 흰 칸이 엇갈리고 오른쪽 2×2 가 하늘인 8칸입니다. 글자 그림에서 회색 점선 두 길이 갈라져 오른쪽 위 펼친 그림과 그림 아래 되살린 그림으로 갑니다. 두 그림의 칸은 비어 있습니다.'
+  },
+  {
+    label: '평균 적기', role: '해 보기',
+    figure: {custom: true},
+    title: '2×2 칸 넷마다 평균 색 하나만 적습니다',
+    body: '위 길을 엽니다. 검정 둘과 흰 칸 둘의 평균은 회색이고, 하늘 넷의 평균은 하늘입니다. 이 두 색만 적었으니 8칸이 2칸이 되었습니다. 펼칠 때는 평균 색 하나로 그 2×2 칸 넷을 모두 칠합니다.',
+    takeaway: '펼친 그림의 왼쪽 2×2 가 모두 회색으로 칠해진 것을 보세요.',
+    chips: chips(false, true),
+    scene: {pic: 'letter', open: ['avg'], wait: ['spread'],
+      memo: {title: '평균 적기', lines: ['검정·흰·흰·검정 → 회색', '하늘·하늘·하늘·하늘 → 하늘']}},
+    description: '글자 그림에서 위 길을 따라 2칸이 오른쪽 위 펼친 그림으로 가서, 펼친 그림의 왼쪽 2×2 가 모두 회색, 오른쪽 2×2 가 하늘로 칠해집니다. 아래 길은 아직 회색 점선입니다.'
+  },
+  {
+    label: '묶어 적기', role: '해 보기',
+    figure: {custom: true},
+    title: '묶어 적으면 6칸이고, 그림이 그대로 돌아옵니다',
+    body: '아래 길도 엽니다. 같은 색이 이어진 칸을 묶으면 줄마다 검정 1 · 흰 1 · 하늘 2처럼 세 칸이라 6칸입니다. 칸 수는 평균보다 많지만, 되살린 그림은 원래 그림과 칸마다 같습니다.',
+    takeaway: '되살린 그림은 원래 그림과 같고, 펼친 그림은 왼쪽 2×2 가 다른 것을 견주어 보세요.',
+    chips: chips(true, true),
+    scene: {pic: 'letter', open: ['avg', 'run'], wait: ['restored', 'spread']},
+    description: '글자 그림에서 두 길이 함께 흐릅니다. 아래 길로 6칸이 가서 되살린 그림이 글자 그림처럼 검정과 흰 칸이 엇갈리고, 위 길로 2칸이 간 펼친 그림은 왼쪽 2×2 가 모두 회색입니다.'
+  },
+  {
+    label: '이름 붙이기', role: '답',
+    figure: {custom: true},
+    title: '일부를 버려 더 많이 줄이는 압축이 손실 압축입니다',
+    body: '평균만 적으면 검정과 흰 칸이 어디 있었는지를 버립니다. 그래서 8칸이 2칸으로 더 많이 줄지만, 펼치면 원래와 달라집니다. 이렇게 데이터의 일부를 버려 더 많이 줄이는 압축을 손실 압축이라고 합니다.',
+    takeaway: '펼친 그림 이름표의 둘째 줄과, 그 그림의 왼쪽 2×2 가 원래와 다른 것을 보세요.',
+    chips: chips(true, true),
+    scene: {pic: 'letter', open: ['avg', 'run'], wait: ['restored', 'spread'], lossy: true},
+    description: '3단계 그림과 같고, 펼친 그림의 이름표 둘째 줄에 손실 압축이 붙었습니다. 펼친 그림의 왼쪽 2×2 는 회색이라 글자 그림의 검정과 흰 무늬가 없습니다.'
+  },
+  {
+    label: '사진', role: '사례',
+    figure: {custom: true},
+    title: '사진은 평균으로 펼쳐도 거의 같아 보입니다',
+    body: '그림만 흰 구름과 옅은 회색 구름이 엇갈린 하늘 사진으로 바꿨습니다. 이웃한 칸의 색이 비슷해, 평균으로 펼친 그림도 원래와 거의 같아 보입니다. 휴대폰 사진과 동영상은 이렇게 손실 압축으로 크기를 크게 줄입니다.',
+    takeaway: '사진으로 바뀌자 펼친 그림의 왼쪽 2×2 가 원래 사진과 비슷한 옅은 색이 된 것을 보세요.',
+    chips: chips(true, true),
+    scene: {pic: 'photo', open: ['avg', 'run'], wait: ['restored', 'spread'], lossy: true},
+    description: '왼쪽 그림은 흰 칸과 옅은 회색 칸이 엇갈리고 오른쪽이 하늘인 사진입니다. 아래 길로 6칸이 가서 되살린 그림이 같은 사진이 되고, 위 길로 2칸이 간 펼친 그림은 왼쪽 2×2 가 모두 옅은 회색, 오른쪽이 하늘입니다.'
+  },
+  {
+    label: '고르기', role: '정리',
+    figure: {custom: true},
+    title: '한 칸도 틀리면 안 되면 무손실, 조금 달라도 되면 손실 압축입니다',
+    body: '글자 무늬는 평균으로 펼치자 알아볼 수 없었고, 사진은 거의 같아 보였습니다. 글자·숫자처럼 한 칸도 틀리면 안 되는 데이터는 무손실 압축을, 사진·소리처럼 조금 달라져도 알아볼 수 있는 데이터는 더 많이 줄이는 손실 압축을 고릅니다.',
+    takeaway: '그림의 8칸이 묶어 적기 6칸, 평균 적기 2칸이 되고 펼친 사진이 원래와 비슷한지 보세요.',
+    chips: chips(true, true),
+    scene: {pic: 'photo', open: ['avg', 'run'], wait: ['restored', 'spread'], lossy: true,
+      memo: {title: '고르는 기준', lines: ['글자·숫자 → 무손실', '사진·소리 → 손실']}},
+    description: '5단계 그림과 같이 사진에서 두 길이 되살린 그림과 펼친 그림으로 갑니다. 오른쪽 아래 계산 카드는 글자·숫자는 무손실, 사진·소리는 손실이라고 적습니다.'
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 공용 무대에 넘기는 것은 고른 공용 물체(types)와 단계별 장면(sceneOf)뿐이다. 물체는 그리지 않는다.
+const {P, plus} = Stage;
+const types = {grid: Stage.objects['slots-grid'], name: Stage.objects.label};
+const GRID = Stage.objects.size.slots.grid;
+
+// 자리(바닥 단위). 왼쪽의 그림 하나에서 두 길이 갈라진다(가이드 3.1 갈라지는 비교): 평균 길은 +y 로 곧게 펼친
+// 그림(오른쪽 위, 이 레슨의 답)으로, 묶는 길은 +x 로 나가 -y 로 꺾여 그림 바로 아래의 되살린 그림으로. 오른쪽
+// 아래는 메모 자리라 비운다(가이드 5.1 네 모서리). 선은 판 너비의 0.9배 이상(가이드 5.1 여백).
+const PICTURE_AT = [0, 0], RESTORED_AT = [12.5, -12.5], SPREAD_AT = [0, 25];
+const BLANK = PICTURES.letter.map(row => row.map(() => ''));
+
+function sceneOf(step) {
+  const s = step.scene, picture = PICTURES[s.pic], run = s.open.includes('run'), avg = s.open.includes('avg');
+  const sub = (on, text) => on ? text : undefined;
+  const ents = {
+    picture: {type: 'grid', x: PICTURE_AT[0], y: PICTURE_AT[1], cells: picture, icon: 'image', name: s.pic === 'photo' ? '사진' : '글자 그림'},
+    // 값이 닿을 때 칸이 나타난다(reveal, 가이드 5.4). 이미 칠한 판을 다시 쓰는 단계는 기다리지 않는다.
+    restored: {type: 'grid', x: RESTORED_AT[0], y: RESTORED_AT[1], cells: run ? picture : BLANK, icon: 'image',
+      name: '되살린 그림', sub: '무손실 압축', reveal: s.wait.includes('restored')},
+    spread: {type: 'grid', x: SPREAD_AT[0], y: SPREAD_AT[1], cells: avg ? spread(s.pic) : BLANK, icon: 'image',
+      name: '펼친 그림', sub: sub(s.lossy, '손실 압축'), tone: s.lossy ? 'teal' : undefined, reveal: s.wait.includes('spread')}
+  };
+  // 두 길은 같은 그림에서 함께 갈라진다(phase 0). 값은 줄여 적은 칸 수다.
+  const links = {
+    run: {from: 'picture', to: 'restored', via: (a, b) => [[b.x, a.y]], ...(run ? {carry: {value: '6칸', tone: 'green'}} : {waiting: true})},
+    avg: avg ? {from: 'picture', to: 'spread', carry: {value: '2칸', tone: 'green'}} : {from: 'picture', to: 'spread', waiting: true}
+  };
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>

@@ -81,6 +81,17 @@ const courseCatalog = {
           "page": "computing-basics/compress-lossless.html"
         },
         {
+          "id": "compress",
+          "title": "평균으로 더 줄이는 압축",
+          "titleEn": "Compressing more with averages",
+          "question": "평균 하나로 줄여 저장한 그림은 펼치면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/compress-lossless"
+          ],
+          "page": "computing-basics/compress.html"
+        },
+        {
           "id": "client-server",
           "title": "웹사이트를 열면 두 컴퓨터는 무엇을 할까?",
           "titleEn": "What do two computers do when a website opens?",
@@ -196,6 +207,7 @@ const courseCatalog = {
     "computing-basics/bits": "computing-intro",
     "computing-basics/media": "computing-intro",
     "computing-basics/compress-lossless": "computing-intro",
+    "computing-basics/compress": "computing-intro",
     "computing-basics/client-server": "computing-intro"
   }
 };

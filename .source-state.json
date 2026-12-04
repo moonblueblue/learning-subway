@@ -2,6 +2,7 @@
   "lessons": {
     "computing-basics/bits": "ce465562799c71d797610a7f6cbb27ad1ba30508",
     "computing-basics/client-server": "1863bc3309e0d7717adf9a53e3f775a4425092ef",
+    "computing-basics/compress": "c938b3c6c8805d96edc8171e00d09fbe4655c02a",
     "computing-basics/compress-lossless": "8b72189a3f8f7ac8a2d2da1d9a30101dc5840afa",
     "computing-basics/computer-tasks": "34da1cd2f3ef266e324d9bbed39e92162b526a6b",
     "computing-basics/computing-devices": "e9b42e48cb6cab7522e29a9711e022379709c2cf",
@@ -9,5 +10,5 @@
     "computing-basics/media": "e7adced8c4a3c0db0cd937868a001d14151ae3f6",
     "computing-basics/repeatable-instructions": "ce465562799c71d797610a7f6cbb27ad1ba30508"
   },
-  "source_tip": "8b72189a3f8f7ac8a2d2da1d9a30101dc5840afa"
+  "source_tip": "c938b3c6c8805d96edc8171e00d09fbe4655c02a"
 }

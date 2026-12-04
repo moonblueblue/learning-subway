@@ -28,6 +28,17 @@ const courseCatalog = {
           "page": "computing-basics/computing-devices.html"
         },
         {
+          "id": "computing-history",
+          "title": "계산 도구는 어떻게 바뀌어 왔을까?",
+          "titleEn": "How have calculating tools changed?",
+          "question": "같은 계산을 손, 계산 기계, 컴퓨터로 하면 걸리는 시간과 하는 일이 어떻게 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/computing-devices"
+          ],
+          "page": "computing-basics/computing-history.html"
+        },
+        {
           "id": "repeatable-instructions",
           "title": "따라 할 수 있는 지시",
           "titleEn": "Instructions anyone can follow",
@@ -158,6 +169,7 @@ const courseCatalog = {
   "subjectOf": {
     "computing-basics/computer-tasks": "computing-intro",
     "computing-basics/computing-devices": "computing-intro",
+    "computing-basics/computing-history": "computing-intro",
     "computing-basics/repeatable-instructions": "computing-intro",
     "computing-basics/bits": "computing-intro",
     "computing-basics/client-server": "computing-intro"

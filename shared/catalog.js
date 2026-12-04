@@ -59,6 +59,17 @@ const courseCatalog = {
           "page": "computing-basics/bits.html"
         },
         {
+          "id": "media",
+          "title": "그림의 색을 적는 수",
+          "titleEn": "The numbers that write a picture's colours",
+          "question": "그림의 색은 어떤 수로 적을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/bits"
+          ],
+          "page": "computing-basics/media.html"
+        },
+        {
           "id": "client-server",
           "title": "웹사이트를 열면 두 컴퓨터는 무엇을 할까?",
           "titleEn": "What do two computers do when a website opens?",
@@ -172,6 +183,7 @@ const courseCatalog = {
     "computing-basics/computing-history": "computing-intro",
     "computing-basics/repeatable-instructions": "computing-intro",
     "computing-basics/bits": "computing-intro",
+    "computing-basics/media": "computing-intro",
     "computing-basics/client-server": "computing-intro"
   }
 };

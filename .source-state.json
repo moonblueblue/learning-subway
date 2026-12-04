@@ -1,4 +1,6 @@
 {
-  "lessons": {},
-  "source_tip": "a9d7771b09228ec65c00f2b171a66decfbca4d97"
+  "lessons": {
+    "computing-basics/computer-tasks": "34da1cd2f3ef266e324d9bbed39e92162b526a6b"
+  },
+  "source_tip": "34da1cd2f3ef266e324d9bbed39e92162b526a6b"
 }

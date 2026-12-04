@@ -3,6 +3,22 @@ const courseCatalog = {
   "roadmaps": [],
   "topics": [
     {
+      "id": "computing-basics",
+      "title": "컴퓨팅 기초",
+      "titleEn": "Computing basics",
+      "lessons": [
+        {
+          "id": "computer-tasks",
+          "title": "컴퓨터에 어떤 일을 맡길 수 있을까?",
+          "titleEn": "What can we ask a computer to do?",
+          "question": "같은 것을 주어도 맡긴 일이 달라지면 어떤 결과가 나올까요?",
+          "format": "단계 그림",
+          "requires": [],
+          "page": "computing-basics/computer-tasks.html"
+        }
+      ]
+    },
+    {
       "id": "ai",
       "title": "인공지능",
       "titleEn": "Artificial intelligence",
@@ -18,12 +34,6 @@ const courseCatalog = {
       "id": "computer-architecture",
       "title": "컴퓨터 구조",
       "titleEn": "Computer architecture",
-      "lessons": []
-    },
-    {
-      "id": "computing-basics",
-      "title": "컴퓨팅 기초",
-      "titleEn": "Computing basics",
       "lessons": []
     },
     {
@@ -105,5 +115,7 @@ const courseCatalog = {
       "lessons": []
     }
   ],
-  "subjectOf": {}
+  "subjectOf": {
+    "computing-basics/computer-tasks": "computing-intro"
+  }
 };

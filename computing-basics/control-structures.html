@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="지시 종이에 '만약'과 '되풀이'를 넣으면 무엇을 더 할 수 있을까요?">
+<title>만약과 되풀이를 넣은 지시</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=54d9fabe668064b1"></script>
+<script src="../shared/stage/stage-objects.js?v=1436f822bc23cf8b"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=785a24ca055cfbd4">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=2efcb5a7a094b904">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=2e53c5adc5940c24"></script>
+<script defer blocking="render" src="./control-structures.en.js?v=f0fb635453e551f6"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=fb040951a024d8f1"></script>
+<script defer blocking="render" src="../shared/course.js?v=e581165e3a81e5fa"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">2장 만약과 되풀이를 넣은 지시: 알고리즘과 프로그램</p>
+    <h1>만약과 되풀이를 넣은 지시</h1>
+    <p>지시 종이에 '만약'과 '되풀이'를 넣으면 무엇을 더 할 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">지시 종이와 크기가 다른 두 판</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">지시 종이에서 두 판으로</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 지시 종이의 줄(lines)과 탭(tab), 두 판에 칠한 색(빨강 red, 파랑 blue, 빈 칸 ''), 판으로 가는 값(flow: 칠한 칸의 수).
+const B = 'blue', R = 'red';
+const each = ['1. 1번 칸 파랑', '2. 2번 칸 파랑', '3. 3번 칸 파랑', '4. 4번 칸 파랑', '5. 여기서 멈춤'];
+const loop = ['1. 1번 칸부터', '2. 칸 파랑, 다음 칸', '3. 끝 칸까지 2번 되풀이'];
+const choose = ['1. 1번 칸부터', '2. 카드 색, 다음 칸', '3. 끝 칸까지 2번 되풀이'];
+const endless = ['1. 1번 칸부터', '2. 카드 색, 다음 칸', '3. 2번 줄 되풀이'];
+const blue4 = {cells: [B, B, B, B], flow: '4칸'};
+const blue4of6 = {cells: [B, B, B, B, '', ''], flow: '4칸'};
+const blue6 = {cells: [B, B, B, B, B, B], flow: '6칸'};
+const odd4 = {cells: [R, B, R, B], flow: '4칸'};
+const odd6 = {cells: [R, B, R, B, R, B], flow: '6칸'};
+
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'sheet',
+  question: "지시 종이에 '만약'과 '되풀이'를 넣으면 무엇을 더 할 수 있을까요?",
+  terms: [
+    {term: '순차', meaning: '알고리즘의 단계를 적힌 순서대로 하나씩 차례로 실행하는 것. 여기서는 적힌 줄을 1번 줄부터 차례로 따르는 지시 종이', step: 1},
+    {term: '반복', meaning: '알고리즘의 한 부분을 정해진 횟수만큼, 또는 조건을 만족할 때까지 되풀이하는 것. 여기서는 끝 칸에 닿을 때까지 2번 줄을 되풀이하라는 종이의 3번 줄', step: 2},
+    {term: '선택', meaning: '조건이 맞는지 아닌지에 따라 알고리즘의 어느 부분을 실행할지 정하는 것. 여기서는 칸마다 홀수 칸이면 빨강, 아니면 파랑을 고르는 만약 카드', step: 3}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: '한 줄씩 적기', role: '문제',
+    title: '칸마다 한 줄씩 차례로 적으니 6칸 판의 5·6번 칸이 남습니다',
+    body: '모든 칸을 파랑으로 칠하는 지시를 칸마다 한 줄씩 적었습니다. 1번 줄부터 차례로 따라 하니 4칸 판은 다 칠해졌습니다. 그런데 같은 종이로 6칸 판을 칠하면 줄이 4번 칸에서 끝나 5·6번 칸이 비어 남습니다. 이렇게 적힌 줄을 차례로 하나씩 따르는 짜임을 순차라고 합니다.',
+    takeaway: "청록 '순차' 종이의 다섯 줄을 본 뒤, 두 판으로 가는 '4칸'과 6칸 판의 5·6번 칸을 보세요.",
+    chips: [['지시', '5줄'], ['4칸 판', '다 칠함'], ['6칸 판', '5·6번 빔']],
+    scene: {lines: each, small: blue4, big: blue4of6},
+    description: "가운데 청록 '순차' 지시 종이에 '1. 1번 칸 파랑'부터 '4. 4번 칸 파랑', '5. 여기서 멈춤'까지 다섯 줄이 있습니다. 종이에서 길이 갈라져 위쪽 4칸 판은 네 칸이 다 파랑이고, 오른쪽 6칸 판은 1~4번 칸만 파랑이고 5·6번 칸은 비었습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '되풀이 넣기', role: '해 보기',
+    title: '한 줄을 끝 칸까지 되풀이하니 두 판이 다 칠해집니다',
+    body: "칸마다 줄을 적는 대신 '칸 파랑, 다음 칸' 한 줄을 끝 칸까지 되풀이하라고 적었습니다. 이제 세 줄 지시로 4칸 판은 네 칸, 6칸 판은 여섯 칸을 모두 칠합니다. 이렇게 한 부분을 정한 곳까지 되풀이하는 짜임을 반복이라고 합니다.",
+    takeaway: "종이 3번 줄과 그 옆 청록 '반복'을 본 뒤, 두 판으로 가는 '4칸'과 '6칸'을 견주어 보세요.",
+    chips: [['지시', '3줄'], ['4칸 판', '다 칠함'], ['6칸 판', '다 칠함']],
+    scene: {loop: true, lines: loop, small: blue4, big: blue6},
+    description: "가운데 청록 '순차' 지시 종이에 '1. 1번 칸부터', '2. 칸 파랑, 다음 칸', '3. 끝 칸까지 2번 되풀이' 세 줄이 있고, 3번 줄 옆에 청록 '반복' 이름표가 있습니다. 종이에서 갈라진 길 끝의 4칸 판은 네 칸, 6칸 판은 여섯 칸이 모두 파랑입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '만약 넣기', role: '답',
+    title: '만약 카드를 더하니 같은 지시가 칸마다 다른 색을 고릅니다',
+    body: "지시 종이 아래에 '홀수 칸?'이라고 묻는 만약 카드를 더했습니다. 예이면 빨강, 아니요이면 파랑입니다. 2번 줄이 카드의 색으로 칠하라고 하니 두 판 모두 홀수 칸은 빨강, 짝수 칸은 파랑입니다. 이렇게 맞는지 아닌지에 따라 할 일을 고르는 짜임을 선택이라고 합니다. 만약으로 칸마다 다른 일을, 되풀이로 크기가 다른 판도 같은 지시로 할 수 있습니다.",
+    takeaway: "청록 '선택' 카드의 '홀수 칸?'을 본 뒤, 두 판의 홀수 칸과 짝수 칸 색을 견주어 보세요.",
+    chips: [['지시', '3줄 + 카드'], ['4칸 판', '빨강·파랑'], ['6칸 판', '빨강·파랑']],
+    scene: {loop: true, lines: choose, card: true, small: odd4, big: odd6},
+    description: "아래쪽 청록 '선택' 카드에 '홀수 칸?', 그 아래 '예 빨강 · 아니요 파랑'이 있고, 카드에서 가운데 지시 종이로 갑니다. 종이의 2번 줄은 '2. 카드 색, 다음 칸'입니다. 종이에서 갈라진 길 끝의 4칸 판은 빨강, 파랑, 빨강, 파랑이고, 6칸 판은 빨강, 파랑, 빨강, 파랑, 빨강, 파랑입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '멈출 곳 빼기', role: '사례',
+    title: '멈출 곳 없이 되풀이하면 지시가 끝나지 않습니다',
+    body: "3번 줄에서 '끝 칸까지'를 빼고 '2번 줄 되풀이'만 남겼습니다. 판의 칸을 다 칠해도 언제 멈출지 적혀 있지 않아 2번 줄을 끝없이 되풀이합니다. 되풀이에는 어디서 멈출지가 함께 있어야 지시가 끝납니다.",
+    takeaway: "종이의 3번 줄을 앞 단계와 견준 뒤, 빨갛게 바뀐 두 판과 이름표 '끝없음', 거듭 가는 빨간 '2번 줄'을 보세요.",
+    chips: [['지시', '멈출 곳 없음'], ['4칸 판', '끝없음'], ['6칸 판', '끝없음']],
+    scene: {loop: true, lines: endless, card: true, small: {...odd4, flow: null}, big: {...odd6, flow: null}, never: true},
+    description: "아래쪽 선택 카드에서 가운데 지시 종이로 갑니다. 종이의 3번 줄이 '2번 줄 되풀이'이고 끝 칸이 적혀 있지 않습니다. 종이에서 두 판으로 가는 두 길에 빨간 '2번 줄'이 거듭 흐릅니다. 두 판은 칸이 빨강과 파랑으로 번갈아 칠해져 있고, 판 바탕과 이름표가 빨강이며 이름표 둘째 줄이 '끝없음'입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '세 짜임 모으기', role: '정리',
+    title: '지시는 순차, 반복, 선택 세 가지 짜임으로 적습니다',
+    body: '지시 종이의 줄은 1번부터 차례로 따릅니다(순차). 한 줄을 끝 칸까지 되풀이하면 크기가 다른 판도 같은 지시로 칠합니다(반복). 만약 카드로 칸마다 다른 색을 고릅니다(선택). 세 짜임을 함께 쓰면 짧은 지시로 더 많은 일을 할 수 있습니다.',
+    takeaway: "종이 탭 '순차'와 1, 2, 3번 줄, 3번 줄 옆 '반복', '선택' 카드를 차례로 본 뒤 두 판의 색과 짝지어 보세요.",
+    chips: [['지시', '3줄 + 카드'], ['4칸 판', '빨강·파랑'], ['6칸 판', '빨강·파랑']],
+    scene: {loop: true, lines: choose, card: true, small: odd4, big: odd6,
+      memo: ['순차 + 반복 + 선택 = 지시의 세 짜임']},
+    description: "아래쪽 선택 카드에서 가운데 순차 지시 종이를 거쳐 두 판으로 갑니다. 종이 3번 줄 옆에 청록 '반복'이 있습니다. 4칸 판은 빨강, 파랑, 빨강, 파랑이고, 6칸 판은 빨강, 파랑이 번갈아 여섯 칸입니다. 오른쪽 아래 메모는 '순차 + 반복 + 선택 = 지시의 세 짜임'입니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 공용 무대에 넘기는 것은 고른 공용 물체(types)와 단계별 장면(sceneOf)뿐이다. 물체는 그리지 않는다.
+// 끝나지 않는 판(4단계 사례)의 판 색: 빨강 '잘못'의 옅은 판. 칸 판의 나무색 대신 써서 이름표 없이도 상태가 보인다.
+Stage.palette.endless = [['#fbe3de', '#f6d2ca'], ['#ecb8ad', '#df9d90']];
+const {sheet, card, label} = Stage.objects;
+const {P, plus} = Stage;
+const types = {sheet, card, grid: Stage.objects['slots-grid'], name: label};
+
+// 자리(바닥 단위). 아래쪽 만약 카드 → 가운데 지시 종이 → 위쪽 4칸 판과 오른쪽 6칸 판(2.1 의 갈림 배치).
+const SPOT = {cond: [0, -14.5], instr: [0, 0], small: [-7, 24], big: [14, 12]};
+// 종이 폭: 줄이 긴 세 줄 종이(영어 'Repeat 2 to the end')가 들어가는 폭. 짧은 줄 다섯의 1단계 종이는 좁게 해 종이가
+// 그림을 너무 차지하지 않는다(check-measure 크기). 종이의 바닥 점은 오른쪽 끝에서 4칸 안쪽으로 같다.
+const sheetW = lines => lines.length > 3 ? 160 : 196;
+// 칸은 줄마다 cols 개: 뒤 줄이 1번 칸부터(책을 읽는 차례).
+const cellsOf = (colours, cols) => [0, 1].map(r => Array.from({length: cols}, (_, c) => ({colour: colours[r * cols + c] || null, value: r * cols + c + 1})));
+const elbow = (a, b) => Math.abs(b.x - a.x) < .02 || Math.abs(b.y - a.y) < .02 ? [] : [[b.x, a.y]];
+// 4칸 판 길은 종이 뒷면에서 y 로 나가 x 로 꺾여 판의 오른쪽 옆면으로 들어간다: 판 이름표(앞 왼쪽 모서리)에서 떨어진다.
+const up = (a, b) => [[a.x, b.y]];
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  const w = sheetW(s.lines);
+  ents.instr = {type: 'sheet', x: SPOT.instr[0], y: SPOT.instr[1], w, dx: -w / 2 + 4 * 14, rows: ['', ...s.lines], icon: 'list', tab: '순차'};
+  // '반복' 은 되풀이 줄(종이의 마지막 줄) 옆 이름표다: 종이 왼쪽 끝 바로 밖, 그 줄의 높이(종이 줄은 24 간격,
+  // 첫 줄은 맨 위 빈 줄 아래). 종이 탭 '순차' 는 모든 단계에 남아 줄을 차례로 따르는 짜임을 짚는다.
+  if (s.loop) {
+    const h = (s.lines.length + 1) * 24 + 10, row = s.lines.length, z = h / 2 - (-h / 2 + 18 + row * 24 - 5);
+    ents.loopName = {type: 'name', x: 0, y: 0, at: plus(P((-w / 2 + 4 * 14 - w / 2) / 14 - .3, SPOT.instr[1] - .25, z), -4, 13), text: '반복', sub: '3번 줄', align: 'right'};
+  }
+  if (s.card) {
+    ents.cond = {type: 'card', x: SPOT.cond[0], y: SPOT.cond[1], value: '홀수 칸?', caption: '예 빨강 · 아니요 파랑', tab: '선택', w: 184};
+    links.cond = {from: 'cond', to: 'instr', reference: true};
+  }
+  for (const [who, cols, name] of [['small', 2, '4칸 판'], ['big', 3, '6칸 판']]) {
+    const [x, y] = SPOT[who], made = s[who];
+    // 멈출 곳이 없는 사례(never)에서는 판의 이름표가 빨강이고 둘째 줄이 '끝없음'이다: 칸을 다 칠한 뒤에도 2번 줄이
+    // 거듭 와서 지시가 끝나지 않는 상태(가이드 5.3 빨강 = 잘못, 상태는 색 + 글자).
+    ents[who] = {type: 'grid', x, y, cells: cellsOf(made.cells, cols), reveal: !s.never, name,
+      ...(s.never ? {tone: 'red', sub: '끝없음', board: 'endless'} : {})};
+    links[who] = {from: 'instr', to: who, via: who === 'small' ? up : elbow, carry: s.never ? {value: '2번 줄', tone: 'red'} : {value: made.flow, tone: 'green'}, phase: 0};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>

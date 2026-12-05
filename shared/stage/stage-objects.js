@@ -2718,7 +2718,8 @@ Stage.objects = (() => {
     // marked: [[row, column], …] cells framed (the one pixel pointed at); reveal: true makes the colours wait for the
     // flowing value; icon, name, sub, tone as for the slot row (its icon on the board's front edge, its name past the
     // lower left corner). window: [[top row, left column], [bottom row, right column]] (D15).
-    // Both bounds are inclusive and zero-based. hideEmpty omits unused cells (D19).
+    // Both bounds are inclusive and zero-based. hideEmpty omits unused cells (D19). board: a palette name for the board
+    // under the cells ('frame' when left out), so a board's state shows in its colour with the name hidden (guide 5.3).
     'slots-grid': {
       footprint: e => Math.max(e.cells.length, e.cells[0].length) * gridCells(e).pitch + 1.6,
       outlines: e => {
@@ -2730,7 +2731,7 @@ Stage.objects = (() => {
         if (rows > 8 || cols > 8 || e.cells.some(r => r.length !== cols)) throw new Error('Stage.objects.slots-grid: give up to 8 rows of the same number of cells, up to 8.');
         const {pitch, tile: side} = gridCells(e);
         const cap = e.icon ? GRID.board.cap : 0, W = cols * pitch + GRID.board.pad * 2, D = rows * pitch + GRID.board.pad * 2 + cap;
-        block(g, 0, -cap / 2, {w: W, d: D, h: GRID.board.h, color: 'frame', r: 6});
+        block(g, 0, -cap / 2, {w: W, d: D, h: GRID.board.h, color: e.board ?? 'frame', r: 6});
         const marked = (e.marked ?? []).map(([r, c]) => `${r},${c}`);
         const face = make('g', {class: 'cg-solid', transform: topMatrix(0, 0, GRID.board.h)}, g);
         // reveal: the white cells first, in a layer of their own, and the colours and numbers in the result layer over

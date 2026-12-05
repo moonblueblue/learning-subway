@@ -50,6 +50,17 @@ const courseCatalog = {
           "page": "computing-basics/repeatable-instructions.html"
         },
         {
+          "id": "control-structures",
+          "title": "만약과 되풀이를 넣은 지시",
+          "titleEn": "Instructions with 'if' and 'repeat'",
+          "question": "지시 종이에 '만약'과 '되풀이'를 넣으면 무엇을 더 할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/repeatable-instructions"
+          ],
+          "page": "computing-basics/control-structures.html"
+        },
+        {
           "id": "bits",
           "title": "스위치 8개로 나타내는 수",
           "titleEn": "What eight switches can show",
@@ -215,6 +226,7 @@ const courseCatalog = {
     "computing-basics/computing-devices": "computing-intro",
     "computing-basics/computing-history": "computing-intro",
     "computing-basics/repeatable-instructions": "computing-intro",
+    "computing-basics/control-structures": "computing-intro",
     "computing-basics/bits": "computing-intro",
     "computing-basics/media": "computing-intro",
     "computing-basics/compress-lossless": "computing-intro",

@@ -71,7 +71,7 @@ Stage.objects = (() => {
   // slants with the board, so its cells read as one line. The face group is marked .cg-face for the checks.
   // w is the board's width on the screen; one floor unit along x is 14 screen units, so the board is w / 14 units long.
   Stage.palette.paper = [['#fffdf8', '#f6efe2'], ['#fffcf5', '#f4ecdd']];
-  const SHEET = {title: 30, row: 24, field: 27, pad: 10, depth: .5, cellPad: 10, edge: 3};
+  const SHEET = {title: 30, row: 24, field: 27, pad: 10, depth: .5, cellPad: 10, edge: 3, picture: 64};
   // A table on a board along x leans with it: a word half a board to the right stands a quarter of the board lower, more
   // than a row (blind gate of 2026-12-02: the header '물' read as a row below '시간'). Upright the board keeps its lines,
   // so a table is laid out with each of its rows as a column: the header runs down the left column and each row of the
@@ -89,7 +89,7 @@ Stage.objects = (() => {
   // evenly); lines w wide (124 by default).
   function sheetSize(e) {
     const top = e.title ? SHEET.title : 0;
-    if (!isTable(e)) return {w: e.w ?? 124, h: top + (e.rows?.length ?? 0) * SHEET.row + SHEET.pad};
+    if (!isTable(e)) return {w: e.w ?? 124, h: top + (e.picture ? SHEET.picture : 0) + (e.rows?.length ?? 0) * SHEET.row + SHEET.pad};
     const columns = tableColumns(e), fields = Math.max(...columns.map(c => c.cells.length));
     const need = columns.reduce((sum, c) => sum + c.width, 0) + SHEET.edge * 2;
     return {w: Math.max(e.w ?? 0, need), h: top + fields * SHEET.field + SHEET.pad, columns, fields, spare: Math.max(0, (e.w ?? 0) - need) / columns.length};
@@ -2322,6 +2322,13 @@ Stage.objects = (() => {
           faceText(board, words, 0, y + 20, e.title, 14, 800, INK);
           y += SHEET.title;
         }
+        // picture: true puts the stage's sample photo on the face under the title (a saved photo file: the sheet then
+        // reads as a photo, not as words, files-folders round 1 fresh reviewer A).
+        if (e.picture) {
+          if (isTable(e)) throw new Error('Stage.objects.sheet: a picture goes on a sheet of lines, not on a table.');
+          picture(make('g', {transform: `translate(0 ${(y + SHEET.pad / 2 + SHEET.picture / 2).toFixed(1)})`}, words), SHEET.picture - 10);
+          y += SHEET.picture;
+        }
         const reveal = e.reveal ?? [];
         const hidden = (i, c) => reveal.includes(i) || reveal.some(r => Array.isArray(r) && r[0] === i && r[1] === c);
         if (!isTable(e)) {
@@ -2817,11 +2824,12 @@ Stage.objects = (() => {
 
     // A folder (docs/stage-objects.md 2.2 D1): a standing folder board, its tab up at the left of the back, a sheet
     // peeking out over the front, in the manila of a folder as file managers draw it. w, h: its size on the screen (110
-    // by 74). Its name as a sheet's: tab (the plate over its left end, with icon at its front) or name (under its foot,
+    // by 74). open: true, an opened folder (its front board folded down). Its name as a sheet's: tab (the plate over its left end, with icon at its front) or name (under its foot,
     // nameSide). A file tree places folders and sheets as a tree (T5, D1) and joins them with the stage's lines.
     folder: {
       footprint: 5,
-      outlines: e => [boxOutline(e.x, e.y, (e.w ?? 110) / 14, .6, (e.h ?? 74) + 10)],
+      // One floor unit more at each end: a value that comes in along x stops clear of the board's end (check-flow).
+      outlines: e => [boxOutline(e.x, e.y, (e.w ?? 110) / 14 + 2, .6, (e.h ?? 74) + 10)],
       draw(g, e) {
         oneName('folder', e, ['tab', 'name']);
         const w = e.w ?? 110, h = e.h ?? 74, W = w / 14, tab = Math.min(48, w * .4) / 14;
@@ -2832,8 +2840,9 @@ Stage.objects = (() => {
         block(g, .3, 0, {w: W - 1.4, d: .12, h: h - 4, color: 'paper', r: 3, shadow: false});
         const lines = make('g', {class: 'cg-solid', transform: faceMatrix(.3, -.06, h - 10)}, g);
         for (const k of [0, 1]) make('path', {d: `M${-(w - 40) / 2} ${k * 5}H${(w - 40) / 2 - k * 14}`, stroke: '#cfc6b4', 'stroke-width': 1.6, 'stroke-linecap': 'round'}, lines);
-        // The front board, lower than the back.
-        block(g, 0, -.15, {w: W, d: .25, h: h - 14, color: 'folder', r: 6, shadow: false});
+        // The front board, lower than the back. open: true folds it down to under half the back, so the sheet inside
+        // shows: a folder that was opened reads apart from a closed one without its plate (files-folders round 2 B 3).
+        block(g, 0, -.15, {w: W, d: .25, h: e.open ? Math.round(h * .45) : h - 14, color: 'folder', r: 6, shadow: false});
         if (e.tab || e.icon) sheetTag(g, w, h + 12, 0, e.tab, e.tabTone, e.icon, 'folder');
         if (e.name) sheetName(g, e, w, 0);
       },

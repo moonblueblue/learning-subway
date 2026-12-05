@@ -268,6 +268,17 @@ const courseCatalog = {
           "page": "computing-basics/compress.html"
         },
         {
+          "id": "files-folders",
+          "title": "파일과 폴더",
+          "titleEn": "Files and folders",
+          "question": "저장해 둔 사진을 나중에 어떻게 정확히 다시 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/computer"
+          ],
+          "page": "computing-basics/files-folders.html"
+        },
+        {
           "id": "client-server",
           "title": "웹사이트를 열면 두 컴퓨터는 무엇을 할까?",
           "titleEn": "What do two computers do when a website opens?",
@@ -411,6 +422,7 @@ const courseCatalog = {
     "computing-basics/sound-depth": "computing-intro",
     "computing-basics/compress-lossless": "computing-intro",
     "computing-basics/compress": "computing-intro",
+    "computing-basics/files-folders": "computing-intro",
     "computing-basics/client-server": "computing-intro",
     "computing-basics/impact": "computing-intro"
   }

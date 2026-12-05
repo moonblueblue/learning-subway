@@ -105,6 +105,17 @@ const courseCatalog = {
           "page": "computing-basics/hardware-software.html"
         },
         {
+          "id": "cpu-io",
+          "title": "CPU와 입출력",
+          "titleEn": "CPU and I/O",
+          "question": "키보드로 누른 숫자는 컴퓨터 안 어디를 거쳐 화면에 나올까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/hardware-software"
+          ],
+          "page": "computing-basics/cpu-io.html"
+        },
+        {
           "id": "bits",
           "title": "스위치 8개로 나타내는 수",
           "titleEn": "What eight switches can show",
@@ -275,6 +286,7 @@ const courseCatalog = {
     "computing-basics/search": "computing-intro",
     "computing-basics/bugs": "computing-intro",
     "computing-basics/hardware-software": "computing-intro",
+    "computing-basics/cpu-io": "computing-intro",
     "computing-basics/bits": "computing-intro",
     "computing-basics/media": "computing-intro",
     "computing-basics/compress-lossless": "computing-intro",

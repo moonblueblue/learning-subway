@@ -224,6 +224,17 @@ const courseCatalog = {
           "page": "computing-basics/media.html"
         },
         {
+          "id": "sound",
+          "title": "소리를 일정한 간격으로 재기",
+          "titleEn": "Measuring sound at even intervals",
+          "question": "손뼉 소리를 컴퓨터는 어느 시각마다 잴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/analog-digital"
+          ],
+          "page": "computing-basics/sound.html"
+        },
+        {
           "id": "compress-lossless",
           "title": "같은 색을 짧게 적는 압축",
           "titleEn": "Writing runs of one colour short",
@@ -385,6 +396,7 @@ const courseCatalog = {
     "computing-basics/overflow": "computing-intro",
     "computing-basics/text": "computing-intro",
     "computing-basics/media": "computing-intro",
+    "computing-basics/sound": "computing-intro",
     "computing-basics/compress-lossless": "computing-intro",
     "computing-basics/compress": "computing-intro",
     "computing-basics/client-server": "computing-intro",

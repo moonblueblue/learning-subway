@@ -931,7 +931,8 @@ Stage.objects = (() => {
     const [x0, x1] = bars.length ? [x.min - step / 2, x.max + step / 2] : [x.min, x.max];
     const X = v => left + 6 + (v - x0) / ((x1 - x0) || 1) * (right - left - 12);
     const labelled = xWords.some(t => t != null);
-    const gapRow = gaps.some(gap => (gap.axis ?? 'x') === 'x');
+    // gapRow: true keeps the row even with no gap yet, so the plot keeps its size when a gap appears in a later step.
+    const gapRow = spec.gapRow === true || gaps.some(gap => (gap.axis ?? 'x') === 'x');
     let bottom = gy + gh - PAD;
     if (gapRow) bottom -= 34;
     if (labelled) bottom -= 21;
@@ -968,7 +969,8 @@ Stage.objects = (() => {
           fill: MARK[s.tone][0], stroke: INK, 'stroke-width': 1.2}, g);
       } else {
         if (s.kind !== 'scatter') make('path', {d: `M${(legend - 26).toFixed(1)} ${ly}H${legend.toFixed(1)}`, fill: 'none', stroke: LINE[s.tone], 'stroke-width': 2.4, 'stroke-dasharray': s.kind === 'bar' ? null : s.dash, 'stroke-linecap': 'round'}, g);
-        mark(g, legend - 13, ly, s.mark, s.tone);
+        // The sample shows a mark only when the series has marks: a bare curve's sample is its line alone.
+        if (s.kind === 'dots' || s.kind === 'scatter' || s.kind === 'bar' || s.marks) mark(g, legend - 13, ly, s.mark, s.tone);
       }
       legend -= 26 + 14;
     }
@@ -1389,9 +1391,12 @@ Stage.objects = (() => {
   Stage.palette.furDark = [['#bba08a', '#ad927b'], ['#957b66', '#836b58']];
   Stage.palette.feather = [['#d4ddd5', '#c6d1c8'], ['#a9b9ad', '#97a99c']];
   Stage.palette.featherDark = [['#a2b2a7', '#94a59a'], ['#7f948a', '#6f8379']];
+  // nameSide: 'left' mirrors the name to the left of the thing (when a line leaves its foot on the right side).
   function thingName(g, e, fallback, at, align = 'left') {
     const name = e.name ?? fallback;
-    if (name) pill(g, ...at, name, {align});
+    if (!name) return;
+    if (e.nameSide === 'left' && align === 'left') pill(g, -at[0], at[1], name, {align: 'right'});
+    else pill(g, ...at, name, {align});
   }
   function thingTag(g, e, at) {
     if (e.tag) pill(e.reveal ? Stage.result(g) : g, ...at, e.tag, {tone: e.tagTone ?? 'gray'});
@@ -2248,6 +2253,7 @@ Stage.objects = (() => {
     //   gaps: brackets with words: {from, to, text} in a row of their own under the x ticks' words, the words right
     //     under the bracket (say what it is: '간격 0.001초'), or {axis: 'y', from, to, at, text} beside x = at; tone
     //     (amber).
+    //   gapRow: true keeps the gaps' row under the x ticks even with no gap, so the plot keeps its size across steps.
     //   reveal: true on the plot, a series or a gap makes it wait for the flowing value (Stage.result).
     // No word in a plot has a superscript or subscript letter: the screen stops with an error naming it.
     screen: {

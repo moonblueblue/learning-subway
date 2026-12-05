@@ -335,6 +335,17 @@ const courseCatalog = {
           "page": "computing-basics/networks.html"
         },
         {
+          "id": "protocols",
+          "title": "같은 말로 주고받는 약속, 프로토콜",
+          "titleEn": "An agreement to talk the same way: protocols",
+          "question": "서로 다른 회사의 컴퓨터가 어떻게 같은 말로 주고받을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/networks"
+          ],
+          "page": "computing-basics/protocols.html"
+        },
+        {
           "id": "client-server",
           "title": "웹사이트를 열면 두 컴퓨터는 무엇을 할까?",
           "titleEn": "What do two computers do when a website opens?",
@@ -484,6 +495,7 @@ const courseCatalog = {
     "computing-basics/data-cleaning": "computing-intro",
     "computing-basics/data-bias": "computing-intro",
     "computing-basics/networks": "computing-intro",
+    "computing-basics/protocols": "computing-intro",
     "computing-basics/client-server": "computing-intro",
     "computing-basics/impact": "computing-intro"
   }

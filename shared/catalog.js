@@ -149,6 +149,17 @@ const courseCatalog = {
           "page": "computing-basics/troubleshooting.html"
         },
         {
+          "id": "analog-digital",
+          "title": "바늘 온도계와 숫자 온도계",
+          "titleEn": "Dial and digital thermometers",
+          "question": "바늘 온도계와 숫자 온도계는 같은 온도를 어떻게 다르게 보여 줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/computer-tasks"
+          ],
+          "page": "computing-basics/analog-digital.html"
+        },
+        {
           "id": "bits",
           "title": "스위치 8개로 나타내는 수",
           "titleEn": "What eight switches can show",
@@ -323,6 +334,7 @@ const courseCatalog = {
     "computing-basics/computer": "computing-intro",
     "computing-basics/os-layers": "computing-intro",
     "computing-basics/troubleshooting": "computing-intro",
+    "computing-basics/analog-digital": "computing-intro",
     "computing-basics/bits": "computing-intro",
     "computing-basics/media": "computing-intro",
     "computing-basics/compress-lossless": "computing-intro",

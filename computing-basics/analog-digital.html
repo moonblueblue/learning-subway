@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="바늘 온도계와 숫자 온도계는 같은 온도를 어떻게 다르게 보여 줄까요?">
+<title>바늘 온도계와 숫자 온도계</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=aca977d4594d024a"></script>
+<script src="../shared/stage/stage-objects.js?v=0f0de22081ce0a0c"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=785a24ca055cfbd4">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=2efcb5a7a094b904">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=9a31e4a64953f06f"></script>
+<script defer blocking="render" src="./analog-digital.en.js?v=ab7c6dca7251d2bf"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=fb040951a024d8f1"></script>
+<script defer blocking="render" src="../shared/course.js?v=e581165e3a81e5fa"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 정보를 비트로 나타내기</p>
+    <h1>바늘 온도계와 숫자 온도계</h1>
+    <p>바늘 온도계와 숫자 온도계는 같은 온도를 어떻게 다르게 보여 줄까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">물, 온도계 둘, 컴퓨터</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">물 한 잔의 온도를 재는 바늘 온도계와 숫자 온도계</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'analog-thermometer',
+  question: '바늘 온도계와 숫자 온도계는 같은 온도를 어떻게 다르게 보여 줄까요?',
+  terms: [
+    {term: '아날로그', meaning: '값이 끊김 없이 이어져 매끄럽게 변하는 방식. 여기서는 눈금 사이 어디에나 멈추는 바늘', step: 2},
+    {term: '디지털', meaning: '값을 끊어서 정해진 자릿수의 숫자로 나타내는 방식. 여기서는 31.4 다음이 31.5 인, 0.1씩 끊어 센 숫자', step: 3}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: '같은 물', role: '문제',
+    title: '같은 물의 온도를 두 온도계로 잽니다',
+    body: '머그잔에 담긴 물 한 잔의 온도를 바늘 온도계와 숫자 온도계로 함께 잽니다. 두 온도계가 재는 온도는 같습니다. 그런데 바늘 온도계는 바늘이 눈금을 가리키고, 숫자 온도계는 숫자를 보여 줍니다. 같은 온도를 어떻게 다르게 보여 주는 걸까요? 오른쪽 위 컴퓨터에는 이 온도를 기록하려고 합니다.',
+    takeaway: "머그잔에서 두 온도계로 가는 주황 '온도'와, 20과 40 사이를 가리키는 바늘, 숫자 31.4 를 보세요.",
+    chips: [['바늘 온도계', '20과 40 사이'], ['숫자 온도계', '31.4°C'], ['컴퓨터가 받는 값', '?']],
+    scene: {},
+    description: "아래쪽 '머그잔'에서 길이 둘로 갈라져 주황 '온도'가 왼쪽 위 '바늘 온도계'와 가운데 '숫자 온도계'로 갑니다. 바늘 온도계의 빨간 바늘은 20과 40 사이를 가리키고, 숫자 온도계의 창에는 31.4 가 있습니다. 숫자 온도계에서 오른쪽 위 '컴퓨터'로 가는 선이 있고, 컴퓨터 위 알약은 회색 '?'입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '바늘', role: '해 보기',
+    title: '바늘은 눈금 사이 어디에나 멈춥니다',
+    body: '물이 조금씩 식으면 바늘도 조금씩 미끄러지듯 움직입니다. 바늘은 눈금과 눈금 사이 어디에나 멈출 수 있어서, 값이 끊김 없이 이어집니다. 이렇게 값이 이어져 매끄럽게 변하는 방식을 아날로그라고 합니다.',
+    takeaway: "바늘 온도계 위의 청록 알약 '아날로그: 눈금 사이 어디나'와, 눈금 사이에 멈춘 바늘을 보세요.",
+    chips: [['바늘 온도계', '이어진 값'], ['숫자 온도계', '31.4°C'], ['컴퓨터가 받는 값', '?']],
+    scene: {analog: true},
+    description: "그림은 1단계와 같고, 바늘 온도계 위에 청록 알약 '아날로그: 눈금 사이 어디나'가 붙었습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '숫자', role: '답',
+    title: '숫자는 0.1씩 끊어 셉니다',
+    body: '숫자 온도계는 0.1도씩 끊어 셉니다. 31.4 다음은 31.5 이고, 그 사이의 값은 보여 줄 수 없습니다. 이렇게 값을 끊어서 정해진 자릿수의 숫자로 나타내는 방식을 디지털이라고 합니다. 같은 온도를 바늘은 이어진 값으로, 숫자는 끊어 센 값으로 보여 줍니다.',
+    takeaway: "숫자 온도계 위의 청록 알약 '디지털: 31.4 다음 31.5'를 바늘 온도계의 알약과 견줘 보세요.",
+    chips: [['바늘 온도계', '이어진 값'], ['숫자 온도계', '끊어 센 값'], ['컴퓨터가 받는 값', '?']],
+    scene: {analog: true, digital: true},
+    description: "숫자 온도계 위에 청록 알약 '디지털: 31.4 다음 31.5'가 붙었습니다. 바늘 온도계는 2단계 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: '컴퓨터로', role: '사례',
+    title: '컴퓨터는 끊어 센 값을 받습니다',
+    body: '온도를 컴퓨터에 기록하려면 숫자 온도계의 값 31.4 를 그대로 보내면 됩니다. 컴퓨터는 이렇게 끊어 센 값, 곧 디지털 값을 씁니다. 바늘의 자리처럼 이어진 값은 먼저 숫자로 끊어 세어야 컴퓨터가 받을 수 있습니다. 휴대폰의 날씨 앱이 보여 주는 온도도 이렇게 끊어 센 숫자입니다.',
+    takeaway: "숫자 온도계에서 컴퓨터로 가는 주황 '31.4'와, 바늘 온도계에서는 컴퓨터로 선이 없는 것을 보세요.",
+    chips: [['바늘 온도계', '이어진 값'], ['숫자 온도계', '끊어 센 값'], ['컴퓨터가 받는 값', '31.4']],
+    scene: {analog: true, digital: true, computer: true},
+    description: "숫자 온도계에서 오른쪽 위 '컴퓨터'로 주황 '31.4'가 가고, 컴퓨터 위 알약이 회색 '?'에서 주황 '기록'으로 바뀌었습니다. 바늘 온도계에서 컴퓨터로 가는 선은 없습니다."
+  },
+  {
+    figure: {custom: true},
+    label: '다시 보기', role: '정리',
+    title: '아날로그는 이어진 값, 디지털은 끊어 센 값',
+    body: '같은 온도도 바늘처럼 이어진 값(아날로그)으로 보일 수 있고, 숫자처럼 끊어 센 값(디지털)으로 보일 수 있습니다. 컴퓨터는 끊어 센 값을 씁니다. 다음 레슨에서는 컴퓨터가 이 값을 켜짐·꺼짐 스위치로 나타내는 방법을 봅니다.',
+    takeaway: '두 온도계 위의 청록 알약과 컴퓨터로 가는 선 하나를 메모와 짝지어 보세요.',
+    chips: [['바늘 온도계', '이어진 값'], ['숫자 온도계', '끊어 센 값'], ['컴퓨터가 받는 값', '31.4']],
+    scene: {analog: true, digital: true, computer: true, memo: ['아날로그는 이어진 값, 디지털은 끊어 센 값. 컴퓨터는 디지털 값을 쓴다']},
+    description: "4단계 그림 그대로입니다. 오른쪽 아래 메모는 '아날로그는 이어진 값, 디지털은 끊어 센 값. 컴퓨터는 디지털 값을 쓴다'입니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 ---------------------------------------------------------------------------------------------------
+const types = {};
+for (const name of ['mug', 'analog-thermometer', 'digital-thermometer', 'computer']) types[name] = Stage.objects[name];
+
+// 자리(바닥 단위). 머그잔에서 길이 둘로 갈라진다(갈라지는 비교): 숫자 온도계와 컴퓨터는 머그잔과 같은 y 축 한 줄, 바늘 온도계는
+// 그 위쪽(-x) 줄. 아래쪽(+x)에 길을 두면 오른쪽 아래 메모가 덮는다.
+// 컴퓨터는 숫자 온도계의 오른쪽 위(+y). 숫자 온도계의 탐침이 +x 쪽으로 뻗어 그쪽에는 둘 수 없다. 바늘 온도계에서는 컴퓨터로 선이 없다.
+const SPOT = {mug: [0, -15], analog: [-14, -4], digital: [0, 2], computer: [0, 17]};
+const at = id => ({x: SPOT[id][0], y: SPOT[id][1]});
+// 두 길은 머그잔의 서로 다른 면에서 나간다: 숫자 온도계로는 +y 면에서 곧게, 바늘 온도계로는 -x 면에서 나가 한 번 꺾어 y 로 들어간다.
+const elbow = (a, b) => Math.abs(b.x - a.x) < .02 ? [] : [[b.x, a.y]];
+
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  ents.mug = {type: 'mug', ...at('mug')};
+  ents.analog = {type: 'analog-thermometer', ...at('analog'), value: 31.4,
+    tag: s.analog ? '아날로그: 눈금 사이 어디나' : undefined, tagTone: 'teal'};
+  ents.digital = {type: 'digital-thermometer', ...at('digital'), value: '31.4', nameLow: true,
+    tag: s.digital ? '디지털: 31.4 다음 31.5' : undefined, tagTone: 'teal'};
+  links.toAnalog = {from: 'mug', to: 'analog', via: elbow, carry: {value: '온도', tone: 'amber'}, phase: 0};
+  links.toDigital = {from: 'mug', to: 'digital', via: elbow, carry: {value: '온도', tone: 'amber'}, phase: 0};
+  // 컴퓨터는 처음부터 서 있고(맡긴 일은 회색 '?'), 4단계에 숫자 온도계의 값이 흘러 들어가며 맡긴 일 '기록'이 보인다.
+  ents.computer = {type: 'computer', ...at('computer'), tag: '기록', hidden: !s.computer};
+  links.record = s.computer
+    ? {from: 'digital', to: 'computer', carry: {value: '31.4', tone: 'amber'}, phase: 1}
+    : {from: 'digital', to: 'computer', reference: true};
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>

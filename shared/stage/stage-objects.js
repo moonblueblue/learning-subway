@@ -1976,7 +1976,8 @@ Stage.objects = (() => {
       const face = onSpot(g, dial), min = -20, max = 40, rx = dial.w / 2, ry = dial.h / 2, narrow = (rx / ry).toFixed(3);
       const angle = t => (-120 + (t - min) / (max - min) * 240) * Math.PI / 180;
       const write = (text, x, y, size, fill) => { make('text', {transform: `translate(${x.toFixed(1)} ${(y + size * .36).toFixed(1)}) scale(${narrow} 1)`, 'text-anchor': 'middle', 'font-size': size, 'font-weight': 800, fill}, face).textContent = text; };
-      for (const [t, r] of [[-20, .47], [0, .55], [20, .55], [40, .5]]) write(String(t).replace('-', '−'), r * rx * Math.sin(angle(t)), -r * ry * Math.cos(angle(t)), 14, INK);
+      // −20 is a little smaller, between the left tick and the hub (at 14 its minus sat on the tick or the hub).
+      for (const [t, r, size] of [[-20, .5, 13], [0, .55, 14], [20, .55, 14], [40, .5, 14]]) write(String(t).replace('-', '−'), r * rx * Math.sin(angle(t)), -r * ry * Math.cos(angle(t)), size, INK);
       write('°C', 0, .62 * ry, 13, '#596963');
       const a = angle(Math.max(min, Math.min(max, e.value ?? 23)));
       const at = (along, across) => `${((along * Math.sin(a) + across * Math.cos(a)) * rx).toFixed(1)},${((across * Math.sin(a) - along * Math.cos(a)) * ry).toFixed(1)}`;
@@ -3023,7 +3024,8 @@ Stage.objects = (() => {
     // tag, tagTone, reveal.
     'analog-thermometer': {
       footprint: 3.4,
-      outlines: e => [boxOutline(e.x, e.y, 2.4, 2.4, 6), boxOutline(e.x, e.y, 7.6, .4, 132, 20)],
+      // The pole is thin (the picture's stand, not the code drawing's foot), so a line reaches it (2026-12-05).
+      outlines: e => [boxOutline(e.x, e.y, 1.6, 1.6, 6), boxOutline(e.x, e.y, 7.6, .4, 132, 20)],
       draw(g, e) {
         standFoot(g, 16);
         const [x, y0] = P(0, 0, 21), R = 28, RIM = 54, y = y0 - RIM + 2, face = make('g', {class: 'cg-solid'}, g);
@@ -3052,10 +3054,12 @@ Stage.objects = (() => {
 
     // A digital thermometer (숫자 온도계): the same stand, and on it a white body with a liquid crystal display showing
     // the temperature in digits and °C, a small red thermometer beside it. value: the number shown ('23.5' by default).
-    // name ('숫자 온도계'), tag, tagTone, reveal.
+    // name ('숫자 온도계'), nameLow (the plate 18 lower, clear of a line leaving along
+    // +y), tag, tagTone, reveal.
     'digital-thermometer': {
       footprint: 3.4,
-      outlines: e => [boxOutline(e.x, e.y, 2.4, 2.4, 6), boxOutline(e.x, e.y, 7.4, .4, 74, 20)],
+      // The picture is a probe lying along x on the floor, so its outline is that probe (a line reaches it, 2026-12-05).
+      outlines: e => [boxOutline(e.x, e.y, 8, 1.2, 30)],
       draw(g, e) {
         standFoot(g, 18);
         const [x, y0] = P(0, 0, 23), body = make('g', {class: 'cg-solid'}, g);
@@ -3065,7 +3069,7 @@ Stage.objects = (() => {
         make('rect', {x: x - W / 2 + 26, y: top + 9, width: W - 34, height: H - 18, rx: 4, fill: '#c9d8c5', stroke: '#4f6a5d', 'stroke-width': 1.4}, body);
         const value = String(e.value ?? '23.5');
         make('text', {x: x + 13, y: top + H / 2 + 7, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 850, fill: '#1f2b27', 'data-answer': 'value'}, body).textContent = `${value}°C`;
-        thingName(g, e, '숫자 온도계', plus(P(1.2, 1.2), 12, -2));
+        thingName(g, e, '숫자 온도계', plus(P(1.2, 1.2), 12, e.nameLow ? 16 : -2));
         thingTag(g, e, [x, top - 20]);
       },
     },
@@ -4845,8 +4849,9 @@ Stage.objects = (() => {
       make('text',{x:0,y:8,'text-anchor':'middle','font-size':17,'font-weight':800,fill:'#344843','data-answer':'plate'},face).textContent='00가 0000';
     }, 27),
 
-    // Ceramic mug with a deep open rim and an open handle on the side.
-    mug: upright('머그잔',7.7,5.75,105,g=>{
+    // Ceramic mug with a deep open rim and an open handle on the side. Its floor box (3.4 by 3.4) is the drawn body, so a
+    // line meets the mug where it is drawn (7.7 by 5.75 left lines starting far from it, 2026-12-05).
+    mug: upright('머그잔',3.4,3.4,105,g=>{
       physicalEllipse(g,-6,22,43,10,'#c9d0c6','none');
       physicalPath(g,'M29-54Q63-64 65-34Q63-9 34-4L31-15Q52-19 53-35Q51-50 32-44Z','#879e93');
       physicalPath(g,'M-49-60Q-46-9-39 8Q-30 24-6 24Q21 24 31 6Q37-18 39-60Z','#a6b9ac');

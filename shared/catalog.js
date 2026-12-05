@@ -357,6 +357,17 @@ const courseCatalog = {
           "page": "computing-basics/packets.html"
         },
         {
+          "id": "internet",
+          "title": "주소를 보고 길을 고르는 라우팅",
+          "titleEn": "Picking the way by address: routing",
+          "question": "메시지 하나는 어떻게 지구 반대편까지 갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/packets"
+          ],
+          "page": "computing-basics/internet.html"
+        },
+        {
           "id": "client-server",
           "title": "웹사이트를 열면 두 컴퓨터는 무엇을 할까?",
           "titleEn": "What do two computers do when a website opens?",
@@ -508,6 +519,7 @@ const courseCatalog = {
     "computing-basics/networks": "computing-intro",
     "computing-basics/protocols": "computing-intro",
     "computing-basics/packets": "computing-intro",
+    "computing-basics/internet": "computing-intro",
     "computing-basics/client-server": "computing-intro",
     "computing-basics/impact": "computing-intro"
   }

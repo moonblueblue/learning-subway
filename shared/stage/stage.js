@@ -418,7 +418,7 @@ const Stage = (() => {
   // Stage.create({steps, scene, types}) → {draw, replay}. `steps` are the lesson's steps, `scene(step)` returns
   // what a step's figure contains, `types` says how each kind of object is drawn. The page parts come from
   // stage-page.js (Stage.page). It also sets the global drawFigure the lesson frame calls for every step.
-  function create({steps, scene: sceneOf, types, terms, numbers = false, pad = 36, maxScale = 1.15, viewport = Stage.page.viewport, drawing = Stage.page.drawing, onResize = Stage.page.onResize}) {
+  function create({steps, scene: sceneOf, types, terms, numbers = false, cornerGap = -1, pad = 36, maxScale = 1.15, viewport = Stage.page.viewport, drawing = Stage.page.drawing, onResize = Stage.page.onResize}) {
     // terms: the lesson's terms; by default the page's lesson.terms (the lesson frame's global).
     const given = terms ?? (typeof lesson !== 'undefined' ? lesson.terms : null) ?? [];
     termNames = new Set(given.map(term => String(term?.term ?? term).trim()));
@@ -628,14 +628,18 @@ const Stage = (() => {
       if (memo) boxes.push({l: memo.x, t: memo.y, r: memo.x + memo.width, b: memo.y + memo.height + 2});
       return boxes;
     }
+    const CORNER_GAP = cornerGap;
     function keepClear(camera, box, parts, scene) {
       const corners = cornerBoxes(scene);
       if (!corners.length || !parts.length) return camera;
-      const covered = (dx, dy) => parts.some(p => corners.some(c => {
+      // gap: how far a part keeps from a corner. A part 1 px under the chip row read as touching it (8.4 internet, round
+      // 2 F). A lesson that sets cornerGap (6) has the camera look first for a place that far clear, and only if there is
+      // none for one that is just not under. Off by default, so published lessons keep their figures.
+      const covered = (dx, dy, gap = -1) => parts.some(p => corners.some(c => {
         const l = p.x * camera.scale + camera.x + dx, t = p.y * camera.scale + camera.y + dy;
-        return l < c.r - 1 && l + p.width * camera.scale > c.l + 1 && t < c.b - 1 && t + p.height * camera.scale > c.t + 1;
+        return l < c.r + gap && l + p.width * camera.scale > c.l - gap && t < c.b + gap && t + p.height * camera.scale > c.t - gap;
       }));
-      if (!covered(0, 0)) return camera;
+      if (!covered(0, 0, CORNER_GAP)) return camera;
       const edge = pad * .5;
       const left = box.x * camera.scale + camera.x - edge, top = box.y * camera.scale + camera.y - edge;
       const right = viewWidth - edge - ((box.x + box.width) * camera.scale + camera.x);
@@ -645,7 +649,7 @@ const Stage = (() => {
         for (let dy = -Math.max(0, top); dy <= Math.max(0, bottom); dy += 3) moves.push([dx, dy]);
       }
       moves.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
-      const clear = moves.find(([dx, dy]) => !covered(dx, dy));
+      const clear = moves.find(([dx, dy]) => !covered(dx, dy, CORNER_GAP)) ?? moves.find(([dx, dy]) => !covered(dx, dy));
       return clear ? {...camera, x: camera.x + clear[0], y: camera.y + clear[1]} : camera;
     }
     function setCameraTo(camera) {

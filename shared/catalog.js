@@ -235,6 +235,17 @@ const courseCatalog = {
           "page": "computing-basics/sound.html"
         },
         {
+          "id": "sound-depth",
+          "title": "잰 값을 적는 비트 수",
+          "titleEn": "The bits that write each measured value",
+          "question": "잰 소리를 적는 비트 수를 줄이면 들리는 소리는 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/sound"
+          ],
+          "page": "computing-basics/sound-depth.html"
+        },
+        {
           "id": "compress-lossless",
           "title": "같은 색을 짧게 적는 압축",
           "titleEn": "Writing runs of one colour short",
@@ -397,6 +408,7 @@ const courseCatalog = {
     "computing-basics/text": "computing-intro",
     "computing-basics/media": "computing-intro",
     "computing-basics/sound": "computing-intro",
+    "computing-basics/sound-depth": "computing-intro",
     "computing-basics/compress-lossless": "computing-intro",
     "computing-basics/compress": "computing-intro",
     "computing-basics/client-server": "computing-intro",

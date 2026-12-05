@@ -889,10 +889,11 @@ Stage.objects = (() => {
   // A mark of a series at (X, Y): round, square or diamond, filled with the tone; words: the value written in it.
   // A mark with words grows to hold them; one without is 16 across, so a mark that is the answer keeps 14px on the
   // screen (guide 5.2). reach: how far it reaches up and down from Y.
-  const markHalf = words => words ? Math.max(10.5, Stage.textWidth(words, 13.5, 800) / 2 + 3.5) : 8;
-  const reach = (shape, words) => markHalf(words) * (shape === 'diamond' ? 1.35 : 1);
-  function mark(g, X, Y, shape, tone, words) {
-    const [fill, ink] = MARK[tone], half = markHalf(words), r = reach(shape, words);
+  // small: a mark without words drawn smaller (a series' small: true), for marks that sit close to a steep curve.
+  const markHalf = (words, small) => words ? Math.max(10.5, Stage.textWidth(words, 13.5, 800) / 2 + 3.5) : small ? 5 : 8;
+  const reach = (shape, words, small) => markHalf(words, small) * (shape === 'diamond' ? 1.35 : 1);
+  function mark(g, X, Y, shape, tone, words, small) {
+    const [fill, ink] = MARK[tone], half = markHalf(words, small), r = reach(shape, words, small);
     const style = {fill, stroke: INK, 'stroke-width': 1.4, 'data-answer': 'mark'};
     if (shape === 'square') make('rect', {x: (X - half).toFixed(1), y: (Y - half).toFixed(1), width: (half * 2).toFixed(1), height: (half * 2).toFixed(1), rx: words ? 3 : 1.5, ...style}, g);
     else if (shape === 'diamond') make('polygon', {points: [[X, Y - r], [X + r, Y], [X, Y + r], [X - r, Y]].map(p => p.map(n => n.toFixed(1)).join(',')).join(' '), ...style}, g);
@@ -991,7 +992,7 @@ Stage.objects = (() => {
       }
       const points = seriesPoints(s, x);
       if (s.kind === 'scatter') {
-        for (const [px, py] of points) mark(holder, X(px), Y(py), s.mark, s.tone);
+        for (const [px, py] of points) mark(holder, X(px), Y(py), s.mark, s.tone, null, s.small);
         continue;
       }
       if (s.kind === 'bar') {
@@ -1009,13 +1010,13 @@ Stage.objects = (() => {
       marks.forEach((v, i) => {
         const h = valueAt(s, points, v);
         if (h == null) throw new Error(`Stage.objects.screen: the series "${s.name ?? s.index}" has no point at x = ${v}.`);
-        const mx = X(v), my = Y(h), said = s.label ? plain(number(h), 'mark') : null, out = reach(s.mark, said);
+        const mx = X(v), my = Y(h), said = s.label ? plain(number(h), 'mark') : null, out = reach(s.mark, said, s.small);
         // Dashed drops from the mark to the x axis and to the y axis, stopping at the mark's edge.
         const drop = s.drop === true ? 'x' : s.drop;
         const dash = {fill: 'none', stroke, 'stroke-width': 1.3, 'stroke-dasharray': '3 3'};
         if ((drop === 'x' || drop === 'both') && Math.abs(bottom - my) > out) make('path', {d: `M${mx.toFixed(1)} ${bottom}V${(my + (my < bottom ? out : -out)).toFixed(1)}`, ...dash}, holder);
         if ((drop === 'y' || drop === 'both') && mx - left > out) make('path', {d: `M${left} ${my.toFixed(1)}H${(mx - out).toFixed(1)}`, ...dash}, holder);
-        mark(holder, mx, my, s.mark, s.tone, said);
+        mark(holder, mx, my, s.mark, s.tone, said, s.small);
         // Order numbers (1, 2, 3) above the marks, the stage's one mark for order: only when the axis does not
         // already show the order.
         if (s.order) orderMark(holder, mx, my - out - 15, i + 1);
@@ -1954,6 +1955,19 @@ Stage.objects = (() => {
     return t;
   };
   const OVERLAYS = {
+    // A rough sound (sound: 'rough'): three jagged red lines out of the woofer's side, away from the cabinet.
+    speaker(g, e) {
+      if (e.sound !== 'rough') return;
+      const lines = e.reveal ? Stage.result(g) : g, [cx, cy] = [-20, -24];
+      for (const r of [26, 36, 46]) {
+        const pts = [];
+        for (let k = 0; k <= 8; k++) {
+          const a = (145 + k * 8.75) * Math.PI / 180, rr = r + (k % 2 ? 3 : -3);
+          pts.push(`${(cx + rr * Math.cos(a)).toFixed(1)} ${(cy + rr * Math.sin(a)).toFixed(1)}`);
+        }
+        make('path', {d: `M${pts.join('L')}`, fill: 'none', stroke: '#8f2a22', 'stroke-width': 2.4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}, lines);
+      }
+    },
     // What the screen shows, on its glass: a photo or a result, scaled from the code drawing's 60 by 32 glass.
     screen(g, e, {glass}) {
       const face = make('g', {transform: `scale(${Math.min(glass.w / 60, glass.h / 32).toFixed(3)})`}, onSpot(g, glass));
@@ -2912,7 +2926,8 @@ Stage.objects = (() => {
     },
 
     // A speaker: a tall wooden cabinet with a big round woofer (its cone and centre cap) and a small tweeter above it on
-    // the front. name ('스피커'), tag, tagTone, reveal.
+    // the front. name ('스피커'), tag, tagTone, reveal. sound: 'rough' draws three jagged red sound lines out of the
+    // woofer's side (a rough sound, guide 5.3 red = wrong); without it nothing changes.
     speaker: {
       footprint: 4,
       outlines: e => [boxOutline(e.x, e.y, 3.2, 2.6, 54)],

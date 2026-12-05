@@ -312,6 +312,17 @@ const courseCatalog = {
           "page": "computing-basics/data-cleaning.html"
         },
         {
+          "id": "data-bias",
+          "title": "데이터 편향",
+          "titleEn": "Data bias",
+          "question": "한 동네에서만 모은 설문으로 나라 전체를 말할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/data-information"
+          ],
+          "page": "computing-basics/data-bias.html"
+        },
+        {
           "id": "client-server",
           "title": "웹사이트를 열면 두 컴퓨터는 무엇을 할까?",
           "titleEn": "What do two computers do when a website opens?",
@@ -459,6 +470,7 @@ const courseCatalog = {
     "computing-basics/data-information": "computing-intro",
     "computing-basics/metadata": "computing-intro",
     "computing-basics/data-cleaning": "computing-intro",
+    "computing-basics/data-bias": "computing-intro",
     "computing-basics/client-server": "computing-intro",
     "computing-basics/impact": "computing-intro"
   }

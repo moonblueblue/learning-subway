@@ -290,6 +290,17 @@ const courseCatalog = {
           "page": "computing-basics/data-information.html"
         },
         {
+          "id": "metadata",
+          "title": "메타데이터",
+          "titleEn": "Metadata",
+          "question": "사진 수천 장 중 작년 여름 것만 어떻게 골라낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/data-information"
+          ],
+          "page": "computing-basics/metadata.html"
+        },
+        {
           "id": "client-server",
           "title": "웹사이트를 열면 두 컴퓨터는 무엇을 할까?",
           "titleEn": "What do two computers do when a website opens?",
@@ -435,6 +446,7 @@ const courseCatalog = {
     "computing-basics/compress": "computing-intro",
     "computing-basics/files-folders": "computing-intro",
     "computing-basics/data-information": "computing-intro",
+    "computing-basics/metadata": "computing-intro",
     "computing-basics/client-server": "computing-intro",
     "computing-basics/impact": "computing-intro"
   }

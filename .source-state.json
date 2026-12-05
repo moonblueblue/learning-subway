@@ -18,6 +18,7 @@
     "computing-basics/hardware-software": "a5071691da256fd8e937ad92adadbb87fe578991",
     "computing-basics/impact": "561e64853f58a1e3e02605b6b480a66d777282b6",
     "computing-basics/media": "e7adced8c4a3c0db0cd937868a001d14151ae3f6",
+    "computing-basics/metadata": "fcbc77ac677e4d9f2eb3112815afdf637e441f7f",
     "computing-basics/os-layers": "40a17030a9528671363e95e1024ebbc41e96f519",
     "computing-basics/overflow": "3da4ee342e853a1694f1c2fd1c42e8861270008d",
     "computing-basics/programs": "419266344a506b7e428d0575a8645eeb23fe902c",
@@ -29,5 +30,5 @@
     "computing-basics/troubleshooting": "5a4222f6a5bf9b3475a7f6fa7e7ba18d2d8d8070",
     "computing-basics/units": "4e61cdafa256d3b6f3fe232ece2c1aa7d5db62eb"
   },
-  "source_tip": "963b340bb9616e6b0b81ae2ec3e616e853f92c46"
+  "source_tip": "fcbc77ac677e4d9f2eb3112815afdf637e441f7f"
 }

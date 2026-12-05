@@ -388,6 +388,17 @@ const courseCatalog = {
           "page": "computing-basics/client-server.html"
         },
         {
+          "id": "web-http",
+          "title": "인터넷 위의 서비스 하나, 웹과 HTTP",
+          "titleEn": "One service on the Internet: the web and HTTP",
+          "question": "인터넷과 웹은 같은 것일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/client-server"
+          ],
+          "page": "computing-basics/web-http.html"
+        },
+        {
           "id": "impact",
           "title": "기술은 누구에게나 같은 효과일까?",
           "titleEn": "Does a technology affect everyone alike?",
@@ -533,6 +544,7 @@ const courseCatalog = {
     "computing-basics/internet": "computing-intro",
     "computing-basics/fault-tolerance": "computing-intro",
     "computing-basics/client-server": "computing-intro",
+    "computing-basics/web-http": "computing-intro",
     "computing-basics/impact": "computing-intro"
   }
 };

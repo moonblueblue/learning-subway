@@ -2222,13 +2222,15 @@ Stage.objects = (() => {
     },
 
     // A computer: a large block with a computer icon and its name on top. tag: a short word on the pill just above it (what
-    // it was asked to do); hidden: show '?' in gray instead. Leave tag out for a computer with no pill. role: what it is
+    // it was asked to do); hidden: show '?' in gray instead. done: a green block once a result has arrived. Leave tag out for a computer with no pill. role: what it is
     // to the others (D3: '클라이언트'), a paper plate over it, under the tag (docs/stage-objects.md 2.3).
     computer: {
       footprint: HALF * 2 + 1.2,
       outlines: e => [boxOutline(e.x, e.y, HALF * 2, HALF * 2, size.computer.h)],
       draw(g, e) {
-        const {top: [cx, cy]} = block(g, 0, 0, {w: HALF * 2, d: HALF * 2, h: size.computer.h, color: 'computer', r: 10});
+        // done: the block turns green once a result has arrived (guide 5.3, B: the state shows on the object, not only on
+        // its pill). Off unless a lesson sets it, so published figures stay as they are (8.7 web-http).
+        const {top: [cx, cy]} = block(g, 0, 0, {w: HALF * 2, d: HALF * 2, h: size.computer.h, color: e.done ? 'green' : 'computer', r: 10});
         // The icon and the name sit level on the block, like a label on it (as on the reference site); only writing on
         // a surface (a key's digit, a board's rows) follows the grid.
         // The same icon size and places as a device box's (docs/stage-objects.md 2.3).
@@ -2687,7 +2689,7 @@ Stage.objects = (() => {
       outlines: e => { const D = deviceSize(e); return [boxOutline(e.x, e.y, D.half * 2, D.half * 2, D.h)]; },
       draw(g, e) {
         const D = deviceSize(e), half = D.half;
-        const {top: [cx, cy]} = block(g, 0, 0, {w: half * 2, d: half * 2, h: D.h, color: 'computer', r: D.r});
+        const {top: [cx, cy]} = block(g, 0, 0, {w: half * 2, d: half * 2, h: D.h, color: e.done ? 'green' : 'computer', r: D.r});  // done: as the computer's
         const top = [P(-half, half, D.h), P(half, half, D.h), P(half, -half, D.h), P(-half, -half, D.h)];
         const base = cy + (e.icon ? D.base : 5), onTop = e.name && !e.size && fitsOn(top, cx, base, e.name);
         if (e.icon) icon(g, cx, cy - (onTop ? D.lift : 0), iconOf(e.icon, 'device'), D.icon).classList.add('cg-icon');

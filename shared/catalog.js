@@ -72,6 +72,17 @@ const courseCatalog = {
           "page": "computing-basics/programs.html"
         },
         {
+          "id": "search",
+          "title": "반씩 찾기",
+          "titleEn": "Halving search",
+          "question": "상자 5개에서 84를 찾을 때, 몇 번 견주어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/repeatable-instructions"
+          ],
+          "page": "computing-basics/search.html"
+        },
+        {
           "id": "bits",
           "title": "스위치 8개로 나타내는 수",
           "titleEn": "What eight switches can show",
@@ -239,6 +250,7 @@ const courseCatalog = {
     "computing-basics/repeatable-instructions": "computing-intro",
     "computing-basics/control-structures": "computing-intro",
     "computing-basics/programs": "computing-intro",
+    "computing-basics/search": "computing-intro",
     "computing-basics/bits": "computing-intro",
     "computing-basics/media": "computing-intro",
     "computing-basics/compress-lossless": "computing-intro",

@@ -171,11 +171,15 @@ Stage.objects = (() => {
   const sheetOutline = (e, width, height, dx) => [boxOutline(e.x + dx / 14, e.y, width / 14, SHEET.depth, height)];
   // Where a sheet's name stands: under the middle of its foot, or beside its left or right foot corner. Under the
   // middle, the level plate drops a quarter of its width more, since the foot runs down to the right under it.
+  // A sheet's or card's name plate. sub: a second line on it (what the object does, guide 3.3: a process named on the
+  // plate of the object its lines leave from); the plate is then teal when the name or the sub is a lesson term.
   function sheetName(g, e, width, dx) {
     const half = width / 28, x = dx / 14;
-    if (e.nameSide === 'left') pill(g, ...plus(P(x - half, -SHEET.depth / 2), -10, -12), e.name, {align: 'right'});
-    else if (e.nameSide === 'right') pill(g, ...plus(P(x + half, SHEET.depth / 2), 10, -12), e.name, {align: 'left'});
-    else pill(g, ...plus(P(x, -SHEET.depth / 2), 0, 26 + (Stage.textWidth(e.name, 13.5, 750) + 22) / 4), e.name);
+    const look = e.sub ? {sub: e.sub, tone: Stage.nameTone(e.name, e.sub)} : {};
+    const below = e.sub ? 8 : 0;
+    if (e.nameSide === 'left') pill(g, ...plus(P(x - half, -SHEET.depth / 2), -10, -12), e.name, {align: 'right', ...look});
+    else if (e.nameSide === 'right') pill(g, ...plus(P(x + half, SHEET.depth / 2), 10, -12), e.name, {align: 'left', ...look});
+    else pill(g, ...plus(P(x, -SHEET.depth / 2), 0, 26 + below + (Stage.textWidth(e.name, 13.5, 750) + 22) / 4), e.name, look);
   }
 
   const KEYBOARD = size.keyboard, BASE = size.photo.half, HALF = size.computer.half, STAND = size.screen.stand;
@@ -2044,7 +2048,7 @@ Stage.objects = (() => {
     const digits = Stage.textWidth(value, font, 850), line = Math.max(digits + 6, font * 1.3);
     const labelWidth = Math.min(half * 2 - 3, Math.max(digits + 8, needsUnderline ? line + 6 : 0));
     const label = make('g', {class: 'cg-face'}, lid);
-    make('rect', {x: -labelWidth / 2, y: -font / 2 - 2, width: labelWidth, height: font + 4, rx: 1.8, fill: '#fffdf6'}, label);
+    make('rect', {x: -labelWidth / 2, y: -font / 2 - 4, width: labelWidth, height: font + 8, rx: 1.8, fill: '#fffdf6'}, label);
     make('text', {x: 0, y: font * (needsUnderline ? .24 : .35), 'text-anchor': 'middle', 'font-size': font, 'font-weight': 850, fill: INK, 'data-answer': 'value'}, label).textContent = value;
     if (needsUnderline) {
       make('path', {d: `M${-line / 2} ${font * .47} h${line}`, fill: 'none', stroke: INK, 'stroke-width': Math.max(1.4, font * .07), 'stroke-linecap': 'round'}, label);

@@ -127,6 +127,17 @@ const courseCatalog = {
           "page": "computing-basics/computer.html"
         },
         {
+          "id": "os-layers",
+          "title": "운영체제",
+          "titleEn": "Operating system",
+          "question": "앱은 화면이나 저장 장치가 어떻게 생겼는지 몰라도 어떻게 쓸 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/computer"
+          ],
+          "page": "computing-basics/os-layers.html"
+        },
+        {
           "id": "bits",
           "title": "스위치 8개로 나타내는 수",
           "titleEn": "What eight switches can show",
@@ -299,6 +310,7 @@ const courseCatalog = {
     "computing-basics/hardware-software": "computing-intro",
     "computing-basics/cpu-io": "computing-intro",
     "computing-basics/computer": "computing-intro",
+    "computing-basics/os-layers": "computing-intro",
     "computing-basics/bits": "computing-intro",
     "computing-basics/media": "computing-intro",
     "computing-basics/compress-lossless": "computing-intro",

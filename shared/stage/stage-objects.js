@@ -2559,7 +2559,8 @@ Stage.objects = (() => {
     // name: its name; icon: an icon's name (icons). Both lie level on the top face, the icon over the name, when the
     // name fits there with room round it; a longer name (English, often) goes on a name plate lying level on the top
     // instead, clear of both corners, where the lines between layers leave (Stage.vertical). nameSide: 'left' or
-    // 'right' puts the plate beside that corner instead. w, d: its size in floor units (8 by 5). Every layer has the same face
+    // 'right' puts the plate beside that corner instead. sub: a second line on the name, which then lies on a plate
+    // (teal when the name or the sub is a lesson term). w, d: its size in floor units (8 by 5). Every layer has the same face
     // colour (T1).
     layer: {
       footprint: e => Math.max(e.w ?? LAYER.w, e.d ?? LAYER.d) + 1.2,
@@ -2572,16 +2573,23 @@ Stage.objects = (() => {
         block(g, 0, 0, {w, d, h, color: 'layer', r: 9});
         // The top is a slanted band along x: with an icon, the icon stands toward its upper-left end and the name below
         // it, toward the lower-right end, both level; without one, the name is in the middle.
-        if (e.icon) icon(g, ...P(-w * .28, 0, h), iconOf(e.icon, 'layer'), .72);
-        if (!e.name) return;
         // Does the name fit on the top with 6 round it? Its box: the name's width, from 10 over to 4 under its baseline.
         const top = [P(-w / 2, d / 2, h), P(w / 2, d / 2, h), P(w / 2, -d / 2, h), P(-w / 2, -d / 2, h)];
-        const [nx, ny] = P(e.icon ? w * .15 : 0, 0, h), base = ny + 5, half = Stage.textWidth(e.name, 13.5, 850) / 2 + 6;
-        const fits = [[-half, -16], [half, -16], [half, 10], [-half, 10]].every(([dx, dy]) => inPolygon([nx + dx, base + dy], top));
+        const [nx, ny] = P(e.icon ? w * .15 : 0, 0, h);
+        const base = ny + 5, half = e.name ? Stage.textWidth(e.name, 13.5, 850) / 2 + 6 : 0;
+        const fits = !!e.name && !e.sub && [[-half, -16], [half, -16], [half, 10], [-half, 10]].every(([dx, dy]) => inPolygon([nx + dx, base + dy], top));
+        // A name on a plate is wider than the name in letters: the icon moves toward the top's upper-left end, so the
+        // two stay clear (2026-12-05, os-layers: the plate 'Operating system' over the cog).
+        const plated = !!e.name && !fits && !e.nameSide;
+        if (e.icon) icon(g, ...P(-w * (plated ? .38 : .28), 0, h), iconOf(e.icon, 'layer'), .72);
+        if (!e.name) return;
+        // sub: a second line on the name (what the layer does or holds, as on a card's plate, guide 3.3); the name is
+        // then a plate on the top, teal when the name or the sub is a lesson term.
+        const look = e.sub ? {sub: e.sub, tone: Stage.nameTone(e.name, e.sub)} : {};
         if (fits) make('text', {x: nx.toFixed(1), y: base.toFixed(1), 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 850, fill: INK}, g).textContent = e.name;
-        else if (e.nameSide === 'left') pill(g, ...plus(P(-w / 2, -d / 2, h / 2), -12, 0), e.name, {align: 'right'});
-        else if (e.nameSide === 'right') pill(g, ...plus(P(w / 2, d / 2, h / 2), 12, 0), e.name, {align: 'left'});
-        else pill(g, nx, ny, e.name);
+        else if (e.nameSide === 'left') pill(g, ...plus(P(-w / 2, -d / 2, h / 2), -12, 0), e.name, {align: 'right', ...look});
+        else if (e.nameSide === 'right') pill(g, ...plus(P(w / 2, d / 2, h / 2), 12, 0), e.name, {align: 'left', ...look});
+        else pill(g, nx, ny, e.name, look);
       },
     },
 

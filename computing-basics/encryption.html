@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="엿보는 사람이 있어도 쪽지 내용을 지킬 수 있을까요?">
+<title>키로 바꾸고 같은 키로 되돌리는 암호화</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=78bdd19af2d61b57"></script>
+<script src="../shared/stage/stage-objects.js?v=8c6108e10f4a6515"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=785a24ca055cfbd4">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=2efcb5a7a094b904">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a9c6cc76aad096ea"></script>
+<script defer blocking="render" src="./encryption.en.js?v=5450520cc536620f"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=fb040951a024d8f1"></script>
+<script defer blocking="render" src="../shared/course.js?v=e581165e3a81e5fa"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 안전하게 쓰기: 개인정보와 보안 첫걸음</p>
+    <h1>키로 바꾸고 같은 키로 되돌리는 암호화</h1>
+    <p>엿보는 사람이 있어도 쪽지 내용을 지킬 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">내 쪽지와 암호 키 둘, 라우터, 엿보는 사람, 친구</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">내 쪽지 카드, 내 암호 키 카드, 라우터, 엿보는 사람, 친구, 친구의 암호 키 카드</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 단계마다: 타임라인 글자(label), 역할(role), 제목, 본문 2~3문장, 관찰 포인트, 칩 둘, 장면(scene), 그림 설명(description).
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'note',
+  question: "엿보는 사람이 있어도 쪽지 내용을 지킬 수 있을까요?",
+  terms: [
+    {term: "암호 키", meaning: "암호화와 복호화에 쓰는 값. 같은 내용도 암호 키가 다르면 다르게 바뀌므로, 그 키를 가진 사람만 되돌릴 수 있다", step: 3},
+    {term: "암호화", meaning: "암호 키를 써서 내용을 알아볼 수 없는 글로 바꾸는 일. 바뀐 글은 그 키가 없으면 읽을 수 없다", step: 4},
+    {term: "복호화", meaning: "암호화된 글을 암호 키로 되돌려 원래 내용을 다시 읽을 수 있게 하는 일", step: 6}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "보낼 쪽지", role: "문제",
+    title: "친구에게 보내는 쪽지",
+    body: "친구에게 '3시에 만나' 라는 쪽지를 보냅니다. 쪽지는 라우터를 거쳐 가는데, 그 길목에서 누가 엿볼 수 있습니다. 엿보는 사람이 있어도 쪽지 내용을 지킬 수 있을까요?",
+    takeaway: "카드 '내 쪽지' 와 '내 암호 키', 라우터, 엿보는 사람, 친구와 '친구 암호 키' 를 보세요. 길은 아직 모두 회색 점선입니다.",
+    chips: [['엿본 것', "?"], ['친구가 읽은 것', "?"]],
+    scene: {k: 1},
+    description: "왼쪽에 카드 '내 암호 키'(7Q2), 그 오른쪽 아래에 카드 '내 쪽지'('3시에 만나')가 있습니다. 가운데 아래에 라우터, 그 왼쪽 위에 '엿보는 사람', 오른쪽에 '친구', 위쪽에 카드 '친구 암호 키'(7Q2)가 있습니다. 내 암호 키에서 쪽지로, 쪽지에서 라우터로, 라우터에서 엿보는 사람과 친구로, 친구 암호 키에서 친구로 회색 점선이 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: "그대로 보냄", role: "해 보기",
+    title: "그대로 보내면 엿보는 사람도 읽습니다",
+    body: "쪽지를 그대로 보냈습니다. 쪽지는 라우터를 거쳐 친구에게 가지만, 라우터 옆에서 엿보는 사람도 같은 쪽지를 봅니다. 친구도 엿보는 사람도 '3시에 만나' 를 읽습니다.",
+    takeaway: "주황 '3시에 만나' 가 라우터를 거쳐 친구와 엿보는 사람에게 가고, 엿보는 사람 이름표에 빨강 '읽음: 3시에 만나' 가 붙는 것을 보세요.",
+    chips: [['엿본 것', "3시에 만나"], ['친구가 읽은 것', "3시에 만나"]],
+    scene: {k: 2},
+    description: "쪽지에서 라우터로 주황 '3시에 만나' 가 가고, 라우터에서 친구와 엿보는 사람으로 갑니다(엿보는 사람 쪽은 빨강). 엿보는 사람 이름표 둘째 줄은 빨강 '읽음: 3시에 만나', 친구 이름표 둘째 줄은 초록 '읽음: 3시에 만나' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "바꿔 보냄", role: "해 보기",
+    title: "값 하나로 내용을 바꿔 보냅니다, 암호 키",
+    body: "이번에는 보내기 전에 값 '7Q2' 로 쪽지를 바꿉니다. 이렇게 내용을 바꾸는 데 쓰는 값을 암호 키라고 합니다. 쪽지는 '#k9Q!x' 처럼 알아볼 수 없는 글이 되어 가고, 엿보는 사람은 이 글만 봅니다.",
+    takeaway: "'내 암호 키' 의 '7Q2' 가 쪽지로 가서 쪽지가 자물쇠 '#k9Q!x' 가 되고, 엿보는 사람 이름표가 '읽음: #k9Q!x' 가 되는 것을 보세요.",
+    chips: [['엿본 것', "#k9Q!x"], ['친구가 읽은 것', "#k9Q!x"]],
+    scene: {k: 3},
+    description: "내 암호 키에서 쪽지로 주황 '7Q2' 가 갑니다. 쪽지는 자물쇠가 붙은 '#k9Q!x' 가 되고, 그 글이 라우터를 거쳐 친구와 엿보는 사람에게 갑니다. 두 이름표 둘째 줄 모두 회색 '읽음: #k9Q!x' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "바꾸는 일", role: "해 보기",
+    title: "알아볼 수 없게 바꾸기, 암호화",
+    body: "암호 키로 내용을 알아볼 수 없는 글로 바꾸는 일을 암호화라고 합니다. 암호화한 쪽지는 길목에서 엿보아도 내용을 알 수 없습니다.",
+    takeaway: "쪽지 옆 청록 이름표 '암호화' 를 보세요.",
+    chips: [['엿본 것', "#k9Q!x"], ['친구가 읽은 것', "#k9Q!x"]],
+    scene: {k: 4},
+    description: "쪽지 왼쪽 아래에 청록 이름표 '암호화' 가 붙고, 둘째 줄은 '키로 내용을 바꿈' 입니다. 나머지는 3단계 그림 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "되돌려 읽음", role: "해 보기",
+    title: "친구는 같은 암호 키로 되돌립니다",
+    body: "친구는 미리 나와 같은 암호 키 '7Q2' 를 받아 두었습니다. 받은 '#k9Q!x' 를 그 키로 되돌리면 '3시에 만나' 가 다시 나옵니다. 암호 키가 없는 엿보는 사람은 여전히 '#k9Q!x' 만 봅니다.",
+    takeaway: "'친구 암호 키' 의 초록 '7Q2' 가 친구에게 가고, 친구 이름표가 초록 '읽음: 3시에 만나' 가 되는 것을 보세요.",
+    chips: [['엿본 것', "#k9Q!x"], ['친구가 읽은 것', "3시에 만나"]],
+    scene: {k: 5},
+    description: "친구 암호 키에서 친구로 초록 '7Q2' 가 갑니다. 친구 이름표 둘째 줄이 초록 '읽음: 3시에 만나' 가 됩니다. 엿보는 사람은 회색 '읽음: #k9Q!x' 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "되돌리는 일", role: "해 보기",
+    title: "원래대로 되돌리기, 복호화",
+    body: "암호화된 글을 암호 키로 되돌려 원래 내용을 읽게 하는 일을 복호화라고 합니다. 암호화와 복호화에 같은 암호 키를 씁니다.",
+    takeaway: "친구 옆 청록 이름표 '복호화' 를 보세요.",
+    chips: [['엿본 것', "#k9Q!x"], ['친구가 읽은 것', "3시에 만나"]],
+    scene: {k: 6},
+    description: "친구 오른쪽에 청록 이름표 '복호화' 가 붙고, 둘째 줄은 '같은 키로 되돌림' 입니다. 나머지는 5단계 그림 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "지킴", role: "답",
+    title: "암호화해 보내면 지킬 수 있습니다",
+    body: "쪽지를 그대로 보내면 엿보는 사람도 읽습니다. 암호 키로 암호화해 보내면 엿보는 사람은 알아볼 수 없는 글만 보고, 같은 암호 키를 가진 친구만 되돌려 읽습니다.",
+    takeaway: "엿보는 사람의 '읽음: #k9Q!x' 와 친구의 '읽음: 3시에 만나' 를 메모와 함께 보세요.",
+    chips: [['엿본 것', "#k9Q!x"], ['친구가 읽은 것', "3시에 만나"]],
+    scene: {k: 6, memo: {title: '엿보는 사람이 있어도', lines: ['그대로: 엿보는 사람도 읽음', '암호화: #k9Q!x 만 보임']}},
+    description: "6단계 그림 그대로입니다. 메모는 '엿보는 사람이 있어도: 그대로: 엿보는 사람도 읽음 / 암호화: #k9Q!x 만 보임' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "다시 보기", role: "정리",
+    title: "같은 암호 키로 바꾸고 되돌립니다",
+    body: "암호화는 암호 키로 내용을 알아볼 수 없게 바꾸고, 복호화는 같은 암호 키로 되돌립니다. 그래서 암호 키는 주고받는 두 사람만 가져야 합니다. 처음 만나는 상대와 암호 키를 어떻게 나눌지는 다음 레슨에서 봅니다.",
+    takeaway: "'내 암호 키' 와 '친구 암호 키' 의 같은 '7Q2' 를 메모와 짝지어 보세요.",
+    chips: [['엿본 것', "#k9Q!x"], ['친구가 읽은 것', "3시에 만나"]],
+    scene: {k: 6, memo: {title: '같은 암호 키', lines: ['암호화: 키로 바꿈', '복호화: 같은 키로 되돌림', '키가 없으면: 못 읽음']}},
+    description: "6단계 그림 그대로입니다. 메모는 '같은 암호 키: 암호화: 키로 바꿈 / 복호화: 같은 키로 되돌림 / 키가 없으면: 못 읽음' 입니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 둘 사이의 주고받기 · 물체 장면: 카드 '내 쪽지'(짝 표 '메시지', 아이콘 message-square-text)가 라우터를 거쳐 친구에게 간다.
+// 라우터에서 엿보는 사람에게도 같은 쪽지가 간다. 키 카드 둘(짝 표 '암호 키', 아이콘 key)은 같은 값 '7Q2'.
+// 암호화한 쪽지는 같은 카드에 자물쇠(locked)와 '#k9Q!x'(짝 표 '암호문' 의 모양). 오른쪽 아래는 메모 자리로 비운다.
+const types = {person: Stage.objects.person, card: Stage.objects.card, router: Stage.objects.router, label: Stage.objects.label};
+const NOTE = [0, -12], CARD_W = 140, CARD_DX = -67, MYKEY = [-17, -12], KEY_W = 84, KEY_DX = -40, ROUTER = [0, 0], SNOOP = [-12, 0], FRIEND = [0, 12], FKEY = [-17, 12];
+const T_ENC = [-24, 40], T_ENC_AL = 'right', T_DEC = [34, 0], T_DEC_AL = 'left', R_NAME = [58, 10];
+function sceneOf(step) {
+  const s = step.scene, k = s.k;
+  const plain = '3시에 만나', secret = '#k9Q!x';
+  const sent = k >= 3 ? {value: secret, tone: 'amber'} : {value: plain, tone: 'amber'};
+  const ents = {
+    note: {type: 'card', x: NOTE[0], y: NOTE[1], w: CARD_W, dx: CARD_DX, icon: 'message-square-text', tab: '내 쪽지', value: k >= 3 ? secret : plain, ...(k >= 3 ? {locked: true} : {})},
+    mykey: {type: 'card', x: MYKEY[0], y: MYKEY[1], w: KEY_W, dx: KEY_DX, icon: 'key', tab: '내 암호 키', value: '7Q2'},
+    router: {type: 'router', x: ROUTER[0], y: ROUTER[1], name: false},
+    rname: (([X, Y]) => ({type: 'label', at: [X + R_NAME[0], Y + R_NAME[1]], text: '라우터', align: 'left'}))(Stage.P(ROUTER[0], ROUTER[1])),
+    snoop: {type: 'person', x: SNOOP[0], y: SNOOP[1], color: 'charcoal', label: '엿보는 사람', ...(k >= 3 ? {sub: '읽음: #k9Q!x', tone: 'gray'} : k >= 2 ? {sub: '읽음: 3시에 만나', tone: 'red'} : {})},
+    friend: {type: 'person', x: FRIEND[0], y: FRIEND[1], color: 'indigo', label: '친구', ...(k >= 5 ? {sub: '읽음: 3시에 만나', tone: 'green'} : k >= 3 ? {sub: '읽음: #k9Q!x', tone: 'gray'} : k >= 2 ? {sub: '읽음: 3시에 만나', tone: 'green'} : {})},
+    fkey: {type: 'card', x: FKEY[0], y: FKEY[1], w: KEY_W, dx: KEY_DX, icon: 'key', tab: '친구 암호 키', value: '7Q2'},
+  };
+  const lab = (id, d, text, sub, align) => { const [X, Y] = Stage.P(...{note: NOTE, mykey: MYKEY, friend: FRIEND}[id]); return {type: 'label', at: [X + d[0], Y + d[1]], text, sub, align}; };
+  if (k >= 4) ents.tEnc = lab('note', T_ENC, '암호화', '키로 내용을 바꿈', T_ENC_AL);
+  if (k >= 6) ents.tDec = lab('friend', T_DEC, '복호화', '같은 키로 되돌림', T_DEC_AL);
+  const links = {
+    lock: k >= 3 ? {from: 'mykey', to: 'note', carry: {value: '7Q2', tone: 'amber'}} : {from: 'mykey', to: 'note', waiting: true},
+    send: k >= 2 ? {from: 'note', to: 'router', phase: k >= 3 ? 1 : 0, carry: sent} : {from: 'note', to: 'router', waiting: true},
+    deliver: k >= 2 ? {from: 'router', to: 'friend', phase: k >= 3 ? 2 : 1, carry: sent} : {from: 'router', to: 'friend', waiting: true},
+    peek: k >= 2 ? {from: 'router', to: 'snoop', phase: k >= 3 ? 2 : 1, carry: k >= 3 ? sent : {value: plain, tone: 'red'}} : {from: 'router', to: 'snoop', waiting: true},
+    unlock: k >= 5 ? {from: 'fkey', to: 'friend', carry: {value: '7Q2', tone: 'green'}} : {from: 'fkey', to: 'friend', waiting: true},
+  };
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: false, cornerGap: 6});
+</script>
+</body>
+</html>

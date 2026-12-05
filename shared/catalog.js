@@ -454,6 +454,17 @@ const courseCatalog = {
           "page": "computing-basics/authentication.html"
         },
         {
+          "id": "encryption",
+          "title": "키로 바꾸고 같은 키로 되돌리는 암호화",
+          "titleEn": "Change it with a key, undo it with the same key: encryption",
+          "question": "엿보는 사람이 있어도 쪽지 내용을 지킬 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/authentication"
+          ],
+          "page": "computing-basics/encryption.html"
+        },
+        {
           "id": "impact",
           "title": "기술은 누구에게나 같은 효과일까?",
           "titleEn": "Does a technology affect everyone alike?",
@@ -605,6 +616,7 @@ const courseCatalog = {
     "computing-basics/distributed": "computing-intro",
     "computing-basics/personal-data": "computing-intro",
     "computing-basics/authentication": "computing-intro",
+    "computing-basics/encryption": "computing-intro",
     "computing-basics/impact": "computing-intro"
   }
 };

@@ -138,6 +138,17 @@ const courseCatalog = {
           "page": "computing-basics/os-layers.html"
         },
         {
+          "id": "troubleshooting",
+          "title": "고장 찾기",
+          "titleEn": "Troubleshooting",
+          "question": "화면이 켜지지 않을 때 어디부터 확인해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/cpu-io"
+          ],
+          "page": "computing-basics/troubleshooting.html"
+        },
+        {
           "id": "bits",
           "title": "스위치 8개로 나타내는 수",
           "titleEn": "What eight switches can show",
@@ -311,6 +322,7 @@ const courseCatalog = {
     "computing-basics/cpu-io": "computing-intro",
     "computing-basics/computer": "computing-intro",
     "computing-basics/os-layers": "computing-intro",
+    "computing-basics/troubleshooting": "computing-intro",
     "computing-basics/bits": "computing-intro",
     "computing-basics/media": "computing-intro",
     "computing-basics/compress-lossless": "computing-intro",

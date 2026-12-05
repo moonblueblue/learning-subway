@@ -1480,6 +1480,8 @@ Stage.objects = (() => {
     }
     thingName(at, e, fallback, plus(P(-p.w / 2, -p.d / 2), -8, 16), 'right');
     thingTag(at, e, plus(P(0, 0, top + p.tip), 0, -24));
+    // socket: the name of the socket drawn with plugged (true or false), on a plate right of it ('화면 단자').
+    if (e.socket && e.plugged !== undefined) pill(at, ...plus(P(0, 0, top + p.tip), 128, 34), e.socket, {align: 'left'});
   }
 
   // The orientation of these objects follows the same floor and front planes as the other real things.
@@ -2218,6 +2220,7 @@ Stage.objects = (() => {
     // A monitor on a stand. result: the text it shows; photo: {scale, gray} shows the sample photo instead.
     // Shown content waits for the flowing value. A source screen sets revealOnArrival: false to keep its copy visible.
     // name: its name pill right of the stand's right corner ('화면'); a lone screen is named (guide 5.2).
+    // sub, tone: the pill's second line and the pill's tone (a state the reader names: '안 켜짐' in gray).
     // facing: 'viewer' turns it to face the reader (docs/stage-objects.md 2.1 T4, guide 3.1 좌표 평면): the same flat
     // foot, thin neck and frame, a level glass w by h (screen units, 340 by 190), and on it a plot drawn face on, or
     // result in big words. Its name is beside its foot (nameSide: 'left' for the other side). A screen is where a flow
@@ -2260,7 +2263,7 @@ Stage.objects = (() => {
         const result = e.revealOnArrival === false ? face : Stage.result(face);
         if (e.photo) picture(result, 23 * e.photo.scale, {gray: e.photo.gray});
         else if (e.result !== undefined && e.result !== null) make('text', {x: 0, y: 9, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 850, fill: '#fff'}, result).textContent = e.result;
-        if (e.name) pill(g, ...plus(P(STAND, .5 + STAND), 12, 2), e.name, {align: 'left'});
+        if (e.name) pill(g, ...plus(P(STAND, .5 + STAND), 12, 2), e.name, {align: 'left', sub: e.sub, tone: e.sub ? e.tone ?? 'paper' : undefined});
       },
     },
 
@@ -3076,7 +3079,8 @@ Stage.objects = (() => {
     },
 
     // A display cable (화면 케이블, HDMI): a black cable on the floor and its plug standing up, a black housing and the
-    // wide metal tip with the trapezoid opening of a display plug (plugCable). name ('화면 케이블'), tag, tagTone,
+    // wide metal tip with the trapezoid opening of a display plug (plugCable). name ('화면 케이블'), socket (the socket's
+    // name, with plugged), tag, tagTone,
     // reveal.
     'display-cable': {
       footprint: 7,

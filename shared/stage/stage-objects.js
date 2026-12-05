@@ -2707,7 +2707,7 @@ Stage.objects = (() => {
       outlines: e => { const D = deviceSize(e); return [boxOutline(e.x, e.y, D.half * 2, D.half * 2, D.h)]; },
       draw(g, e) {
         const D = deviceSize(e), half = D.half;
-        const {top: [cx, cy]} = block(g, 0, 0, {w: half * 2, d: half * 2, h: D.h, color: e.done ? 'green' : 'computer', r: D.r});  // done: as the computer's
+        const {top: [cx, cy]} = block(g, 0, 0, {w: half * 2, d: half * 2, h: D.h, color: e.harmed ? 'red' : e.done ? 'green' : 'computer', r: D.r});  // done, harmed: as the computer's
         const top = [P(-half, half, D.h), P(half, half, D.h), P(half, -half, D.h), P(-half, -half, D.h)];
         const base = cy + (e.icon ? D.base : 5), onTop = e.name && !e.size && fitsOn(top, cx, base, e.name);
         if (e.icon) icon(g, cx, cy - (onTop ? D.lift : 0), iconOf(e.icon, 'device'), D.icon).classList.add('cg-icon');

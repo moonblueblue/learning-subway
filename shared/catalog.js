@@ -487,6 +487,17 @@ const courseCatalog = {
           "page": "computing-basics/malware.html"
         },
         {
+          "id": "phishing",
+          "title": "진짜처럼 꾸민 가짜, 피싱",
+          "titleEn": "A fake made to look real: phishing",
+          "question": "진짜처럼 보이는 메일 속 링크를 누르면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/malware"
+          ],
+          "page": "computing-basics/phishing.html"
+        },
+        {
           "id": "impact",
           "title": "기술은 누구에게나 같은 효과일까?",
           "titleEn": "Does a technology affect everyone alike?",
@@ -641,6 +652,7 @@ const courseCatalog = {
     "computing-basics/encryption": "computing-intro",
     "computing-basics/public-key": "computing-intro",
     "computing-basics/malware": "computing-intro",
+    "computing-basics/phishing": "computing-intro",
     "computing-basics/impact": "computing-intro"
   }
 };

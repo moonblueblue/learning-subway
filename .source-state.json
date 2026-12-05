@@ -34,6 +34,7 @@
     "computing-basics/parallel": "45164773783109b8867aa060cc77c3c5a9732438",
     "computing-basics/parallel-limit": "fd0c433d5dd39d32703aa2d9b0cf31b082627721",
     "computing-basics/personal-data": "1f490ffdb35c810acd6fb1409250a7b87ebfd35f",
+    "computing-basics/phishing": "093bab51fb73a63930f26bff60c1e38f02e1a385",
     "computing-basics/programs": "419266344a506b7e428d0575a8645eeb23fe902c",
     "computing-basics/protocols": "1b19e92fed69efd2913400e3a93b471eb3ff62f5",
     "computing-basics/public-key": "689c6c9c4298f1d7a7d35de9e17451c9a9e26576",
@@ -46,5 +47,5 @@
     "computing-basics/units": "4e61cdafa256d3b6f3fe232ece2c1aa7d5db62eb",
     "computing-basics/web-http": "3a4a700e33247155ab1ba2f6447ae001f714e09c"
   },
-  "source_tip": "a314bc84684136266caf99d7265ccc7483b2bab1"
+  "source_tip": "093bab51fb73a63930f26bff60c1e38f02e1a385"
 }

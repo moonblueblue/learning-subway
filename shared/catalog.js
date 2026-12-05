@@ -507,6 +507,17 @@ const courseCatalog = {
             "computing-basics/computing-history"
           ],
           "page": "computing-basics/impact.html"
+        },
+        {
+          "id": "digital-divide",
+          "title": "같은 서비스를 누구는 못 쓸까?",
+          "titleEn": "Why can some people not use the same service?",
+          "question": "같은 서비스를 누구는 쓰고 누구는 못 쓰는 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/impact"
+          ],
+          "page": "computing-basics/digital-divide.html"
         }
       ]
     },
@@ -653,6 +664,7 @@ const courseCatalog = {
     "computing-basics/public-key": "computing-intro",
     "computing-basics/malware": "computing-intro",
     "computing-basics/phishing": "computing-intro",
-    "computing-basics/impact": "computing-intro"
+    "computing-basics/impact": "computing-intro",
+    "computing-basics/digital-divide": "computing-intro"
   }
 };

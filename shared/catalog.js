@@ -116,6 +116,17 @@ const courseCatalog = {
           "page": "computing-basics/cpu-io.html"
         },
         {
+          "id": "computer",
+          "title": "메모리와 저장",
+          "titleEn": "Memory, storage",
+          "question": "똑같이 만든 두 작업 중 창을 닫은 뒤 다시 열 수 있는 것은 어느 쪽일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/cpu-io"
+          ],
+          "page": "computing-basics/computer.html"
+        },
+        {
           "id": "bits",
           "title": "스위치 8개로 나타내는 수",
           "titleEn": "What eight switches can show",
@@ -287,6 +298,7 @@ const courseCatalog = {
     "computing-basics/bugs": "computing-intro",
     "computing-basics/hardware-software": "computing-intro",
     "computing-basics/cpu-io": "computing-intro",
+    "computing-basics/computer": "computing-intro",
     "computing-basics/bits": "computing-intro",
     "computing-basics/media": "computing-intro",
     "computing-basics/compress-lossless": "computing-intro",

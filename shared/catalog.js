@@ -180,6 +180,17 @@ const courseCatalog = {
           "page": "computing-basics/binary-numbers.html"
         },
         {
+          "id": "units",
+          "title": "사진 한 장과 영화 한 편의 크기",
+          "titleEn": "How big is a photo, how big is a film",
+          "question": "사진 한 장과 영화 한 편은 바이트로 얼마쯤일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/bits"
+          ],
+          "page": "computing-basics/units.html"
+        },
+        {
           "id": "media",
           "title": "그림의 색을 적는 수",
           "titleEn": "The numbers that write a picture's colours",
@@ -348,6 +359,7 @@ const courseCatalog = {
     "computing-basics/analog-digital": "computing-intro",
     "computing-basics/bits": "computing-intro",
     "computing-basics/binary-numbers": "computing-intro",
+    "computing-basics/units": "computing-intro",
     "computing-basics/media": "computing-intro",
     "computing-basics/compress-lossless": "computing-intro",
     "computing-basics/compress": "computing-intro",

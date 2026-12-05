@@ -18,7 +18,9 @@ Stage.objects = (() => {
   // keyboard: the board (w, d, h), the key pitch across (key, floor units per key unit) and between rows (row), a key's
   // height on the board (cap). person: step, how far apart two people stand along x or y so their name plates keep
   // clear of each other (a plate is 23 tall; 4 units put the next plate 28 higher on the screen).
-  const size = {keyboard: {w: 10.9, d: 6.3, h: 6, key: 1.38, row: 1.45, cap: 5}, photo: {half: 2.1}, computer: {half: 2.3, h: 44}, screen: {stand: 1.1},
+  const size = {keyboard: {w: 10.9, d: 6.3, h: 6, key: 1.38, row: 1.45, cap: 5}, photo: {half: 2.1},
+    // stack: a slots-stack's footprint (w, d) and z(i), the height of cell i's middle (a height line ends there).
+    stack: {w: 7, d: 3.6, z: i => STACK.base + STACK.pitch * i + (STACK.pitch - 4) / 2}, computer: {half: 2.3, h: 44}, screen: {stand: 1.1},
     person: {base: 1.8, h: 52, step: 4},
     switches: {w: 5.6, h: 10, key: {x: -1.4, w: 2.2, d: 2, h: 12}, print: 1.4, slot: switchSlot,
       length: (n = 8) => switchSlot(n - 1, n) - switchSlot(0, n) + 2 + 1.2},
@@ -3218,10 +3220,14 @@ Stage.objects = (() => {
       },
     },
 
-    // Vertical slot board (D12). cells are ordered from the bottom to the top.
+    // Vertical slot board (D12). cells are ordered from the bottom to the top; marked: the indexes of cells marked green;
+    // name, sub, tone: its name plate beside its right corner, with a second line and its tone as for a slot row;
+    // nameSide 'below' puts it under the front corner. A height line ends on cell i at z = Stage.objects.size.stack.z(i).
     'slots-stack': {
       footprint: 5.5,
       outlines: e => [boxOutline(e.x, e.y, STACK.w, STACK.d, STACK.base + STACK.pitch * e.cells.length)],
+      // A height line can end on a cell: its last via point on this box, at the cell's height (size.stack.z).
+      solid: e => ({w: STACK.w, d: STACK.d, h: STACK.base + STACK.pitch * e.cells.length}),
       draw(g, e) {
         const {cells} = e;
         if (!Array.isArray(cells) || !cells.length || cells.length > 8) throw new Error('Stage.objects.slots-stack: give 1 to 8 cells.');
@@ -3240,7 +3246,9 @@ Stage.objects = (() => {
             fill: selected ? Stage.tones.green[1] : INK, 'data-answer': 'stack-value'}, plane).textContent = String(value);
         }
         if (e.icon) icon(g, ...P(0, 0, base + pitch * cells.length), iconOf(e.icon, 'slots-stack'), .8);
-        if (e.name) pill(g, ...plus(P(w / 2, d / 2, base), 10, 3), e.name, {align: 'left', size: e.nameSize ?? 13.5});
+        // nameSide 'below': the plate under the front corner, for a stack whose right side a line climbs past.
+        if (e.name && e.nameSide === 'below') pill(g, ...plus(P(w / 2, -d / 2), 0, e.sub ? 30 : 22), e.name, {size: e.nameSize ?? 13.5, sub: e.sub, tone: e.tone ?? 'paper'});
+        else if (e.name) pill(g, ...plus(P(w / 2, d / 2, base), 10, 3), e.name, {align: 'left', size: e.nameSize ?? 13.5, sub: e.sub, tone: e.tone ?? 'paper'});
       },
     },
     // A bishop: turned pedestal, narrow neck and rounded, diagonally cut mitre.

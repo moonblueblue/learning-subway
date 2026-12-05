@@ -248,6 +248,7 @@ const Stage = (() => {
   }
   // What a line carries, said on the line (guide 5.4: 'GET /items', '120 ms'), and the order of the flows when a step
   // has two or more (guide 5.4: the engine numbers them, so a stopped figure still reads in order).
+  // labelTone: the label pill's tone (paper by default; teal when the label is a term's name, guide 5.3).
   function linkMarks(parent, points, spec, order) {
     const g = make('g', {class: 'cg-link-marks'}, parent);
     const [mx, my, dx, dy] = along(points, .5);
@@ -266,7 +267,7 @@ const Stage = (() => {
     }
     let left = mx + nx;
     if (spec.label) {
-      pill(g, mx + nx, my + ny, spec.label, {tone: 'paper'});
+      pill(g, mx + nx, my + ny, spec.label, {tone: spec.labelTone ?? 'paper'});
       left = mx + nx - width / 2;
     }
     // The number sits on the line halfway, just before its words when it has some.

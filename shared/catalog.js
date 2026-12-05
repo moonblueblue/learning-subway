@@ -61,6 +61,17 @@ const courseCatalog = {
           "page": "computing-basics/control-structures.html"
         },
         {
+          "id": "programs",
+          "title": "컴퓨터가 따르는 지시, 프로그램",
+          "titleEn": "Instructions a computer can follow: programs",
+          "question": "종이에 적은 지시를 컴퓨터가 따르게 하려면 무엇이 달라져야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/control-structures"
+          ],
+          "page": "computing-basics/programs.html"
+        },
+        {
           "id": "bits",
           "title": "스위치 8개로 나타내는 수",
           "titleEn": "What eight switches can show",
@@ -227,6 +238,7 @@ const courseCatalog = {
     "computing-basics/computing-history": "computing-intro",
     "computing-basics/repeatable-instructions": "computing-intro",
     "computing-basics/control-structures": "computing-intro",
+    "computing-basics/programs": "computing-intro",
     "computing-basics/bits": "computing-intro",
     "computing-basics/media": "computing-intro",
     "computing-basics/compress-lossless": "computing-intro",

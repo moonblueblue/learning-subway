@@ -2277,7 +2277,8 @@ Stage.objects = (() => {
     // table's column), or [row, cell] for one cell. Its one name (guide 5.2; two stop with an error): tab, on a plate
     // over the left end of its top edge (tabTone: a pill tone; by default teal for a term's name, paper otherwise; the place of a standing object's name,
     // docs/stage-objects.md 2.1 T3), name, under the foot or beside it with nameSide: 'left' | 'right' (when a line
-    // comes in from below), or title, its first line.
+    // comes in from below), or title, its first line. rowTone: {index: tone} writes a plain row's words in that pill tone's ink (a row
+    // to point at, such as the line a run stopped on; guide 5.3).
     sheet: {
       footprint: 5,
       outlines: e => { const {w, h} = sheetSize(e); return sheetOutline(e, w, h, e.dx ?? 0); },
@@ -2294,7 +2295,8 @@ Stage.objects = (() => {
         const reveal = e.reveal ?? [];
         const hidden = (i, c) => reveal.includes(i) || reveal.some(r => Array.isArray(r) && r[0] === i && r[1] === c);
         if (!isTable(e)) {
-          (e.rows ?? []).forEach((line, i) => faceText(board, hidden(i, 0) ? Stage.result(words) : words, 0, y + 18 + i * SHEET.row, line, 14.5, 750, INK));
+          (e.rows ?? []).forEach((line, i) => faceText(board, hidden(i, 0) ? Stage.result(words) : words, 0, y + 18 + i * SHEET.row, line, 14.5, 750,
+            e.rowTone?.[i] ? Stage.tones[e.rowTone[i]][1] : INK));
         } else {
           const body = fields * SHEET.field;
           // Under the words: the header column's fill, every other data column on a band (it ties a row of the data,

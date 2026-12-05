@@ -2234,8 +2234,9 @@ Stage.objects = (() => {
         // The same icon size and places as a device box's (docs/stage-objects.md 2.3).
         icon(g, cx, cy - DEVICE.normal.lift, icons.computer, DEVICE.normal.icon).classList.add('cg-icon');
         make('text', {x: cx, y: cy + DEVICE.normal.base, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 850, fill: INK}, g).textContent = '컴퓨터';
-        // The pill has one colour in every step (gray while hidden), so colour carries one meaning.
-        rolePlates(g, {role: e.role, tag: e.hidden ? '?' : e.tag, tagTone: e.hidden ? 'gray' : 'amber'}, cx, P(-HALF, HALF, size.computer.h)[1] - 20);
+        // The pill is amber (gray while hidden). tagTone: 'green' for a pill that shows a finished result (8.1 networks: the
+        // whole photo received in 4 s), so the result step changes in colour as well as in words (guide 5.3).
+        rolePlates(g, {role: e.role, tag: e.hidden ? '?' : e.tag, tagTone: e.hidden ? 'gray' : (e.tagTone ?? 'amber')}, cx, P(-HALF, HALF, size.computer.h)[1] - 20);
       },
     },
 
@@ -3133,7 +3134,10 @@ Stage.objects = (() => {
     // name ('네트워크 선'), tag, tagTone, reveal.
     'network-cable': {
       footprint: 7,
-      outlines: e => plugOutlines(e, 'network'),
+      // The picture lies along the floor's y axis, a plug at each end (about 5.2 units either side of its point), so its
+      // outline is that length: a line to it meets the near plug and a line from it leaves the far plug (8.1 networks,
+      // 2026-12-05: the old upright-plug box let a line from the far side run over the picture).
+      outlines: e => [boxOutline(e.x, e.y, 1.6, 10.4, 26)],
       draw(g, e) { plugCable(g, e, 'network', '네트워크 선'); },
     },
 

@@ -323,6 +323,18 @@ const courseCatalog = {
           "page": "computing-basics/data-bias.html"
         },
         {
+          "id": "networks",
+          "title": "두 컴퓨터를 잇는 네트워크",
+          "titleEn": "A network joining two computers",
+          "question": "선으로 이은 두 컴퓨터는 1초에 얼마나 많이 주고받을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/bits",
+            "computing-basics/units"
+          ],
+          "page": "computing-basics/networks.html"
+        },
+        {
           "id": "client-server",
           "title": "웹사이트를 열면 두 컴퓨터는 무엇을 할까?",
           "titleEn": "What do two computers do when a website opens?",
@@ -471,6 +483,7 @@ const courseCatalog = {
     "computing-basics/metadata": "computing-intro",
     "computing-basics/data-cleaning": "computing-intro",
     "computing-basics/data-bias": "computing-intro",
+    "computing-basics/networks": "computing-intro",
     "computing-basics/client-server": "computing-intro",
     "computing-basics/impact": "computing-intro"
   }

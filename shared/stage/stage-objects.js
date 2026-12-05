@@ -2355,9 +2355,20 @@ Stage.objects = (() => {
         }
         // picture: true puts the stage's sample photo on the face under the title (a saved photo file: the sheet then
         // reads as a photo, not as words, files-folders round 1 fresh reviewer A).
+        // picture: [[colour, …], …] (colour names as in pixels) puts that picture's cells there instead, the same cells
+        // as a slots-grid picture pasted onto the page ('white' cells are an empty slot; intellectual-property round 1 B).
         if (e.picture) {
           if (isTable(e)) throw new Error('Stage.objects.sheet: a picture goes on a sheet of lines, not on a table.');
-          picture(make('g', {transform: `translate(0 ${(y + SHEET.pad / 2 + SHEET.picture / 2).toFixed(1)})`}, words), SHEET.picture - 10);
+          const at = make('g', {transform: `translate(0 ${(y + SHEET.pad / 2 + SHEET.picture / 2).toFixed(1)})`}, words);
+          if (Array.isArray(e.picture)) {
+            const rows = e.picture.length, cols = Math.max(...e.picture.map(r => r.length)), side = (SHEET.picture - 12) / rows;
+            const cells = make('g', {'data-answer': 'picture'}, at);
+            e.picture.forEach((row, r) => row.forEach((name, c) => {
+              if (!PIXEL[name]) throw new Error(`Stage.objects.sheet: no picture colour "${name}". Use one of ${Object.keys(PIXEL).join(', ')}.`);
+              make('rect', {x: ((c - cols / 2) * side).toFixed(1), y: ((r - rows / 2) * side).toFixed(1), width: side.toFixed(1), height: side.toFixed(1),
+                fill: PIXEL[name], stroke: '#8a9590', 'stroke-width': 1}, cells);
+            }));
+          } else picture(at, SHEET.picture - 10);
           y += SHEET.picture;
         }
         const reveal = e.reveal ?? [];

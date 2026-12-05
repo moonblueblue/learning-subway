@@ -529,6 +529,17 @@ const courseCatalog = {
             "computing-basics/digital-divide"
           ],
           "page": "computing-basics/algorithmic-bias.html"
+        },
+        {
+          "id": "intellectual-property",
+          "title": "그림을 내 발표에 써도 될까?",
+          "titleEn": "May I use a picture in my talk?",
+          "question": "인터넷에서 찾은 그림을 내 발표에 마음대로 써도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/algorithmic-bias"
+          ],
+          "page": "computing-basics/intellectual-property.html"
         }
       ]
     },
@@ -677,6 +688,7 @@ const courseCatalog = {
     "computing-basics/phishing": "computing-intro",
     "computing-basics/impact": "computing-intro",
     "computing-basics/digital-divide": "computing-intro",
-    "computing-basics/algorithmic-bias": "computing-intro"
+    "computing-basics/algorithmic-bias": "computing-intro",
+    "computing-basics/intellectual-property": "computing-intro"
   }
 };

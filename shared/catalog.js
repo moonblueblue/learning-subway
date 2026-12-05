@@ -169,6 +169,17 @@ const courseCatalog = {
           "page": "computing-basics/bits.html"
         },
         {
+          "id": "binary-numbers",
+          "title": "십진수 13을 스위치로 적기",
+          "titleEn": "Writing 13 with switches",
+          "question": "십진수 13을 스위치로 적으면 어느 칸을 켜야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/bits"
+          ],
+          "page": "computing-basics/binary-numbers.html"
+        },
+        {
           "id": "media",
           "title": "그림의 색을 적는 수",
           "titleEn": "The numbers that write a picture's colours",
@@ -336,6 +347,7 @@ const courseCatalog = {
     "computing-basics/troubleshooting": "computing-intro",
     "computing-basics/analog-digital": "computing-intro",
     "computing-basics/bits": "computing-intro",
+    "computing-basics/binary-numbers": "computing-intro",
     "computing-basics/media": "computing-intro",
     "computing-basics/compress-lossless": "computing-intro",
     "computing-basics/compress": "computing-intro",

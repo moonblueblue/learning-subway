@@ -410,6 +410,17 @@ const courseCatalog = {
           "page": "computing-basics/parallel.html"
         },
         {
+          "id": "parallel-limit",
+          "title": "나눌 수 없는 일이 정하는 한계",
+          "titleEn": "The limit set by work that cannot be split",
+          "question": "나눌 수 없는 일이 섞여 있으면 사람을 늘려도 얼마나 빨라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/parallel"
+          ],
+          "page": "computing-basics/parallel-limit.html"
+        },
+        {
           "id": "impact",
           "title": "기술은 누구에게나 같은 효과일까?",
           "titleEn": "Does a technology affect everyone alike?",
@@ -557,6 +568,7 @@ const courseCatalog = {
     "computing-basics/client-server": "computing-intro",
     "computing-basics/web-http": "computing-intro",
     "computing-basics/parallel": "computing-intro",
+    "computing-basics/parallel-limit": "computing-intro",
     "computing-basics/impact": "computing-intro"
   }
 };

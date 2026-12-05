@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="나눌 수 없는 일이 섞여 있으면 사람을 늘려도 얼마나 빨라질까요?">
+<title>나눌 수 없는 일이 정하는 한계</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=78bdd19af2d61b57"></script>
+<script src="../shared/stage/stage-objects.js?v=8c6108e10f4a6515"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=785a24ca055cfbd4">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=2efcb5a7a094b904">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=185a284f230c5a52"></script>
+<script defer blocking="render" src="./parallel-limit.en.js?v=236ef554bf3d63a4"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=fb040951a024d8f1"></script>
+<script defer blocking="render" src="../shared/course.js?v=e581165e3a81e5fa"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 여럿이 나눠 계산하기</p>
+    <h1>나눌 수 없는 일이 정하는 한계</h1>
+    <p>나눌 수 없는 일이 섞여 있으면 사람을 늘려도 얼마나 빨라질까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">숙제 묶음과 시간표 화면</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">숙제 묶음, 돌려 세운 화면의 사람 수별 시간 막대</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 단계마다: 타임라인 글자(label), 역할(role), 제목, 본문 2~3문장, 관찰 포인트, 칩 셋, 장면(scene), 그림 설명(description).
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'screen',
+  question: "나눌 수 없는 일이 섞여 있으면 사람을 늘려도 얼마나 빨라질까요?",
+  terms: [],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "섞인 숙제", role: "문제",
+    title: "나눌 수 없는 일이 섞인 숙제",
+    body: "이번 숙제는 두 부분입니다. 먼저 모둠의 주제를 정해야 하는데(20분), 주제는 한 사람이 정하고 그동안 다른 사람은 기다립니다. 주제가 정해지면 숙제 8장(한 장 10분, 80분)을 나눠 할 수 있습니다. 나눌 수 없는 일이 섞여 있으면 사람을 늘려도 얼마나 빨라질까요?",
+    takeaway: "'숙제 묶음' 의 '주제 정하기 20분', '숙제 8장 80분' 과, 아직 막대가 없는 줄 '혼자', '넷이', '여덟이' 를 보세요.",
+    chips: [['혼자', "?"], ['넷이', "?"], ['여덟이', "?"]],
+    scene: {n: 0},
+    description: "왼쪽 뒤 세운 종이 '숙제 묶음' 에 '주제 정하기 20분', '숙제 8장 80분' 이 적혀 있고, 회색 점선이 오른쪽 앞 돌려 세운 '화면' 으로 이어집니다. 화면에는 제목 '숙제 100분 · 혼자 넷이 여덟이', 가로축 '시간 (분)' 0~100, 세로 줄 '혼자', '넷이', '여덟이' 만 있습니다."
+  },
+  {
+    figure: {custom: true},
+    label: "혼자", role: "해 보기",
+    title: "혼자 하면 20분 + 80분",
+    body: "혼자 하면 주제를 정하는 20분 뒤에 숙제 8장을 한 장씩 차례로 합니다. 막대마다 10분이고, 모두 100분이 걸립니다. 주황 막대는 나눌 수 없는 부분, 보라 막대는 나눠 할 수 있는 부분입니다.",
+    takeaway: "줄 '혼자' 의 주황 막대 0~20분과 보라 막대 8개 20~100분을 보세요.",
+    chips: [['혼자', "100분"], ['넷이', "?"], ['여덟이', "?"]],
+    scene: {n: 1},
+    description: "숙제 묶음에서 화면으로 주황 '100분' 이 갑니다. 줄 '혼자' 에 주황 막대 하나가 0~20분, 보라 막대 8개가 20~100분에 이어집니다. 오른쪽 위에 주황은 '나눌 수 없는 부분', 보라는 '나눠 한 부분' 이라고 적혀 있습니다. 제목은 '혼자 100분' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "넷이", role: "해 보기",
+    title: "넷이 하면 20분 + 20분",
+    body: "넷이 하면 8장은 2장씩 나눠 20분에 끝납니다. 하지만 주제를 정하는 20분은 나눌 수 없어 그대로입니다. 모두 40분, 100 ÷ 40 = 2.5배 빨라졌습니다. 사람은 4배인데 속도 향상은 2.5배입니다.",
+    takeaway: "줄 '넷이' 에서 주황 막대는 혼자일 때와 같은 0~20분이고, 보라 막대가 2개로 줄어 40분에 끝나는 것을 보세요.",
+    chips: [['혼자', "100분"], ['넷이', "40분"], ['여덟이', "?"]],
+    scene: {n: 2},
+    description: "숙제 묶음에서 화면으로 주황 '40분' 이 갑니다. 줄 '넷이' 에 주황 막대 0~20분과 보라 막대 2개 20~40분이 생깁니다. 줄 '혼자' 는 그대로입니다. 제목은 '넷이 40분 · 2.5배' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "여덟이", role: "해 보기",
+    title: "여덟이 하면 20분 + 10분",
+    body: "사람을 여덟으로 늘리면 8장은 한 장씩 맡아 10분에 끝납니다. 주제를 정하는 20분은 여전히 그대로라 모두 30분, 100 ÷ 30 = 약 3.3배입니다. 사람을 두 배로 늘렸는데 10분만 줄었습니다.",
+    takeaway: "줄 '여덟이' 의 보라 막대는 하나로 줄었지만 주황 막대는 여전히 0~20분인 것을 보세요.",
+    chips: [['혼자', "100분"], ['넷이', "40분"], ['여덟이', "30분"]],
+    scene: {n: 3},
+    description: "숙제 묶음에서 화면으로 주황 '30분' 이 갑니다. 줄 '여덟이' 에 주황 막대 0~20분과 보라 막대 하나 20~30분이 생깁니다. 제목은 '여덟이 30분 · 약 3.3배' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "20분", role: "해 보기",
+    title: "20분 아래로는 줄지 않습니다",
+    body: "세 줄 모두 주황 막대가 0~20분을 차지합니다. 사람을 아무리 늘려도 보라 부분만 짧아질 뿐, 순서대로만 할 수 있는 주황 20분은 줄지 않습니다. 그래서 걸리는 시간은 20분보다 짧아질 수 없습니다.",
+    takeaway: "가로축 아래 괄호 '나눌 수 없는 20분' 이 세 줄의 주황 막대를 묶는 것을 보세요.",
+    chips: [['혼자', "100분"], ['넷이', "40분"], ['여덟이', "30분"]],
+    scene: {n: 3, gap: true},
+    description: "가로축 아래에 0분과 20분 사이를 묶은 주황 괄호 '나눌 수 없는 20분' 이 나타납니다. 제목은 '20분 아래로 안 줄어듦' 입니다. 나머지는 4단계 그림 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "5배", role: "답",
+    title: "아무리 늘려도 5배까지",
+    body: "사람을 늘리면 2.5배, 약 3.3배로 빨라지지만, 걸리는 시간은 나눌 수 없는 20분보다 짧아지지 않습니다. 그래서 속도 향상은 100 ÷ 20 = 5배를 넘을 수 없습니다. 순서대로만 할 수 있는 부분이 속도 향상의 한계를 정합니다.",
+    takeaway: "화면 제목 '한계 100 ÷ 20 = 5배' 와 괄호 '나눌 수 없는 20분' 을 메모와 함께 보세요.",
+    chips: [['혼자', "100분"], ['넷이', "40분"], ['여덟이', "30분"]],
+    scene: {n: 3, gap: true, limit: true, memo: {title: '속도 향상의 한계', lines: ['100분 ÷ 나눌 수 없는 20분', '= 5배를 넘지 못함']}},
+    description: "5단계 그림에서 화면 제목이 '한계 100 ÷ 20 = 5배' 가 됩니다. 메모는 '속도 향상의 한계: 100분 ÷ 나눌 수 없는 20분 = 5배를 넘지 못함' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "다시 보기", role: "정리",
+    title: "나눌 수 없는 부분이 한계를 정합니다",
+    body: "병렬 처리는 나눌 수 있는 부분만 빠르게 합니다. 순서대로만 할 수 있는 부분은 사람을 늘려도 그대로라, 전체 시간은 그 부분보다 짧아지지 않습니다. 그래서 나눌 수 없는 부분이 클수록 속도 향상의 한계는 낮아집니다.",
+    takeaway: "세 줄의 같은 주황 막대와 줄어드는 보라 막대를 메모와 짝지어 보세요.",
+    chips: [['혼자', "100분"], ['넷이', "40분"], ['여덟이', "30분"]],
+    scene: {n: 3, gap: true, limit: true, memo: {title: '빨라지는 한계', lines: ['나눠 한 부분: 사람 따라 줄어듦', '나눌 수 없는 부분: 그대로']}},
+    description: "6단계 그림 그대로입니다. 메모는 '빨라지는 한계: 나눠 한 부분: 사람 따라 줄어듦 / 나눌 수 없는 부분: 그대로' 입니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 갈라지는 비교 · 좌표 평면(9.1 parallel 의 시간표 화면): 줄은 사람 수(혼자, 넷이, 여덟이). 주황 막대는 나눌 수 없는
+// 부분(짝 표 '나눌 수 없는 부분': 물체 아님(막대)), 보라 막대는 나눠 한 부분으로, 한 막대가 10분(사람마다 한 장씩
+// 동시에 하는 한 차례)이다. 9.1 처럼 주황은 순서대로, 보라는 나눠서다. 나눌 수 없는 20분은 가로축 아래 괄호로 묶는다.
+const types = {sheet: Stage.objects.sheet, screen: Stage.objects.screen};
+const STACK = [-22, -6], SCREEN = [2, 2], VIA = [[2, -6]];
+const SHEET_W = 170, SCREEN_W = 490, SCREEN_H = 250;
+const SERIAL = 20, ROUND = 10, PAD = .5;
+const ROWS = [{lane: 3, rounds: 8}, {lane: 2, rounds: 2}, {lane: 1, rounds: 1}];
+const TOTAL = [100, 40, 30];
+const titleOf = s => s.limit ? '한계 100 ÷ 20 = 5배' : s.gap ? '20분 아래로 안 줄어듦' : ['숙제 100분 · 혼자 넷이 여덟이', '혼자 100분', '넷이 40분 · 2.5배', '여덟이 30분 · 약 3.3배'][s.n];
+
+function plotOf(s) {
+  const rows = ROWS.slice(0, s.n), fresh = r => r === ROWS[s.n - 1] && !s.gap;
+  const plot = {
+    title: titleOf(s), 
+    x: {name: '시간', unit: '분', min: 0, max: 100, ticks: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], labels: {0: '0', 20: '20', 40: '40', 60: '60', 80: '80', 100: '100'}},
+    y: {min: .4, max: 3.6, ticks: [3, 2, 1], labels: {3: '혼자', 2: '넷이', 1: '여덟이'}},
+    series: [],
+    gaps: s.gap ? [{from: 0, to: SERIAL, text: '나눌 수 없는 20분'}] : [],
+    gapRow: true,
+  };
+  // 한 줄을 처음 그리는 단계에만 그 줄이 값을 기다린다(앞 줄은 그대로 있다). 이름(범례)은 처음 넣는 짝에만 단다.
+  let named = false;
+  for (const old of [true, false]) {
+    const pick = rows.filter(r => !fresh(r) === old);
+    if (!pick.length) continue;
+    const name = words => named ? undefined : words;
+    plot.series.push({kind: 'interval', tone: 'amber', intervals: pick.map(r => [PAD, SERIAL - PAD, r.lane]), reveal: !old, name: name('나눌 수 없는 부분')});
+    plot.series.push({kind: 'interval', tone: 'violet', intervals: pick.flatMap(r => Array.from({length: r.rounds}, (_, k) => [SERIAL + k * ROUND + PAD, SERIAL + (k + 1) * ROUND - PAD, r.lane])), reveal: !old, name: name('나눠 한 부분')});
+    named = true;
+  }
+  return plot;
+}
+
+function sceneOf(step) {
+  const s = step.scene;
+  const ents = {
+    stack: {type: 'sheet', x: STACK[0], y: STACK[1], w: SHEET_W, icon: 'files', tab: '숙제 묶음', rows: ['', '주제 정하기 20분', '숙제 8장 80분']},
+    screen: {type: 'screen', facing: 'viewer', x: SCREEN[0], y: SCREEN[1], w: SCREEN_W, h: SCREEN_H, plot: plotOf(s), name: '화면'},
+  };
+  const toScreen = {from: 'stack', to: 'screen', via: VIA};
+  if (s.n) toScreen.carry = {value: `${TOTAL[s.n - 1]}분`, tone: 'amber'};
+  else toScreen.reference = true;
+  return {ents, links: {toScreen}, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: false});
+</script>
+</body>
+</html>

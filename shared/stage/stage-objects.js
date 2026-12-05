@@ -2702,7 +2702,9 @@ Stage.objects = (() => {
             const on = marked.includes(i);
             block(g, cx, y, {w: SLOT.w, d: SLOT.d, h: SLOT.h, z: SLOT.board.h, r: 4, color: on ? 'keyOn' : 'key', shadow: false});
             const top = make('g', {transform: topMatrix(cx, y, SLOT.board.h + SLOT.h)}, waits.includes(i) ? Stage.result(g) : g);
-            if (value !== '') make('text', {x: 0, y: 6.5, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 850, fill: on ? Stage.tones.green[1] : INK, 'data-answer': 'value'}, top).textContent = String(value);
+            // A value wider than about two and a half digits (a byte such as 234) is set smaller so it keeps clear of its cell's edges.
+            const size = value === '' ? 18 : Math.min(18, 18 * 1.15 * Stage.textWidth('88', 18, 850) / Stage.textWidth(String(value), 18, 850));
+            if (value !== '') make('text', {x: 0, y: 6.5, 'text-anchor': 'middle', 'font-size': size, 'font-weight': 850, fill: on ? Stage.tones.green[1] : INK, 'data-answer': 'value'}, top).textContent = String(value);
             if (on) make('rect', {x: -15, y: -14, width: 30, height: 28, rx: 4, fill: 'none', stroke: Stage.tones.green[1], 'stroke-width': 2, class: 'cg-mark'}, top);
           }
           if (e.labels) {

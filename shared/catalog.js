@@ -202,6 +202,17 @@ const courseCatalog = {
           "page": "computing-basics/overflow.html"
         },
         {
+          "id": "text",
+          "title": "받은 바이트를 글자로 읽는 약속",
+          "titleEn": "The promise that reads bytes as characters",
+          "question": "받은 바이트를 어떤 글자로 읽을지는 무엇이 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/bits"
+          ],
+          "page": "computing-basics/text.html"
+        },
+        {
           "id": "media",
           "title": "그림의 색을 적는 수",
           "titleEn": "The numbers that write a picture's colours",
@@ -372,6 +383,7 @@ const courseCatalog = {
     "computing-basics/binary-numbers": "computing-intro",
     "computing-basics/units": "computing-intro",
     "computing-basics/overflow": "computing-intro",
+    "computing-basics/text": "computing-intro",
     "computing-basics/media": "computing-intro",
     "computing-basics/compress-lossless": "computing-intro",
     "computing-basics/compress": "computing-intro",

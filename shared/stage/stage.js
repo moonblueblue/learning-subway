@@ -63,6 +63,8 @@ const Stage = (() => {
     green: [['#e2f2d7', '#d1e9c2'], ['#c3e1b2', '#b3d79f']],
     purple: [['#f2eaf9', '#e6dbf4'], ['#d9cbef', '#cbbae6']],
     orange: [['#fee6cc', '#fcd4ad'], ['#f9c697', '#f3b47f']],
+    // A thing harmed (guide 5.3 red: wrong, lost, harmed), e.g. a computer malware got into (10.5 malware).
+    red: [['#fbe3de', '#f7d1c9'], ['#efb9ad', '#e6a497']],
   };
   // A screen's glass (monitor, tablet): near black, no tint, as a switched-on monitor looks. A green glass read as a
   // blackboard in the blind gate of 2026-12-02.

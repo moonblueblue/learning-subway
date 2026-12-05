@@ -476,6 +476,17 @@ const courseCatalog = {
           "page": "computing-basics/public-key.html"
         },
         {
+          "id": "malware",
+          "title": "업데이트가 막아 주는 틈, 악성 코드와 취약점",
+          "titleEn": "The gap an update closes: malware and vulnerabilities",
+          "question": "업데이트를 미루면 무엇이 위험할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/public-key"
+          ],
+          "page": "computing-basics/malware.html"
+        },
+        {
           "id": "impact",
           "title": "기술은 누구에게나 같은 효과일까?",
           "titleEn": "Does a technology affect everyone alike?",
@@ -629,6 +640,7 @@ const courseCatalog = {
     "computing-basics/authentication": "computing-intro",
     "computing-basics/encryption": "computing-intro",
     "computing-basics/public-key": "computing-intro",
+    "computing-basics/malware": "computing-intro",
     "computing-basics/impact": "computing-intro"
   }
 };

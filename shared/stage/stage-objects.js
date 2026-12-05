@@ -1339,6 +1339,21 @@ Stage.objects = (() => {
     return [[-half, -14], [half, -14], [half, 3], [-half, 3]].every(([dx, dy]) => inPolygon([x + dx, base + dy], corners));
   };
 
+  // gap (a device box's or the computer's): a hole in one of its two front faces, dark with a red dashed rim: a weak
+  // spot something can get in through (10.5 malware: a vulnerability). 'fixed': the same place patched, green (guide
+  // 5.3), so the step that fixes it changes on the object and not only on its plate. gapFace: '-y' (the lower left
+  // face, met by a line coming in along +y, the default) or '+x' (the lower right face, met by a line coming in along -x).
+  function gapMark(g, e, half, h) {
+    if (!e.gap) return;
+    if (!['-y', '+x'].includes(e.gapFace ?? '-y')) throw new Error(`Stage.objects: no gapFace "${e.gapFace}". Use '-y' or '+x'.`);
+    const fixed = e.gap === 'fixed', w = Math.min(26, half * 14 * 1.1), hh = Math.min(18, h * .45);
+    const face = e.gapFace === '+x' ? make('g', {class: 'cg-solid', transform: `matrix(1 -.5 0 1 ${P(half, 0, h / 2).map(n => n.toFixed(1)).join(' ')})`}, g)
+      : onFace(0, -half, h / 2, g);
+    make('rect', {x: -w / 2, y: -hh / 2, width: w, height: hh, rx: 3, fill: fixed ? Stage.tones.green[0] : '#323a37',
+      stroke: fixed ? Stage.tones.green[1] : Stage.tones.red[1], 'stroke-width': 2.2, 'stroke-dasharray': fixed ? null : '4 3',
+      'data-answer': fixed ? 'gap-fixed' : 'gap'}, face);
+  }
+
   // The plates over a device box (the computer's too), at y: its role in the name plates' paper colour (D3: a role is
   // a name, docs/stage-objects.md 2.3), and over that its tag in a tone of guide 5.3 (a task amber, a state gray,
   // green or red). A tag alone stands where the role would.
@@ -2230,11 +2245,14 @@ Stage.objects = (() => {
       draw(g, e) {
         // done: the block turns green once a result has arrived (guide 5.3, B: the state shows on the object, not only on
         // its pill). Off unless a lesson sets it, so published figures stay as they are (8.7 web-http).
-        const {top: [cx, cy]} = block(g, 0, 0, {w: HALF * 2, d: HALF * 2, h: size.computer.h, color: e.done ? 'green' : 'computer', r: 10});
+        // harmed: the block turns red once something has harmed it (10.5 malware: the computer malware got into), the
+        // same rule as done in the other colour.
+        const {top: [cx, cy]} = block(g, 0, 0, {w: HALF * 2, d: HALF * 2, h: size.computer.h, color: e.harmed ? 'red' : e.done ? 'green' : 'computer', r: 10});
         // The icon and the name sit level on the block, like a label on it (as on the reference site); only writing on
         // a surface (a key's digit, a board's rows) follows the grid.
         // The same icon size and places as a device box's (docs/stage-objects.md 2.3).
         icon(g, cx, cy - DEVICE.normal.lift, icons.computer, DEVICE.normal.icon).classList.add('cg-icon');
+        gapMark(g, e, HALF, size.computer.h);
         make('text', {x: cx, y: cy + DEVICE.normal.base, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 850, fill: INK}, g).textContent = '컴퓨터';
         // The pill is amber (gray while hidden). tagTone: 'green' for a pill that shows a finished result (8.1 networks: the
         // whole photo received in 4 s), so the result step changes in colour as well as in words (guide 5.3).
@@ -2695,6 +2713,7 @@ Stage.objects = (() => {
         if (e.icon) icon(g, cx, cy - (onTop ? D.lift : 0), iconOf(e.icon, 'device'), D.icon).classList.add('cg-icon');
         if (onTop) make('text', {x: cx, y: base, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 850, fill: INK}, g).textContent = e.name;
         else if (e.name) pill(g, ...plus(P(half, half, D.h * .5), 10, 0), e.name, {align: 'left'});
+        gapMark(g, e, half, D.h);
         rolePlates(g, e, cx, P(-half, half, D.h)[1] - 20);
       },
     },

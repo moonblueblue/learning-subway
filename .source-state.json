@@ -24,6 +24,7 @@
     "computing-basics/hardware-software": "a5071691da256fd8e937ad92adadbb87fe578991",
     "computing-basics/impact": "561e64853f58a1e3e02605b6b480a66d777282b6",
     "computing-basics/internet": "7b11c7a63272340f9e369e5ec46ecfeb81e03e2a",
+    "computing-basics/malware": "a314bc84684136266caf99d7265ccc7483b2bab1",
     "computing-basics/media": "e7adced8c4a3c0db0cd937868a001d14151ae3f6",
     "computing-basics/metadata": "fcbc77ac677e4d9f2eb3112815afdf637e441f7f",
     "computing-basics/networks": "c9a8669aa7479a0468e0ddd6660b2d622a3cc681",
@@ -45,5 +46,5 @@
     "computing-basics/units": "4e61cdafa256d3b6f3fe232ece2c1aa7d5db62eb",
     "computing-basics/web-http": "3a4a700e33247155ab1ba2f6447ae001f714e09c"
   },
-  "source_tip": "689c6c9c4298f1d7a7d35de9e17451c9a9e26576"
+  "source_tip": "a314bc84684136266caf99d7265ccc7483b2bab1"
 }

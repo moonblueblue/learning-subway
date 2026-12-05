@@ -279,6 +279,17 @@ const courseCatalog = {
           "page": "computing-basics/files-folders.html"
         },
         {
+          "id": "data-information",
+          "title": "데이터와 정보",
+          "titleEn": "Data and information",
+          "question": "날마다 적은 기온 365개에서 무엇을 알아낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/files-folders"
+          ],
+          "page": "computing-basics/data-information.html"
+        },
+        {
           "id": "client-server",
           "title": "웹사이트를 열면 두 컴퓨터는 무엇을 할까?",
           "titleEn": "What do two computers do when a website opens?",
@@ -423,6 +434,7 @@ const courseCatalog = {
     "computing-basics/compress-lossless": "computing-intro",
     "computing-basics/compress": "computing-intro",
     "computing-basics/files-folders": "computing-intro",
+    "computing-basics/data-information": "computing-intro",
     "computing-basics/client-server": "computing-intro",
     "computing-basics/impact": "computing-intro"
   }

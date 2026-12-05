@@ -13,6 +13,7 @@
     "computing-basics/computing-history": "87a1c923fde075ca465d42f8bb80274db84481f1",
     "computing-basics/control-structures": "75b2523ee55f9ac8247d4639898e465a8c633edd",
     "computing-basics/cpu-io": "56da1261c399c9481efd20a3159fd706f30f177d",
+    "computing-basics/data-information": "963b340bb9616e6b0b81ae2ec3e616e853f92c46",
     "computing-basics/files-folders": "2ac89454d18a77739d6e80ed1c6f9eceee7a5fdc",
     "computing-basics/hardware-software": "a5071691da256fd8e937ad92adadbb87fe578991",
     "computing-basics/impact": "561e64853f58a1e3e02605b6b480a66d777282b6",
@@ -28,5 +29,5 @@
     "computing-basics/troubleshooting": "5a4222f6a5bf9b3475a7f6fa7e7ba18d2d8d8070",
     "computing-basics/units": "4e61cdafa256d3b6f3fe232ece2c1aa7d5db62eb"
   },
-  "source_tip": "2ac89454d18a77739d6e80ed1c6f9eceee7a5fdc"
+  "source_tip": "963b340bb9616e6b0b81ae2ec3e616e853f92c46"
 }

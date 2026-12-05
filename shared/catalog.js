@@ -94,6 +94,17 @@ const courseCatalog = {
           "page": "computing-basics/bugs.html"
         },
         {
+          "id": "hardware-software",
+          "title": "기계와 앱",
+          "titleEn": "Machine & apps",
+          "question": "같은 휴대폰이 앱만 바꾸면 계산기도 되고 카메라도 되는 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/programs"
+          ],
+          "page": "computing-basics/hardware-software.html"
+        },
+        {
           "id": "bits",
           "title": "스위치 8개로 나타내는 수",
           "titleEn": "What eight switches can show",
@@ -263,6 +274,7 @@ const courseCatalog = {
     "computing-basics/programs": "computing-intro",
     "computing-basics/search": "computing-intro",
     "computing-basics/bugs": "computing-intro",
+    "computing-basics/hardware-software": "computing-intro",
     "computing-basics/bits": "computing-intro",
     "computing-basics/media": "computing-intro",
     "computing-basics/compress-lossless": "computing-intro",

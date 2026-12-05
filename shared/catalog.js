@@ -421,6 +421,17 @@ const courseCatalog = {
           "page": "computing-basics/parallel-limit.html"
         },
         {
+          "id": "distributed",
+          "title": "여러 컴퓨터가 나눠 계산하는 분산 처리",
+          "titleEn": "Many computers sharing one computation: distributed computing",
+          "question": "한 대로는 몇 년 걸릴 계산을 어떻게 풀 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/parallel-limit"
+          ],
+          "page": "computing-basics/distributed.html"
+        },
+        {
           "id": "impact",
           "title": "기술은 누구에게나 같은 효과일까?",
           "titleEn": "Does a technology affect everyone alike?",
@@ -569,6 +580,7 @@ const courseCatalog = {
     "computing-basics/web-http": "computing-intro",
     "computing-basics/parallel": "computing-intro",
     "computing-basics/parallel-limit": "computing-intro",
+    "computing-basics/distributed": "computing-intro",
     "computing-basics/impact": "computing-intro"
   }
 };

@@ -1,6 +1,7 @@
 {
   "lessons": {
     "computing-basics/analog-digital": "965328d230f52079bb7896e6b1ed571ba7dbeb93",
+    "computing-basics/authentication": "ccae8aac0ff1b64750ea46f8313da24b30221eca",
     "computing-basics/binary-numbers": "57b8bb80d2ff28195ab9fbc088716653b1d9710c",
     "computing-basics/bits": "ce465562799c71d797610a7f6cbb27ad1ba30508",
     "computing-basics/bugs": "b2a489ed2c7e27ee1977618f681d60460114738f",
@@ -42,5 +43,5 @@
     "computing-basics/units": "4e61cdafa256d3b6f3fe232ece2c1aa7d5db62eb",
     "computing-basics/web-http": "3a4a700e33247155ab1ba2f6447ae001f714e09c"
   },
-  "source_tip": "1f490ffdb35c810acd6fb1409250a7b87ebfd35f"
+  "source_tip": "ccae8aac0ff1b64750ea46f8313da24b30221eca"
 }

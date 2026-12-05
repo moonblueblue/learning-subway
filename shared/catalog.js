@@ -443,6 +443,17 @@ const courseCatalog = {
           "page": "computing-basics/personal-data.html"
         },
         {
+          "id": "authentication",
+          "title": "비밀번호 하나로는 모자랄 때, 다중 인증",
+          "titleEn": "When a password is not enough: multi-factor authentication",
+          "question": "비밀번호가 새어 나가도 계정을 지킬 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/personal-data"
+          ],
+          "page": "computing-basics/authentication.html"
+        },
+        {
           "id": "impact",
           "title": "기술은 누구에게나 같은 효과일까?",
           "titleEn": "Does a technology affect everyone alike?",
@@ -593,6 +604,7 @@ const courseCatalog = {
     "computing-basics/parallel-limit": "computing-intro",
     "computing-basics/distributed": "computing-intro",
     "computing-basics/personal-data": "computing-intro",
+    "computing-basics/authentication": "computing-intro",
     "computing-basics/impact": "computing-intro"
   }
 };

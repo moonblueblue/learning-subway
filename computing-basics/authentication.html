@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="비밀번호가 새어 나가도 계정을 지킬 수 있을까요?">
+<title>비밀번호 하나로는 모자랄 때, 다중 인증</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=78bdd19af2d61b57"></script>
+<script src="../shared/stage/stage-objects.js?v=8c6108e10f4a6515"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=785a24ca055cfbd4">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=2efcb5a7a094b904">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=ac24ee40c10d2fb2"></script>
+<script defer blocking="render" src="./authentication.en.js?v=0d90485ebe507210"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=fb040951a024d8f1"></script>
+<script defer blocking="render" src="../shared/course.js?v=e581165e3a81e5fa"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 안전하게 쓰기: 개인정보와 보안 첫걸음</p>
+    <h1>비밀번호 하나로는 모자랄 때, 다중 인증</h1>
+    <p>비밀번호가 새어 나가도 계정을 지킬 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">나의 비밀번호와 휴대폰, 사이트, 훔친 사람</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">나, 비밀번호 카드, 내 휴대폰, 사이트 서버, 훔친 사람</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+// 단계마다: 타임라인 글자(label), 역할(role), 제목, 본문 2~3문장, 관찰 포인트, 칩 둘, 장면(scene), 그림 설명(description).
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'site',
+  question: "비밀번호가 새어 나가도 계정을 지킬 수 있을까요?",
+  terms: [
+    {term: "인증", meaning: "사이트나 기기가 들어오려는 사람이 정말 그 본인인지 확인하는 일. 비밀번호처럼 본인만 아는 것을 받아 맞는지 본다", step: 3},
+    {term: "다중 인증", meaning: "아는 것(비밀번호)과 가진 것(휴대폰)처럼 서로 다른 확인을 둘 이상 함께 써서 본인을 확인하는 인증. 하나가 새어 나가도 다른 하나가 막는다", step: 7}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "내 계정", role: "문제",
+    title: "비밀번호 하나로 지키는 계정",
+    body: "나는 사이트에 비밀번호를 넣어 들어갑니다. 그런데 비밀번호는 다른 곳에서 새거나 누가 엿보아 남의 손에 넘어갈 수 있습니다. 비밀번호가 새어 나가도 계정을 지킬 수 있을까요?",
+    takeaway: "나와 카드 '비밀번호', 내 휴대폰, 서버 '사이트', 훔친 사람을 보세요. 길은 아직 모두 회색 점선입니다.",
+    chips: [['확인하는 것', "비밀번호"], ['훔친 사람', "?"]],
+    scene: {k: 1},
+    description: "위쪽에 '나' 가 있고, 회색 선으로 왼쪽 카드 '비밀번호'(●●●●)와 오른쪽 '내 휴대폰'(초록 '번호 482913')에 이어져 있습니다. 가운데에 서버 '사이트' 가 있고 그 위 알약은 회색 '?' 입니다. 왼쪽 아래에 '훔친 사람' 이 있습니다. 비밀번호에서 사이트와 훔친 사람으로, 휴대폰에서 사이트로, 훔친 사람에서 사이트로 회색 점선이 갑니다."
+  },
+  {
+    figure: {custom: true},
+    label: "들어가기", role: "해 보기",
+    title: "비밀번호가 맞으면 들어갑니다",
+    body: "나는 비밀번호를 넣어 사이트에 보냅니다. 사이트는 저장해 둔 비밀번호와 같은지 보고, 같으면 들여보냅니다.",
+    takeaway: "주황 '●●●●' 이 비밀번호에서 사이트로 가고, 사이트 위 알약이 초록 '들어옴: 나' 가 되는 것을 보세요.",
+    chips: [['확인하는 것', "비밀번호"], ['훔친 사람', "?"]],
+    scene: {k: 2},
+    description: "카드 '비밀번호' 에서 사이트로 주황 '●●●●' 이 갑니다. 사이트 위 알약이 초록 '들어옴: 나' 가 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "확인하는 일", role: "해 보기",
+    title: "정말 본인인지 확인하는 일, 인증",
+    body: "사이트가 들어오려는 사람이 정말 본인인지 확인하는 일을 인증이라고 합니다. 지금 이 사이트는 비밀번호 하나만 보고 인증합니다.",
+    takeaway: "사이트 오른쪽 청록 이름표 '인증' 을 보세요.",
+    chips: [['확인하는 것', "비밀번호"], ['훔친 사람', "?"]],
+    scene: {k: 3},
+    description: "사이트 오른쪽에 청록 이름표 '인증' 이 붙고, 둘째 줄은 '본인 확인' 입니다. 나머지는 2단계 그림 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "새어 나감", role: "해 보기",
+    title: "새어 나간 비밀번호로 훔친 사람이 들어옵니다",
+    body: "같은 비밀번호를 쓰던 다른 곳에서 비밀번호가 새어 나가 훔친 사람 손에 들어갔습니다. 훔친 사람이 그 비밀번호를 넣자, 비밀번호만 보는 사이트는 훔친 사람도 나인 줄 알고 들여보냅니다.",
+    takeaway: "빨강 '●●●●' 이 비밀번호에서 훔친 사람으로, 다시 사이트로 가고, 사이트 위 알약이 빨강 '들어옴: 훔친 사람' 이 되는 것을 보세요.",
+    chips: [['확인하는 것', "비밀번호"], ['훔친 사람', "들어옴"]],
+    scene: {k: 5},
+    description: "카드 '비밀번호' 에서 왼쪽 아래 훔친 사람으로 빨강 '●●●●' 이 가고, 훔친 사람 이름표 둘째 줄에 '비밀번호 앎' 이 붙습니다. 이어서 훔친 사람에서 사이트로 빨강 '●●●●' 이 가고, 사이트 위 알약이 빨강 '들어옴: 훔친 사람' 이 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "휴대폰 번호", role: "해 보기",
+    title: "내 휴대폰의 번호도 묻습니다",
+    body: "사이트가 비밀번호에 더해, 내 휴대폰에 뜬 확인 번호도 묻게 했습니다. 휴대폰은 내가 가진 물건이라, 나는 번호 '482913' 을 보내 두 가지가 모두 맞아 들어갑니다.",
+    takeaway: "휴대폰에 뜬 '번호 482913' 이 초록 '482913' 으로 사이트에 가고, 사이트 위 알약이 초록 '들어옴: 나' 가 되는 것을 보세요.",
+    chips: [['확인하는 것', "비밀번호 + 번호"], ['훔친 사람', "들어옴"]],
+    scene: {k: 6},
+    description: "내 휴대폰에서 사이트로 초록 '482913' 이 갑니다. 사이트 위 알약이 초록 '들어옴: 나' 가 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "막힘", role: "해 보기",
+    title: "훔친 사람은 번호가 없어 막힙니다",
+    body: "훔친 사람은 비밀번호는 알지만 내 휴대폰은 없습니다. 확인 번호를 보낼 수 없으니 사이트가 들여보내지 않습니다.",
+    takeaway: "훔친 사람에서 사이트로 가는 길이 빨강 ✕ 점선이 되고 '번호 없음' 이 붙는 것을 보세요.",
+    chips: [['확인하는 것', "비밀번호 + 번호"], ['훔친 사람', "막힘"]],
+    scene: {k: 7},
+    description: "훔친 사람에서 사이트로 가는 길이 빨강 점선이 되고 가운데에 ✕, 옆에 '번호 없음' 이 붙습니다. 사이트 위 알약은 초록 '들어옴: 나' 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "두 가지 확인", role: "해 보기",
+    title: "서로 다른 확인 둘을 함께, 다중 인증",
+    body: "아는 것(비밀번호)과 가진 것(휴대폰)처럼 서로 다른 확인을 둘 이상 함께 쓰는 인증을 다중 인증이라고 합니다. 하나가 새어 나가도 다른 하나가 막아 줍니다.",
+    takeaway: "사이트 오른쪽 이름표가 '다중 인증' 으로 바뀌는 것을 보세요.",
+    chips: [['확인하는 것', "비밀번호 + 번호"], ['훔친 사람', "막힘"]],
+    scene: {k: 8},
+    description: "사이트 오른쪽 이름표가 '인증' 에서 청록 '다중 인증' 으로 바뀌고, 둘째 줄은 '서로 다른 확인 둘' 입니다. 나머지는 6단계 그림 그대로입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "지킴", role: "답",
+    title: "두 가지로 확인하면 지킬 수 있습니다",
+    body: "비밀번호 하나만 보면, 새어 나간 비밀번호로 훔친 사람도 들어옵니다. 휴대폰처럼 나만 가진 것을 함께 확인하면, 비밀번호가 새어 나가도 계정을 지킬 수 있습니다.",
+    takeaway: "초록 '들어옴: 나' 과 빨강 ✕ '번호 없음' 을 메모와 함께 보세요.",
+    chips: [['확인하는 것', "비밀번호 + 번호"], ['훔친 사람', "막힘"]],
+    scene: {k: 8, memo: {title: '비밀번호가 새어도', lines: ['비밀번호만: 훔친 사람도 들어옴', '휴대폰도 확인: 훔친 사람 막힘']}},
+    description: "7단계 그림 그대로입니다. 메모는 '비밀번호가 새어도: 비밀번호만: 훔친 사람도 들어옴 / 휴대폰도 확인: 훔친 사람 막힘' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "다시 보기", role: "정리",
+    title: "인증은 본인을 확인하는 일",
+    body: "인증은 들어오려는 사람이 정말 본인인지 확인하는 일입니다. 비밀번호처럼 아는 것 하나는 새어 나갈 수 있으니, 가진 것을 더한 다중 인증을 씁니다. 번호를 한 번 더 넣는 수고가 들지만, 그만큼 계정이 안전해집니다.",
+    takeaway: "나에게서 나온 두 길(비밀번호, 휴대폰)과 막힌 길 하나를 메모와 짝지어 보세요.",
+    chips: [['확인하는 것', "비밀번호 + 번호"], ['훔친 사람', "막힘"]],
+    scene: {k: 8, memo: {title: '인증', lines: ['아는 것: 비밀번호', '가진 것: 휴대폰의 번호', '둘을 함께: 다중 인증']}},
+    description: "7단계 그림 그대로입니다. 메모는 '인증: 아는 것: 비밀번호 / 가진 것: 휴대폰의 번호 / 둘을 함께: 다중 인증' 입니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+// 사람이 확인·판단 · 물체 장면: 가운데 서버 '사이트'(짝 표 '서버': 장치 상자, 아이콘 server)가 들어오려는 쪽을 확인한다.
+// 나(사람, 뒤쪽)는 카드 '비밀번호'(짝 표 '비밀번호', 아이콘 rectangle-ellipsis)와 '내 휴대폰'(짝 표 '휴대폰', 위 알약 번호)을 가진다(참조 선).
+// 비밀번호 → 사이트(−x 면), 휴대폰 → 사이트(휴대폰 앞면에서 −y 로, 사이트 +y 면), 훔친 사람 → 사이트(−y 면), 비밀번호 → 훔친 사람(−y 로 간 뒤 꺾임).
+// +x 면과 오른쪽 아래는 비워 메모 자리로 둔다. 용어 이름표는 사이트 오른쪽.
+const types = {person: Stage.objects.person, card: Stage.objects.card, smartphone: Stage.objects.smartphone, device: Stage.objects.device, label: Stage.objects.label};
+const ME = [-12, 12], PW = [-12, 0], PW_W = 104, PW_DX = -50, PHONE = [0, 12], SITE = [0, 0], THIEF = [0, -21];
+const TERM = [72, 12], TERM_ALIGN = 'left';
+function sceneOf(step) {
+  const s = step.scene, k = s.k;
+  const siteTag = k >= 6 ? {tag: '들어옴: 나', tagTone: 'green'} : k === 5 ? {tag: '들어옴: 훔친 사람', tagTone: 'red'}
+    : k >= 2 ? {tag: '들어옴: 나', tagTone: 'green'} : {tag: '?', tagTone: 'gray'};
+  const ents = {
+    me: {type: 'person', x: ME[0], y: ME[1], color: 'indigo', label: '나'},
+    pw: {type: 'card', x: PW[0], y: PW[1], w: PW_W, dx: PW_DX, icon: 'rectangle-ellipsis', tab: '비밀번호', value: '●●●●'},
+    phone: {type: 'smartphone', x: PHONE[0], y: PHONE[1], name: '내 휴대폰', tag: '번호 482913', tagTone: 'green'},
+    site: {type: 'device', x: SITE[0], y: SITE[1], icon: 'server', name: false, role: '사이트', ...siteTag},
+    thief: {type: 'person', x: THIEF[0], y: THIEF[1], color: 'charcoal', label: '훔친 사람', ...(k >= 4 ? {sub: '비밀번호 앎'} : {})},
+  };
+  if (k >= 3) {
+    const [X, Y] = Stage.P(SITE[0], SITE[1]);
+    ents.term = k >= 8 ? {type: 'label', at: [X + TERM[0], Y + TERM[1]], text: '다중 인증', sub: '서로 다른 확인 둘', align: TERM_ALIGN}
+      : {type: 'label', at: [X + TERM[0], Y + TERM[1]], text: '인증', sub: '본인 확인', align: TERM_ALIGN};
+  }
+  const steal = {from: 'thief', to: 'site'};
+  const links = {
+    mine: {from: 'me', to: 'pw', reference: true},
+    own: {from: 'me', to: 'phone', reference: true},
+    login: k >= 2 ? {from: 'pw', to: 'site', carry: {value: '●●●●', tone: 'amber'}} : {from: 'pw', to: 'site', waiting: true},
+    leak: k >= 4 ? {from: 'pw', to: 'thief', via: [[PW[0], THIEF[1]]], carry: {value: '●●●●', tone: 'red'}} : {from: 'pw', to: 'thief', via: [[PW[0], THIEF[1]]], waiting: true},
+    steal: k >= 7 ? {...steal, cut: true, label: '번호 없음'} : k >= 5 ? {...steal, phase: 1, carry: {value: '●●●●', tone: 'red'}} : {...steal, waiting: true},
+    code: k >= 6 ? {from: 'phone', to: 'site', carry: {value: '482913', tone: 'green'}} : {from: 'phone', to: 'site', waiting: true},
+  };
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: false, cornerGap: 6});
+</script>
+</body>
+</html>

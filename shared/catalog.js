@@ -301,6 +301,17 @@ const courseCatalog = {
           "page": "computing-basics/metadata.html"
         },
         {
+          "id": "data-cleaning",
+          "title": "데이터 정제",
+          "titleEn": "Data cleaning",
+          "question": "빈칸과 잘못 적힌 값이 섞인 표를 그대로 쓰면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/data-information"
+          ],
+          "page": "computing-basics/data-cleaning.html"
+        },
+        {
           "id": "client-server",
           "title": "웹사이트를 열면 두 컴퓨터는 무엇을 할까?",
           "titleEn": "What do two computers do when a website opens?",
@@ -447,6 +458,7 @@ const courseCatalog = {
     "computing-basics/files-folders": "computing-intro",
     "computing-basics/data-information": "computing-intro",
     "computing-basics/metadata": "computing-intro",
+    "computing-basics/data-cleaning": "computing-intro",
     "computing-basics/client-server": "computing-intro",
     "computing-basics/impact": "computing-intro"
   }

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="빈칸과 잘못 적힌 값이 섞인 표를 그대로 쓰면 어떻게 될까요?">
+<title>데이터 정제</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6b68b0bf4b92c7f6">
+<script src="../shared/stage/stage.js?v=aca977d4594d024a"></script>
+<script src="../shared/stage/stage-objects.js?v=4f553cdbbf917cc3"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=785a24ca055cfbd4">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=2efcb5a7a094b904">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=1fdfb0637448b1b0"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d4f3d4e6cbe6dff1"></script>
+<script defer blocking="render" src="./data-cleaning.en.js?v=b89341124e61c87e"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=fb040951a024d8f1"></script>
+<script defer blocking="render" src="../shared/course.js?v=e581165e3a81e5fa"></script>
+</head>
+<!--
+  무대 레슨 틀 (가이드: docs/stage-lesson-guide.md, 물체: docs/stage-objects.md).
+  기준 레슨 0.1 computing-basics/computer-tasks 는 2026-12-01 지웠다. git 이력과 공개 주소에서 본다.
+  이 파일을 dist/<주제>/<레슨>.html 로 복사해서 쓴다. 영어는 stage-lesson.en.js 를 <레슨>.en.js 로 복사한다.
+  - <head> 는 위 줄만 둔다. 나머지 공용 파일 줄과 ?v= 표시는 `python3 scripts/sync-course.py` 가 넣는다.
+  - 고칠 곳은 "레슨" 표시가 있는 줄뿐이다: 제목 셋, 질문, lesson 데이터, 고르는 공용 물체(types), sceneOf.
+  - 물체는 그리지 않는다. types 에는 공용 물체(Stage.objects)에서 고른 것만 넣는다(가이드 5.2·7.2).
+  - <body> 의 뼈대(id 와 class)는 공용 틀이 찾아 쓰는 이름이다. 지우거나 이름을 바꾸지 않는다.
+-->
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 파일과 데이터</p>
+    <h1>데이터 정제</h1>
+    <p>빈칸과 잘못 적힌 값이 섞인 표를 그대로 쓰면 어떻게 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">기온 표에서 가장 더운 날을 찾는 컴퓨터</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">이번 주 기온 표, 컴퓨터, 그대로 쓴 결과 카드와 정제 뒤 결과 카드</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// ---- 레슨: 글 ----------------------------------------------------------------------------------------------------
+const lesson = {
+  motion: true,
+  guide: true,
+  replay: true,
+  hero: 'clean',
+  question: "빈칸과 잘못 적힌 값이 섞인 표를 그대로 쓰면 어떻게 될까요?",
+  terms: [
+    {term: '데이터 정제', meaning: "빠지거나 잘못되거나 제각각으로 적힌 값을 찾아, 뜻은 바꾸지 않고 고치고 형식을 맞추는 일. 여기서는 빈칸인 화요일을 빼고, 소수점이 빠진 130 을 13.0 으로 고친 일", step: 4}
+  ],
+  steps: [
+  {
+    figure: {custom: true},
+    label: "기온 표", role: "문제",
+    title: "이번 주 기온 표로 가장 더운 날을 찾습니다",
+    body: "월요일부터 금요일까지 날마다 낮 기온을 표에 적었습니다. 그런데 화요일은 적는 것을 잊어 빈칸이고, 목요일은 13.0 을 적다가 소수점을 빠뜨려 130 이 되었습니다. 이 표로 컴퓨터에게 이번 주 가장 더운 날을 찾게 하려 합니다. 빈칸과 잘못 적힌 값이 섞인 표를 그대로 쓰면 어떻게 될까요?",
+    takeaway: "표 '이번 주 기온' 의 다섯 줄과, 아직 '?' 인 두 결과 카드를 보세요.",
+    chips: [['그대로', "?"], ['정제 뒤', "?"]],
+    scene: {run: 0},
+    description: "왼쪽 위 표 '이번 주 기온' 에 월 12°, 화 (빈칸), 수 14°, 목 130°, 금 11° 가 적혀 있습니다. 회색 선이 표에서 컴퓨터로, 컴퓨터에서 왼쪽 아래 카드 '그대로 쓴 결과' 와 오른쪽 위 카드 '정제 뒤 결과' 로 이어집니다. 두 카드의 가장 더운 날은 '?' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "그대로 쓰기", role: "해 보기",
+    title: "표를 그대로 쓰면 목요일 130° 가 나옵니다",
+    body: "컴퓨터가 표의 값 다섯 개를 그대로 읽어 가장 큰 값을 찾습니다. 컴퓨터는 130 이 잘못 적힌 값인지 모르므로, 가장 더운 날로 '목 130°' 를 내놓습니다. 사람이 사는 곳의 기온이 130° 일 수는 없습니다. 틀린 값 하나가 결과 전체를 틀리게 만들었습니다.",
+    takeaway: "표에서 컴퓨터로, 컴퓨터에서 카드 '그대로 쓴 결과' 로 가는 주황 값과 카드의 '목 130°' 를 보세요.",
+    chips: [['그대로', "목 130°"], ['정제 뒤', "?"]],
+    scene: {run: 1},
+    description: "표에서 컴퓨터로 주황 '기온' 이 가고, 컴퓨터에서 카드 '그대로 쓴 결과' 로 주황 '130°' 가 갑니다. 카드의 가장 더운 날이 '목 130°' 가 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "찾기", role: "해 보기",
+    title: "빠진 값과 틀린 값을 찾습니다",
+    body: "표를 살펴 문제가 있는 줄을 찾습니다. 화요일은 값이 빠졌고, 목요일 130° 는 앞뒤 날(14°, 11°)과 너무 동떨어져 잘못 적힌 값입니다. 두 줄을 빨간 글자로 표시했습니다.",
+    takeaway: "표에서 빨간 글자가 된 두 줄 '화 (빈칸)' 과 '목 130°' 를 보세요.",
+    chips: [['그대로', "목 130°"], ['정제 뒤', "?"]],
+    scene: {run: 1, marked: true},
+    description: "표의 '화 (빈칸)' 과 '목 130°' 두 줄이 빨간 글자가 됩니다."
+  },
+  {
+    figure: {custom: true},
+    label: "데이터 정제", role: "해 보기",
+    title: "빠진 값은 빼고 틀린 값은 고칩니다, 데이터 정제",
+    body: "빈칸인 화요일은 지어내 채우지 않고 표에서 뺍니다. 목요일 130 은 소수점이 빠진 13.0 이므로 13.0° 로 고칩니다. 이렇게 빠지거나 잘못 적힌 값을 찾아, 뜻은 바꾸지 않고 고치거나 빼는 일을 데이터 정제라고 합니다. 표는 네 줄이 되고, 고친 줄은 초록 글자입니다.",
+    takeaway: "표 이름표에 '데이터 정제' 가 붙고, 화요일 줄이 빠지고, '목 13.0°' 가 초록 글자가 된 것을 보세요.",
+    chips: [['그대로', "목 130°"], ['정제 뒤', "?"]],
+    scene: {run: 1, cleaned: true},
+    description: "표의 이름표가 '이번 주 기온 · 데이터 정제' 로 바뀌고, 화요일 줄이 빠져 네 줄이 되며, 목요일 줄이 초록 글자 '목 13.0°' 로 바뀝니다."
+  },
+  {
+    figure: {custom: true},
+    label: "맞는 결과", role: "답",
+    title: "고친 표로 찾으면 맞는 답이 나옵니다",
+    body: "컴퓨터가 고친 표(값 4개)로 다시 가장 더운 날을 찾으면 '수 14°' 가 나옵니다. 같은 표, 같은 컴퓨터, 같은 방법인데 결과가 다릅니다. 빈칸과 잘못 적힌 값을 그대로 쓰면 컴퓨터는 틀린 답을 그대로 내놓습니다. 빠지거나 틀린 값을 먼저 찾아 고쳐야 결과가 맞습니다.",
+    takeaway: "컴퓨터에서 카드 '정제 뒤 결과' 로 가는 주황 '14°' 와, 두 카드의 다른 답을 보세요.",
+    chips: [['그대로', "목 130°"], ['정제 뒤', "수 14°"]],
+    scene: {run: 2, cleaned: true, memo: {title: '가장 더운 날', lines: ['그대로: 목 130° (틀림)', '정제 뒤: 수 14°']}},
+    description: "컴퓨터에서 오른쪽 위 카드 '정제 뒤 결과' 로 주황 '14°' 가 가고, 카드의 가장 더운 날이 '수 14°' 가 됩니다. 메모는 '가장 더운 날: 그대로: 목 130° (틀림) / 정제 뒤: 수 14°' 입니다."
+  },
+  {
+    figure: {custom: true},
+    label: "다시 보기", role: "정리",
+    title: "데이터를 정제해야 결과가 맞습니다",
+    body: "컴퓨터는 받은 값이 맞는지 스스로 알지 못하고, 받은 대로 셈합니다. 그래서 빈칸이나 잘못 적힌 값이 섞인 데이터를 그대로 쓰면 결과도 틀립니다. 빠지거나 틀린 값을 찾아 뜻을 바꾸지 않고 고치거나 빼는 데이터 정제를 먼저 해야 맞는 결과를 얻습니다.",
+    takeaway: "표에서 빠진 줄과 초록 줄, 두 카드, 메모를 짝지어 보세요.",
+    chips: [['그대로', "목 130°"], ['정제 뒤', "수 14°"]],
+    scene: {run: 2, cleaned: true, memo: {title: '데이터 정제', lines: ['빠진 값·틀린 값 찾기', '뜻은 그대로 고치거나 빼기']}},
+    description: "5단계 그림 그대로입니다. 메모는 '데이터 정제: 빠진 값·틀린 값 찾기 / 뜻은 그대로 고치거나 빼기' 입니다."
+  }
+  ]
+};
+
+// ---- 레슨: 그림 --------------------------------------------------------------------------------------------------
+const types = {sheet: Stage.objects.sheet, card: Stage.objects.card, computer: Stage.objects.computer};
+// 갈라지는 비교: 같은 표, 같은 컴퓨터에서 '그대로 쓴 결과' 와 '정제 뒤 결과' 두 카드로 갈라진다. 7.3 metadata 의 배치를 따른다:
+// 표는 왼쪽 위에서 −y, +x 로 컴퓨터에, 카드 '그대로 쓴 결과' 는 −y, 카드 '정제 뒤 결과' 는 +y.
+const TABLE = [-23, -3], COMPUTER = [-7, -8], RAW = [-7, -25], CLEAN = [-7, 10];
+
+function sceneOf(step) {
+  const s = step.scene, run = s.run;
+  const carry = (value, phase = 0) => ({carry: {value, tone: 'amber'}, phase});
+  const rows = s.cleaned ? ['', '월 12°', '수 14°', '목 13.0°', '금 11°'] : ['', '월 12°', '화 (빈칸)', '수 14°', '목 130°', '금 11°'];
+  const ents = {
+    table: {type: 'sheet', x: TABLE[0], y: TABLE[1], w: 150, icon: 'table-properties', tab: s.cleaned ? '이번 주 기온 · 데이터 정제' : '이번 주 기온', rows,
+      ...(s.cleaned ? {rowTone: {3: 'green'}} : s.marked ? {rowTone: {2: 'red', 4: 'red'}} : {})},
+    computer: {type: 'computer', x: COMPUTER[0], y: COMPUTER[1]},
+    raw: {type: 'card', x: RAW[0], y: RAW[1], w: 120, tab: '그대로 쓴 결과', head: '가장 더운 날', value: run >= 1 ? '목 130°' : '?', ...(run === 1 ? {reveal: true} : {})},
+    clean: {type: 'card', x: CLEAN[0], y: CLEAN[1], w: 120, tab: '정제 뒤 결과', head: '가장 더운 날', value: run >= 2 ? '수 14°' : '?', ...(run === 2 ? {reveal: true} : {})},
+  };
+  const links = {
+    toComputer: {from: 'table', to: 'computer', via: [[TABLE[0], COMPUTER[1]]], ...(run >= 1 ? carry('기온') : {reference: true})},
+    toRaw: {from: 'computer', to: 'raw', ...(run >= 1 ? carry('130°', 1) : {reference: true})},
+    toClean: {from: 'computer', to: 'clean', ...(run >= 2 ? carry('14°', 2) : {reference: true})},
+  };
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({steps: lesson.steps, scene: sceneOf, types, numbers: true});
+</script>
+</body>
+</html>

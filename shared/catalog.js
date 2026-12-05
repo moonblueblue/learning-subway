@@ -465,6 +465,17 @@ const courseCatalog = {
           "page": "computing-basics/encryption.html"
         },
         {
+          "id": "public-key",
+          "title": "잠그는 키는 모두에게, 여는 키는 나만, 공개 키 암호 방식",
+          "titleEn": "Lock for everyone, key for me: public-key cryptography",
+          "question": "처음 만나는 상대와 어떻게 비밀 쪽지를 주고받을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/encryption"
+          ],
+          "page": "computing-basics/public-key.html"
+        },
+        {
           "id": "impact",
           "title": "기술은 누구에게나 같은 효과일까?",
           "titleEn": "Does a technology affect everyone alike?",
@@ -617,6 +628,7 @@ const courseCatalog = {
     "computing-basics/personal-data": "computing-intro",
     "computing-basics/authentication": "computing-intro",
     "computing-basics/encryption": "computing-intro",
+    "computing-basics/public-key": "computing-intro",
     "computing-basics/impact": "computing-intro"
   }
 };

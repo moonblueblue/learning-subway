@@ -518,6 +518,17 @@ const courseCatalog = {
             "computing-basics/impact"
           ],
           "page": "computing-basics/digital-divide.html"
+        },
+        {
+          "id": "algorithmic-bias",
+          "title": "불공정한 판정은 어디서 생길까?",
+          "titleEn": "Where does an unfair decision come from?",
+          "question": "데이터로 정한 판정이 누군가에게 불공정하다면 어디서 생긴 걸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/digital-divide"
+          ],
+          "page": "computing-basics/algorithmic-bias.html"
         }
       ]
     },
@@ -665,6 +676,7 @@ const courseCatalog = {
     "computing-basics/malware": "computing-intro",
     "computing-basics/phishing": "computing-intro",
     "computing-basics/impact": "computing-intro",
-    "computing-basics/digital-divide": "computing-intro"
+    "computing-basics/digital-divide": "computing-intro",
+    "computing-basics/algorithmic-bias": "computing-intro"
   }
 };

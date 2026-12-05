@@ -1,5 +1,6 @@
 {
   "lessons": {
+    "computing-basics/algorithmic-bias": "09755d12d55870abc4c9b4116b9a5f644199c1d8",
     "computing-basics/analog-digital": "965328d230f52079bb7896e6b1ed571ba7dbeb93",
     "computing-basics/authentication": "ccae8aac0ff1b64750ea46f8313da24b30221eca",
     "computing-basics/binary-numbers": "57b8bb80d2ff28195ab9fbc088716653b1d9710c",
@@ -48,5 +49,5 @@
     "computing-basics/units": "4e61cdafa256d3b6f3fe232ece2c1aa7d5db62eb",
     "computing-basics/web-http": "3a4a700e33247155ab1ba2f6447ae001f714e09c"
   },
-  "source_tip": "2a2b186b44892843e04a834d9a1ba2e1ecf3c05a"
+  "source_tip": "09755d12d55870abc4c9b4116b9a5f644199c1d8"
 }

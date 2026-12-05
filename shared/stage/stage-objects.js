@@ -2168,7 +2168,8 @@ Stage.objects = (() => {
     // A person: the common person icon (a round head over rounded shoulders) on a small light base, facing the
     // reader, with the gradient, ink outline and top highlight of the blocks. color: one of personColors' keys
     // (indigo by default). label: the pill over the head ('사람' by default; false for none). sub, tone: the pill's
-    // second line and tone, for a recap step that names what the person does.
+    // second line and tone, for a recap step that names what the person does. mark: 'ok' | 'no', a tick or cross
+    // badge on the chest for a result the person got.
     person: {
       footprint: size.person.base + 1.6,
       outlines: e => [boxOutline(e.x, e.y, size.person.base + .4, size.person.base + .4, size.person.h)],
@@ -2186,6 +2187,15 @@ Stage.objects = (() => {
         make('path', {d: `M${x - 15} ${y - 13}C${x - 13} ${y - 20} ${x - 7} ${y - 24} ${x} ${y - 24.5}`, ...shine}, body);
         make('circle', {cx: x, cy: y - 41, r: 11, fill: `url(#cg-person-${key}-top)`, stroke: INK, 'stroke-width': 1.8}, body);
         make('path', {d: `M${x - 7} ${y - 45}A7.5 7.5 0 0 1 ${x - 1} ${y - 48.5}`, ...shine}, body);
+        // mark: 'ok' | 'no' — a round badge on the chest, a green tick or a red cross, so a person's result (passed,
+        // turned away) shows on the person itself and not only in its pill (blind review of 2026-12-06, B).
+        if (e.mark) {
+          const ok = e.mark === 'ok', [bg, fg] = Stage.tones[ok ? 'green' : 'red'];
+          const badge = make('g', {class: 'cg-mark', 'data-answer': 'person-mark'}, body);
+          make('circle', {cx: x, cy: y - 12, r: 8.5, fill: bg, stroke: fg, 'stroke-width': 2}, badge);
+          const d = ok ? `M${x - 4} ${y - 12}L${x - 1} ${y - 9}L${x + 4.5} ${y - 15}` : `M${x - 3.5} ${y - 15.5}L${x + 3.5} ${y - 8.5}M${x + 3.5} ${y - 15.5}L${x - 3.5} ${y - 8.5}`;
+          make('path', {d, fill: 'none', stroke: fg, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, badge);
+        }
         const label = e.label ?? '사람';
         if (label) pill(g, x, y - (e.sub ? 75 : 68), label, {sub: e.sub, tone: e.tone ?? 'paper'});
       },

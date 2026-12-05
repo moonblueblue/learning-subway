@@ -16,6 +16,7 @@
     "computing-basics/data-bias": "81fc1ac9a1171fd08dc11a032b19a77b6eeb9010",
     "computing-basics/data-cleaning": "ded43f7e318af427b96fd0d40fffe65edea3a7f6",
     "computing-basics/data-information": "963b340bb9616e6b0b81ae2ec3e616e853f92c46",
+    "computing-basics/fault-tolerance": "66e758740b55a0146174a332ddb0b449b66a19c0",
     "computing-basics/files-folders": "2ac89454d18a77739d6e80ed1c6f9eceee7a5fdc",
     "computing-basics/hardware-software": "a5071691da256fd8e937ad92adadbb87fe578991",
     "computing-basics/impact": "561e64853f58a1e3e02605b6b480a66d777282b6",
@@ -36,5 +37,5 @@
     "computing-basics/troubleshooting": "5a4222f6a5bf9b3475a7f6fa7e7ba18d2d8d8070",
     "computing-basics/units": "4e61cdafa256d3b6f3fe232ece2c1aa7d5db62eb"
   },
-  "source_tip": "7b11c7a63272340f9e369e5ec46ecfeb81e03e2a"
+  "source_tip": "66e758740b55a0146174a332ddb0b449b66a19c0"
 }

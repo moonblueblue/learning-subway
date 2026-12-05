@@ -368,6 +368,17 @@ const courseCatalog = {
           "page": "computing-basics/internet.html"
         },
         {
+          "id": "fault-tolerance",
+          "title": "길 하나가 끊겨도 통하는 결함 허용성",
+          "titleEn": "Still getting through when a path breaks: fault tolerance",
+          "question": "길 하나가 끊기면 메시지는 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/internet"
+          ],
+          "page": "computing-basics/fault-tolerance.html"
+        },
+        {
           "id": "client-server",
           "title": "웹사이트를 열면 두 컴퓨터는 무엇을 할까?",
           "titleEn": "What do two computers do when a website opens?",
@@ -520,6 +531,7 @@ const courseCatalog = {
     "computing-basics/protocols": "computing-intro",
     "computing-basics/packets": "computing-intro",
     "computing-basics/internet": "computing-intro",
+    "computing-basics/fault-tolerance": "computing-intro",
     "computing-basics/client-server": "computing-intro",
     "computing-basics/impact": "computing-intro"
   }

@@ -399,6 +399,17 @@ const courseCatalog = {
           "page": "computing-basics/web-http.html"
         },
         {
+          "id": "parallel",
+          "title": "나눠 하면 몇 배 빨라질까, 병렬 처리",
+          "titleEn": "How much faster when the work is shared: parallel processing",
+          "question": "숙제 8장을 친구 넷이 나눠 하면 몇 배 빨라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/web-http"
+          ],
+          "page": "computing-basics/parallel.html"
+        },
+        {
           "id": "impact",
           "title": "기술은 누구에게나 같은 효과일까?",
           "titleEn": "Does a technology affect everyone alike?",
@@ -545,6 +556,7 @@ const courseCatalog = {
     "computing-basics/fault-tolerance": "computing-intro",
     "computing-basics/client-server": "computing-intro",
     "computing-basics/web-http": "computing-intro",
+    "computing-basics/parallel": "computing-intro",
     "computing-basics/impact": "computing-intro"
   }
 };

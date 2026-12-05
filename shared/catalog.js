@@ -346,6 +346,17 @@ const courseCatalog = {
           "page": "computing-basics/protocols.html"
         },
         {
+          "id": "packets",
+          "title": "조각으로 나눠 보내는 패킷",
+          "titleEn": "Sending in pieces: packets",
+          "question": "큰 사진은 왜 한 번에 보내지 않고 조각으로 나눠 보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/protocols"
+          ],
+          "page": "computing-basics/packets.html"
+        },
+        {
           "id": "client-server",
           "title": "웹사이트를 열면 두 컴퓨터는 무엇을 할까?",
           "titleEn": "What do two computers do when a website opens?",
@@ -496,6 +507,7 @@ const courseCatalog = {
     "computing-basics/data-bias": "computing-intro",
     "computing-basics/networks": "computing-intro",
     "computing-basics/protocols": "computing-intro",
+    "computing-basics/packets": "computing-intro",
     "computing-basics/client-server": "computing-intro",
     "computing-basics/impact": "computing-intro"
   }

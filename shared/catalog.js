@@ -432,6 +432,17 @@ const courseCatalog = {
           "page": "computing-basics/distributed.html"
         },
         {
+          "id": "personal-data",
+          "title": "흩어진 단서가 모이면, 개인정보",
+          "titleEn": "When scattered clues come together: personal information",
+          "question": "이름 없이 올린 사진 몇 장으로 나를 알아낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/distributed"
+          ],
+          "page": "computing-basics/personal-data.html"
+        },
+        {
           "id": "impact",
           "title": "기술은 누구에게나 같은 효과일까?",
           "titleEn": "Does a technology affect everyone alike?",
@@ -581,6 +592,7 @@ const courseCatalog = {
     "computing-basics/parallel": "computing-intro",
     "computing-basics/parallel-limit": "computing-intro",
     "computing-basics/distributed": "computing-intro",
+    "computing-basics/personal-data": "computing-intro",
     "computing-basics/impact": "computing-intro"
   }
 };

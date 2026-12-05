@@ -2413,7 +2413,9 @@ Stage.objects = (() => {
           // The place value lies on the board in front of the switch: gray '?' while hidden.
           const place = e.places === true ? 2 ** (n - 1 - i) : Array.isArray(e.places) ? e.places[i] : '?';
           const print = make('g', {transform: topMatrix(SWITCH.print, y, SWITCH.h)}, g);
-          make('text', {x: 0, y: 6, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 850, fill: e.places ? Stage.tones.amber[1] : Stage.tones.gray[1], 'data-answer': 'place'}, print).textContent = place;
+          // A place value wider than '128' (256, 512 on a longer row) is set smaller to keep clear of the board's end.
+          const printSize = Math.min(18, 18 * Stage.textWidth('128', 18, 850) / Stage.textWidth(String(place), 18, 850));
+          make('text', {x: 0, y: 6, 'text-anchor': 'middle', 'font-size': printSize, 'font-weight': 850, fill: e.places ? Stage.tones.amber[1] : Stage.tones.gray[1], 'data-answer': 'place'}, print).textContent = place;
         }
         const name = e.name ?? '스위치 줄';
         if (name) pill(g, ...plus(P(-SWITCH.w / 2, -length / 2), -6, e.sub ? 30 : 22), name, {align: 'right', sub: e.sub, tone: e.tone ?? 'paper'});

@@ -191,6 +191,17 @@ const courseCatalog = {
           "page": "computing-basics/units.html"
         },
         {
+          "id": "overflow",
+          "title": "스위치 8개에 1을 더하면",
+          "titleEn": "Adding 1 to eight switches",
+          "question": "스위치 8개가 모두 켜진 수에 1을 더하면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/binary-numbers"
+          ],
+          "page": "computing-basics/overflow.html"
+        },
+        {
           "id": "media",
           "title": "그림의 색을 적는 수",
           "titleEn": "The numbers that write a picture's colours",
@@ -360,6 +371,7 @@ const courseCatalog = {
     "computing-basics/bits": "computing-intro",
     "computing-basics/binary-numbers": "computing-intro",
     "computing-basics/units": "computing-intro",
+    "computing-basics/overflow": "computing-intro",
     "computing-basics/media": "computing-intro",
     "computing-basics/compress-lossless": "computing-intro",
     "computing-basics/compress": "computing-intro",

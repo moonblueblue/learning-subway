@@ -83,6 +83,17 @@ const courseCatalog = {
           "page": "computing-basics/search.html"
         },
         {
+          "id": "bugs",
+          "title": "버그",
+          "titleEn": "Bugs",
+          "question": "늘 잘 되던 지시가 어떤 입력에서는 왜 틀릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/programs"
+          ],
+          "page": "computing-basics/bugs.html"
+        },
+        {
           "id": "bits",
           "title": "스위치 8개로 나타내는 수",
           "titleEn": "What eight switches can show",
@@ -251,6 +262,7 @@ const courseCatalog = {
     "computing-basics/control-structures": "computing-intro",
     "computing-basics/programs": "computing-intro",
     "computing-basics/search": "computing-intro",
+    "computing-basics/bugs": "computing-intro",
     "computing-basics/bits": "computing-intro",
     "computing-basics/media": "computing-intro",
     "computing-basics/compress-lossless": "computing-intro",

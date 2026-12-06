@@ -540,6 +540,17 @@ const courseCatalog = {
             "computing-basics/algorithmic-bias"
           ],
           "page": "computing-basics/intellectual-property.html"
+        },
+        {
+          "id": "crowdsourcing",
+          "title": "수천 명이 조금씩 도우면?",
+          "titleEn": "What if thousands each help a little?",
+          "question": "수천 명이 조금씩 도우면 어떤 일을 해낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/intellectual-property"
+          ],
+          "page": "computing-basics/crowdsourcing.html"
         }
       ]
     },
@@ -689,6 +700,7 @@ const courseCatalog = {
     "computing-basics/impact": "computing-intro",
     "computing-basics/digital-divide": "computing-intro",
     "computing-basics/algorithmic-bias": "computing-intro",
-    "computing-basics/intellectual-property": "computing-intro"
+    "computing-basics/intellectual-property": "computing-intro",
+    "computing-basics/crowdsourcing": "computing-intro"
   }
 };

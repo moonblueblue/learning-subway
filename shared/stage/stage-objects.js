@@ -2189,7 +2189,14 @@ Stage.objects = (() => {
         make('path', {d: `M${x - 7} ${y - 45}A7.5 7.5 0 0 1 ${x - 1} ${y - 48.5}`, ...shine}, body);
         // mark: 'ok' | 'no' — a round badge on the chest, a green tick or a red cross, so a person's result (passed,
         // turned away) shows on the person itself and not only in its pill (blind review of 2026-12-06, B).
-        if (e.mark) {
+        // mark: {text, tone} instead puts a short word or number on the badge in that pill tone (amber by default), for
+        // what the person holds now (3 photos handed to them; crowdsourcing round 1 B).
+        if (e.mark && typeof e.mark === 'object') {
+          const [bg, fg] = Stage.tones[e.mark.tone ?? 'amber'];
+          const badge = make('g', {class: 'cg-mark', 'data-answer': 'person-mark'}, body);
+          make('circle', {cx: x, cy: y - 13, r: 11, fill: bg, stroke: fg, 'stroke-width': 2}, badge);
+          make('text', {x, y: y - 8, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 850, fill: fg}, badge).textContent = String(e.mark.text);
+        } else if (e.mark) {
           const ok = e.mark === 'ok', [bg, fg] = Stage.tones[ok ? 'green' : 'red'];
           const badge = make('g', {class: 'cg-mark', 'data-answer': 'person-mark'}, body);
           make('circle', {cx: x, cy: y - 12, r: 8.5, fill: bg, stroke: fg, 'stroke-width': 2}, badge);

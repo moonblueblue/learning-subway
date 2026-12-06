@@ -15,6 +15,7 @@
     "computing-basics/computing-history": "87a1c923fde075ca465d42f8bb80274db84481f1",
     "computing-basics/control-structures": "75b2523ee55f9ac8247d4639898e465a8c633edd",
     "computing-basics/cpu-io": "56da1261c399c9481efd20a3159fd706f30f177d",
+    "computing-basics/crowdsourcing": "f26d66def44e023e04beec2f5ade80caebee2528",
     "computing-basics/data-bias": "81fc1ac9a1171fd08dc11a032b19a77b6eeb9010",
     "computing-basics/data-cleaning": "ded43f7e318af427b96fd0d40fffe65edea3a7f6",
     "computing-basics/data-information": "963b340bb9616e6b0b81ae2ec3e616e853f92c46",
@@ -50,5 +51,5 @@
     "computing-basics/units": "4e61cdafa256d3b6f3fe232ece2c1aa7d5db62eb",
     "computing-basics/web-http": "3a4a700e33247155ab1ba2f6447ae001f714e09c"
   },
-  "source_tip": "8feb7748f430af1f945c371a145bf4a4b38cd793"
+  "source_tip": "f26d66def44e023e04beec2f5ade80caebee2528"
 }
